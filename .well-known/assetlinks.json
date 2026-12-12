@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.kiyoung762.toiletsos",
+        "sha256_cert_fingerprints": ["67:77:38:BE:D1:77:A7:9E:2A:BC:F8:00:85:F2:4D:4F:F5:23:57:10:89:F6:49:E7:9C:58:1C:A0:3B:D9:03:07"]
+      }
+    }]
