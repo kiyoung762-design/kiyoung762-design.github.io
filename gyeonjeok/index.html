@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>현장견적 PRO — 10초 견적서·거래명세서</title>
+<meta name="description" content="현장에서 10초 만에 품목·수량·단가를 눌러 깔끔한 견적서·거래명세서를 만들고 PDF·이미지로 카톡 전송하는 현장 영업 전용 견적 앱">
+<meta name="theme-color" content="#10224b">
+<meta name="application-name" content="현장견적 PRO">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="현장견적 PRO">
+<meta property="og:title" content="현장견적 PRO — 10초 견적서·거래명세서">
+<meta property="og:description" content="현장에서 10초 만에 견적서·거래명세서를 뽑아 카톡으로 보내는 앱">
+<meta property="og:type" content="website">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/favicon-32.png" sizes="32x32">
+<link rel="icon" href="./icons/favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="./css/app.css?v=1">
+</head>
+<body data-tab="write">
+<div id="app">
+
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1-1.5z" fill="#fff"/><path d="M14 3.5V8h4" fill="#bfd4ff"/><path d="M9 12h6M9 15.5h6M9 8.5h2.5" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round"/><circle cx="16.6" cy="17.2" r="2.3" fill="#f59e0b"/></svg>
+        </span>
+        <span class="brand-txt">
+          <strong>현장견적 <em>PRO</em></strong>
+          <small>현장에서 10초, 견적 끝</small>
+        </span>
+      </div>
+
+      <nav class="topnav" aria-label="주요 메뉴">
+        <button type="button" data-tab="write">견적 작성</button>
+        <button type="button" data-tab="archive">보관함</button>
+        <button type="button" data-tab="pricebook">내 단가표</button>
+        <button type="button" data-tab="company">회사정보</button>
+      </nav>
+
+      <button type="button" class="top-new" data-act="new-doc">＋ 새 견적</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main class="col-main" id="leftCol">
+      <section id="view-write" class="view" aria-label="견적 작성"></section>
+      <section id="view-archive" class="view" aria-label="보관함"></section>
+      <section id="view-pricebook" class="view" aria-label="내 단가표"></section>
+      <section id="view-company" class="view" aria-label="회사 정보"></section>
+    </main>
+
+    <aside id="previewCol" class="col-preview" aria-label="문서 미리보기">
+      <div class="preview-head">
+        <div><span class="ph-title">미리보기</span><span class="ph-badge" id="pvBadge">견적서</span></div>
+        <span class="ph-sub" id="pvSaved"></span>
+      </div>
+
+      <div class="pv-actions">
+        <button type="button" class="pv-btn primary" data-act="do-print">
+          <svg viewBox="0 0 24 24"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/></svg>
+          <span>PDF 저장·인쇄</span>
+        </button>
+        <button type="button" class="pv-btn" data-act="do-image">
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l4.5-4 3.5 3 3-2.5 5 4.5"/></svg>
+          <span>이미지 저장</span>
+        </button>
+        <button type="button" class="pv-btn kakao" data-act="do-share">
+          <svg viewBox="0 0 24 24"><path d="M12 4c-4.6 0-8.2 2.9-8.2 6.4 0 2.2 1.4 4.1 3.6 5.3l-.8 3 3.3-2.1c.7.1 1.4.2 2.1.2 4.6 0 8.2-2.9 8.2-6.4S16.6 4 12 4z"/></svg>
+          <span>카톡 공유</span>
+        </button>
+        <button type="button" class="pv-btn" data-act="do-copy">
+          <svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+          <span>요약 복사</span>
+        </button>
+      </div>
+
+      <div class="pv-actions second">
+        <button type="button" class="pv-btn line" data-act="do-convert" id="btnConvert">거래명세서로 전환</button>
+        <button type="button" class="pv-btn line" data-act="save-doc" id="btnSaveDoc">보관함 저장</button>
+        <button type="button" class="pv-btn line" data-act="goto-write">수정하기</button>
+      </div>
+
+      <div class="paper-wrap" id="paperWrap">
+        <div class="paper-scaler" id="paperScaler"></div>
+      </div>
+
+      <p class="pv-tip">💡 A4 한 장 그대로 <b>PDF·이미지</b>가 만들어져요. 카톡에서 「카톡으로 보내기」를 누르면 이미지로 바로 전송할 수 있어요.</p>
+    </aside>
+  </div>
+
+  <nav class="tabbar" aria-label="주요 메뉴">
+    <button type="button" class="tab" data-tab="write">
+      <svg viewBox="0 0 24 24"><path d="M4 20h4l10.6-10.6a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.2 6.8l3 3"/></svg>
+      <span>작성</span>
+    </button>
+    <button type="button" class="tab" data-tab="preview">
+      <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+      <span>미리보기</span>
+    </button>
+    <button type="button" class="tab" data-tab="archive">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1.2"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg>
+      <span>보관함</span>
+    </button>
+    <button type="button" class="tab" data-tab="pricebook">
+      <svg viewBox="0 0 24 24"><path d="M20.4 13.2l-7.2 7.2a1.8 1.8 0 0 1-2.6 0L3 12.8V3h9.8l7.6 7.6a1.8 1.8 0 0 1 0 2.6z"/><circle cx="7.6" cy="7.6" r="1.5"/></svg>
+      <span>단가표</span>
+    </button>
+    <button type="button" class="tab" data-tab="company">
+      <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7.5h2M13 7.5h2M9 11.5h2M13 11.5h2M9 15.5h2M13 15.5h2"/><path d="M10 21v-3h4v3"/></svg>
+      <span>회사</span>
+    </button>
+  </nav>
+</div>
+
+<div id="sheetRoot"></div>
+<div id="toastRoot" aria-live="polite" aria-atomic="true"></div>
+<div id="printArea"></div>
+
+<script src="./js/core.js"></script>
+<script src="./js/stamp.js"></script>
+<script src="./js/export.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>

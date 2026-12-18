@@ -1,0 +1,19 @@
+{
+  "name": "현장견적 PRO — 10초 견적서·거래명세서",
+  "short_name": "현장견적 PRO",
+  "description": "현장에서 10초 만에 품목·수량·단가를 눌러 깔끔한 견적서·거래명세서 PDF를 뽑아 카톡으로 보내는 앱",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#10224b",
+  "theme_color": "#10224b",
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
