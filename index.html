@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>기영 허브 — 내 앱 모음</title>
+<meta name="description" content="급똥·서식왕·세모판·고기없소·산타박스·오늘도 심장ON 등 기영님이 만든 앱 17개를 한곳에 모은 허브">
+<meta name="theme-color" content="#0e1124" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f4fa" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-title" content="기영 허브">
+<meta property="og:title" content="기영 허브 — 내 앱 모음">
+<meta property="og:description" content="기영님이 만든 앱 17개를 한곳에 모은 허브">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%AF%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#0e1124; --bg2:#141936; --card:#1b1f38; --card-h:#222748; --line:#2d3355;
+  --gold:#f5c542; --red:#f0493e; --tx:#f2f3fa; --sub:#a3a9cc; --accent:#5b8cff;
+  --shadow:0 10px 30px rgba(0,0,0,.28);
+}
+@media (prefers-color-scheme: light){
+  :root{--bg:#f3f4fa; --bg2:#e9ecf9; --card:#ffffff; --card-h:#ffffff; --line:#e2e5f2;
+        --tx:#1b1e33; --sub:#666d95; --gold:#d99a00; --shadow:0 8px 22px rgba(30,40,90,.08);}
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  background:
+    radial-gradient(900px 420px at 50% -120px, rgba(240,73,62,.22), transparent 70%),
+    radial-gradient(700px 380px at 110% 260px, rgba(91,140,255,.16), transparent 70%),
+    var(--bg);
+  color:var(--tx); min-height:100vh;
+  padding:22px 16px calc(44px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:640px;margin:0 auto}
+header{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.avatar{
+  width:56px;height:56px;border-radius:18px;flex:none;
+  background:linear-gradient(135deg,var(--red),#9c1010);
+  display:flex;align-items:center;justify-content:center;font-size:28px;
+  box-shadow:0 6px 18px rgba(240,73,62,.38);
+}
+h1{font-family:Jua,'Pretendard Variable',Pretendard,sans-serif;font-size:28px;letter-spacing:-.5px;line-height:1.15}
+.tagline{color:var(--sub);font-size:13.5px;margin-top:3px}
+.tagline b{color:var(--gold);font-weight:700}
+section{margin-bottom:26px}
+.sec-head{display:flex;align-items:center;gap:8px;margin-bottom:11px}
+.sec-head .em{font-size:19px;line-height:1}
+.sec-head h2{font-family:Jua,'Pretendard Variable',Pretendard,sans-serif;font-size:18px;font-weight:400;letter-spacing:-.2px}
+.sec-head .count{
+  font-size:11.5px;font-weight:700;color:var(--sub);
+  background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:1px 9px;
+}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:560px){ .grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+.app{
+  display:flex;flex-direction:column;align-items:flex-start;
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:14px 14px 13px;text-decoration:none;color:var(--tx);
+  transition:transform .12s ease, background .15s ease, border-color .15s ease;
+  min-height:132px;
+}
+.app:hover{background:var(--card-h);border-color:rgba(245,197,66,.55)}
+.app:active{transform:scale(.96)}
+.app:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app .icon{
+  width:50px;height:50px;border-radius:14px;display:block;margin-bottom:10px;
+  box-shadow:0 4px 12px rgba(0,0,0,.25);flex:none;object-fit:cover;
+  background:var(--bg2);
+}
+.app .name{font-size:16px;font-weight:800;letter-spacing:-.3px;line-height:1.25}
+.app .desc{font-size:12.5px;color:var(--sub);line-height:1.45;margin-top:3px;word-break:keep-all}
+.app .tag{
+  display:inline-block;font-size:10.5px;font-weight:700;color:var(--gold);
+  background:rgba(245,197,66,.12);border-radius:6px;padding:1px 6px;margin-top:7px;
+}
+footer{color:var(--sub);font-size:12px;text-align:center;line-height:1.8;margin-top:8px}
+footer b{color:var(--tx);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="avatar" aria-hidden="true">🐯</div>
+    <div>
+      <h1>기영 허브</h1>
+      <p class="tagline">내가 만든 앱 <b>17개</b>를 한곳에</p>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="sec-life">
+      <div class="sec-head"><span class="em" aria-hidden="true">🧰</span><h2 id="sec-life">생활</h2><span class="count">5</span></div>
+      <div class="grid">
+        <a class="app" href="./toiletsos/">
+          <img class="icon" src="./toiletsos/icon-192.png" alt="" width="50" height="50" loading="lazy">
+          <span class="name">급똥</span>
+          <span class="desc">내 주변 화장실·커피숍·편의점·약국</span>
+        </a>
+        <a class="app" href="./Eventmoa/">
+          <img class="icon" src="./Eventmoa/icon-192.png" alt="" width="50" height="50" loading="lazy">
+          <span class="name">산타박스</span>
+          <span class="desc">오늘 응모할 경품, 마감 임박순</span>
+        </a>
+        <a class="app" href="./gogieopso/">
+          <img class="icon" src="./gogieopso/icon-192.png" alt="" width="50" height="50" loading="lazy">
+          <span class="name">고기없소</span>
+          <span class="desc">내 주변 고깃집, 평점·소주·맥주 가격</span>
+        </a>
+        <a class="app" href="./panrye/">
+          <img class="icon" src="./panrye/assets/icons/icon-192.png" alt="" width="50" height="50" loading="lazy">
+          <span class="name">세모판</span>
+          <span class="desc">세상에 모든 판례를 한눈에</span>
+        </a>
+        <a class="app" href="./phone-deco/">
+          <img class="icon" src="./phone-deco/assets/icon-192.png" alt="" width="50" height="50" loading="lazy">
+          <span class="name">폰데코</span>
+          <span class="desc">내 폰 배경·시계·충전량 꾸미기</span>
+        </a>
+      </div>
+    </section>
+
+    <section aria-labelledby="sec-work">
+      <div class="sec-head"><span class="em" aria-hidden="true">💼</span><h2 id="sec-work">일 · 현장</h2><span class="count">3</span></div>
+      <div class="grid">
+        <a class="app" href="./docuhub/">
+          <img class="icon" src="./docuhub/icons/icon-192.png" alt="" width="50" height="50" loading="lazy">
+          <span class="name">서식왕</span>
+          <span class="desc">정부·은행 공식 서식 원본 + 자유 양식</span>
+        </a>
+        <a class="app" href="./jajaesos/">
+          <img class="icon" src="./jajaesos/icon-192.png" alt="" width="50" height="50" loading="lazy">
+          <span class="name">자재SOS</span>
+          <span class="desc">현장 근처 철물·공구·자재상 찾기</span>
+        </a>
+        <a class="app" href="./attendance/">
+          <img class="icon" src="./attendance/icons/icon-192.png" alt="" width="50" height="50" loading="lazy">
+          <span class="name">출퇴근부</span>
+          <span class="desc">출퇴근·연차·급여 자동 계산</span>
+        </a>
+      </div>
+    </section>
+
+    <section aria-labelledby="sec-health">
+      <div class="sec-head"><span class="em" aria-hidden="true">🏃</span><h2 id="sec-health">건강</h2><span class="count">1</span></div>
+      <div class="grid">
+        <a class="app" href="./running-log/">
+          <img class="icon" src="./running-log/icon-192.png" alt="" width="50" height="50" loading="lazy">
+          <span class="name">오늘도 심장ON</span>
+          <span class="desc">지도·경로·음성 안내 달리기 기록</span>
+        </a>
+      </div>
+    </section>
+
+    <section aria-labelledby="sec-video">
+      <div class="sec-head"><span class="em" aria-hidden="true">🎬</span><h2 id="sec-video">영상 · 재미</h2><span class="count">8</span></div>
+      <div class="grid">
+        <a class="app" href="./danceshorts/">
+          <img class="icon" src="./danceshorts/icon-192.png" alt="" width="50" height="50" loading="lazy">
+          <span class="name">사건파일</span>
+          <span class="desc">광고 없이 보는 실화 범죄·미스터리</span>
+        </a>
+        <a class="app" href="./homerun-file/">
+          <img class="icon" src="./homerun-file/icon-192.png" alt="" width="50" height="50" loading="lazy">
+          <span class="name">홈런파일</span>
+          <span class="desc">KBO 하이라이트 한 편씩</span>
+        </a>
+        <a class="app" href="./mukbang-file/">
+          <img class="icon" src="./mukbang-file/icon-192.png" alt="" width="50" height="50" loading="lazy">
+          <span class="name">먹방파일</span>
+          <span class="desc">먹방·요리 영상 한 편씩</span>
+        </a>
+        <a class="app" href="./fun-file/">
+          <img class="icon" src="./fun-file/icon-192.png" alt="" width="50" height="50" loading="lazy">
+          <span class="name">꿀잼파일</span>
+          <span class="desc">예능·웃긴 영상 한 편씩</span>
+        </a>
+        <a class="app" href="./travel-file/">
+          <img class="icon" src="./travel-file/icon-192.png" alt="" width="50" height="50" loading="lazy">
+          <span class="name">여행파일</span>
+          <span class="desc">국내·해외 여행·풍경 한 편씩</span>
+        </a>
+        <a class="app" href="./fishing-file/">
+          <img class="icon" src="./fishing-file/icon-192.png" alt="" width="50" height="50" loading="lazy">
+          <span class="name">낚시파일</span>
+          <span class="desc">낚시·캠핑·아웃도어 한 편씩</span>
+        </a>
+        <a class="app" href="./love-file/">
+          <img class="icon" src="./love-file/icon-192.png" alt="" width="50" height="50" loading="lazy">
+          <span class="name">썰파일</span>
+          <span class="desc">사연·썰 영상 한 편씩</span>
+        </a>
+        <a class="app" href="./chumssem/">
+          <img class="icon" src="./chumssem/icon-192.png" alt="" width="50" height="50" loading="lazy">
+          <span class="name">춤쌤</span>
+          <span class="desc">K-POP 안무·춤 강의 한 편씩</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>🐯 <b>기영 허브</b> · 앱 17개 · 새 앱이 생기면 여기에 바로 올라와요</footer>
+</div>
+</body>
+</html>
