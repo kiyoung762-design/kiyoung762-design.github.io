@@ -74,6 +74,9 @@ async def mobile_flow(browser):
     check('홈: 전체 탭 카운트 629', any('전체' in t and '629' in t for t in tabs), tabs[0])
     quick = await page.eval_on_selector_all('.quick-card', 'els => els.map(e => e.textContent.trim())')
     check('홈: 지역별로 찾기 카드', len(quick) >= 6, quick[:3])
+    mfr_cards = await page.query_selector_all('#mfrSec .mcard')
+    mfr_chips = await page.eval_on_selector_all('#mfrSec .mfr-chips .chip', 'els => els.map(e => e.textContent.trim())')
+    check('홈: 센도리·정민 납품 확인 단지 16곳 · 제조사 칩', len(mfr_cards) == 16 and len(mfr_chips) == 3 and '16' in mfr_chips[0] and '센도리' in mfr_chips[1] and '4' in mfr_chips[1] and '정민' in mfr_chips[2] and '12' in mfr_chips[2], mfr_chips)
     await shot(page, '01-home-mobile.png')
 
     # 2. 검색
@@ -174,6 +177,7 @@ async def mobile_flow(browser):
     check('모델: 센도리 모델 목록 20개', len(rows) == 20, len(rows))
     sb = await page.inner_text('#modelResult .site-box')
     check('모델: 센도리 기사 확인 지역(순천 신대지구)', '순천 신대지구' in sb and '중흥건설' in sb, sb[:80].replace('\n', ' '))
+    check('모델: 센도리 납품 확인 단지 4곳 버튼', '센도리 납품 확인 단지 4곳 보기' in await page.inner_text('#modelResult'))
     await shot(page, '08-model-cendori-list-mobile.png')
     await page.click('.model-row[data-model="V0150HDC-BC"]')
     await page.wait_for_selector('.model-hit', timeout=3000)
@@ -191,6 +195,7 @@ async def mobile_flow(browser):
     check('모델: 정민 모델 목록 7개', len(rows) == 7, len(rows))
     boxes = await page.inner_text('#modelResult')
     check('정민: 참고 시세·주요 시공사 안내', '2~3만 원대' in boxes and '일신건영' in boxes and 'SK' in boxes, boxes[:160].replace('\n', ' '))
+    check('모델: 정민 납품 확인 단지 12곳 버튼', '정민 납품 확인 단지 12곳 보기' in boxes)
     await shot(page, '10-model-jeongmin-list-mobile.png')
     await page.click('.model-row[data-model="PHES-150P-JMBP/2"]')
     await page.wait_for_selector('.model-hit', timeout=3000)

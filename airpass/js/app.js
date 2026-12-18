@@ -103,13 +103,13 @@
   /* ── 상태 ────────────────────────────────────────────────────────────── */
   const S = {
     loaded: false,
-    items: [], byId: new Map(), meta: null, models: null, sidoArea: {}, cendori: null, jeongmin: null,
+    items: [], byId: new Map(), meta: null, models: null, sidoArea: {}, cendori: null, jeongmin: null, mc: null,
     tab: 'home',
     aptId: '', aptMissing: '', aptLastOrderId: '', aptSavedSig: '',
     aptForm: { dongho: '', name: '', phone: '', note: '', ac: { wall: 0, stand: 0, ceiling: 0 } },
     orderAc: { wall: 0, stand: 0, ceiling: 0 }, homeAc: { wall: 0, stand: 0, ceiling: 0 },
     aptKitMoreOpen: false, aptFormMoreOpen: false,
-    front: { area: 'all', sido: '', district: '', spec: '', q: '', limit: 24 },
+    front: { area: 'all', sido: '', district: '', spec: '', q: '', maker: '', limit: 24 },
     model: { brand: '', q: '', w: '', h: '', d: '' },
     cart: [], cartMeta: {},
     orders: [],
@@ -283,6 +283,9 @@
     if (t === 'complex') {
       const c = S.byId.get(S.sheet.id); if (!c) { closeSheet(); return; }
       root.innerHTML = sheetShell('필터 안내 · 주문', complexSheetBody(c), complexSheetFoot(c));
+    } else if (t === 'mfr') {
+      const x = mcById(S.sheet.id); if (!x) { closeSheet(); return; }
+      root.innerHTML = sheetShell('납품 확인 단지', mcSheetBody(x), mcSheetFoot(x));
     } else if (t === 'order') {
       const items = S.sheet.items || [];
       root.innerHTML = sheetShell(S.sheet.title || '주문 · 문의', orderFormBody(items), '<button class="btn btn-primary btn-block" type="button" data-act="submitOrder">' + ICON.check + ' 주문서 만들기</button>');
@@ -319,14 +322,15 @@
     renderTabbar();
     showTab('home');
     try {
-      const [c, m, md, cd, jd] = await Promise.all([
+      const [c, m, md, cd, jd, mc] = await Promise.all([
         fetch('data/complexes.json').then((r) => r.json()),
         fetch('data/meta.json').then((r) => r.json()),
         fetch('data/models.json').then((r) => r.json()),
         fetch('data/cendori.json').then((r) => r.json()).catch(() => null),
-        fetch('data/jeongmin.json').then((r) => r.json()).catch(() => null)
+        fetch('data/jeongmin.json').then((r) => r.json()).catch(() => null),
+        fetch('data/manufacturer_complexes.json').then((r) => r.json()).catch(() => null)
       ]);
-      S.items = c.items || []; S.meta = m; S.models = md; S.cendori = cd; S.jeongmin = jd;
+      S.items = c.items || []; S.meta = m; S.models = md; S.cendori = cd; S.jeongmin = jd; S.mc = mc;
       [cd, jd].forEach((x) => { if (x && x.models && x.models.length) { S.models.items = (S.models.items || []).concat(x.models); } });
       {
         const br = (S.models.brands || []).slice();
@@ -420,6 +424,79 @@
       (c.merged ? '<span class="pill pill-gray">원장 2줄</span>' : '') + '</div>' +
       '</div>' + ICON.chev + '</button>';
   }
+  /* ── 제조사 확인 단지(센도리·정민) ───────────────────────────────────── */
+  function mcItems() { return (S.mc && S.mc.items) || []; }
+  function mcById(id) { return mcItems().find((x) => x.id === id) || null; }
+  function mcBrandCount(brand) { return mcItems().filter((x) => x.manufacturer === brand).length; }
+  function mcMatchFilters(x) {
+    const f = S.front;
+    if (f.area && f.area !== 'all' && x.area !== f.area) return false;
+    if (f.sido && x.sido !== f.sido) return false;
+    if (f.district && (x.district || '기타') !== f.district) return false;
+    if (f.maker && x.manufacturer !== f.maker) return false;
+    const qn = norm(f.q);
+    if (qn && ![x.name, x.region, x.manufacturer, x.model, x.builder, x.address, x.sourceNote].some((v) => norm(v).indexOf(qn) >= 0)) return false;
+    return true;
+  }
+  function mcList() { return mcItems().filter(mcMatchFilters); }
+  function mcMetaText(x) { return [x.region, x.households ? won(x.households) + '세대' : '', x.built || ''].filter(Boolean).join(' · '); }
+  function mcCardHtml(x) {
+    return '<button type="button" class="ccard mcard" data-act="openMfr" data-mid="' + esc(x.id) + '">' +
+      '<div class="ccard-main">' +
+      '<div class="ccard-name"><span class="mfr-badge mfr-' + (x.manufacturer === '센도리' ? 'sd' : 'jm') + '">' + esc(x.manufacturer) + '</span>' + esc(x.name) + '</div>' +
+      '<div class="ccard-meta">' + esc(mcMetaText(x)) + '</div>' +
+      '<div class="ccard-pills"><span class="pill pill-mint">납품 확인</span>' +
+        (x.model ? '<span class="pill pill-blue">모델 ' + esc(x.model) + '</span>' : '<span class="pill pill-gray">모델 미확인</span>') +
+        (x.status && x.status !== '입주' ? '<span class="pill pill-amber">' + esc(x.status) + '</span>' : '') +
+      '</div></div>' + ICON.chev + '</button>';
+  }
+  function mcSectionHtml(list, headTitle) {
+    if (!S.mc) return '';
+    const f = S.front;
+    const chips = '<button type="button" class="chip ' + (!f.maker ? 'is-on' : '') + '" data-act="pickMaker" data-maker="">전체 <span class="cnt">' + mcItems().length + '</span></button>' +
+      ['센도리', '정민'].map((b) => '<button type="button" class="chip ' + (f.maker === b ? 'is-on' : '') + '" data-act="pickMaker" data-maker="' + b + '">' + b + ' <span class="cnt">' + mcBrandCount(b) + '</span></button>').join('');
+    return '<div class="mfr-sec" id="mfrSec">' +
+      '<div class="sec-head"><h2>' + esc(headTitle || '센도리·정민 납품 단지') + '</h2><span class="sec-sub">공개 출처 확인 ' + list.length + '곳</span></div>' +
+      '<div class="chip-row mfr-chips" role="group" aria-label="제조사 선택(센도리·정민)">' + chips + '</div>' +
+      (list.length
+        ? '<div class="clist">' + list.slice(0, 24).map(mcCardHtml).join('') + '</div>'
+        : '<div class="mfr-empty">' + (f.maker ? esc(f.maker) + ' 납품 확인 단지가 이 조건에 없어요.' : '공개 출처로 확인된 단지가 이 조건에 없어요.') + ' 제조사 칩을 눌러 전체를 볼 수 있어요.</div>') +
+      '<p class="site-fine">관리사무소 연락처정보 · K-apt 수의계약 · 입주민 후기 · 입주자모집공고로 제조사가 확인된 단지예요. 모델명은 출처에 적힌 곳만 표시했고, 나머지는 기기 명판의 모델명으로 확인해 주세요.</p>' +
+      '</div>';
+  }
+  function mcSheetBody(x) {
+    const badge = '<span class="mfr-badge mfr-' + (x.manufacturer === '센도리' ? 'sd' : 'jm') + '">' + esc(x.manufacturer) + '</span>';
+    const rows = [
+      ['지역', x.region + (x.address ? ' · ' + x.address : '')],
+      ['단지 규모', (x.households ? won(x.households) + '세대' : '세대수 미확인') + (x.dong ? ' · ' + x.dong + '개동' : '') + (x.built ? ' · ' + x.built : '')],
+      ['시공사', x.builder || '-'],
+      ['전열교환기', x.manufacturer + ' · ' + (x.model ? x.model : '모델 미확인')],
+      ['상태', x.status || '입주']
+    ];
+    return '<div class="cplx-head">' +
+      '<div class="cplx-region">' + badge + ' 납품 확인 단지</div>' +
+      '<div class="cplx-title">' + esc(x.name) + '</div>' +
+      '<div class="cplx-sub">' + esc(x.sourceType) + ' 기준</div>' +
+      '<div class="mh-lines mfr-rows">' + rows.map((r) => '<div class="mh-line"><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>').join('') + '</div>' +
+      '<div class="info-note">' + ICON.info + '<span>' + esc(x.modelNote || '모델 미확인 — 기기 명판의 모델명으로 확인해 주세요.') + '</span></div>' +
+      '</div>' +
+      '<div class="block-title"><h4>확인 출처</h4><span>' + esc(x.sourceLabel || '') + '</span></div>' +
+      '<div class="site-box" style="margin-top:0"><ul class="site-list"><li><b>' + esc(x.sourceType) + '</b>' +
+        '<div class="site-note">' + esc(x.sourceNote) + '</div>' +
+        '<a href="' + esc(x.sourceUrl) + '" target="_blank" rel="noopener">원문 보기 ↗</a>' +
+        (x.extraUrls || []).map((u, i) => ' <a href="' + esc(u) + '" target="_blank" rel="noopener">참고 ' + (i + 1) + ' ↗</a>').join('') +
+      '</li></ul></div>' +
+      '<p class="site-fine">위 출처는 2026-12-19에 확인한 내용이에요. 같은 단지라도 모델·연식에 따라 필터 규격이 다를 수 있어요.</p>';
+  }
+  function mcSheetFoot(x) {
+    return (x.model ? '<button class="btn btn-primary" style="flex:1" type="button" data-act="mfrFindModel" data-brand="' + esc(x.manufacturer) + '" data-model="' + esc(x.model) + '">모델 ' + esc(x.model) + ' 필터 보기 →</button>' : '') +
+      '<button class="btn ' + (x.model ? 'btn-ghost' : 'btn-primary') + '" style="flex:1" type="button" data-act="pickBrandGo" data-brand="' + esc(x.manufacturer) + '">' + esc(x.manufacturer) + ' 모델로 찾기 →</button>';
+  }
+  function makerCountHtml(brand) {
+    if (!S.mc || !mcBrandCount(brand)) return '';
+    return '<div class="mfr-link-row"><button class="btn btn-xs btn-soft" type="button" data-act="pickMakerGo" data-maker="' + esc(brand) + '">' + esc(brand) + ' 납품 확인 단지 ' + mcBrandCount(brand) + '곳 보기 →</button></div>';
+  }
+
   function footHtml() {
     const s = S.settings, m = S.meta;
     return '<div class="foot" id="frontFoot">' +
@@ -492,6 +569,8 @@
     const body = $('#homeBody');
     if (active) {
       const list = frontList();
+      const mlist = S.mc ? mcList() : [];
+      const mfrHtml = (S.mc && (mlist.length || f.maker)) ? mcSectionHtml(mlist) : '';
       const bits = [];
       if (f.q.trim()) bits.push('‘<b>' + esc(f.q.trim()) + '</b>’');
       if (f.spec) bits.push('규격 <b>' + esc(f.spec) + '</b>');
@@ -499,11 +578,15 @@
         (f.sido ? ' · ' + esc(f.sido) + (f.district ? ' ' + esc(f.district) : '') : '') + '</div>' +
         '<button class="btn btn-xs btn-ghost" type="button" data-act="resetFront">조건 초기화</button></div>';
       if (!list.length) {
-        body.innerHTML = head + '<div class="empty"><div class="em-ico">' + ICON.search + '</div><b>검색 결과가 없어요</b><p>아파트 이름을 줄여서 검색하거나,<br>지역 탭에서 골라 보세요. 목록에 없어도 모델명으로 찾을 수 있어요.</p><button class="btn btn-soft btn-sm" type="button" data-act="gotoModel">모델명으로 찾기</button></div>' + pressSitesHtml(pressSitesFor(f.q));
+        if (mfrHtml) {
+          body.innerHTML = head + mfrHtml + '<p class="site-fine" style="margin:10px 4px 0">위 단지는 공개 출처로 센도리·정민 납품이 확인된 곳이에요. 에어패스 납품 대장에는 없는 단지라 정확한 규격은 기기 명판의 모델명이나 실측으로 확인해 주세요.</p>' + pressSitesHtml(pressSitesFor(f.q));
+        } else {
+          body.innerHTML = head + '<div class="empty"><div class="em-ico">' + ICON.search + '</div><b>검색 결과가 없어요</b><p>아파트 이름을 줄여서 검색하거나,<br>지역 탭에서 골라 보세요. 목록에 없어도 모델명으로 찾을 수 있어요.</p><button class="btn btn-soft btn-sm" type="button" data-act="gotoModel">모델명으로 찾기</button></div>' + pressSitesHtml(pressSitesFor(f.q));
+        }
       } else {
         const shown = list.slice(0, f.limit);
         const ps = pressSitesFor(f.q);
-        body.innerHTML = head + '<div class="clist">' + shown.map(complexCardHtml).join('') + '</div>' +
+        body.innerHTML = head + mfrHtml + '<div class="clist">' + shown.map(complexCardHtml).join('') + '</div>' +
           (list.length > shown.length ? '<div class="ad-more-wrap"><button class="btn btn-ghost btn-sm" type="button" data-act="frontMore">더 보기 (' + (list.length - shown.length) + '개 남음)</button></div>' : '') +
           (ps.length ? pressSitesHtml(ps) : '');
       }
@@ -518,6 +601,7 @@
       '<div class="sec-head"><h2>규격별로 찾기</h2><span class="sec-sub">풍량(CMH)</span></div>' +
       '<div class="spec-row">' + (m.specs || []).filter((s) => s.spec !== '미상').map((s) => '<button type="button" class="chip" data-act="pickSpec" data-spec="' + esc(s.spec) + '">' + esc(s.spec) + ' <span class="cnt">' + s.count + '</span></button>').join('') +
       (S.cendori ? '<button type="button" class="chip" data-act="pickBrandGo" data-brand="센도리">센도리 모델로 찾기 →</button>' : '') + '</div>' +
+      (S.mc ? mcSectionHtml(mcList()) : '') +
       '<div class="sec-head"><h2>납품 대수 많은 단지</h2><span class="sec-sub">TOP 5</span></div>' +
       '<div class="clist">' + top5.map(complexCardHtml).join('') + '</div>';
   }
@@ -846,7 +930,7 @@
     S.aptId = '';
     try { history.replaceState(null, '', location.pathname); } catch (e) { }
     applyBranding();
-    S.front.q = ''; S.front.area = 'all'; S.front.sido = ''; S.front.district = ''; S.front.spec = ''; S.front.limit = 24;
+    S.front.q = ''; S.front.area = 'all'; S.front.sido = ''; S.front.district = ''; S.front.spec = ''; S.front.maker = ''; S.front.limit = 24;
     if (S.tab !== 'home') showTab('home'); else renderHome();
     try { window.scrollTo({ top: 0 }); } catch (e) { }
   }
@@ -1021,7 +1105,7 @@
   function brandData(brand) { if (brand === '센도리') return S.cendori; if (brand === '정민') return S.jeongmin; return null; }
   function brandInfoHtml(brand) {
     const d = brandData(brand); if (!d) return '';
-    if (brand === '센도리') return pressSitesHtml(d.pressSites) + (d.sourceNote ? '<p class="site-fine" style="margin:8px 4px 0">' + esc(d.sourceNote) + '</p>' : '');
+    if (brand === '센도리') return pressSitesHtml(d.pressSites) + makerCountHtml('센도리') + (d.sourceNote ? '<p class="site-fine" style="margin:8px 4px 0">' + esc(d.sourceNote) + '</p>' : '');
     if (brand === '정민') {
       return '<div class="site-box">' +
         '<div class="site-title">정민 전열교환기 참고 정보 <small>(JEONGMIN · 하츠 OEM 포함)</small></div>' +
@@ -1029,7 +1113,7 @@
         '<div class="site-note">' + esc(d.brandNote) + '</div>' +
         '<div class="site-note" style="margin-top:6px"><b style="color:var(--ink)">주요 납품·시공사 참고</b> · ' + (d.builders || []).map(esc).join(' · ') + '</div>' +
         '<div class="site-fine">' + esc(d.builderNote || '') + ' · ' + esc(d.priceNote || '') + '</div>' +
-        '</div>';
+        '</div>' + makerCountHtml('정민');
     }
     return '';
   }
@@ -1733,7 +1817,16 @@
         break;
       }
       case 'pickSpec': S.front.spec = (S.front.spec === el.dataset.spec ? '' : el.dataset.spec); S.front.limit = 24; renderHomeParts(); break;
-      case 'resetFront': S.front = { area: 'all', sido: '', district: '', spec: '', q: '', limit: 24 }; renderHome(); break;
+      case 'resetFront': S.front = { area: 'all', sido: '', district: '', spec: '', q: '', maker: '', limit: 24 }; renderHome(); break;
+      case 'pickMaker': { const mk = el.dataset.maker || ''; S.front.maker = (S.front.maker === mk && mk !== '') ? '' : mk; renderHomeParts(); break; }
+      case 'pickMakerGo': {
+        S.front.maker = el.dataset.maker || ''; S.front.q = ''; S.front.area = 'all'; S.front.sido = ''; S.front.district = ''; S.front.spec = ''; S.front.limit = 24;
+        closeSheet(); if (S.tab !== 'home') showTab('home'); else renderHome();
+        try { const sec = document.getElementById('mfrSec'); if (sec) sec.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e1) { }
+        break;
+      }
+      case 'openMfr': { S.sheet = { type: 'mfr', id: el.dataset.mid }; renderSheet(); break; }
+      case 'mfrFindModel': S.model.brand = el.dataset.brand || ''; S.model.q = el.dataset.model || ''; closeSheet(); showTab('model'); break;
       case 'frontMore': S.front.limit += 24; renderHomeParts(); break;
       case 'openComplex': { S.sheet = { type: 'complex', id: el.dataset.id }; renderSheet(); break; }
       case 'gotoModel': closeSheet(); showTab('model'); break;

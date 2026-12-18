@@ -737,3 +737,26 @@ body.apt-mode .brand-name strong { max-width: 188px; overflow: hidden; text-over
 .qr-tip { margin-top: 9px; font-size: 12px; color: var(--ink-3); font-weight: 600; line-height: 1.5; text-align: left; }
 .qr-actions { display: flex; gap: 6px; margin-top: 10px; }
 .qr-actions .btn { flex: 1; }
+
+/* ── 센도리·정민 납품 확인 단지(제조사 필터) ─────────────────── */
+.mfr-sec { margin-top: 2px; }
+.mfr-chips { margin-bottom: 8px; }
+.mfr-badge {
+  display: inline-flex; align-items: center; height: 21px; padding: 0 7px; margin-right: 6px;
+  border-radius: 7px; font-size: 11px; font-weight: 800; letter-spacing: 0; vertical-align: 1px; white-space: nowrap;
+}
+.mfr-badge.mfr-sd { background: #E1F3FD; color: #07699E; }
+.mfr-badge.mfr-jm { background: #EDE9FE; color: #5B21B6; }
+.mcard .ccard-name { white-space: normal; line-height: 1.35; word-break: keep-all; }
+.mfr-empty {
+  padding: 16px 14px; border-radius: 16px; border: 1px dashed var(--line); background: #fff;
+  font-size: 13px; font-weight: 700; color: var(--ink-2); text-align: center; line-height: 1.5;
+}
+.mfr-rows { margin-top: 10px; }
+.mfr-rows .mh-line { align-items: flex-start; }
+.mfr-rows .mh-line span { width: 70px; }
+.mfr-rows .mh-line b { word-break: keep-all; overflow-wrap: anywhere; }
+.mfr-link-row { margin: 10px 2px 0; display: flex; }
+.mfr-link-row .btn { width: 100%; }
+.mfr-sec .site-fine { margin: 10px 2px 0; }
+
