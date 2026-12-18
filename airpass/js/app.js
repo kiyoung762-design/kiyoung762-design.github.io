@@ -19,6 +19,8 @@
   const won = (n) => Number(n || 0).toLocaleString('ko-KR');
   const pad2 = (n) => String(n).padStart(2, '0');
   const ymd = (d) => { d = d || new Date(); return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()); };
+  const ymdDash = (d) => { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+  const fmtDot = (d) => d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate());
   const fmtDT = (ts) => { const d = new Date(ts); return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
   const fmtDate = (ts) => { const d = new Date(ts); return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()); };
   const josa = (w, a, b) => { w = String(w || ''); if (!w) return b; const c = w.charCodeAt(w.length - 1); if (c < 0xAC00 || c > 0xD7A3) return b; return ((c - 0xAC00) % 28) ? a : b; };
@@ -89,6 +91,8 @@
     { k: 'ceiling', label: '천장형 시스템에어컨', short: '시스템', sub: '천장형 · 분해 세척' }
   ];
   const AC_CLEAN_MAP = Object.fromEntries(AC_CLEAN.map((a) => [a.k, a]));
+  const MAP_PIN_CLASS = { new: 'pin-new', called: 'pin-called', proposal: 'pin-proposal', sample: 'pin-sample', contract: 'pin-contract' };
+  const MAP_TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
   const FILTER_PARTS = [
     { badge: 'G4', cls: 'pre', name: '프리필터', grade: 'G4', desc: '큰 먼지·털 먼지를 1차로 걸러요', cycle: '2~3개월', cycleSub: '물세척 가능' },
     { badge: 'H13', cls: 'hepa', name: '헤파필터', grade: 'H13', desc: '미세먼지·초미세먼지를 99% 이상 포집', cycle: '6개월', cycleSub: '오염 심하면 3~4개월' },
@@ -106,8 +110,8 @@
     items: [], byId: new Map(), meta: null, models: null, sidoArea: {}, cendori: null, jeongmin: null, mc: null,
     tab: 'home',
     aptId: '', aptMissing: '', aptLastOrderId: '', aptSavedSig: '',
-    aptForm: { dongho: '', name: '', phone: '', note: '', ac: { wall: 0, stand: 0, ceiling: 0 } },
-    orderAc: { wall: 0, stand: 0, ceiling: 0 }, homeAc: { wall: 0, stand: 0, ceiling: 0 },
+    aptForm: { dongho: '', name: '', phone: '', note: '', visitPref: '', replace: false, replaceNote: '', ac: { wall: 0, stand: 0, ceiling: 0 } },
+    orderAc: { wall: 0, stand: 0, ceiling: 0 }, orderReplace: { on: false, note: '' }, homeAc: { wall: 0, stand: 0, ceiling: 0 },
     aptKitMoreOpen: false, aptFormMoreOpen: false,
     front: { area: 'all', sido: '', district: '', spec: '', q: '', maker: '', limit: 24 },
     model: { brand: '', q: '', w: '', h: '', d: '' },
@@ -116,7 +120,8 @@
     settings: Object.assign({}, DEFAULT_SETTINGS),
     pin: DEFAULT_PIN,
     crm: {},
-    admin: { open: false, authed: false, area: 'all', sido: '', district: '', q: '', status: 'all', spec: 'all', sort: 'qty', noPhone: false, noFax: false, noRep: false, edited: false, limit: 30, built: false },
+    admin: { open: false, authed: false, view: 'list', area: 'all', sido: '', district: '', q: '', status: 'all', spec: 'all', sort: 'qty', noPhone: false, noFax: false, noRep: false, edited: false, annualOnly: false, mapApprox: true, limit: 30, built: false, _mapKey: '', _mapFitted: false },
+    coords: null, approxSet: null, map: null, mapLayer: null, mapMarkers: {}, mapSel: '',
     sheet: null, pinBuf: '', confirmReset: false, user: null, syncing: false
   };
 
@@ -142,7 +147,7 @@
   }
   function crmSave(id, patch) {
     const c = S.byId.get(id); if (!c) return null;
-    const cur = Object.assign({ status: '', phone: (c.phone || ''), fax: '', rep: '', memo: '', updatedAt: 0 }, S.crm[id] || {});
+    const cur = Object.assign({ status: '', phone: (c.phone || ''), fax: '', rep: '', memo: '', annual: false, lastVisit: '', cycleMonths: 6, updatedAt: 0 }, S.crm[id] || {});
     const next = Object.assign({}, cur, patch, { updatedAt: Date.now() });
     // 빈 문자열 정리
     next.phone = String(next.phone || '').trim();
@@ -150,6 +155,9 @@
     next.rep = String(next.rep || '').trim();
     next.memo = String(next.memo || '');
     next.status = next.status || '';
+    next.annual = !!next.annual;
+    next.lastVisit = /^\d{4}-\d{2}-\d{2}$/.test(String(next.lastVisit || '')) ? String(next.lastVisit) : '';
+    next.cycleMonths = Number(next.cycleMonths) === 3 ? 3 : 6;
     S.crm[id] = next;
     saveJSON(LS.crm + id, next);
     cloudPutCrm(id);
@@ -160,6 +168,42 @@
   function repOf(c) { const r = S.crm[c.id]; return r ? String(r.rep || '').trim() : ''; }
   function statusOf(c) { const r = S.crm[c.id]; return (r && r.status) || 'new'; }
   function memoOf(c) { const r = S.crm[c.id]; return (r && r.memo) || ''; }
+  /* ── 1년 단위 관리 (1년 정기관리 고객 · 다음 점검/교체 예정일) ───────────── */
+  function annualOf(c) { const r = S.crm[c.id]; return !!(r && r.annual); }
+  function cycleOf(c) { const r = S.crm[c.id]; return r && Number(r.cycleMonths) === 3 ? 3 : 6; }
+  function lastVisitOf(c) { const r = S.crm[c.id]; return (r && r.lastVisit) || ''; }
+  function addMonthsClamped(d, m) {
+    const out = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const day = out.getDate(); out.setMonth(out.getMonth() + m);
+    if (out.getDate() !== day) out.setDate(0);
+    return out;
+  }
+  function nextDueOf(c) {
+    if (!annualOf(c)) return null;
+    const lv = lastVisitOf(c); if (!/^\d{4}-\d{2}-\d{2}$/.test(lv)) return null;
+    const d = new Date(lv + 'T00:00:00'); if (isNaN(d)) return null;
+    return addMonthsClamped(d, cycleOf(c));
+  }
+  function daysUntil(d) {
+    const t = new Date(); const a = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+    const b = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    return Math.round((b - a) / 86400000);
+  }
+  function dueInfo(c) {
+    if (!annualOf(c)) return null;
+    const d = nextDueOf(c);
+    if (!d) return { text: '기준일(최근 관리일) 입력 필요', cls: '' };
+    const n = daysUntil(d);
+    return { text: '다음 점검·교체 ' + fmtDot(d) + (n < 0 ? ' · ' + (-n) + '일 지남' : n === 0 ? ' · 오늘(D-DAY)' : ' · D-' + n), cls: n <= 30 ? 'soon' : '' };
+  }
+  function dueTextFrom(annual, lv, cyc) {
+    if (!annual) return '토글을 켜고 기준일을 넣으면 다음 점검·교체 예정일이 계산돼요';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(lv || ''))) return '기준일(최근 관리일)을 넣으면 다음 예정일이 계산돼요';
+    const d = new Date(lv + 'T00:00:00'); if (isNaN(d)) return '날짜를 다시 확인해 주세요';
+    const nd = addMonthsClamped(d, Number(cyc) === 3 ? 3 : 6);
+    const n = daysUntil(nd);
+    return '다음 점검·교체 예정일 ' + fmtDot(nd) + (n < 0 ? ' (' + (-n) + '일 지남)' : n === 0 ? ' (오늘)' : ' (D-' + n + ')');
+  }
   function crmQueryMatch(c, qn) {
     if (!qn) return false;
     const r = S.crm[c.id]; if (!r) return false;
@@ -220,11 +264,13 @@
         PKL.put(CLOUD.meta, 'settings', S.settings);
       }
       // 주문서
+      // 주문서 (updatedAt 이 있으면 그것으로 비교 — 관리자 배정·일정 수정이 다른 기기와도 이어지게)
+      const stamp = (o) => (o && (o.updatedAt || o.createdAt)) || 0;
       const byId = {}; S.orders.forEach((o) => { byId[o.id] = o; });
       const pushO = [];
-      Object.keys(ro).forEach((id) => { const r = ro[id]; if (r && r.id && (!byId[id] || (r.createdAt || 0) > (byId[id].createdAt || 0))) { byId[id] = r; changed = true; } });
+      Object.keys(ro).forEach((id) => { const r = ro[id]; if (r && r.id && (!byId[id] || stamp(r) > stamp(byId[id]))) { byId[id] = r; changed = true; } });
       S.orders = Object.values(byId).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      S.orders.forEach((o) => { if (!ro[o.id]) pushO.push({ id: o.id, data: o }); });
+      S.orders.forEach((o) => { const r = ro[o.id]; if (!r || stamp(o) > stamp(r)) pushO.push({ id: o.id, data: o }); });
       if (pushO.length) await PKL.putMany(CLOUD.orders, pushO);
       saveJSON(LS.orders, S.orders);
       updateCloudText();
@@ -290,6 +336,7 @@
       const items = S.sheet.items || [];
       root.innerHTML = sheetShell(S.sheet.title || '주문 · 문의', orderFormBody(items), '<button class="btn btn-primary btn-block" type="button" data-act="submitOrder">' + ICON.check + ' 주문서 만들기</button>');
       const ph = document.getElementById('ofPhone'); if (ph) ph.focus();
+      bindOrderReplaceUi();
     } else if (t === 'orderDone') {
       root.innerHTML = sheetShell('', orderDoneBody(S.sheet.order), '', { cls: 'sheet-done' });
     } else if (t === 'pin') {
@@ -307,6 +354,15 @@
     } else if (t === 'detail') {
       const c = S.byId.get(S.sheet.id); if (!c) { closeSheet(); return; }
       root.innerHTML = sheetShell('단지 상세 · 영업 관리', adminDetailBody(c), '');
+      const lvEl = document.getElementById('dtLastVisit'), cyEl = document.getElementById('dtCycle');
+      const refreshNext = function () {
+        const ab = document.getElementById('dtAnnualBtn');
+        const on = !!(ab && ab.classList.contains('is-on'));
+        const nd = document.getElementById('dtNextDue');
+        if (nd) nd.textContent = dueTextFrom(on, lvEl ? lvEl.value : '', cyEl ? cyEl.value : 6);
+      };
+      if (lvEl) lvEl.addEventListener('change', refreshNext);
+      if (cyEl) cyEl.addEventListener('change', refreshNext);
       if (S.sheet.focus) {
         const fid = ({ phone: 'dtPhone', fax: 'dtFax', rep: 'dtRep', memo: 'dtMemo' })[S.sheet.focus] || 'dtPhone';
         const el = document.getElementById(fid);
@@ -738,8 +794,8 @@
     const c = S.byId.get(S.aptId); if (!c) return null;
     const items = aptCartItems();
     const ac = acNorm(S.aptForm.ac);
-    if (!items.length && !acTotal(ac)) return null;
     const f = S.aptForm || {};
+    if (!items.length && !acTotal(ac) && !f.replace) return null;
     const now = Date.now();
     return {
       id: 'AP-' + ymd(new Date(now)).slice(2) + '-',
@@ -748,6 +804,8 @@
       items: items.map((it) => ({ label: typeLabel(it.type), spec: it.specText || '', type: it.type, qty: it.qty })),
       dongho: String(f.dongho || '').trim(), name: String(f.name || '').trim(),
       phone: String(f.phone || '').trim(), note: String(f.note || '').trim(),
+      visitPref: String(f.visitPref || '').trim(),
+      replace: !!f.replace, replaceNote: f.replace ? String(f.replaceNote || '').trim() : '',
       acClean: ac,
       sellerPhone: S.settings.sellerPhone
     };
@@ -765,7 +823,7 @@
     const pi = document.getElementById('aptPhone'); if (pi) pi.focus();
   }
   function saveAptOrderOnce(order) {
-    const sig = [order.phone, order.dongho, order.name, order.note, acLineText(order.acClean), order.items.map((i) => i.type + 'x' + i.qty).join(',')].join('|');
+    const sig = [order.phone, order.dongho, order.name, order.note, order.visitPref, order.replace ? 'R' + order.replaceNote : '', acLineText(order.acClean), order.items.map((i) => i.type + 'x' + i.qty).join(',')].join('|');
     if (S.aptSavedSig === sig && S.aptLastOrderId) {
       const prev = S.orders.find((o) => o.id === S.aptLastOrderId);
       if (prev) return prev;
@@ -832,7 +890,36 @@
     const parts = aptCartItems().map((it) => typeLabel(it.type) + ' × ' + it.qty);
     const ac = acLineText(S.aptForm.ac);
     if (ac) parts.push('에어컨 세척 ' + ac);
+    if (S.aptForm.replace) parts.push('🔧 에어컨 교체·신규 설치 상담');
     return parts.length ? parts.join(' · ') : '';
+  }
+  /* ── 🔧 노후 에어컨 교체 · 신규 설치 상담 체크박스(전용관 · 일반 주문서 공용) ── */
+  function replaceBoxHtml(prefix, on, note) {
+    const cbId = prefix === 'apt' ? 'aptReplace' : 'ofReplace';
+    const ntId = prefix === 'apt' ? 'aptReplaceNote' : 'ofReplaceNote';
+    return '<label class="replace-box ' + (on ? 'is-on' : '') + '" for="' + cbId + '">' +
+      '<input type="checkbox" id="' + cbId + '" class="replace-input"' + (on ? ' checked' : '') + '>' +
+      '<span class="replace-tick" aria-hidden="true">' + ICON.check + '</span>' +
+      '<span class="replace-txt"><b>🔧 노후 에어컨 교체 · 신규 설치도 상담받고 싶어요</b><small>교체·신규 설치 견적도 함께 안내해 드려요 (선택)</small></span>' +
+      '</label>' +
+      '<div class="field replace-note" id="' + ntId + 'Wrap"' + (on ? '' : ' hidden') + '>' +
+        '<label for="' + ntId + '">교체·신규 설치 상담 메모 (선택)</label>' +
+        '<input class="input" id="' + ntId + '" autocomplete="off" value="' + esc(note || '') + '" placeholder="예: 거실 스탠드 2012년식 교체 희망 / 안방 벽걸이 신규 설치">' +
+      '</div>';
+  }
+  function bindOrderReplaceUi() {
+    const cb = document.getElementById('ofReplace'); if (!cb) return;
+    const box = cb.closest('.replace-box');
+    const wrap = document.getElementById('ofReplaceNoteWrap');
+    const nt = document.getElementById('ofReplaceNote');
+    if (nt) S.orderReplace.note = nt.value;
+    cb.addEventListener('change', function () {
+      S.orderReplace.on = !!cb.checked;
+      if (wrap) wrap.hidden = !cb.checked;
+      if (box) box.classList.toggle('is-on', !!cb.checked);
+      if (nt) S.orderReplace.note = nt.value;
+    });
+    if (nt) nt.addEventListener('input', function () { S.orderReplace.note = nt.value; });
   }
   function updateAptOrderUi() {
     if (!S.aptId) return;
@@ -899,9 +986,11 @@
         '<div class="apt-sum" id="aptCartSum"></div>' +
         '<div class="field"><label for="aptDongho">동 · 호수</label><input class="input" id="aptDongho" autocomplete="off" value="' + esc(f.dongho) + '" placeholder="예: 105동 1203호"></div>' +
         '<div class="field"><label for="aptPhone">연락처 (필수)</label><input class="input" id="aptPhone" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(f.phone) + '" placeholder="010-0000-0000"><div class="form-error" id="aptPhoneErr">연락처를 정확히 입력해 주세요 (예: 010-1234-5678)</div></div>' +
-        '<button type="button" class="apt-more-link" id="aptFormMoreBtn" data-act="aptFormMore" aria-expanded="' + (S.aptFormMoreOpen ? 'true' : 'false') + '">' + (S.aptFormMoreOpen ? '이름 · 요청사항 접기 ▴' : '이름 · 요청사항 입력 (선택) ▾') + '</button>' +
+        replaceBoxHtml('apt', !!f.replace, f.replaceNote) +
+        '<button type="button" class="apt-more-link" id="aptFormMoreBtn" data-act="aptFormMore" aria-expanded="' + (S.aptFormMoreOpen ? 'true' : 'false') + '">' + (S.aptFormMoreOpen ? '이름 · 요청사항 · 희망일시 접기 ▴' : '이름 · 요청사항 · 희망일시 입력 (선택) ▾') + '</button>' +
         '<div id="aptFormMore"' + (S.aptFormMoreOpen ? '' : ' hidden') + '>' +
           '<div class="field"><label for="aptName">주문자명 (선택)</label><input class="input" id="aptName" autocomplete="name" value="' + esc(f.name) + '" placeholder="예: 김기영"></div>' +
+          '<div class="field"><label for="aptVisitPref">희망 방문일시 (선택)</label><input class="input" id="aptVisitPref" autocomplete="off" value="' + esc(f.visitPref || '') + '" placeholder="예: 12/22 토요일 오전 / 평일 오후"></div>' +
           '<div class="field"><label for="aptNote">요청사항 (선택)</label><textarea class="textarea" id="aptNote" placeholder="예: 프리필터만 먼저 받아보고 싶어요 / 방문 교체 문의">' + esc(f.note) + '</textarea></div>' +
         '</div>' +
         '<div class="apt-actions">' +
@@ -913,7 +1002,7 @@
       footHtml() +
       '<div class="apt-foot-link"><button type="button" class="apt-all-link" data-act="exitApt">전체 단지 검색으로 보기 →</button></div>';
 
-    ['aptDongho:dongho', 'aptName:name', 'aptPhone:phone', 'aptNote:note'].forEach((pair) => {
+    ['aptDongho:dongho', 'aptName:name', 'aptPhone:phone', 'aptNote:note', 'aptVisitPref:visitPref'].forEach((pair) => {
       const [id, key] = pair.split(':');
       const el = document.getElementById(id);
       if (!el) return;
@@ -923,6 +1012,16 @@
         updateAptOrderUi();
       });
     });
+    const rcb = document.getElementById('aptReplace'), rnt = document.getElementById('aptReplaceNote'), rwrap = document.getElementById('aptReplaceNoteWrap'), rbox = rcb ? rcb.closest('.replace-box') : null;
+    if (rcb) {
+      rcb.addEventListener('change', function () {
+        S.aptForm.replace = !!rcb.checked;
+        if (rwrap) rwrap.hidden = !rcb.checked;
+        if (rbox) rbox.classList.toggle('is-on', !!rcb.checked);
+        updateAptOrderUi();
+      });
+    }
+    if (rnt) rnt.addEventListener('input', function () { S.aptForm.replaceNote = rnt.value; });
     updateAptKitUi();
     updateAptOrderUi();
   }
@@ -1210,6 +1309,7 @@
     }
     if (!items.length) { toast('먼저 필터를 담아 주세요'); return; }
     S.orderAc = acNorm(acInit);
+    S.orderReplace = { on: false, note: '' };
     S.sheet = { type: 'order', items: items, title: items[0].complexId ? '주문 · 문의' : (items[0].type === 'acclean' ? '에어컨 세척 문의' : '모델 문의') };
     renderSheet();
   }
@@ -1224,6 +1324,8 @@
       '<div class="field"><label for="ofName">주문자명 (선택)</label><input class="input" id="ofName" autocomplete="name" placeholder="예: 김기영"></div>' +
       '<div class="field"><label for="ofPhone">연락처 (필수)</label><input class="input" id="ofPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"><div class="form-error" id="ofPhoneErr">연락처를 정확히 입력해 주세요 (예: 010-1234-5678)</div></div>' +
       '<div class="field"><label for="ofNote">요청사항 (선택)</label><textarea class="textarea" id="ofNote" placeholder="예: 프리필터만 먼저 받아보고 싶어요 / 방문 교체 문의"></textarea></div>' +
+      '<div class="field"><label for="ofVisitPref">희망 방문일시 (선택)</label><input class="input" id="ofVisitPref" autocomplete="off" placeholder="예: 12/22 토요일 오전 / 평일 오후"></div>' +
+      replaceBoxHtml('of', !!S.orderReplace.on, S.orderReplace.note) +
       acSectionHtml(S.orderAc, 'order') +
       '<p style="margin:10px 2px 0;font-size:11.5px;color:var(--ink-3);font-weight:600;line-height:1.5">주문서를 만들면 이 기기에 저장되고, 문자·전화로 보낼 수 있어요.<br>판매자 연락처: ' + esc(S.settings.sellerPhone) + '</p>';
   }
@@ -1240,6 +1342,9 @@
     const apt = hasComplex ? '' : ((document.getElementById('ofApt') || {}).value || '').trim();
     const name = ((document.getElementById('ofName') || {}).value || '').trim();
     const note = ((document.getElementById('ofNote') || {}).value || '').trim();
+    const visitPref = ((document.getElementById('ofVisitPref') || {}).value || '').trim();
+    const replace = !!S.orderReplace.on;
+    const replaceNote = replace ? (((document.getElementById('ofReplaceNote') || {}).value || '').trim()) : '';
     const now = Date.now();
     const order = {
       id: 'AP-' + ymd(new Date(now)).slice(2) + '-' + rnd(4),
@@ -1248,10 +1353,11 @@
       hasComplex: hasComplex,
       items: items.map(orderLogoItem),
       dongho: dongho, name: name, phone: phone, note: note,
+      visitPref: visitPref, replace: replace, replaceNote: replaceNote,
       acClean: acNorm(S.orderAc),
       sellerPhone: S.settings.sellerPhone
     };
-    S.orderAc = acZero();
+    S.orderAc = acZero(); S.orderReplace = { on: false, note: '' };
     S.orders.unshift(order); if (S.orders.length > 50) S.orders = S.orders.slice(0, 50);
     saveJSON(LS.orders, S.orders);
     cloudPutOrder(order);
@@ -1264,6 +1370,8 @@
     const lines = ['[에어패스 필터 주문] ' + o.id, '· 단지/모델: ' + (o.place || '-')];
     (o.items || []).forEach((it) => { lines.push('· ' + it.label + ' × ' + it.qty + (it.spec ? ' (' + it.spec + ')' : '')); });
     if (acTotal(o.acClean) > 0) lines.push('· 에어컨 분해 세척 함께 신청: ' + acLineText(o.acClean) + ' (방문 시 동시 진행 · 견적 상담)');
+    if (o.replace) lines.push('· 🔧 에어컨 교체·신규 설치 상담: 희망' + (o.replaceNote ? ' (' + o.replaceNote + ')' : ''));
+    if (o.visitPref) lines.push('· 희망일시: ' + o.visitPref);
     if (o.dongho) lines.push('· 동/호수: ' + o.dongho);
     if (o.name) lines.push('· 주문자: ' + o.name);
     lines.push('· 연락처: ' + o.phone);
@@ -1301,7 +1409,7 @@
         const text = orderText(o);
         return '<div class="order-card"><div class="oc-top"><span class="oc-id">' + esc(o.id) + '</span><span class="oc-date">' + fmtDT(o.createdAt) + '</span></div>' +
           '<div class="oc-title">' + esc(o.place || '-') + '</div>' +
-          '<div class="oc-lines">' + (first ? esc(first.label) + ' × ' + first.qty : '') + esc(more) + (o.dongho ? ' · ' + esc(o.dongho) : '') + (acTotal(o.acClean) > 0 ? ' · 에어컨 세척 ' + acTotal(o.acClean) + '대' : '') + '</div>' +
+          '<div class="oc-lines">' + (first ? esc(first.label) + ' × ' + first.qty : '') + esc(more) + (o.dongho ? ' · ' + esc(o.dongho) : '') + (acTotal(o.acClean) > 0 ? ' · 에어컨 세척 ' + acTotal(o.acClean) + '대' : '') + (o.replace ? ' · 🔧 교체상담' : '') + (o.visitPref ? ' · 희망 ' + esc(o.visitPref) : '') + '</div>' +
           '<div class="oc-actions"><a class="btn btn-xs btn-primary" href="' + smsHref(S.settings.sellerPhone, text) + '">' + ICON.sms + ' 문자로 보내기</a>' +
           '<button class="btn btn-xs btn-soft" type="button" data-act="copyOrderText" data-id="' + esc(o.id) + '">' + ICON.copy + ' 복사</button>' +
           '<a class="btn btn-xs btn-ghost" href="' + telHref(S.settings.sellerPhone) + '">' + ICON.phone + ' 전화</a></div></div>';
@@ -1358,6 +1466,8 @@
   }
   function exitAdmin() {
     S.admin.open = false; S.admin.authed = false;
+    if (S.map) { try { S.map.remove(); } catch (e) { } S.map = null; S.mapLayer = null; S.mapMarkers = {}; S.mapSel = ''; }
+    S.admin.view = 'list'; S.admin._mapKey = ''; S.admin._mapFitted = false;
     $('#adminView').hidden = true; $('#adminView').innerHTML = '';
     $('#topbar').hidden = false; $('#frontMain').hidden = false; $('#tabbar').hidden = false;
     document.body.classList.remove('admin-open');
@@ -1371,13 +1481,15 @@
       '<div class="admin-top">' +
         '<button class="a-back" type="button" data-act="exitAdmin">← 고객 화면</button>' +
         '<div class="a-title">영업 CRM<small>에어패스 납품단지 · 필터 영업관리</small></div>' +
+        '<button class="a-btn" type="button" data-act="openOrdersView" aria-label="기사님 배정표" title="주문·배정">📋</button>' +
         '<button class="a-btn" type="button" data-act="openSettings" aria-label="관리자 설정">' + ICON.gear + '</button>' +
       '</div>' +
       '<div class="admin-body">' +
         '<div class="ad-stats" id="adStats"></div>' +
         '<div class="ad-note" id="adNote"></div>' +
+        '<div class="ad-viewtabs" id="adViewTabs" role="tablist" aria-label="관리자 화면 전환"></div>' +
         '<div class="area-tabs" id="adTabs" style="margin:12px -14px 0;padding:2px 14px 4px"></div>' +
-        '<div class="ad-filterbar">' +
+        '<div class="ad-filterbar" id="adFilterBar">' +
           '<div class="ad-search" id="adSearchBox">' + ICON.search + '<input id="adSearch" type="search" enterkeyhint="search" autocomplete="off" value="' + esc(S.admin.q) + '" placeholder="단지명 · 발주처 · 지역 · 번호 검색" aria-label="단지 검색"><button class="s-clear" type="button" data-act="adClearQ" aria-label="검색어 지우기">✕</button></div>' +
           '<div class="chip-row" id="adSido" style="margin:0;padding:0"></div>' +
           '<div id="adDistLine"></div>' +
@@ -1394,6 +1506,16 @@
         '<div class="result-line" id="adCount"></div>' +
         '<div class="ad-grid" id="adGrid"></div>' +
         '<div class="ad-more-wrap" id="adMore"></div>' +
+        '<div id="adMapWrap" class="ad-mapwrap" hidden>' +
+          '<div class="map-bar">' +
+            '<div class="map-legend" id="adMapLegend"></div>' +
+            '<button type="button" class="toggle-chip" id="adMapApproxBtn" data-act="toggleMapApprox">근사(시·군·구) 위치 포함</button>' +
+          '</div>' +
+          '<div id="adMap" class="ad-map" aria-label="전국 단지 지도 (영업 상태별 색상)"></div>' +
+          '<div class="map-tip" id="adMapInfo"></div>' +
+          '<p class="ad-note" style="margin:6px 2px 0">● 미접촉 회색 · 전화완료 하늘 · 제안서발송 남보라 · 샘플전달 주황 · 계약완료 초록 · 반투명 점은 시·군·구 중심으로 찍은 근사 위치예요. 마커를 누르면 단지 영업 카드가 열리고 전용 앱(?apt=) 링크·QR까지 바로 있어요.</p>' +
+        '</div>' +
+        '<div id="adOrdersWrap" class="ad-orders" hidden></div>' +
       '</div>';
 
     const inp = $('#adSearch');
@@ -1416,6 +1538,7 @@
       if (a.noFax && faxOf(c)) return false;
       if (a.noRep && repOf(c)) return false;
       if (a.edited && !S.crm[c.id]) return false;
+      if (a.annualOnly && !annualOf(c)) return false;
       return matchQuery(c, qn) || crmQueryMatch(c, qn);
     });
     const cmps = {
@@ -1431,13 +1554,14 @@
   }
   function adminStats() {
     const l = S.meta.ledger;
-    let contract = 0, progress = 0, untouched = 0, edited = 0;
+    let contract = 0, progress = 0, untouched = 0, edited = 0, annual = 0, dueSoon = 0;
     S.items.forEach((c) => {
       const st = statusOf(c);
       if (st === 'contract') contract++;
       else if (st === 'called' || st === 'proposal' || st === 'sample') progress++;
       else untouched++;
       if (S.crm[c.id]) edited++;
+      if (annualOf(c)) { annual++; const nd = nextDueOf(c); if (nd && daysUntil(nd) <= 30) dueSoon++; }
     });
     const phones = S.items.filter((c) => phoneOf(c)).length;
     const faxes = S.items.filter((c) => faxOf(c)).length;
@@ -1445,10 +1569,15 @@
     return '<div class="ad-stat"><span>전체 실적 (시트 1~713)</span><b>' + won(l.totalCount) + '<small>개 단지</small></b><em>' + won(l.totalQty) + '대 · 일괄 집계 131,074대 포함</em></div>' +
       '<div class="ad-stat"><span>상세 CRM</span><b>' + l.detailCards + '<small>개 단지</small></b><em>' + won(l.detailQty) + '대 · 원장 ' + l.detailRows + '행(중복 ' + l.mergedCount + '쌍 합침)</em></div>' +
       '<div class="ad-stat"><span>연락처 확보</span><b>' + phones + '<small>/ ' + l.detailCards + '</small></b><em>전화 미등록 ' + (l.detailCards - phones) + ' · 팩스 ' + faxes + '건 · 입주자대표 ' + reps + '건</em></div>' +
-      '<div class="ad-stat"><span>내 영업 진행</span><b>' + contract + '<small>건 계약</small></b><em>진행 ' + progress + ' · 미접촉 ' + untouched + ' · 수정 ' + edited + '</em></div>';
+      '<div class="ad-stat"><span>내 영업 진행</span><b>' + contract + '<small>건 계약</small></b><em>진행 ' + progress + ' · 미접촉 ' + untouched + ' · 수정 ' + edited + ' · 🔄 1년 관리 ' + annual + (dueSoon ? ' (점검 임박 ' + dueSoon + ')' : '') + '</em></div>';
   }
   function adToggleHtml(key, label, on) {
     return '<button type="button" class="toggle-chip ' + (on ? 'is-on' : '') + '" data-act="toggleAdmin" data-key="' + key + '">' + (on ? ICON.check : '') + esc(label) + '</button>';
+  }
+  function adViewTabsHtml() {
+    const a = S.admin, n = S.orders.length, c = S.orders.filter((o) => o.assign && o.assign.confirmed).length;
+    const tab = (v, label) => '<button type="button" role="tab" aria-selected="' + (a.view === v) + '" class="ad-vtab ' + (a.view === v ? 'is-on' : '') + '" data-act="setAdminView" data-view="' + v + '">' + label + '</button>';
+    return tab('list', '목록') + tab('map', '🗺️ 지도 마커') + tab('orders', '📋 주문·배정' + (n ? ' <span class="vtab-n">' + (c ? c + '/' : '') + n + '</span>' : ''));
   }
   function renderAdminParts() {
     if (!S.meta) return;
@@ -1456,6 +1585,18 @@
     $('#adStats').innerHTML = adminStats();
     const l = S.meta.ledger;
     $('#adNote').textContent = '※ NO. ' + (l.aggregateRange || '214~293') + ' 구간 ' + l.aggregateCount + '개 단지(' + won(l.aggregateQty) + '대)는 시트에 개별 명단 없이 일괄 집계로만 있습니다. 전화·팩스·입주자대표 연락처가 빈 단지는 [입력]을 눌러 바로 저장하고, 영업·회의 메모(제안서 전달일·입대의 안건 상정 여부)도 카드에서 관리하세요.';
+    $('#adViewTabs').innerHTML = adViewTabsHtml();
+    const isOrders = a.view === 'orders', isMap = a.view === 'map', isList = !isOrders && !isMap;
+    ['#adTabs', '#adFilterBar', '#adGrid', '#adMore'].forEach((sel) => { const el = $(sel); if (el) el.hidden = !isList; });
+    ['#adCount', '#adMapWrap', '#adOrdersWrap'].forEach((sel) => { const el = $(sel); if (el) el.hidden = true; });
+    if (isOrders) {
+      const ow = $('#adOrdersWrap'); if (ow) ow.hidden = false;
+      renderAdminOrders();
+      return;
+    }
+    const cf = $('#adCount'); if (cf) cf.hidden = false;
+    const mw = $('#adMapWrap'); if (mw) mw.hidden = !isMap;
+    const stSel = $('#adStatus'); if (stSel) stSel.value = a.status;
     $('#adTabs').innerHTML = areaTabsHtml('admin');
     $('#adSido').innerHTML = sidoChipsHtml('admin');
     const dl = a.sido ? districtList(a.sido) : [];
@@ -1463,9 +1604,15 @@
       ? '<div class="filter-line"><div class="sel-wrap"><select id="adDistrict" aria-label="세부 지역"><option value="">' + esc(a.sido) + ' 전체</option>' + dl.map((d) => '<option value="' + esc(d.name) + '" ' + (a.district === d.name ? 'selected' : '') + '>' + esc(d.name) + ' (' + d.count + ')</option>').join('') + '</select></div></div>'
       : '';
     const dsel = $('#adDistrict'); if (dsel) dsel.addEventListener('change', function () { a.district = dsel.value; a.limit = 30; renderAdminParts(); });
-    $('#adToggles').innerHTML = adToggleHtml('noPhone', '전화번호 미등록', a.noPhone) + adToggleHtml('noFax', '팩스번호 미등록', a.noFax) + adToggleHtml('noRep', '입주자대표 미등록', a.noRep) + adToggleHtml('edited', '내가 수정한 단지만', a.edited);
+    $('#adToggles').innerHTML = adToggleHtml('noPhone', '전화번호 미등록', a.noPhone) + adToggleHtml('noFax', '팩스번호 미등록', a.noFax) + adToggleHtml('noRep', '입주자대표 미등록', a.noRep) + adToggleHtml('edited', '내가 수정한 단지만', a.edited) + adToggleHtml('annualOnly', '🔄 1년 관리 고객만', a.annualOnly);
 
     const list = adminList();
+    if (isMap) {
+      $('#adCount').innerHTML = '<div class="r-count">지도에 <b>' + list.length + '</b>개 단지 표시 · 현재 조건</div>' +
+        '<span style="font-size:11.5px;color:var(--ink-3);font-weight:700">마커를 누르면 영업 카드</span>';
+      renderAdminMap(list);
+      return;
+    }
     const shown = list.slice(0, a.limit);
     $('#adCount').innerHTML = '<div class="r-count">총 <b>' + S.items.length + '</b>개 중 <b>' + list.length + '</b>개 단지 · <b>' + won(list.reduce((x, c) => x + c.qty, 0)) + '</b>대</div>' +
       '<span style="font-size:11.5px;color:var(--ink-3);font-weight:700">' + esc(({ qty: '대수 많은 순', qtyAsc: '대수 적은 순', no: '번호 순', name: '단지명 순', recent: '최근 수정 순', phone: '전화번호 있는 순' })[a.sort] || '') + '</span>';
@@ -1485,6 +1632,7 @@
       '<h3 class="ad-card-name">' + esc(c.name) + '</h3>' +
       '<div class="ad-card-meta">' + esc(c.builder) + ' · ' + esc(c.region || '지역 미상') + '</div>' +
       '<div class="ad-card-pills"><span class="pill pill-blue">' + esc(c.specText) + '</span><span class="pill pill-mint">' + won(c.qty) + '대</span></div>' +
+      (annualOf(c) ? (() => { const di = dueInfo(c) || { text: '', cls: '' }; return '<div class="ad-annual ' + (di.cls || '') + '"><span class="pill pill-annual">🔄 1년 관리</span><b>' + esc(di.text) + '</b></div>'; })() : '') +
       aptShareButtonsHtml(c, false) +
       '<div class="ad-contacts">' +
         '<div class="ad-crow"><span class="ad-clabel">' + ICON.phone + '전화</span>' +
@@ -1542,6 +1690,17 @@
         '<div class="field-hint">' + (rep ? '저장된 입주자대표 연락처예요. 카드에도 바로 보여요.' : '직책·성명과 번호를 함께 적어 두면 제안서 전달·입대의 안건 상정 때 바로 연락할 수 있어요.') + '</div></div>' +
       '<div class="edit-row"><label for="dtMemo">영업·회의 메모</label>' +
         '<textarea class="textarea" id="dtMemo" placeholder="예: 12/22 제안서 전달 · 1월 입대의 안건 상정 여부 · 3/2 통화 담당자 부재">' + esc(memo) + '</textarea></div>' +
+      '<div class="block-title" style="margin-top:16px"><h4>1년 단위 관리</h4><span>정기 점검·교체 주기</span></div>' +
+      '<div class="annual-box" id="dtAnnualBox">' +
+        '<button type="button" class="toggle-chip ' + (annualOf(c) ? 'is-on' : '') + '" id="dtAnnualBtn" data-act="toggleAnnualUi" aria-pressed="' + (annualOf(c) ? 'true' : 'false') + '">' + (annualOf(c) ? ICON.check : '') + '1년 정기관리 고객</button>' +
+        '<div class="annual-grid">' +
+          '<div class="field"><label for="dtLastVisit">최근 관리일 (기준일)</label><input class="input" id="dtLastVisit" type="date" value="' + esc(lastVisitOf(c)) + '"></div>' +
+          '<div class="field"><label for="dtCycle">점검 주기</label><div class="sel-wrap"><select id="dtCycle" aria-label="점검 주기"><option value="6"' + (cycleOf(c) === 6 ? ' selected' : '') + '>6개월 주기</option><option value="3"' + (cycleOf(c) === 3 ? ' selected' : '') + '>3개월 주기</option></select></div></div>' +
+        '</div>' +
+        '<div class="annual-next" id="dtNextDue">' + esc(dueTextFrom(annualOf(c), lastVisitOf(c), cycleOf(c))) + '</div>' +
+        '<div class="field-hint">저장 버튼을 누르면 1년 정기관리 고객으로 표시되고, 카드에 다음 점검·교체 예정일이 D-day로 보여요.</div>' +
+      '</div>' +
+      ordersForComplexHtml(c) +
       '<div class="set-row" style="margin-top:12px">' +
         '<button type="button" class="btn btn-primary" data-act="saveDetail" data-id="' + c.id + '">' + ICON.check + '저장</button>' +
         '<button type="button" class="btn btn-soft" data-act="copyScript" data-id="' + c.id + '">' + ICON.copy + '제안 멘트 복사</button></div>' +
@@ -1550,8 +1709,14 @@
   function saveDetail(id) {
     const phEl = $('#dtPhone'), fxEl = $('#dtFax'), rpEl = $('#dtRep'), mmEl = $('#dtMemo');
     if (!phEl || !fxEl || !rpEl || !mmEl) return;
-    crmSave(id, { phone: phEl.value.trim(), fax: fxEl.value.trim(), rep: rpEl.value.trim(), memo: mmEl.value });
-    toast('저장했어요');
+    const annBtn = $('#dtAnnualBtn');
+    const annual = !!(annBtn && annBtn.classList.contains('is-on'));
+    const lvEl = $('#dtLastVisit'), cyEl = $('#dtCycle');
+    crmSave(id, {
+      phone: phEl.value.trim(), fax: fxEl.value.trim(), rep: rpEl.value.trim(), memo: mmEl.value,
+      annual: annual, lastVisit: lvEl ? lvEl.value : '', cycleMonths: cyEl ? Number(cyEl.value) : 6
+    });
+    toast(annual ? '저장했어요 · 1년 정기관리 고객으로 표시했어요' : '저장했어요');
     renderAdminParts();
     S.sheet = { type: 'detail', id: id, saved: true };
     renderSheet();
@@ -1568,6 +1733,275 @@
       (s.sellerName ? s.sellerName + ' · ' : '') + (s.contactName || '') + ' · ' + s.sellerPhone
     ];
     return lines.join('\n');
+  }
+
+  /* ── 관리자 — 주문·기사 배정 ─────────────────────────────────────────── */
+  function stampOf(o) { return (o && (o.updatedAt || o.createdAt)) || 0; }
+  function orderUpdate(id, patch) {
+    const o = S.orders.find((x) => x.id === id); if (!o) return null;
+    Object.assign(o, patch, { updatedAt: Date.now() });
+    saveJSON(LS.orders, S.orders);
+    cloudPutOrder(o);
+    return o;
+  }
+  function orderItemsSummary(o) {
+    const parts = (o.items || []).map((it) => it.label + ' × ' + it.qty);
+    if (acTotal(o.acClean)) parts.push('에어컨 세척 ' + acLineText(o.acClean));
+    if (o.replace) parts.push('🔧 교체·신규 상담');
+    return parts.join(' · ') || '-';
+  }
+  function ordersForComplex(c) {
+    if (!c) return [];
+    return S.orders.filter((o) => (o.complexId && o.complexId === c.id) || (!o.complexId && o.place && c.name && String(o.place).indexOf(c.name) >= 0));
+  }
+  function ordersForComplexHtml(c) {
+    const list = ordersForComplex(c);
+    if (!list.length) return '';
+    return '<div class="block-title" style="margin-top:16px"><h4>이 단지 접수 주문</h4><span>' + list.length + '건</span></div>' +
+      '<div class="dt-orders">' + list.map((o) => {
+        const asg = o.assign || {};
+        return '<div class="dt-ord">' +
+          '<div class="dt-ord-top"><b>' + esc(o.id) + '</b><span>' + fmtDT(o.createdAt) + '</span>' + (asg.confirmed ? '<span class="oc-badge is-confirmed">배정확정</span>' : '<span class="oc-badge">접수됨</span>') + '</div>' +
+          '<div class="dt-ord-line">' + esc(orderItemsSummary(o)) + '</div>' +
+          '<div class="dt-ord-meta">' + esc([o.dongho, o.name, o.phone].filter(Boolean).join(' · ') || '입력 정보 없음') + '</div>' +
+          ((asg.visitAt || o.visitPref) ? '<div class="dt-ord-meta">방문: ' + esc(asg.visitAt || ('희망 ' + o.visitPref)) + '</div>' : '') +
+          (o.replace && o.replaceNote ? '<div class="dt-ord-meta">🔧 교체 메모: ' + esc(o.replaceNote) + '</div>' : '') +
+          (o.note ? '<div class="dt-ord-meta">요청: ' + esc(o.note) + '</div>' : '') +
+          '</div>';
+      }).join('') + '</div>';
+  }
+  function orderedForAdmin() {
+    return S.orders.slice().sort((a, b) => {
+      const ca = (a.assign && a.assign.confirmed) ? 1 : 0, cb = (b.assign && b.assign.confirmed) ? 1 : 0;
+      if (ca !== cb) return cb - ca;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+  }
+  function adminOrderCardHtml(o) {
+    const asg = o.assign || {};
+    const confirmed = !!asg.confirmed;
+    const acTxt = acTotal(o.acClean) ? acLineText(o.acClean) : '';
+    const items = (o.items || []).map((it) => it.label + ' × ' + it.qty);
+    const planY = (o.items || []).some((it) => it.type === 'plan1y' || it.type === 'plan1y4');
+    return '<article class="ord-card ' + (confirmed ? 'is-confirmed' : '') + '" data-oid="' + esc(o.id) + '">' +
+      '<div class="ord-top"><span class="oc-id">' + esc(o.id) + '</span><span class="oc-date">' + fmtDT(o.createdAt) + ' 접수</span><span class="oc-badge ' + (confirmed ? 'is-confirmed' : '') + '">' + (confirmed ? '✓ 배정확정' : '접수됨') + '</span></div>' +
+      '<div class="ord-title">' + esc(o.place || '-') + (o.dongho ? ' <em>' + esc(o.dongho) + '</em>' : '') + '</div>' +
+      '<div class="ord-contacts">' + (o.name ? '<span class="ord-name">' + esc(o.name) + '</span>' : '') +
+        (o.phone ? '<a class="ad-cbtn call" href="' + telHref(o.phone) + '" data-act="stop">' + ICON.phone + esc(o.phone) + '</a>' +
+          '<button type="button" class="ad-cbtn copy" data-act="copy" data-copy="' + esc(o.phone) + '" data-label="연락처">' + ICON.copy + '복사</button>' : '<span class="ad-cval empty-val">연락처 없음</span>') +
+      '</div>' +
+      '<div class="ord-lines">' + (items.length ? items.map((x) => '<span class="ord-chip">' + esc(x) + '</span>').join('') : '') +
+        (acTxt ? '<span class="ord-chip ac">❄️ ' + esc(acTxt) + '</span>' : '') +
+        (o.replace ? '<span class="ord-chip rep">🔧 교체·신규 상담</span>' : '') +
+        (planY ? '<span class="ord-chip plan">🔄 1년치 정기교체</span>' : '') +
+      '</div>' +
+      (o.replace && o.replaceNote ? '<div class="ord-memo">🔧 교체 상담 메모: ' + esc(o.replaceNote) + '</div>' : '') +
+      (o.visitPref ? '<div class="ord-memo">희망일시: ' + esc(o.visitPref) + '</div>' : '') +
+      (o.note ? '<div class="ord-memo">요청사항: ' + esc(o.note) + '</div>' : '') +
+      '<div class="ord-assign">' +
+        '<label for="ordVisit-' + esc(o.id) + '">방문일시 (확정)</label>' +
+        '<div class="ord-assign-row">' +
+          '<input class="input" id="ordVisit-' + esc(o.id) + '" value="' + esc(asg.visitAt || '') + '" placeholder="예: 12/22(일) 오전 10시" autocomplete="off">' +
+          '<button type="button" class="btn ' + (confirmed ? 'btn-soft' : 'btn-primary') + ' btn-sm" data-act="saveAssign" data-id="' + esc(o.id) + '">' + ICON.check + (confirmed ? '저장' : '배정 확정') + '</button>' +
+          (confirmed ? '<button type="button" class="btn btn-ghost btn-sm" data-act="unassign" data-id="' + esc(o.id) + '">확정 해제</button>' : '') +
+        '</div>' +
+      '</div>' +
+      '</article>';
+  }
+  function renderAdminOrders() {
+    const box = $('#adOrdersWrap'); if (!box) return;
+    const list = orderedForAdmin();
+    const confN = list.filter((o) => o.assign && o.assign.confirmed).length;
+    const head = '<div class="ad-orders-head">' +
+        '<div class="aoh-t"><b>접수 주문 · 기사 배정</b><span>접수 ' + list.length + '건 · 배정확정 ' + confN + '건</span></div>' +
+        '<button type="button" class="btn btn-primary btn-sm" id="adAssignCopyBtn" data-act="copyAssignSheet">' + ICON.copy + ' 기사님 배정표 복사</button>' +
+      '</div>' +
+      '<p class="ad-orders-note">전화로 일정을 잡은 주문에 <b>방문일시</b>를 넣고 [배정 확정]을 누르세요. 확정된 주문만 배정표에 담겨 카톡에 바로 붙여넣을 수 있어요.</p>';
+    if (!list.length) {
+      box.innerHTML = head + '<div class="empty"><div class="em-ico">' + ICON.doc + '</div><b>아직 접수된 주문이 없어요</b><p>입주민이 전용 앱(?apt=)이나 주문서로 신청하면 여기에 모여요.</p></div>';
+      return;
+    }
+    box.innerHTML = head + '<div class="ad-orders-list">' + list.map(adminOrderCardHtml).join('') + '</div>';
+  }
+  function assignSheetText() {
+    const list = S.orders.filter((o) => o.assign && o.assign.confirmed)
+      .sort((a, b) => String(a.assign.visitAt || '').localeCompare(String(b.assign.visitAt || '')) || (a.createdAt || 0) - (b.createdAt || 0));
+    if (!list.length) return '';
+    const lines = ['[에어패스 기사님 배정표 · ' + fmtDate(Date.now()) + ']', '배정 ' + list.length + '건'];
+    list.forEach((o, i) => {
+      const a = o.assign || {};
+      lines.push('');
+      lines.push((i + 1) + '. ' + (o.place || '-') + (o.dongho ? ' ' + o.dongho : ''));
+      lines.push('   · 방문일시: ' + (a.visitAt || (o.visitPref ? '희망 ' + o.visitPref : '미정')));
+      lines.push('   · 환기필터: ' + ((o.items || []).length ? o.items.map((it) => it.label + ' × ' + it.qty).join(', ') : '없음'));
+      lines.push('   · 에어컨 세척: ' + (acTotal(o.acClean) ? acLineText(o.acClean) : '없음'));
+      if (o.replace) lines.push('   · 🔧 에어컨 교체·신규 설치 상담: 희망' + (o.replaceNote ? ' (' + o.replaceNote + ')' : ''));
+      lines.push('   · 연락처: ' + (o.phone || '-') + (o.name ? ' (' + o.name + ')' : ''));
+      if (o.note) lines.push('   · 요청: ' + String(o.note).replace(/\s*\n\s*/g, ' / '));
+      lines.push('   · 주문번호: ' + o.id);
+    });
+    return lines.join('\n');
+  }
+
+  /* ── 관리자 — 지도 마커 (Leaflet 지연 로드 · 관리자 화면 전용) ───────── */
+  let leafletP = null;
+  function ensureLeaflet() {
+    if (window.L && L.map) return Promise.resolve(true);
+    if (leafletP) return leafletP;
+    leafletP = new Promise((resolve) => {
+      try {
+        if (!document.getElementById('leafletCss')) {
+          const lk = document.createElement('link'); lk.id = 'leafletCss'; lk.rel = 'stylesheet'; lk.href = 'vendor/leaflet.css';
+          document.head.appendChild(lk);
+        }
+        const sc = document.createElement('script'); sc.src = 'vendor/leaflet.js'; sc.async = true;
+        sc.onload = () => resolve(!!(window.L && L.map));
+        sc.onerror = () => { leafletP = null; resolve(false); };
+        document.head.appendChild(sc);
+      } catch (e) { leafletP = null; resolve(false); }
+    });
+    return leafletP;
+  }
+  function loadCoords() {
+    if (S.coords) return Promise.resolve(S.coords);
+    return fetch('data/coords.json').then((r) => r.json()).then((d) => {
+      S.coords = d; S.approxSet = new Set(d.approx || []); return d;
+    }).catch(() => null);
+  }
+  function approxLatLng(id, lat, lng) {
+    let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 100000;
+    const ang = (h % 360) * Math.PI / 180;
+    const r = 0.006 + ((Math.floor(h / 360) % 7) * 0.0018);
+    return [lat + Math.sin(ang) * r, lng + Math.cos(ang) * r * 1.25];
+  }
+  function renderMapLegend() {
+    const box = $('#adMapLegend'); if (!box) return;
+    const counts = {}; STATUS.forEach((s) => { counts[s.k] = 0; });
+    S.items.forEach((c) => { const st = statusOf(c); counts[st] = (counts[st] || 0) + 1; });
+    const cur = S.admin.status;
+    let h = '<button type="button" class="lg-chip ' + (cur === 'all' ? 'is-on' : '') + '" data-act="mapStatus" data-st="all">전체 <b>' + S.items.length + '</b></button>';
+    STATUS.forEach((s) => {
+      h += '<button type="button" class="lg-chip ' + (cur === s.k ? 'is-on' : '') + '" data-act="mapStatus" data-st="' + s.k + '"><i class="lg-dot ' + MAP_PIN_CLASS[s.k] + '"></i>' + s.label + ' <b>' + (counts[s.k] || 0) + '</b></button>';
+    });
+    box.innerHTML = h;
+  }
+  function renderAdminMap(list) {
+    const wrap = $('#adMapWrap'); if (!wrap || wrap.hidden) return;
+    const a = S.admin;
+    Promise.all([ensureLeaflet(), loadCoords()]).then(([ok, coords]) => {
+      if (S.admin.view !== 'map') return;
+      const el = $('#adMap'); if (!el) return;
+      if (!ok || !coords) { el.innerHTML = '<div class="map-fail">지도를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 열어 주세요.</div>'; return; }
+      if (!S.map) {
+        S.map = L.map(el, { zoomControl: true, attributionControl: true, minZoom: 6, maxZoom: 18 });
+        L.tileLayer(MAP_TILE_URL, { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(S.map);
+        S.mapLayer = L.layerGroup().addTo(S.map);
+        S.map.setView([36.3, 127.8], 7);
+        S.map.on('zoomend', function () { if (S.mapData) mapPaintMarkers(); });
+      }
+      const approxSet = S.approxSet || new Set();
+      let nApprox = 0, nNoCoord = 0;
+      const data = [], pins = [];
+      list.forEach((c) => {
+        const pt = coords.pts && coords.pts[c.id]; if (!pt) { nNoCoord++; return; }
+        const isApprox = approxSet.has(c.id);
+        if (isApprox && !a.mapApprox) return;
+        const ll = isApprox ? approxLatLng(c.id, pt[0], pt[1]) : [pt[0], pt[1]];
+        const st = statusOf(c);
+        data.push({ c: c, ll: ll, isApprox: isApprox, st: st, annual: annualOf(c) });
+        pins.push(ll); if (isApprox) nApprox++;
+      });
+      S.mapData = data;
+      const key = [a.area, a.sido, a.district, a.q, a.status, a.spec, a.annualOnly, a.mapApprox].join('|');
+      if (pins.length && (a._mapKey !== key || !a._mapFitted)) {
+        try {
+          S.map.fitBounds(L.latLngBounds(pins).pad(0.02), { maxZoom: 12 });
+          if (S.map.getZoom() < 7) S.map.setZoom(7);
+        } catch (e) { S.map.setView([36.3, 127.8], 7); }
+        a._mapFitted = true;
+      } else if (!pins.length) {
+        S.map.setView([36.3, 127.8], 7);
+      }
+      a._mapKey = key;
+      mapPaintMarkers();
+      renderMapLegend();
+      const ab = $('#adMapApproxBtn');
+      if (ab) { ab.classList.toggle('is-on', !!a.mapApprox); ab.textContent = (a.mapApprox ? '✓ ' : '') + '근사(시·군·구) 위치 포함'; }
+      const info = $('#adMapInfo');
+      if (info) info.innerHTML = '지도에 <b>' + data.length + '</b>개 단지 · 확정 좌표 ' + (data.length - nApprox) + ' · 근사 ' + nApprox + (nNoCoord ? ' · 좌표 없음 ' + nNoCoord : '') + ' · 숫자 마커를 누르면 확대돼요';
+      setTimeout(function () {
+        try { S.map.invalidateSize(); } catch (e) { }
+        mapPaintMarkers();
+      }, 90);
+    });
+  }
+  const MAP_CLUSTER_PX = 44;
+  function mapPaintMarkers() {
+    if (!S.map || !S.mapLayer || !S.mapData) return;
+    S.mapLayer.clearLayers();
+    S.mapMarkers = {}; S.mapClusterOf = {};
+    const zoom = S.map.getZoom();
+    const cells = {};
+    S.mapData.forEach((p) => {
+      const xy = S.map.project(L.latLng(p.ll[0], p.ll[1]), zoom);
+      const key = Math.floor(xy.x / MAP_CLUSTER_PX) + ':' + Math.floor(xy.y / MAP_CLUSTER_PX);
+      (cells[key] = cells[key] || []).push(p);
+    });
+    Object.keys(cells).forEach((key) => {
+      const grp = cells[key];
+      if (grp.length === 1) {
+        const p = grp[0];
+        const mk = L.marker(p.ll, {
+          icon: L.divIcon({
+            className: 'ap-pin-wrap ' + MAP_PIN_CLASS[p.st] + (p.isApprox ? ' is-approx' : '') + (p.annual ? ' is-annual' : ''),
+            html: '<span class="ap-pin ' + MAP_PIN_CLASS[p.st] + '"></span>',
+            iconSize: p.isApprox ? [14, 14] : [18, 18], iconAnchor: p.isApprox ? [7, 7] : [9, 9]
+          }),
+          title: p.c.name + (p.isApprox ? ' (시·군·구 근사 위치)' : ''), riseOnHover: true
+        });
+        mk.on('click', function () { openDetailById(p.c.id); });
+        S.mapMarkers[p.c.id] = mk;
+        S.mapLayer.addLayer(mk);
+      } else {
+        const cnt = {}; grp.forEach((p) => { cnt[p.st] = (cnt[p.st] || 0) + 1; });
+        let dom = 'new', mx = -1; Object.keys(cnt).forEach((k) => { if (cnt[k] > mx) { mx = cnt[k]; dom = k; } });
+        const lat = grp.reduce((s, p) => s + p.ll[0], 0) / grp.length, lng = grp.reduce((s, p) => s + p.ll[1], 0) / grp.length;
+        const sz = grp.length >= 100 ? 48 : grp.length >= 10 ? 40 : 34;
+        const allApprox = grp.every((p) => p.isApprox);
+        const mk = L.marker([lat, lng], {
+          icon: L.divIcon({
+            className: 'ap-cluster-wrap' + (allApprox ? ' is-approx' : ''),
+            html: '<span class="ap-cluster ' + MAP_PIN_CLASS[dom] + '" style="width:' + sz + 'px;height:' + sz + 'px;font-size:' + (grp.length >= 100 ? 13 : 12) + 'px">' + grp.length + '</span>',
+            iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2]
+          }),
+          title: '이 지역 단지 ' + grp.length + '곳 — 누르면 확대', zIndexOffset: 500
+        });
+        mk.on('click', function () {
+          if (S.map.getZoom() >= 16 || grp.length === 1) { openDetailById(grp[0].c.id); return; }
+          try { S.map.fitBounds(L.latLngBounds(grp.map((p) => p.ll)).pad(0.45), { maxZoom: Math.min(16, S.map.getZoom() + 3) }); } catch (e) { }
+        });
+        grp.forEach((p) => { S.mapClusterOf[p.c.id] = mk; });
+        S.mapLayer.addLayer(mk);
+      }
+    });
+    if (S.mapSel) {
+      const selM = S.mapMarkers[S.mapSel] || S.mapClusterOf[S.mapSel];
+      if (selM) { try { const pe = selM.getElement(); if (pe) pe.classList.add('is-sel'); } catch (e) { } }
+    }
+  }
+  function openDetailById(id) {
+    if (!S.byId.has(id)) return;
+    try {
+      if (S.mapSel) {
+        const prev = S.mapMarkers[S.mapSel] || (S.mapClusterOf && S.mapClusterOf[S.mapSel]);
+        if (prev) { const pe = prev.getElement(); if (pe) pe.classList.remove('is-sel'); }
+      }
+      S.mapSel = id;
+      const cur = S.mapMarkers[id] || (S.mapClusterOf && S.mapClusterOf[id]);
+      if (cur) { const me = cur.getElement(); if (me) me.classList.add('is-sel'); }
+    } catch (e) { }
+    S.sheet = { type: 'detail', id: id };
+    renderSheet();
   }
 
   /* ── 관리자 — 단지별 전용 앱 공유(링크·QR) ─────────────────────────── */
@@ -1891,7 +2325,7 @@
         S.aptFormMoreOpen = !S.aptFormMoreOpen;
         const box = document.getElementById('aptFormMore'); const btn = document.getElementById('aptFormMoreBtn');
         if (box) box.hidden = !S.aptFormMoreOpen;
-        if (btn) { btn.setAttribute('aria-expanded', S.aptFormMoreOpen ? 'true' : 'false'); btn.textContent = S.aptFormMoreOpen ? '이름 · 요청사항 접기 ▴' : '이름 · 요청사항 입력 (선택) ▾'; }
+        if (btn) { btn.setAttribute('aria-expanded', S.aptFormMoreOpen ? 'true' : 'false'); btn.textContent = S.aptFormMoreOpen ? '이름 · 요청사항 · 희망일시 접기 ▴' : '이름 · 요청사항 · 희망일시 입력 (선택) ▾'; }
         break;
       }
       case 'aptAcPlus': { S.aptForm.ac = stepAc(S.aptForm.ac, el.dataset.ac, 1); paintAcRows('apt', S.aptForm.ac); updateAptOrderUi(); break; }
@@ -1918,6 +2352,47 @@
       case 'resetCrm': resetCrm(); break;
       case 'toggleAdmin': { const k = el.dataset.key; S.admin[k] = !S.admin[k]; S.admin.limit = 30; renderAdminParts(); break; }
       case 'adMore': S.admin.limit += 30; renderAdminParts(); break;
+      case 'setAdminView': { const v = el.dataset.view || 'list'; S.admin.view = v; if (v === 'map') S.admin._mapKey = ''; renderAdminParts(); try { window.scrollTo({ top: 0 }); } catch (e1) { } break; }
+      case 'openOrdersView': { S.admin.view = 'orders'; renderAdminParts(); try { window.scrollTo({ top: 0 }); } catch (e1) { } break; }
+      case 'mapStatus': { S.admin.status = el.dataset.st || 'all'; renderAdminParts(); break; }
+      case 'toggleMapApprox': { S.admin.mapApprox = !S.admin.mapApprox; renderAdminParts(); break; }
+      case 'toggleAnnualUi': {
+        const on = !el.classList.contains('is-on');
+        el.classList.toggle('is-on', on);
+        el.setAttribute('aria-pressed', on ? 'true' : 'false');
+        el.innerHTML = (on ? ICON.check : '') + '1년 정기관리 고객';
+        const lv = document.getElementById('dtLastVisit');
+        if (on && lv && !lv.value) lv.value = ymdDash(new Date());
+        const cy = document.getElementById('dtCycle');
+        const nd = document.getElementById('dtNextDue');
+        if (nd) nd.textContent = dueTextFrom(on, lv ? lv.value : '', cy ? cy.value : 6);
+        break;
+      }
+      case 'saveAssign': {
+        const id = el.dataset.id; const inp = document.getElementById('ordVisit-' + id);
+        const visitAt = inp ? inp.value.trim() : '';
+        const o = S.orders.find((x) => x.id === id); if (!o) break;
+        const was = !!(o.assign && o.assign.confirmed);
+        if (!was && !visitAt) { toast('방문일시를 먼저 입력해 주세요'); if (inp) inp.focus(); break; }
+        orderUpdate(id, { assign: Object.assign({ crew: '' }, o.assign || {}, { visitAt: visitAt, confirmed: true }) });
+        toast(was ? '방문일시를 저장했어요' : '배정 확정 · 배정표에 들어갔어요');
+        renderAdminParts();
+        break;
+      }
+      case 'unassign': {
+        const id = el.dataset.id; const o = S.orders.find((x) => x.id === id); if (!o) break;
+        orderUpdate(id, { assign: Object.assign({ crew: '' }, o.assign || {}, { confirmed: false }) });
+        toast('배정 확정을 해제했어요');
+        renderAdminParts();
+        break;
+      }
+      case 'copyAssignSheet': {
+        const txt = assignSheetText();
+        if (!txt) { toast('확정된 배정이 없어요 · 주문 카드에 방문일시를 넣고 [배정 확정]을 눌러 주세요'); break; }
+        const n = S.orders.filter((o) => o.assign && o.assign.confirmed).length;
+        copyText(txt, '기사님 배정표 ' + n + '건을 복사했어요 · 카톡에 붙여넣으세요');
+        break;
+      }
       case 'pinKey': pinKey(el.dataset.k); break;
       default: break;
     }

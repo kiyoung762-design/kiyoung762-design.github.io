@@ -83,6 +83,15 @@
 - QR 생성은 `vendor/qrcode.js`(Kazuhiko Arase, MIT)를 로컬에 번들해 외부 API 없이 오프라인에서도 동작합니다.
 - 공유 URL의 기준 주소는 `APP_BASE_URL` 상수(`https://kiyoung762-design.github.io/airpass/`).
 
+## v7 — 관리자 지도 마커 · 기사님 배정표 · 에어컨 교체 상담 · 1년 단위 관리
+- **관리자 지도 마커(관리자 전용)**: 관리자 화면 상단 전환 탭 `목록 / 🗺️ 지도 마커 / 📋 주문·배정`. 입주민 공개 화면(`?apt=` 포함)에는 지도·Leaflet·좌표가 전혀 로드되지 않습니다(관리자 지도 탭을 처음 열 때 `vendor/leaflet.js`·`vendor/leaflet.css`·`data/coords.json` 지연 로드).
+  - 좌표: `data/coords.json` — 확정 좌표 **425곳** + 시·군·구 중심 근사 좌표 **196곳**(`approx` 목록, `approx:true`), 좌표 없음 8곳. 마커는 현재 목록 필터(권역·시도·구군·검색·상태·규격·1년 관리)를 그대로 따라갑니다.
+  - 영업 상태별 색: 미접촉 회색 · 전화완료 하늘 · 제안서발송 남보라 · 샘플전달 주황 · 계약완료 초록. 근사 좌표는 반투명 점선 핀 + `근사(시·군·구) 위치 포함` 토글로 끄고 켭니다. 근사 마커는 id 해시로 같은 시·군·구 안에서 조금씩 흩어 배치.
+  - 같은 화면 격자(44px) 안에 겹치는 단지는 숫자 클러스터로 묶고, 클릭하면 그 범위로 확대. 핀을 누르면 그 단지 영업 카드(상태·연락처·메모·전용 앱 링크/QR)가 열립니다. 범례 칩을 누르면 상태 필터.
+- **📋 주문·배정 + 「기사님 배정표 복사」**: 입주민 주문(전용관·일반 주문서)이 관리자 `주문·배정` 탭에 모입니다. 주문마다 방문일시를 넣고 `배정 확정` → 확정된 주문만 카톡 공유용 배정표로 복사(헤더·단지명·동호수·방문일시·환기필터·에어컨 세척·교체 상담·연락처·요청·주문번호). 주문에 `assign:{visitAt, confirmed, crew}`, 수정 시 `updatedAt` 저장(클라우드 병합도 `updatedAt` 기준). 단지 상세 시트에도 `이 단지 접수 주문` 목록이 붙습니다.
+- **🔧 에어컨 교체·신규 설치 상담**: 전용관(`?apt=`) 주문 정보와 일반 주문서에 `🔧 노후 에어컨 교체 · 신규 설치도 상담받고 싶어요` 체크박스(+선택 메모). 주문에 `replace:true`, `replaceNote` 저장 → 문자·주문서·배정표·관리자 주문 카드·단지 상세에 표시. 전용관에는 `희망 방문일시(선택)` 입력도 추가(`visitPref`).
+- **🔄 1년 단위 관리**: 관리자 단지 상세에 `1년 정기관리 고객` 토글 + 최근 관리일(기준일) + 점검 주기(3개월/6개월) → 다음 점검·교체 예정일과 D-day 자동 계산. CRM 레코드에 `annual·lastVisit·cycleMonths` 저장, 목록 카드에 `🔄 1년 관리` 배지·다음 예정일(30일 이내 주황), 필터 `🔄 1년 관리 고객만`, 통계 `1년 관리 N (점검 임박 M)`, 지도 핀은 초록 이중 테두리.
+
 ## 저장·동기화
 - 기본: 이 기기 `localStorage` (`airpass_settings_v1`, `airpass_pin_v1`, `airpass_cart_v1`, `airpass_orders_v1`, `airpass_crm_v1_<단지id>`)
 - 구글 로그인 시(Firebase `giyeong-apps`, `pkl-auth.js`): `users/<uid>/airpass_complex|airpass_meta|airpass_orders` 로 백업·병합(최신 updatedAt 우선)
@@ -94,5 +103,7 @@
 - `python3 tools/verify.py` — 로컬 검수(390×844 · 1280×900, 기능 84항목 + 스크린샷 `/workspace/downloads/airpass-filter/`)
 - `python3 tools/verify_v3.py` — v3 검수: 전용관 `?apt=c444` 초간단 3블록(1회분/1년치 토글·대수 스텝퍼·접힘 상세) + 일반 홈 세척 쇼케이스·세척 단독 문의 + 관리자 링크 복사/QR 모달/QR 디코드(cv2)/포스터 PNG 저장 → 스크린샷 `v3-*.png` (101항목)
   - 라이브: `VERIFY_V3_URL=https://kiyoung762-design.github.io/airpass/ python3 tools/verify_v3.py`
+- `python3 tools/verify_v7.py` — v7 검수: `?apt=c444` 교체 상담 체크·희망일시·주문서 복사 + 일반 주문서 교체 상담 + 관리자 1년 관리 저장/필터 + 지도 마커 621개·근사 토글·상태 필터·마커 클릭 + 주문·배정 확정·기사님 배정표 복사 (64항목, 스크린샷 `/workspace/downloads/airpass-map/v7-*.png`)
+  - 라이브: `VERIFY_V7_URL=https://kiyoung762-design.github.io/airpass/ python3 tools/verify_v7.py`
 - `python3 tools/verify_live.py` — 라이브 검수(`/workspace/downloads/airpass-filter/live/`)
 - Chromium 실행에 `LD_LIBRARY_PATH=/workspace/.sysroot/root/usr/lib/x86_64-linux-gnu` 가 필요합니다.

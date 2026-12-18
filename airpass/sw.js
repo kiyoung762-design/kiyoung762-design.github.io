@@ -1,5 +1,5 @@
 /* 에어패스 필터찾기 서비스워커 — 앱 껍데기는 캐시 우선, 데이터(JSON)는 네트워크 우선 */
-const SHELL = 'airpass-shell-v6'; // v6: 상단바에 👀 오늘 방문자 수 추가
+const SHELL = 'airpass-shell-v7'; // v7: 관리자 지도 마커(Leaflet 지연 로드)·기사님 배정표 복사·에어컨 교체 상담·1년 단위 관리
 const DATA = 'airpass-data-v5';
 const SHELL_FILES = [
   './', './index.html', './css/app.css', './js/app.js', './pkl-auth.js', './vendor/qrcode.js', './manifest.json',

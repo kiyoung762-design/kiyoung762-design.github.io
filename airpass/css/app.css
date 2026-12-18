@@ -772,3 +772,157 @@ body.apt-mode .brand-name strong { max-width: 188px; overflow: hidden; text-over
 .mfr-link-row .btn { width: 100%; }
 .mfr-sec .site-fine { margin: 10px 2px 0; }
 
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v7 — 관리자 지도 마커 · 기사님 배정표 · 1년 단위 관리 · 에어컨 교체 상담
+   ═══════════════════════════════════════════════════════════════════════ */
+/* 관리자 화면 전환 탭 (목록 / 지도 마커 / 주문·배정) — 관리자 전용 */
+.ad-viewtabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.ad-vtab {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 42px; padding: 0 6px;
+  border-radius: 13px; border: 1px solid var(--line); background: #fff; font-size: 13px; font-weight: 800; color: var(--ink-2);
+  white-space: nowrap;
+}
+.ad-vtab.is-on { background: linear-gradient(135deg, #0B4F74 0%, #0E8297 100%); color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(9, 60, 84, .22); }
+.ad-vtab .vtab-n { display: inline-flex; align-items: center; height: 19px; padding: 0 6px; border-radius: 999px; background: var(--blue-t); color: var(--blue-d); font-size: 10.5px; font-weight: 800; }
+.ad-vtab.is-on .vtab-n { background: rgba(255, 255, 255, .24); color: #fff; }
+
+/* 1년 단위 관리 — 목록 카드 표시 */
+.pill-annual { background: #DFF7F2; color: #0A6B5C; }
+.ad-annual { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 7px; padding: 7px 9px; border-radius: 11px; background: #F2FBF8; border: 1px solid #BFE9E2; }
+.ad-annual b { font-size: 12px; font-weight: 800; color: #0A6B5C; }
+.ad-annual.soon { background: #FFF7E6; border-color: #F5D67B; }
+.ad-annual.soon b { color: #B45309; }
+
+/* 1년 단위 관리 — 상세 편집 블록 */
+.annual-box { padding: 11px 12px 10px; border-radius: 14px; border: 1px solid #BFE9E2; background: #F6FDFB; }
+.annual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.annual-grid .field { margin-top: 0; }
+.annual-grid .input { height: 46px; padding: 0 10px; font-size: 15px; }
+.annual-grid select { height: 46px; }
+.annual-next { margin-top: 9px; padding: 8px 10px; border-radius: 10px; background: #fff; border: 1px solid #CDEDE5; font-size: 12.5px; font-weight: 800; color: #0A6B5C; line-height: 1.45; }
+
+/* 🔧 노후 에어컨 교체 · 신규 설치 상담 체크박스 */
+.replace-box {
+  display: flex; align-items: center; gap: 9px; margin-top: 12px; padding: 11px 12px; border-radius: 14px;
+  border: 1.5px dashed #B9D3DF; background: #F7FBFD; cursor: pointer; user-select: none;
+  transition: border-color .15s, background .15s;
+}
+.replace-box.is-on { border-style: solid; border-color: #F59E0B; background: #FFF9EC; }
+.replace-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.replace-tick {
+  flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid #A9C6D4; background: #fff; color: transparent;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.replace-tick svg { width: 15px; height: 15px; }
+.replace-box.is-on .replace-tick { background: #F59E0B; border-color: #F59E0B; color: #fff; }
+.replace-input:focus-visible + .replace-tick { outline: 3px solid rgba(10, 132, 200, .35); outline-offset: 2px; }
+.replace-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.replace-txt b { font-size: 13.5px; font-weight: 800; color: var(--ink); line-height: 1.35; word-break: keep-all; }
+.replace-txt small { font-size: 11.5px; font-weight: 600; color: var(--ink-3); line-height: 1.35; }
+.replace-note { margin-top: 8px; }
+
+/* 관리자 지도 마커 */
+.ad-mapwrap { margin-top: 10px; }
+.map-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.map-legend { display: flex; gap: 5px; flex-wrap: wrap; flex: 1; min-width: 0; }
+.lg-chip {
+  display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: #fff; font-size: 11.5px; font-weight: 800; color: var(--ink-2); white-space: nowrap;
+}
+.lg-chip b { color: var(--ink-3); font-weight: 800; }
+.lg-chip.is-on { border-color: #0B4F74; background: #E6F3F8; color: #0B4F74; }
+.lg-chip.is-on b { color: #0B4F74; }
+.lg-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px rgba(15, 36, 51, .12); }
+.ad-map {
+  position: relative; z-index: 0; isolation: isolate;
+  width: 100%; height: 62vh; min-height: 360px; max-height: 640px;
+  border-radius: 18px; border: 1px solid var(--line); overflow: hidden; background: #E9EFF3;
+  box-shadow: var(--shadow-s);
+}
+.ad-map .leaflet-container { font-family: var(--font); font-size: 11px; }
+.ad-map .leaflet-control-attribution { font-size: 9.5px; background: rgba(255, 255, 255, .82); }
+.map-tip { margin-top: 7px; font-size: 12px; font-weight: 700; color: var(--ink-2); text-align: center; }
+.map-tip b { color: var(--blue-d); font-weight: 800; }
+.map-fail { padding: 40px 16px; text-align: center; font-size: 13px; font-weight: 700; color: var(--red); }
+
+/* Leaflet divIcon 핀 — 영업 상태별 색상 */
+.ap-pin-wrap { background: transparent; border: 0; }
+.ap-pin {
+  display: block; width: 100%; height: 100%; border-radius: 50%;
+  border: 2.5px solid #fff; box-shadow: 0 2px 6px rgba(7, 33, 47, .4);
+  transition: transform .12s, box-shadow .12s;
+}
+.ap-pin-wrap.is-approx .ap-pin { opacity: .72; border-style: dashed; border-width: 2px; }
+.ap-pin-wrap.is-annual .ap-pin { box-shadow: 0 0 0 2.5px #0FAE97, 0 0 0 4.5px #fff, 0 2px 7px rgba(7, 33, 47, .45); }
+.ap-pin-wrap.is-sel .ap-pin { transform: scale(1.55); box-shadow: 0 0 0 5px rgba(10, 132, 200, .4), 0 3px 10px rgba(7, 33, 47, .5); opacity: 1; }
+.ap-pin-wrap:hover .ap-pin { transform: scale(1.3); }
+.pin-new { background: #94A3B8; }
+.pin-called { background: #38BDF8; }
+.pin-proposal { background: #6366F1; }
+.pin-sample { background: #F59E0B; }
+.pin-contract { background: #10B981; }
+
+/* 관리자 — 주문·기사 배정 */
+.ad-orders { margin-top: 10px; }
+.ad-orders-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.aoh-t { display: flex; flex-direction: column; gap: 1px; }
+.aoh-t b { font-size: 16px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
+.aoh-t span { font-size: 12px; font-weight: 700; color: var(--ink-3); }
+.ad-orders-note { margin: 6px 2px 10px; font-size: 12px; font-weight: 600; color: var(--ink-2); line-height: 1.5; }
+.ad-orders-note b { color: var(--blue-d); font-weight: 800; }
+.ad-orders-list { display: flex; flex-direction: column; gap: 9px; }
+.ord-card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 12px 13px 12px; box-shadow: var(--shadow-s); }
+.ord-card.is-confirmed { border-color: #86E0BC; background: #F7FEFB; }
+.ord-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.oc-id { font-size: 12px; font-weight: 800; color: var(--blue-d); background: var(--blue-t); border-radius: 7px; padding: 2px 7px; }
+.oc-date { font-size: 11.5px; font-weight: 600; color: var(--ink-3); }
+.oc-badge { margin-left: auto; display: inline-flex; align-items: center; height: 23px; padding: 0 8px; border-radius: 999px; background: var(--gray-t); color: var(--gray); font-size: 11px; font-weight: 800; white-space: nowrap; }
+.oc-badge.is-confirmed { background: var(--green-t); color: var(--green); }
+.ord-title { margin-top: 7px; font-size: 16px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+.ord-title em { font-style: normal; color: var(--blue-d); }
+.ord-contacts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.ord-name { font-size: 13px; font-weight: 800; color: var(--ink-2); }
+.ord-contacts .ad-cbtn { display: inline-flex; align-items: center; gap: 4px; height: 38px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: 12.5px; font-weight: 800; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.ord-contacts .ad-cbtn svg { width: 14px; height: 14px; }
+.ord-contacts .ad-cbtn.call { background: var(--mint-t); border-color: transparent; color: var(--mint-d); }
+.ord-contacts .ad-cbtn.copy { background: var(--line-2); border-color: transparent; color: var(--ink-2); }
+.ord-lines { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.ord-chip { display: inline-flex; align-items: center; height: 25px; padding: 0 8px; border-radius: 8px; background: var(--blue-t); color: var(--blue-d); font-size: 11.5px; font-weight: 800; }
+.ord-chip.ac { background: #E0F2FE; color: #0369A1; }
+.ord-chip.rep { background: #FFF3D6; color: #B45309; }
+.ord-chip.plan { background: var(--mint-t); color: var(--mint-d); }
+.ord-memo { margin-top: 6px; padding: 7px 9px; border-radius: 10px; background: #F6FAFC; border: 1px solid var(--line-2); font-size: 12px; font-weight: 700; color: var(--ink-2); line-height: 1.45; word-break: break-word; }
+.ord-assign { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line-2); }
+.ord-assign label { display: block; font-size: 11.5px; font-weight: 800; color: var(--ink-2); margin-bottom: 5px; }
+.ord-assign-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: stretch; }
+.ord-assign-row .input { flex: 1 1 160px; min-width: 0; height: 46px; font-size: 15px; }
+.ord-assign-row .btn { flex: none; min-height: 46px; padding: 0 12px; font-size: 13px; }
+.ord-assign-row .btn svg { width: 15px; height: 15px; }
+
+/* 단지 상세 — 이 단지 접수 주문 */
+.dt-orders { display: flex; flex-direction: column; gap: 6px; }
+.dt-ord { padding: 9px 11px; border-radius: 12px; border: 1px solid var(--line); background: #F8FBFD; }
+.dt-ord-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dt-ord-top b { font-size: 12px; font-weight: 800; color: var(--blue-d); }
+.dt-ord-top span { font-size: 11px; font-weight: 600; color: var(--ink-3); }
+.dt-ord-top .oc-badge { margin-left: auto; }
+.dt-ord-line { margin-top: 3px; font-size: 12.5px; font-weight: 800; color: var(--ink); line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+.dt-ord-meta { margin-top: 2px; font-size: 11.5px; font-weight: 600; color: var(--ink-2); line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 지도 — 클러스터(숫자) 마커 & 범례 한 줄 스크롤 */
+.ap-cluster-wrap { background: transparent; border: 0; }
+.ap-cluster {
+  display: flex; align-items: center; justify-content: center; border-radius: 50%; color: #fff; font-weight: 900;
+  border: 2.5px solid #fff; box-shadow: 0 3px 10px rgba(7, 33, 47, .42); letter-spacing: -.02em;
+  transition: transform .12s;
+}
+.ap-cluster-wrap.is-approx .ap-cluster { border-style: dashed; opacity: .88; }
+.ap-cluster-wrap.is-sel .ap-cluster { box-shadow: 0 0 0 5px rgba(10, 132, 200, .4), 0 3px 10px rgba(7, 33, 47, .5); transform: scale(1.12); }
+.ap-cluster-wrap:hover .ap-cluster { transform: scale(1.08); }
+@media (max-width: 719px) {
+  .map-legend { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+  .map-legend::-webkit-scrollbar { display: none; }
+  .map-bar { flex-wrap: nowrap; align-items: center; }
+  .map-bar .toggle-chip { flex: none; }
+}
