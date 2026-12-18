@@ -15,7 +15,7 @@
   var SS_ADMIN = 'apton_admin';
   var TABS = ['home', 'complaints', 'map', 'cars', 'polls'];
   var ADM_TABS = [
-    ['dash', '📊 현황'], ['complaints', '📋 민원·신고'], ['map', '🗺️ 도면 관제'], ['reno', '🔨 공사 관리'],
+    ['dash', '📊 현황'], ['verify', '🪪 입주 승인'], ['complaints', '📋 민원·신고'], ['map', '🗺️ 도면 관제'], ['reno', '🔨 공사 관리'],
     ['checks', '🔧 시설·안전'], ['notices', '📢 공지·투표'], ['cars', '🚗 방문차량'], ['settings', '🔑 초대·설정']
   ];
   var NOTICE_CATS = ['긴급', '점검', '소독', '분리수거', '일정', '일반'];
@@ -26,6 +26,18 @@
   var CHECK_CATS = ['승강기', '소방', '수질', '전기·기계', '주차장', '건축·외벽', '놀이터', '기타'];
   var CAR_PURPOSES = ['손님', '배달·택배', '작업·시공', '기타'];
   var AIRPASS_FALLBACK = { 'JH3156': 'c444' };
+  /* ── 입주자 코드 신청(모바일 신분증·전월세 서류 + 카톡 인증) ── */
+  var VERIFY_TYPES = [['자가', '🏠', '소유주'], ['전세·월세', '📄', '세입자']];
+  var VERIFY_METHODS = [['서류', '🪪 모바일 신분증·서류 제출'], ['카톡', '💬 카카오톡 확인 요청']];
+  var VERIFY_DOC = {
+    '자가': '모바일 신분증 · 등기사항증명서 · 관리비 고지서 중 하나',
+    '전세·월세': '전월세 확인서 · 임대차계약서 사본 (필수)'
+  };
+  var VERIFY_PRIVACY = {
+    '자가': '주민등록번호 뒷자리는 가리고 올려 주세요. 관리자 승인·반려 즉시 사진은 자동 삭제됩니다.',
+    '전세·월세': '보증금·주민등록번호 뒷자리는 가리고 올려 주세요. 승인 즉시 사진은 자동 삭제됩니다.'
+  };
+  var LS_MYVERIFY = 'apton_myverify_v1';
 
   /* ── 상태 ─────────────────────────────────────────────────────── */
   var S = {
@@ -43,6 +55,14 @@
     mapPlan: 'builtin-site', mapPins: true, mapFilter: '전체',
     pendingPin: null,
     pollChoice: {},
+    /* 입주자 코드 신청 */
+    verifications: [],
+    vfType: '자가', vfMethod: '서류',
+    vfCode: '', vfName: '', vfDong: '', vfHo: '', vfPhone: '', vfKakao: '',
+    vfPhoto: '', vfDocLabel: '', vfLookup: '', vfLookupName: '', vfLookupDong: '', vfLookupHo: '',
+    vfFocus: '', myTickets: [], purgedCode: '',
+    verifyMode: '개별', kakaoUrl: '', kakaoKey: '',
+    admVfFilter: '대기',
     /* 관리자 화면 */
     admin: false, adminTab: 'dash',
     admCompType: '전체', admCompStatus: '전체', admCompQ: '',
@@ -108,6 +128,115 @@
   }
   function uid(prefix) { return AptCloud.newId(prefix); }
 
+  /* ── 입주자 코드: 신청번호 · 내 신청 보관 · 카톡 문구 ───────────── */
+  function ticketNo(code) {
+    var t = AptCloud.randomCode(4);
+    return (code || S.code || '') + '-' + t;
+  }
+  function myTickets() {
+    try { return JSON.parse(localStorage.getItem(LS_MYVERIFY) || '[]') || []; } catch (e) { return []; }
+  }
+  function saveMyTicket(code, ticket) {
+    var arr = myTickets().filter(function (t) { return t.ticket !== ticket; });
+    arr.unshift({ code: code, ticket: ticket, at: Date.now() });
+    S.myTickets = arr.slice(0, 8);
+    try { localStorage.setItem(LS_MYVERIFY, JSON.stringify(S.myTickets)); } catch (e) { }
+  }
+  function forgetMyTicket(ticket) {
+    var arr = myTickets().filter(function (t) { return t.ticket !== ticket; });
+    S.myTickets = arr;
+    try { localStorage.setItem(LS_MYVERIFY, JSON.stringify(arr)); } catch (e) { }
+  }
+  function verifyById(id) { return S.verifications.filter(function (v) { return v.id === id; })[0] || null; }
+  function verifyByTicket(ticket) {
+    var t = String(ticket || '').trim().toUpperCase();
+    if (!t) return null;
+    return S.verifications.filter(function (v) { return String(v.ticket || '').toUpperCase() === t; })[0] || null;
+  }
+  function verifyByUnit(code, dong, ho) {
+    if (!code || code !== S.code) return null;
+    return S.verifications.filter(function (v) {
+      return String(v.dong) === String(dong) && String(v.ho) === String(ho);
+    }).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); })[0] || null;
+  }
+  function verifyStatusKey(v) {
+    if (v.status === '승인') return 'done';
+    if (v.status === '반려') return 'bad';
+    return 'prog';
+  }
+  /* 사진 필드를 뺀 사본 — 승인·반려 때 통째로 덮어써 신분증 사진을 지운다 */
+  function verifyWithoutPhoto(v) {
+    var out = {};
+    Object.keys(v).forEach(function (k) { if (k !== 'id' && k !== 'photo') out[k] = v[k]; });
+    out.photo = '';
+    return out;
+  }
+  function entryLink(code, dong, ho) {
+    return APP_BASE + '?c=' + encodeURIComponent(code) + (dong && ho ? '&u=' + encodeURIComponent(dong + '-' + ho) : '');
+  }
+  function kakaoAskText(complexName, dong, ho, name) {
+    return '[단지ON 입주 인증 요청]\n' +
+      '단지명: ' + (complexName || S.name || '') + '\n' +
+      '동·호수: ' + (dong || '') + '동 ' + (ho || '') + '호\n' +
+      '성명: ' + (name || '') + '\n' +
+      '위 내용으로 입주자 코드 발급을 확인해 주세요.';
+  }
+  function kakaoCodeText(v, complexName) {
+    return '[단지ON] ' + (v.dong || '') + '동 ' + (v.ho || '') + '호 입주 승인이 완료되었습니다.\n' +
+      '입주자 코드: ' + (v.issuedCode || '') + '\n' +
+      '바로 입장: ' + entryLink(S.code, v.dong, v.ho) + '\n' +
+      '(' + (complexName || S.name || '') + ' 관리사무소)';
+  }
+  /* 카톡 공유 — 카카오 JS 키가 있으면 SDK, 없으면 폰 공유창, 그것도 없으면 복사 */
+  var kakaoP = null;
+  function ensureKakao(key) {
+    if (!key) return Promise.reject(new Error('nokey'));
+    if (window.Kakao && window.Kakao.Share) {
+      try { if (!window.Kakao.isInitialized()) window.Kakao.init(key); return Promise.resolve(window.Kakao); } catch (e) { return Promise.reject(e); }
+    }
+    if (kakaoP) return kakaoP;
+    kakaoP = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js';
+      s.async = true;
+      s.onload = function () {
+        try { if (!window.Kakao.isInitialized()) window.Kakao.init(key); resolve(window.Kakao); }
+        catch (e) { kakaoP = null; reject(e); }
+      };
+      s.onerror = function () { kakaoP = null; reject(new Error('sdk')); };
+      document.head.appendChild(s);
+    });
+    return kakaoP;
+  }
+  function kakaoShare(text, linkUrl) {
+    return ensureKakao(S.kakaoKey).then(function (K) {
+      return K.Share.sendDefault({
+        objectType: 'text',
+        text: text,
+        link: { mobileWebUrl: linkUrl, webUrl: linkUrl },
+        buttonTitle: '단지ON 바로 입장',
+        buttons: [{ title: '단지ON 바로 입장', link: { mobileWebUrl: linkUrl, webUrl: linkUrl } }]
+      }).then(function () { return 'kakao'; });
+    });
+  }
+  /* 공유: 카카오 SDK → 폰 공유창(카톡 선택 가능) → 클립보드 복사 */
+  function shareToKakao(text, linkUrl, okCopyMsg) {
+    return kakaoShare(text, linkUrl).catch(function () {
+      if (navigator.share) {
+        return navigator.share({ title: '단지ON', text: text + (linkUrl ? '\n' + linkUrl : '') })
+          .then(function () { return 'share'; })
+          .catch(function (e) {
+            if (e && e.name === 'AbortError') return 'cancel';
+            throw e;
+          });
+      }
+      throw new Error('noshare');
+    }).catch(function () {
+      copyText(text + (linkUrl ? '\n' + linkUrl : ''), okCopyMsg || '카톡에 붙여넣을 문구를 복사했어요. 카톡 대화방에 붙여 넣어 주세요.');
+      return 'copy';
+    });
+  }
+
   /* ── PIN 해시 ────────────────────────────────────────────────── */
   function hashPin(code, pin) {
     var txt = 'apton:' + code + ':' + pin;
@@ -161,6 +290,9 @@
   function applyMeta(meta) {
     if (!meta) return;
     S.name = meta.name || ''; S.units = Number(meta.units) || 0; S.address = meta.address || ''; S.adminPinHash = meta.adminPin || '';
+    S.verifyMode = (meta.verifyMode === '공용' ? '공용' : '개별');
+    S.kakaoUrl = meta.kakaoUrl || '';
+    S.kakaoKey = meta.kakaoKey || '';
     var sub = $('brandSub');
     if (sub) sub.textContent = S.admin ? ('관리자 모드 · ' + S.name) : (S.name || '우리 아파트 입주민 올인원');
   }
@@ -174,6 +306,7 @@
       onCol: function (col, arr) {
         if (code !== S.code) return;
         S[col] = arr;
+        if (col === 'verifications') purgeVerifyPhotos();
         render();
       },
       onStatus: function (ok) { S.connected = ok; S.connecting = !ok; },
@@ -187,6 +320,21 @@
     }).catch(function (e) {
       console.warn('[apton] listen failed', e);
       toast('서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.');
+    });
+  }
+
+  /* 승인·반려된 서류 사진, 3일 넘은 대기 신청 사진을 자동 삭제(관리자 화면이 열릴 때) */
+  function purgeVerifyPhotos() {
+    if (!S.code || !S.admin || S.purgedCode === S.code) return;
+    if (!S.verifications.length) return;
+    S.purgedCode = S.code;
+    var now = Date.now();
+    S.verifications.forEach(function (v) {
+      if (!v.photo) return;
+      var decided = (v.status === '승인' || v.status === '반려');
+      var stale = now - (v.createdAt || 0) > 72 * 3600 * 1000;
+      if (!decided && !stale) return;
+      AptCloud.setDoc(S.code, 'verifications', v.id, verifyWithoutPhoto(v)).catch(function () { });
     });
   }
 
@@ -205,6 +353,7 @@
     S.code = ''; S.name = ''; S.units = 0; S.address = ''; S.adminPinHash = '';
     S.dong = ''; S.ho = ''; S.unitKey = '';
     S.notices = []; S.complaints = []; S.visitors = []; S.polls = []; S.votes = []; S.checks = []; S.plans = []; S.renovations = [];
+    S.verifications = []; S.purgedCode = ''; S.vfFocus = ''; S.vfLookupResult = '';
     S.admin = false; S.adminTab = 'dash'; S.route = 'onboarding';
     S.mapPlan = 'builtin-site'; S.pendingPin = null; S.pollChoice = {};
     S.airpassId = ''; S.myReportIds = [];
@@ -333,6 +482,16 @@
         '<p class="hint">관리사무소에서 안내받은 6자리 코드를 입력하세요.</p>' +
         '<button type="button" class="btn btn-soft btn-block" data-act="ob-pilot" id="obPilot">🐯 체험해 보기 — 중흥3구역 제일풍경채 (1,566세대)</button>' +
       '</div>' +
+      '<div class="card onb-card onb-vf" id="obVerifyCard">' +
+        '<div class="vf-onb-head"><span class="vf-onb-ico" aria-hidden="true">🪪</span>' +
+          '<div><b>단지 코드가 없으신가요?</b><span>모바일 신분증 · 전월세 서류를 올리면 관리사무소 확인 후 <b class="vf-strong">입주자 코드</b>를 받아요</span></div></div>' +
+        '<button type="button" class="btn btn-primary btn-block" data-act="verify-new" id="obVerify">🪪 입주자 코드 신청 (모바일 신분증 제출)</button>' +
+        '<div class="vf-onb-row">' +
+          '<button type="button" class="btn btn-soft btn-sm" data-act="verify-check" id="obVerifyCheck">내 신청 결과 · 코드 받기</button>' +
+          '<button type="button" class="btn btn-kakao btn-sm" data-act="verify-kakao" id="obKakao">💬 카톡으로 코드 문의</button>' +
+        '</div>' +
+        '<p class="hint">자가 · 전세·월세 모두 신청할 수 있어요. 승인되면 코드가 바로 나오고, 신분증·계약서 사진은 즉시 삭제됩니다.</p>' +
+      '</div>' +
       '<div class="onb-foot">' +
         '<button type="button" class="linkbtn" data-act="admin-gate" id="obAdmin">관리사무소이신가요? 관리자 모드</button>' +
         '<span aria-hidden="true">·</span>' +
@@ -358,11 +517,207 @@
     '</div>';
   }
 
+  /* ── 입주민: 입주자 코드 신청(모바일 신분증·전월세 서류 + 카톡) ─── */
+  function vfKnownHtml() {
+    var code = S.vfCode || S.code || '';
+    if (!code) return '<span class="vf-known-t">단지 코드를 입력하고 <b>단지 확인</b>을 눌러 주세요.</span>';
+    if (S.vfComplexName) return '<span class="vf-known-ok">✅ ' + esc(S.vfComplexName) + ' · ' + esc(code) + '</span>';
+    return '<span class="vf-known-t">코드 <b>' + esc(code) + '</b> — 신청할 때 단지 이름을 확인해 드려요.</span>';
+  }
+  function vfPill(type) {
+    return VERIFY_TYPES.map(function (t) {
+      var on = S.vfType === t[0];
+      return '<button type="button" class="vf-pill' + (on ? ' is-on' : '') + '" data-act="vf-type" data-t="' + esc(t[0]) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="vf-pill-ico" aria-hidden="true">' + t[1] + '</span>' +
+        '<b>' + esc(t[0]) + '</b><span>' + esc(t[2]) + '</span></button>';
+    }).join('');
+  }
+  function vfMethodPill() {
+    return VERIFY_METHODS.map(function (m) {
+      var on = S.vfMethod === m[0];
+      var ico = m[0] === '서류' ? '🪪' : '💬';
+      var sub = m[0] === '서류' ? '신분증·고지서·계약서 사진' : '사진 없이 카톡으로 확인';
+      return '<button type="button" class="vf-pill' + (on ? ' is-on' : '') + '" data-act="vf-method" data-m="' + esc(m[0]) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="vf-pill-ico" aria-hidden="true">' + ico + '</span>' +
+        '<b>' + (m[0] === '서류' ? '서류 제출' : '카톡 확인') + '</b><span>' + sub + '</span></button>';
+    }).join('');
+  }
+  function vfNeedsPhoto() { return S.vfType === '전세·월세' || S.vfMethod === '서류'; }
+  function verifyFormHtml() {
+    var code = S.vfCode || S.code || '';
+    var needPhoto = vfNeedsPhoto();
+    var docLabel = S.vfType === '전세·월세' ? '전월세 확인서 · 임대차계약서 사본' : '모바일 신분증 · 등기사항증명서 · 관리비 고지서';
+    var privacy = VERIFY_PRIVACY[S.vfType] || VERIFY_PRIVACY['자가'];
+    return '<div class="vf-page">' +
+      '<div class="vf-nav"><button type="button" class="linkbtn" data-act="vf-back" id="vfBack">← 처음으로</button>' +
+        '<span class="vf-nav-tag">🪪 입주자 코드 신청</span></div>' +
+      '<h1 class="vf-h1">입주자 코드 신청</h1>' +
+      '<p class="vf-sub">신분증이나 전월세 서류를 올리면 관리사무소가 확인하고 <b>입주자 코드</b>를 발급해요. 승인되면 앱에서 바로 코드를 받아 입장할 수 있어요.</p>' +
+
+      '<section class="card vf-card">' +
+        '<div class="vf-card-h"><b>1. 어느 단지인가요?</b></div>' +
+        '<div class="vf-code-row">' +
+          '<input id="vfCode" class="inp inp-code" maxlength="6" value="' + esc(code) + '" placeholder="예) JH3156" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="단지 코드 6자리">' +
+          '<button type="button" class="btn btn-soft btn-sm" data-act="vf-resolve" id="vfResolve">단지 확인</button>' +
+        '</div>' +
+        '<div class="vf-known" id="vfKnown">' + vfKnownHtml() + '</div>' +
+        '<div class="chips chips-inline vf-quick">' +
+          '<button type="button" class="chip chip-sm" data-act="vf-pick" data-code="' + esc(PILOT_CODE) + '" id="vfPickPilot">🐯 중흥3구역 제일풍경채 (' + esc(PILOT_CODE) + ')</button>' +
+        '</div>' +
+      '</section>' +
+
+      '<section class="card vf-card">' +
+        '<div class="vf-card-h"><b>2. 거주 형태</b><span>서류와 확인 방법이 달라요</span></div>' +
+        '<div class="vf-pills" id="vfTypes">' + vfPill() + '</div>' +
+        '<p class="vf-note">' + (S.vfType === '전세·월세'
+          ? '📄 <b>전세·월세</b>는 <b>전월세 확인서나 임대차계약서 사본</b>이 꼭 필요해요.'
+          : '🏠 <b>자가</b>는 <b>모바일 신분증·등기사항증명서·관리비 고지서</b> 중 하나를 올려 주세요.') + '</p>' +
+      '</section>' +
+
+      '<section class="card vf-card">' +
+        '<div class="vf-card-h"><b>3. 신청인 정보</b></div>' +
+        '<label class="lbl" for="vfName">성명</label>' +
+        '<input id="vfName" class="inp" maxlength="20" value="' + esc(S.vfName) + '" placeholder="예) 김기영" autocomplete="name">' +
+        '<div class="row">' +
+          '<div class="fld"><label class="lbl" for="vfDong">동</label><input id="vfDong" class="inp inp-num" inputmode="numeric" maxlength="4" value="' + esc(S.vfDong || S.dong) + '" placeholder="101"></div>' +
+          '<div class="fld"><label class="lbl" for="vfHo">호수</label><input id="vfHo" class="inp inp-num" inputmode="numeric" maxlength="5" value="' + esc(S.vfHo || S.ho) + '" placeholder="1203"></div>' +
+        '</div>' +
+        '<label class="lbl" for="vfPhone">연락처 <span class="lbl-sub">(뒷 4자리만 적어도 돼요)</span></label>' +
+        '<input id="vfPhone" class="inp" inputmode="tel" maxlength="20" value="' + esc(S.vfPhone) + '" placeholder="010-1234-5678 또는 5678">' +
+        '<label class="lbl" for="vfKakao">카톡 ID <span class="lbl-sub">(코드를 카톡으로 받아요' + (S.vfMethod === '카톡' ? ' · 필수' : ' · 선택') + ')</span></label>' +
+        '<input id="vfKakao" class="inp" maxlength="30" value="' + esc(S.vfKakao) + '" placeholder="예) kiyoung762" autocomplete="off">' +
+        (S.kakaoKey ? '<button type="button" class="linkbtn vf-kakao-login" data-act="vf-kakao-login" id="vfKakaoLogin">💬 카카오 1초 인증으로 채우기</button>' : '') +
+      '</section>' +
+
+      '<section class="card vf-card">' +
+        '<div class="vf-card-h"><b>4. 인증 방법</b><span>둘 중 하나를 골라 주세요</span></div>' +
+        '<div class="vf-pills" id="vfMethods">' + vfMethodPill() + '</div>' +
+        '<div class="vf-upload' + (S.vfPhoto ? ' has-file' : '') + '" id="vfUpload">' +
+          (S.vfPhoto
+            ? '<div class="vf-preview"><img src="' + S.vfPhoto + '" alt="제출한 서류 사진"><span class="vf-preview-tag">' + esc(S.vfDocLabel || docLabel) + '</span></div>' +
+              '<div class="vf-preview-btns"><label class="btn btn-soft btn-sm" for="vfFile">다시 올리기</label>' +
+              '<button type="button" class="btn btn-soft btn-sm" data-act="vf-photo-clear" id="vfPhotoClear">지우기</button></div>'
+            : '<label class="vf-file" for="vfFile" id="vfFileLabel"><span class="vf-file-ico" aria-hidden="true">📷</span>' +
+              '<b>' + (needPhoto ? '서류 사진 올리기' : '서류 사진 올리기 (선택)') + '</b>' +
+              '<span id="vfFileHint">' + esc(docLabel) + '</span></label>') +
+          '<input id="vfFile" type="file" accept="image/*" class="vf-file-input" aria-label="서류 사진 선택">' +
+        '</div>' +
+        '<p class="vf-privacy" id="vfPrivacy">🔒 ' + esc(privacy) + '</p>' +
+        (S.vfMethod === '카톡' && S.vfType === '자가'
+          ? '<p class="vf-note">💬 카톡 확인을 고르면 사진 없이도 신청할 수 있어요. 관리사무소가 카톡으로 입주 사실을 확인합니다.</p>'
+          : '') +
+      '</section>' +
+
+      '<button type="button" class="btn btn-primary btn-block vf-submit" data-act="vf-submit" id="vfSubmit">입주자 코드 신청하기</button>' +
+      '<p class="hint vf-foot">신청하면 관리사무소가 단지 자료로 입주 사실을 확인합니다. 허위 신청은 반려되고 기록돼요.</p>' +
+      '<button type="button" class="linkbtn vf-foot-link" data-act="verify-kakao" data-kind="ask" id="vfKakaoAsk">💬 카톡으로 코드 문의하기</button>' +
+    '</div>';
+  }
+
+  /* 신청 카드(입주민 화면) */
+  function vfStatusBadge(v) {
+    var k = verifyStatusKey(v);
+    var txt = v.status || '대기';
+    if (k === 'prog') txt = '⏳ 관리자 확인 중';
+    else if (k === 'done') txt = '✅ 승인 · 코드 발급';
+    else txt = '🚫 반려';
+    return '<span class="badge vf-st-' + k + '">' + esc(txt) + '</span>';
+  }
+  function vfTypeBadge(v) {
+    var ico = v.type === '전세·월세' ? '📄' : '🏠';
+    return '<span class="badge vf-type' + (v.type === '전세·월세' ? ' is-rent' : '') + '">' + ico + ' ' + esc(v.type || '자가') + '</span>';
+  }
+  function vfKakaoBadge(v) {
+    if (v.kakaoId) return '<span class="badge vf-kakao">💬 카톡확인 요청</span>';
+    return '<span class="badge vf-nokakao">💬 카톡 미등록</span>';
+  }
+  function vfMineCardHtml(v, code) {
+    return '<div class="card vf-mine-card st-' + verifyStatusKey(v) + '" data-id="' + esc(v.id) + '">' +
+      '<div class="vf-mine-top">' + vfStatusBadge(v) + vfTypeBadge(v) + vfKakaoBadge(v) + '<span class="n-time">' + ago(v.createdAt) + '</span></div>' +
+      '<b class="vf-mine-name">' + esc(v.name || '') + ' · ' + esc(v.dong) + '동 ' + esc(v.ho) + '호</b>' +
+      '<div class="vf-mine-meta">신청번호 <b>' + esc(v.ticket || '') + '</b>' + (v.docLabel ? ' · ' + esc(v.docLabel) : '') + '</div>' +
+      (v.status === '승인'
+        ? '<div class="vf-code-box"><span>입주자 코드</span><b id="myCode-' + esc(v.id) + '">' + esc(v.issuedCode || '') + '</b>' +
+          '<div class="vf-code-btns">' +
+            '<button type="button" class="btn btn-primary btn-sm" data-act="vf-enter" data-id="' + esc(v.id) + '" id="vfEnter-' + esc(v.id) + '">이 코드로 바로 입장</button>' +
+            '<button type="button" class="btn btn-soft btn-sm" data-act="vf-copy-code" data-id="' + esc(v.id) + '">📋 코드 복사</button>' +
+            '<button type="button" class="btn btn-kakao btn-sm" data-act="vf-send-kakao" data-id="' + esc(v.id) + '">💬 카톡으로 받기</button>' +
+          '</div></div>'
+        : '') +
+      (v.status === '반려'
+        ? '<p class="vf-reject">반려 사유: ' + esc(v.reason || '관리사무소로 문의해 주세요.') + '</p>' +
+          '<button type="button" class="btn btn-soft btn-sm" data-act="verify-new">다시 신청하기</button>'
+        : '') +
+      (v.status === '대기'
+        ? '<p class="vf-wait">관리사무소가 확인 중이에요. 승인되면 이 화면에 코드가 바로 나와요.' + (v.photo ? ' 사진은 승인 즉시 삭제됩니다.' : '') + '</p>'
+        : '') +
+      (v.status === '승인' || v.status === '반려' ? '<p class="vf-purged">🔒 신분증·계약서 사진은 확인 후 삭제되었습니다.</p>' : '') +
+    '</div>';
+  }
+  function myVerifyHtml() {
+    var tickets = myTickets();
+    var mine = [];
+    var other = [];
+    tickets.forEach(function (t) {
+      if (t.code === S.code) {
+        var v = verifyByTicket(t.ticket);
+        if (v) { mine.push(v); return; }
+      }
+      other.push(t);
+    });
+    var lookV = null;
+    if (S.vfFocus) lookV = verifyByTicket(S.vfFocus);
+    if (lookV && mine.indexOf(lookV) < 0) mine.unshift(lookV);
+    var found = S.vfLookupResult ? verifyById(S.vfLookupResult) : null;
+    return '<div class="vf-page">' +
+      '<div class="vf-nav"><button type="button" class="linkbtn" data-act="vf-back" id="vfBack2">← 처음으로</button>' +
+        '<span class="vf-nav-tag">🪪 내 신청 결과</span></div>' +
+      '<h1 class="vf-h1">내 신청 결과 · 코드 받기</h1>' +
+      '<p class="vf-sub">관리사무소가 승인하면 여기에 <b>입주자 코드</b>가 바로 나와요. 코드를 누르면 바로 입장됩니다.</p>' +
+      (mine.length
+        ? '<section class="vf-list">' + mine.map(function (v) { return vfMineCardHtml(v, S.code); }).join('') + '</section>'
+        : '<div class="empty sm vf-empty"><b>아직 신청 내역이 없어요</b><p>아래에서 신청번호나 성명·동·호수로 찾아보세요.</p></div>') +
+      (other.length
+        ? '<div class="vf-other">' + other.map(function (t) {
+          return '<button type="button" class="vf-other-row" data-act="vf-open-ticket" data-code="' + esc(t.code) + '" data-ticket="' + esc(t.ticket) + '">' +
+            '<span>🪪 ' + esc(t.ticket) + '</span><span class="vf-other-go">' + esc(t.code) + ' 단지 열기 →</span></button>';
+        }).join('') + '</div>'
+        : '') +
+      '<section class="card vf-card">' +
+        '<div class="vf-card-h"><b>다른 신청 찾기</b><span>신청번호 또는 성명 + 동·호수</span></div>' +
+        '<label class="lbl" for="vfLookup">신청번호</label>' +
+        '<input id="vfLookup" class="inp" maxlength="16" value="' + esc(S.vfLookup) + '" placeholder="예) JH3156-4K9M" autocapitalize="characters" autocomplete="off">' +
+        '<div class="vf-or"><span>또는</span></div>' +
+        '<div class="row">' +
+          '<div class="fld"><label class="lbl" for="vfLookupName">성명</label><input id="vfLookupName" class="inp" maxlength="20" value="' + esc(S.vfLookupName) + '" placeholder="김기영"></div>' +
+        '</div>' +
+        '<div class="row">' +
+          '<div class="fld"><label class="lbl" for="vfLookupDong">동</label><input id="vfLookupDong" class="inp inp-num" inputmode="numeric" maxlength="4" value="' + esc(S.vfLookupDong) + '"></div>' +
+          '<div class="fld"><label class="lbl" for="vfLookupHo">호수</label><input id="vfLookupHo" class="inp inp-num" inputmode="numeric" maxlength="5" value="' + esc(S.vfLookupHo) + '"></div>' +
+        '</div>' +
+        '<button type="button" class="btn btn-primary btn-block" data-act="vf-lookup" id="vfLookupBtn">내 신청 찾기</button>' +
+        (found ? '<div class="vf-lookup-found">' + vfMineCardHtml(found, S.code) + '</div>' : '') +
+        (S.vfLookupSearched && !found ? '<p class="vf-nosearch">그 조건의 신청을 찾지 못했어요. 신청번호와 동·호수를 다시 확인해 주세요.</p>' : '') +
+      '</section>' +
+      '<section class="vf-help">' +
+        '<b>💬 코드를 못 받으셨나요?</b>' +
+        '<p>관리사무소 카톡으로 문의하면 바로 확인해 드려요.</p>' +
+        '<button type="button" class="btn btn-kakao btn-block" data-act="verify-kakao" data-kind="ticket" id="vfAskAgain">💬 카톡으로 코드 문의하기</button>' +
+        '<button type="button" class="btn btn-soft btn-block" data-act="verify-new" id="vfNewApply" style="margin-top:8px">＋ 새로 신청하기 (자가 · 전세·월세)</button>' +
+      '</section>' +
+    '</div>';
+  }
+
+
   /* ── 입주민: 공통 머리말 ──────────────────────────────────────── */
   function ctxHtml() {
     if (!S.code) return '';
+    var v = (S.dong && S.ho) ? verifyByUnit(S.code, S.dong, S.ho) : null;
+    var verified = (v && v.status === '승인')
+      ? '<button type="button" class="ctx-verified" data-act="verify-check" title="관리사무소 입주 인증 완료">🪪 인증 ' + esc(v.issuedCode || '') + '</button>'
+      : '<button type="button" class="ctx-verify" data-act="verify-new" id="ctxVerifyNew">🪪 입주 인증</button>';
     return '<div class="ctx">' +
-      '<div class="ctx-l"><b>' + esc(S.name) + '</b><span>' + esc(S.dong) + '동 ' + esc(S.ho) + '호 · 입주민</span></div>' +
+      '<div class="ctx-l"><b>' + esc(S.name) + '</b><span>' + esc(S.dong) + '동 ' + esc(S.ho) + '호 · 입주민</span>' + verified + '</div>' +
       '<div class="ctx-r">' +
         '<button type="button" class="ctx-btn" data-act="change-unit">동·호수</button>' +
         '<button type="button" class="ctx-btn" data-act="change-complex">단지 변경</button>' +
@@ -657,7 +1012,9 @@
     }).join('');
   }
   function residentHtml() {
-    if (!S.code) return onboardingHtml();
+    if (S.route === 'verify') return verifyFormHtml();
+    if (S.route === 'myverify') return myVerifyHtml();
+    if (S.route === 'onboarding' || !S.code) return onboardingHtml();
     if (S.route === 'unit' || !S.dong || !S.ho) return unitHtml();
     if (S.route === 'complaints') return complaintsHtml();
     if (S.route === 'map') return mapHtml();
@@ -691,12 +1048,18 @@
     var over = need.filter(function (c) { return c.status !== '이상' && daysFromToday(c.nextDate) < 0; }).length;
     var bad = S.checks.filter(function (c) { return c.status === '이상'; }).length;
     var renoWait = S.renovations.filter(function (r) { return r.status === '신청'; }).length;
-    return { open: open.length, recv: recv, prog: prog, urgentOpen: urgentOpen, reportOpen: reportOpen, reportRecv: reportRecv, minwonOpen: minwonOpen, minwonRecv: minwonRecv, pinOpen: pinOpen, carsToday: carsToday.length, carsIn: carsIn, carsRes: carsRes, openPolls: openPolls.length, pollVoters: pollVoters, need: need.length, over: over, bad: bad, renoWait: renoWait, carsTodayList: carsToday };
+    var vfWait = S.verifications.filter(function (v) { return (v.status || '대기') === '대기'; }).length;
+    var vfDone = S.verifications.filter(function (v) { return v.status === '승인'; }).length;
+    return { open: open.length, recv: recv, prog: prog, urgentOpen: urgentOpen, reportOpen: reportOpen, reportRecv: reportRecv, minwonOpen: minwonOpen, minwonRecv: minwonRecv, pinOpen: pinOpen, carsToday: carsToday.length, carsIn: carsIn, carsRes: carsRes, openPolls: openPolls.length, pollVoters: pollVoters, need: need.length, over: over, bad: bad, renoWait: renoWait, vfWait: vfWait, vfDone: vfDone, carsTodayList: carsToday };
   }
 
   /* ⚡ 지금 바로 처리할 일 — 새 주민신고·신규 민원·도면핀·승인 대기 공사 */
   function actionQueue() {
     var items = [];
+    S.verifications.forEach(function (v) {
+      if ((v.status || '대기') !== '대기') return;
+      items.push({ kind: 'verify', v: v, pri: -2, t: v.createdAt || 0 });
+    });
     S.complaints.forEach(function (c) {
       var st = c.status || '접수';
       if (st === '완료') return;
@@ -710,6 +1073,22 @@
     return items.slice(0, 6);
   }
   function queueItemHtml(it) {
+    if (it.kind === 'verify') {
+      var v = it.v;
+      return '<div class="aq-item" data-kind="verify" data-id="' + esc(v.id) + '">' +
+        '<div class="aq-item-main">' +
+          '<div class="aq-item-top"><span class="tag vf-tag-wait">🪪 입주 승인 대기</span>' + vfTypeBadge(v) + (v.kakaoId ? '<span class="bdg bdg-kakao">💬 카톡확인</span>' : '') +
+            '<span class="ad-unit">' + esc(v.dong) + '동 ' + esc(v.ho) + '호</span><span class="n-time">' + ago(v.createdAt) + '</span></div>' +
+          '<b>' + esc(v.name || '') + ' · ' + esc(v.docLabel || '서류') + '</b>' +
+          '<span class="aq-item-meta">신청번호 ' + esc(v.ticket || '') + (v.photo ? ' · 📷 사진 첨부' : ' · 사진 없음') + '</span>' +
+        '</div>' +
+        '<div class="aq-item-btns">' +
+          (v.photo ? '<button type="button" class="btn btn-xs btn-soft" data-act="vf-photo" data-id="' + esc(v.id) + '">사진</button>' : '') +
+          '<button type="button" class="btn btn-xs btn-ok" data-act="adm-vf-approve" data-id="' + esc(v.id) + '">승인·발급</button>' +
+          '<button type="button" class="btn btn-xs btn-soft" data-act="adm-vf-reject" data-id="' + esc(v.id) + '">반려</button>' +
+        '</div>' +
+      '</div>';
+    }
     if (it.kind === 'reno') {
       var r = it.r;
       return '<div class="aq-item" data-kind="reno" data-id="' + esc(r.id) + '">' +
@@ -766,6 +1145,8 @@
     var openPolls = S.polls.filter(function (p) { return p.status === 'open'; });
     return '<div class="adm-sec-head"><h3>👀 소장님 한눈에 보기</h3><span class="adm-sub">' + fmtYMD(todayStr()) + ' · 카드를 누르면 해당 항목으로 바로 이동해요</span></div>' +
       '<div class="kpi-grid">' +
+        '<button type="button" class="kpi kpi-verify' + (k.vfWait ? ' kpi-warn' : '') + '" data-act="adm-goto" data-tab="verify" data-f="대기" id="kpiVerify"><span class="kpi-ico">🪪</span><div class="kpi-t">입주 승인 대기</div><div class="kpi-n" id="kpiVerifyN">' + k.vfWait + '</div>' +
+          '<div class="kpi-s">승인 ' + k.vfDone + '건 · 자가/전세·월세</div></button>' +
         '<button type="button" class="kpi kpi-report" data-act="adm-goto" data-tab="complaints" data-type="신고" data-status="미처리" id="kpiReport"><span class="kpi-ico">🚨</span><div class="kpi-t">미처리 주민신고</div><div class="kpi-n" id="kpiReportN">' + k.reportRecv + '</div>' +
           '<div class="kpi-s">' + (k.urgentOpen ? '긴급 ' + k.urgentOpen + '건 · ' : '') + '신고 전체 ' + k.reportOpen + '건</div></button>' +
         '<button type="button" class="kpi" data-act="adm-goto" data-tab="complaints" data-type="민원" data-status="미처리" id="kpiMinwon"><span class="kpi-ico">🛠️</span><div class="kpi-t">대기 민원·도면핀</div><div class="kpi-n" id="kpiMinwonN">' + k.minwonOpen + '</div>' +
@@ -779,7 +1160,7 @@
       '</div>' +
 
       '<div class="aq-wrap" id="actionQueue">' +
-        '<div class="aq-head"><h3>⚡ 지금 바로 처리할 일</h3><span>신고·민원·도면핀·공사승인 ' + q.length + '건</span></div>' +
+        '<div class="aq-head"><h3>⚡ 지금 바로 처리할 일</h3><span>입주승인·신고·민원·공사승인 ' + q.length + '건</span></div>' +
         (q.length ? q.map(queueItemHtml).join('') : '<div class="empty sm" style="margin:8px 0 10px"><b>지금 처리할 일이 없어요 👍</b><p>새 신고·민원이 들어오면 여기에 바로 올라와요.</p></div>') +
       '</div>' +
 
@@ -1127,6 +1508,73 @@
       '<div class="list" id="admCarList">' + admCarListHtml() + '</div>';
   }
 
+  /* ── 관리자: 🪪 입주 승인 (모바일 신분증·전월세 서류 + 카톡) ──────── */
+  function admVfCardHtml(v) {
+    var pending = (v.status || '대기') === '대기';
+    return '<div class="ac-card vf-adm st-' + verifyStatusKey(v) + '" data-id="' + esc(v.id) + '" id="vfAdm-' + esc(v.id) + '">' +
+      '<div class="ac-top">' + vfTypeBadge(v) + vfKakaoBadge(v) +
+        '<span class="bdg bdg-doc">' + (v.method === '카톡' ? '💬 카톡 인증' : '🪪 서류 인증') + '</span>' +
+        vfStatusBadge(v) +
+        '<span class="n-time">' + ago(v.createdAt) + '</span></div>' +
+      '<b class="ac-title">' + esc(v.name || '') + ' · ' + esc(v.dong) + '동 ' + esc(v.ho) + '호</b>' +
+      '<div class="vf-adm-meta">' +
+        '<span>📞 ' + esc(v.phone || '-') + '</span>' +
+        '<span>💬 ' + esc(v.kakaoId || '카톡 ID 없음') + '</span>' +
+        '<span>🪪 ' + esc(v.docLabel || '서류') + '</span>' +
+        '<span>🔖 ' + esc(v.ticket || '') + '</span>' +
+      '</div>' +
+      (v.photo
+        ? '<button type="button" class="vf-adm-photo" data-act="vf-photo" data-id="' + esc(v.id) + '" id="vfPhoto-' + esc(v.id) + '"><img src="' + v.photo + '" alt="제출 서류"><span>🪪 서류 사진 — 눌러서 크게 보기</span></button>'
+        : '<div class="vf-adm-nophoto">🔒 ' + (pending ? '사진 없음 (카톡 확인)' : '서류 사진 삭제됨') + '</div>') +
+      (pending
+        ? '<div class="ac-actions vf-adm-acts">' +
+            '<button type="button" class="btn btn-sm btn-primary" data-act="adm-vf-approve" data-id="' + esc(v.id) + '" id="vfApprove-' + esc(v.id) + '">✅ 승인 · 코드 발급</button>' +
+            '<button type="button" class="btn btn-sm btn-soft" data-act="adm-vf-reject" data-id="' + esc(v.id) + '" id="vfReject-' + esc(v.id) + '">🚫 반려</button>' +
+          '</div>' +
+          '<p class="vf-purge-note">승인하거나 반려하면 제출한 서류 사진은 저장소에서 바로 삭제됩니다.</p>'
+        : '') +
+      (v.status === '승인'
+        ? '<div class="vf-code-box"><span>발급된 입주자 코드</span><b>' + esc(v.issuedCode || '') + '</b>' +
+            '<div class="vf-code-btns">' +
+              '<button type="button" class="btn btn-kakao btn-sm" data-act="adm-vf-kakao" data-id="' + esc(v.id) + '" id="vfKakaoSend-' + esc(v.id) + '">💬 카톡으로 코드 보내기</button>' +
+              '<button type="button" class="btn btn-soft btn-sm" data-act="adm-vf-copy" data-id="' + esc(v.id) + '">📋 코드 복사</button>' +
+            '</div></div>' +
+            '<p class="vf-purged">🔒 서류 사진은 발급과 동시에 삭제됨 · ' + ago(v.decidedAt) + '</p>'
+        : '') +
+      (v.status === '반려'
+        ? '<p class="vf-reject">반려 사유: ' + esc(v.reason || '') + '</p><p class="vf-purged">🔒 서류 사진 삭제됨 · ' + ago(v.decidedAt) + '</p>'
+        : '') +
+    '</div>';
+  }
+  function admVerifyHtml() {
+    var f = S.admVfFilter || '대기';
+    function cntOf(s) { return S.verifications.filter(function (v) { return (v.status || '대기') === s; }).length; }
+    var arr = S.verifications.filter(function (v) { return f === '전체' || (v.status || '대기') === f; })
+      .sort(function (a, b) {
+        var pa = (a.status || '대기') === '대기' ? 0 : 1, pb = (b.status || '대기') === '대기' ? 0 : 1;
+        return (pa - pb) || ((b.createdAt || 0) - (a.createdAt || 0));
+      });
+    var chips = ['대기', '승인', '반려', '전체'].map(function (s) {
+      return '<button type="button" class="chip' + (f === s ? ' is-on' : '') + '" data-act="adm-vf-filter" data-f="' + s + '">' + s + ' ' + (s === '전체' ? S.verifications.length : cntOf(s)) + '</button>';
+    }).join('');
+    return '<div class="adm-sec-head"><h3>🪪 입주 승인 · 코드 발급</h3><span class="adm-sub">신분증·전월세 서류를 확인하고 승인하면 입주자 코드가 바로 발급돼요</span></div>' +
+      '<div class="vf-mode-bar" id="vfModeBar">' +
+        '<span class="vf-mode-l">발급 방식</span>' +
+        '<button type="button" class="chip chip-sm' + (S.verifyMode !== '공용' ? ' is-on' : '') + '" data-act="adm-vf-mode" data-m="개별" id="vfModeEach">세대별 개별 코드</button>' +
+        '<button type="button" class="chip chip-sm' + (S.verifyMode === '공용' ? ' is-on' : '') + '" data-act="adm-vf-mode" data-m="공용" id="vfModeCommon">공용 단지 코드</button>' +
+        '<span class="vf-mode-hint">' + (S.verifyMode === '공용' ? '“공용”은 단지 코드(' + esc(S.code) + ')를 그대로 씁니다' : '“개별”은 세대마다 새 6자리 코드를 만듭니다') + '</span>' +
+      '</div>' +
+      '<div class="chips chips-scroll">' + chips + '</div>' +
+      '<div class="list" id="admVfList">' +
+        (arr.length ? arr.map(admVfCardHtml).join('')
+          : '<div class="empty"><b>' + esc(f) + ' 신청이 없어요</b><p>입주민이 모바일 신분증·전월세 서류를 올려 신청하면 여기에 바로 나타납니다.</p></div>') +
+      '</div>' +
+      '<section class="adm-sec note-sec" style="margin-top:14px"><h4>🔒 개인정보 안내</h4>' +
+        '<p class="hint">· 승인·반려와 동시에 신분증·계약서 사진은 Firestore에서 바로 지워집니다(기록에는 “삭제됨”만 남아요).<br>' +
+        '· 3일 넘게 처리되지 않은 대기 신청의 사진도 앱이 열릴 때 자동으로 지워요.<br>' +
+        '· 코드는 카톡·문자로 보내고, 입주민 확인 전에는 다른 사람에게 알려 주지 마세요.</p></section>';
+  }
+
   /* ── 관리자: 단지·초대 설정 ───────────────────────────────────── */
   function admSettingsHtml() {
     var link = APP_BASE + '?c=' + encodeURIComponent(S.code || '');
@@ -1161,6 +1609,19 @@
           '<button type="button" class="btn btn-primary btn-sm" data-act="adm-pin-change" id="btnPinChange" style="margin-top:10px">PIN 변경</button>' +
         '</section>' +
       '</div>' +
+      '<section class="adm-sec vf-set-sec"><h4>🪪 입주 인증 · 카톡</h4>' +
+        '<div class="lbl">코드 발급 방식</div>' +
+        '<div class="chips chips-inline">' +
+          '<button type="button" class="chip' + (S.verifyMode !== '공용' ? ' is-on' : '') + '" data-act="adm-vf-mode" data-m="개별">세대별 개별 코드</button>' +
+          '<button type="button" class="chip' + (S.verifyMode === '공용' ? ' is-on' : '') + '" data-act="adm-vf-mode" data-m="공용">공용 단지 코드</button>' +
+        '</div>' +
+        '<label class="lbl" for="setKakaoUrl">관리사무소 카톡 채널·오픈채팅 주소 <span class="lbl-sub">(선택)</span></label>' +
+        '<input id="setKakaoUrl" class="inp" maxlength="200" value="' + esc(S.kakaoUrl) + '" placeholder="예) https://open.kakao.com/o/xxxxxxx">' +
+        '<label class="lbl" for="setKakaoKey">카카오 JavaScript 키 <span class="lbl-sub">(있으면 카톡 공유·1초 인증이 켜져요)</span></label>' +
+        '<input id="setKakaoKey" class="inp" maxlength="64" value="' + esc(S.kakaoKey) + '" placeholder="카카오 디벨로퍼스 > 앱 > JavaScript 키" autocomplete="off" spellcheck="false">' +
+        '<button type="button" class="btn btn-primary btn-sm" data-act="adm-verify-set-save" id="btnVerifySetSave" style="margin-top:10px">입주 인증 설정 저장</button>' +
+        '<p class="hint">카톡 주소를 넣으면 입주민 화면의 「💬 카톡으로 코드 문의」가 그 채팅방으로 이동해요. 키가 없어도 카톡 공유는 폰 공유창·복사로 동작합니다.</p>' +
+      '</section>' +
       '<section class="adm-sec note-sec"><h4>알아 두세요</h4>' +
         '<p class="hint">· 단지 코드(6자리)를 아는 기기만 이 단지 자료를 읽고 쓸 수 있어요(익명 로그인 + 단지 코드).<br>' +
         '· 관리자 PIN은 앱에서 확인하는 잠금 번호예요. PIN을 아는 사람은 관리자 화면을 열 수 있으니 코드와 PIN을 따로 알려 주세요.<br>' +
@@ -1170,6 +1631,7 @@
   function adminHtml() {
     var body = '';
     if (S.adminTab === 'complaints') body = admComplaintsHtml();
+    else if (S.adminTab === 'verify') body = admVerifyHtml();
     else if (S.adminTab === 'map') body = admMapHtml();
     else if (S.adminTab === 'reno') body = admRenoHtml();
     else if (S.adminTab === 'checks') body = admChecksHtml();
@@ -1732,6 +2194,7 @@
       if (S.adminTab === 'reno') S.admRenoF = f;
       else if (S.adminTab === 'cars') S.admCarF = f;
       else if (S.adminTab === 'checks') S.admCheckF = f;
+      else if (S.adminTab === 'verify') S.admVfFilter = f;
     }
     window.scrollTo(0, 0); render();
   };
@@ -2244,6 +2707,299 @@
     }).catch(function () { toast('PIN을 바꾸지 못했어요.'); });
   };
 
+  /* ── 입주자 코드 신청·승인 ────────────────────────────────────── */
+  var vfCache = {};
+  function vfRecord(id) { return verifyById(id) || vfCache[id] || null; }
+  function openVerifyForm() {
+    if (!S.vfCode) S.vfCode = S.code || '';
+    if (S.code && !S.vfComplexName) S.vfComplexName = S.name;
+    if (!S.vfDong && S.dong) S.vfDong = S.dong;
+    if (!S.vfHo && S.ho) S.vfHo = S.ho;
+    S.route = 'verify';
+    window.scrollTo(0, 0); render();
+    setTimeout(function () { var el = $('vfName'); if (el && !S.vfName) { try { el.focus(); } catch (e) { } } }, 80);
+  }
+  function resolveVfCode(then) {
+    var code = AptCloud.normCode(S.vfCode || ($('vfCode') || {}).value || '');
+    S.vfCode = code;
+    if (code.length !== 6) { toast('단지 코드 6자리를 입력해 주세요.'); return Promise.resolve(false); }
+    var p = (code === PILOT_CODE ? ensurePilotSeeded() : AptCloud.getMeta(code));
+    return p.then(function (m) {
+      if (!m || !m.exists) { S.vfComplexName = ''; toast('그 단지 코드를 찾을 수 없어요. 관리사무소에 확인해 주세요.'); return false; }
+      S.vfComplexName = (m.data && m.data.name) || '';
+      if (then) render();
+      return true;
+    }).catch(function () { toast('서버에 연결하지 못했어요.'); return false; });
+  }
+  function enterAsVerified(v) {
+    var dong = String(v.dong || ''), ho = String(v.ho || '');
+    if (!dong || !ho) { toast('동·호수 정보가 없어요. 관리사무소에 문의해 주세요.'); return; }
+    function go() {
+      S.dong = dong; S.ho = ho; S.unitKey = dong + '-' + ho; saveSel();
+      S.route = 'home'; S.vfFocus = ''; render(); window.scrollTo(0, 0);
+      toast(dong + '동 ' + ho + '호로 입장했어요' + (v.issuedCode ? ' · 입주자 코드 ' + v.issuedCode : ''));
+    }
+    if (S.code && S.code === v.code) { go(); return; }
+    enterComplex(v.code || S.code).then(function (ok) { if (ok) go(); });
+  }
+  function openVfApprovedModal(rec) {
+    openModal({
+      title: '✅ 승인 · 코드 발급 완료',
+      cls: 'vf-modal',
+      html: '<div class="vf-done">' +
+        '<div class="vf-done-hero" aria-hidden="true">🪪</div>' +
+        '<p class="vf-done-who">' + esc(rec.name || '') + ' · ' + esc(rec.dong) + '동 ' + esc(rec.ho) + '호 · ' + (rec.type === '전세·월세' ? '📄 전세·월세' : '🏠 자가') + '</p>' +
+        '<div class="vf-code-box is-big" id="vfIssuedBox"><span>입주자 코드</span><b id="vfIssuedCode">' + esc(rec.issuedCode || '') + '</b></div>' +
+        '<p class="vf-purged">🔒 제출한 서류 사진은 지금 바로 삭제됐습니다.</p>' +
+        '<p class="hint">아래 「💬 카톡으로 코드 보내기」를 누르면 카톡 문구가 만들어져요. 입주민은 받은 코드로 바로 입장할 수 있습니다.</p>' +
+      '</div>',
+      foot: '<div class="vf-modal-foot">' +
+        '<button type="button" class="btn btn-kakao" data-act="adm-vf-kakao" data-id="' + esc(rec.id) + '" id="vfModalKakao">💬 카톡으로 코드 보내기</button>' +
+        '<button type="button" class="btn btn-soft" data-act="adm-vf-copy" data-id="' + esc(rec.id) + '">📋 코드 복사</button>' +
+        '<button type="button" class="btn btn-soft" data-act="modal-close">닫기</button>' +
+      '</div>'
+    });
+  }
+  H['verify-new'] = function () { openVerifyForm(); };
+  H['verify-check'] = function () { S.route = 'myverify'; S.vfLookupResult = ''; window.scrollTo(0, 0); render(); };
+  H['vf-back'] = function () {
+    S.vfFocus = ''; S.vfLookupResult = '';
+    S.route = S.code ? ((S.dong && S.ho) ? 'home' : 'unit') : 'onboarding';
+    render(); window.scrollTo(0, 0);
+  };
+  H['vf-resolve'] = function () { resolveVfCode(true); };
+  H['vf-pick'] = function (el) { S.vfCode = el.getAttribute('data-code') || PILOT_CODE; S.vfComplexName = ''; resolveVfCode(true); };
+  H['vf-type'] = function (el) { S.vfType = el.getAttribute('data-t') === '전세·월세' ? '전세·월세' : '자가'; render(); };
+  H['vf-method'] = function (el) { S.vfMethod = el.getAttribute('data-m') === '카톡' ? '카톡' : '서류'; render(); };
+  H['vf-photo-clear'] = function () { S.vfPhoto = ''; S.vfDocLabel = ''; render(); toast('서류 사진을 지웠어요.'); };
+  H['verify-kakao'] = function (el) {
+    var kind = el && el.getAttribute('data-kind');
+    var text = kakaoAskText(S.vfComplexName || S.name, S.vfDong || S.dong, S.vfHo || S.ho, S.vfName);
+    if (kind === 'ticket' && S.vfFocus) text += '\n신청번호: ' + S.vfFocus;
+    copyText(text, '카톡에 붙여넣을 문의 문구를 복사했어요.');
+    if (S.kakaoUrl) {
+      setTimeout(function () { try { window.open(S.kakaoUrl, '_blank', 'noopener'); } catch (e) { } }, 150);
+    } else {
+      toast('관리사무소 카톡 대화방에 붙여 넣어 주세요. (문구를 복사했어요)');
+    }
+  };
+  H['vf-kakao-login'] = function () {
+    if (!S.kakaoKey) { toast('관리사무소에서 카카오 키를 설정하면 쓸 수 있어요.'); return; }
+    ensureKakao(S.kakaoKey).then(function (K) {
+      if (!K.Auth || !K.Auth.login) throw new Error('noauth');
+      return K.Auth.login({ scope: 'profile_nickname' }).then(function () {
+        return { nickname: '', id: '' };
+      });
+    }).then(function (info) {
+      toast('카카오 인증을 마쳤어요. 신청을 이어서 진행해 주세요.');
+    }).catch(function () {
+      toast('카카오 인증을 시작하지 못했어요. 카톡 ID를 직접 적어 주세요.');
+    });
+  };
+  H['vf-submit'] = function () {
+    var code = AptCloud.normCode(S.vfCode || ($('vfCode') || {}).value || S.code || '');
+    var name = String(S.vfName || '').trim();
+    var dong = String(S.vfDong || '').replace(/[^0-9]/g, '');
+    var ho = String(S.vfHo || '').replace(/[^0-9]/g, '');
+    var phone = String(S.vfPhone || '').trim();
+    var kakao = String(S.vfKakao || '').trim();
+    if (code.length !== 6) { toast('단지 코드 6자리를 입력해 주세요.'); return; }
+    if (name.length < 2) { toast('성명을 입력해 주세요.'); return; }
+    if (!dong || !ho) { toast('동과 호수를 숫자로 입력해 주세요.'); return; }
+    if (String(phone).replace(/[^0-9]/g, '').length < 4) { toast('연락처를 입력해 주세요. (뒷 4자리도 괜찮아요)'); return; }
+    if (vfNeedsPhoto() && !S.vfPhoto) {
+      toast(S.vfType === '전세·월세' ? '전월세 확인서·임대차계약서 사진을 올려 주세요.' : '모바일 신분증·고지서 사진을 올려 주세요.');
+      return;
+    }
+    if (S.vfMethod === '카톡' && !kakao) { toast('카톡 ID를 적어 주세요.'); return; }
+    var ticket = ticketNo(code);
+    var id = uid('v');
+    var doc = {
+      code: code, ticket: ticket, type: S.vfType, method: S.vfMethod,
+      name: name, dong: dong, ho: ho, unitKey: dong + '-' + ho,
+      phone: phone, kakaoId: kakao,
+      docLabel: S.vfDocLabel || (S.vfType === '전세·월세' ? '전월세 확인서·임대차계약서' : '모바일 신분증·고지서'),
+      photo: S.vfPhoto || '', status: '대기', reason: '', issuedCode: '',
+      createdAt: Date.now(), decidedAt: 0
+    };
+    var p = (code === PILOT_CODE ? ensurePilotSeeded() : AptCloud.getMeta(code));
+    p.then(function (m) {
+      if (!m || !m.exists) { toast('그 단지 코드를 찾을 수 없어요.'); return null; }
+      S.vfComplexName = (m.data && m.data.name) || S.vfComplexName;
+      return AptCloud.setDoc(code, 'verifications', id, doc);
+    }).then(function (ok) {
+      if (ok === null) return;
+      saveMyTicket(code, ticket);
+      S.vfFocus = ticket; S.vfLookupResult = '';
+      S.vfPhoto = ''; S.vfDocLabel = '';
+      doc.id = id; vfCache[id] = doc;
+      openModal({
+        title: '🪪 신청 접수 완료',
+        cls: 'vf-modal',
+        html: '<div class="vf-done">' +
+          '<div class="vf-done-hero" aria-hidden="true">📨</div>' +
+          '<p class="vf-done-who">' + esc(name) + ' · ' + esc(dong) + '동 ' + esc(ho) + '호 · ' + (S.vfType === '전세·월세' ? '📄 전세·월세' : '🏠 자가') + '</p>' +
+          '<div class="vf-ticket-box"><span>신청번호</span><b id="vfTicketNo">' + esc(ticket) + '</b></div>' +
+          '<p class="hint">관리사무소가 확인하면 이 화면(내 신청 결과)에 <b>입주자 코드</b>가 바로 나와요.' +
+            (doc.photo ? ' 서류 사진은 승인·반려 즉시 삭제됩니다.' : ' 사진 없이 카톡 확인으로 접수했어요.') + '</p>' +
+        '</div>',
+        foot: '<div class="vf-modal-foot">' +
+          '<button type="button" class="btn btn-primary" data-act="vf-go-myverify" id="vfGoMine">내 신청 결과 보기</button>' +
+          '<button type="button" class="btn btn-soft" data-act="vf-copy-ticket" data-ticket="' + esc(ticket) + '">📋 신청번호 복사</button>' +
+        '</div>'
+      });
+      if (S.code !== code) {
+        enterComplex(code).then(function () { S.route = 'myverify'; render(); });
+      } else {
+        S.route = 'myverify'; render();
+      }
+    }).catch(function (e) { console.warn(e); toast('신청을 접수하지 못했어요. 다시 시도해 주세요.'); });
+  };
+  H['vf-go-myverify'] = function () { closeModal(); S.route = 'myverify'; render(); window.scrollTo(0, 0); };
+  H['vf-copy-ticket'] = function (el) { copyText(el.getAttribute('data-ticket') || S.vfFocus, '신청번호를 복사했어요.'); };
+  H['vf-lookup'] = function () {
+    var ticket = String(S.vfLookup || '').trim().toUpperCase();
+    var name = String(S.vfLookupName || '').trim();
+    var dong = String(S.vfLookupDong || '').replace(/[^0-9]/g, '');
+    var ho = String(S.vfLookupHo || '').replace(/[^0-9]/g, '');
+    S.vfLookupSearched = true;
+    var hit = null;
+    if (ticket) hit = verifyByTicket(ticket);
+    if (!hit && name && dong && ho) {
+      hit = S.verifications.filter(function (v) {
+        return String(v.name || '').trim() === name && String(v.dong) === dong && String(v.ho) === ho;
+      }).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); })[0] || null;
+    }
+    if (ticket && !hit && ticket.indexOf('-') > 0) {
+      var tcode = AptCloud.normCode(ticket.split('-')[0]);
+      if (tcode && tcode !== S.code) {
+        enterComplex(tcode).then(function (ok) {
+          if (!ok) return;
+          var v2 = verifyByTicket(ticket);
+          S.vfLookupResult = v2 ? v2.id : '';
+          S.route = 'myverify'; render();
+          if (!v2) toast('그 신청번호를 찾지 못했어요.');
+        });
+        return;
+      }
+    }
+    S.vfLookupResult = hit ? hit.id : '';
+    render();
+    if (hit) toast(hit.status === '승인' ? '승인됐어요! 입주자 코드를 확인하세요.' : ('신청 상태: ' + (hit.status || '대기')));
+  };
+  H['vf-open-ticket'] = function (el) {
+    var code = AptCloud.normCode(el.getAttribute('data-code'));
+    var ticket = el.getAttribute('data-ticket');
+    enterComplex(code).then(function (ok) {
+      if (!ok) return;
+      S.vfFocus = ticket; S.route = 'myverify'; render();
+    });
+  };
+  H['vf-enter'] = function (el) {
+    var v = vfRecord(el.getAttribute('data-id')); if (!v) return;
+    enterAsVerified(v);
+  };
+  H['vf-copy-code'] = function (el) {
+    var v = vfRecord(el.getAttribute('data-id')); if (!v) return;
+    copyText(v.issuedCode || '', '입주자 코드 ' + (v.issuedCode || '') + ' 를 복사했어요.');
+  };
+  H['vf-send-kakao'] = function (el) {
+    var v = vfRecord(el.getAttribute('data-id')); if (!v) return;
+    var text = kakaoCodeText(v, S.name);
+    shareToKakao(text, entryLink(S.code, v.dong, v.ho), '입주민에게 보낼 카톡 문구를 복사했어요. 카톡에 붙여 넣어 주세요.');
+  };
+  H['vf-photo'] = function (el) {
+    var v = vfRecord(el.getAttribute('data-id')); if (!v || !v.photo) { toast('사진이 없어요.'); return; }
+    openModal({
+      title: '🪪 제출 서류 사진',
+      cls: 'modal-wide vf-photo-modal',
+      html: '<div class="vf-photo-wrap"><img src="' + v.photo + '" alt="제출 서류 사진"></div>' +
+        '<p class="hint">' + esc(v.name) + ' · ' + esc(v.dong) + '동 ' + esc(v.ho) + '호 · ' + esc(v.docLabel || '') + '</p>' +
+        '<p class="vf-privacy">🔒 확인을 마치면 「승인」 또는 「반려」를 눌러 주세요. 누르는 순간 이 사진은 삭제됩니다.</p>',
+      foot: '<div class="vf-modal-foot">' +
+        '<button type="button" class="btn btn-primary" data-act="adm-vf-approve" data-id="' + esc(v.id) + '" id="vfPhotoApprove">✅ 승인 · 코드 발급</button>' +
+        '<button type="button" class="btn btn-soft" data-act="adm-vf-reject" data-id="' + esc(v.id) + '">🚫 반려</button>' +
+      '</div>'
+    });
+  };
+  /* ── 관리자: 입주 승인 처리 ── */
+  H['adm-vf-filter'] = function (el) { S.admVfFilter = el.getAttribute('data-f'); render(); };
+  H['adm-vf-mode'] = function (el) {
+    var m = el.getAttribute('data-m') === '공용' ? '공용' : '개별';
+    AptCloud.updateMeta(S.code, { verifyMode: m, updatedAt: Date.now() }).then(function () {
+      S.verifyMode = m; render();
+      toast(m === '공용' ? '공용 단지 코드로 발급하도록 바꿨어요.' : '세대별 개별 코드로 발급하도록 바꿨어요.');
+    }).catch(function (e) {
+      console.warn(e);
+      S.verifyMode = m; render();
+      toast('발급 방식은 이 기기에만 저장했어요(서버 저장은 권한 확인 필요).');
+    });
+  };
+  H['adm-verify-set-save'] = function () {
+    var url = String(S.kakaoUrl || '').trim();
+    var key = String(S.kakaoKey || '').trim();
+    AptCloud.updateMeta(S.code, { verifyMode: S.verifyMode, kakaoUrl: url, kakaoKey: key, updatedAt: Date.now() }).then(function () {
+      toast('입주 인증·카톡 설정을 저장했어요.');
+    }).catch(function (e) { console.warn(e); toast('설정을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'); });
+  };
+  H['adm-vf-approve'] = function (el) {
+    var id = el.getAttribute('data-id');
+    var v = vfRecord(id); if (!v) return;
+    if ((v.status || '대기') !== '대기') { toast('이미 처리된 신청이에요.'); return; }
+    var used = {};
+    S.verifications.forEach(function (x) { if (x.issuedCode) used[x.issuedCode] = 1; });
+    var code = v.issuedCode;
+    if (!code) {
+      if (S.verifyMode === '공용') code = S.code;
+      else { do { code = AptCloud.randomCode(6); } while (used[code] || code === S.code); }
+    }
+    var rec = verifyWithoutPhoto(v);
+    rec.status = '승인'; rec.issuedCode = code; rec.decidedAt = Date.now(); rec.reason = '';
+    rec.code = v.code || S.code;
+    rec.id = id;
+    vfCache[id] = rec;
+    AptCloud.setDoc(S.code, 'verifications', id, rec).then(function () {
+      closeModal();
+      openVfApprovedModal(rec);
+      toast('승인 완료 · 입주자 코드 ' + code + ' 발급. 서류 사진은 삭제했어요.');
+    }).catch(function (e) { console.warn(e); toast('승인하지 못했어요. 다시 시도해 주세요.'); });
+  };
+  H['adm-vf-reject'] = function (el) {
+    var id = el.getAttribute('data-id');
+    var v = vfRecord(id); if (!v) return;
+    openModal({
+      title: '🚫 입주 신청 반려',
+      html: '<p class="modal-desc">' + esc(v.name || '') + ' · ' + esc(v.dong) + '동 ' + esc(v.ho) + '호 신청을 반려합니다.</p>' +
+        '<label class="lbl" for="vfReason">반려 사유 <span class="lbl-sub">(입주민 화면에 그대로 보여요)</span></label>' +
+        '<textarea id="vfReason" class="inp inp-area" rows="3" placeholder="예) 제출한 서류로 입주 사실을 확인할 수 없습니다. 관리사무소로 방문해 주세요."></textarea>' +
+        '<p class="vf-privacy">🔒 반려와 동시에 서류 사진은 삭제됩니다.</p>',
+      foot: '<div class="vf-modal-foot">' +
+        '<button type="button" class="btn btn-soft" data-act="modal-close">취소</button>' +
+        '<button type="button" class="btn btn-danger" data-act="adm-vf-reject-yes" data-id="' + esc(id) + '" id="vfRejectYes">반려하고 사진 삭제</button>' +
+      '</div>'
+    });
+  };
+  H['adm-vf-reject-yes'] = function (el) {
+    var id = el.getAttribute('data-id');
+    var v = vfRecord(id); if (!v) { closeModal(); return; }
+    var reason = String(($('vfReason') || {}).value || '').trim() || '입주 사실을 확인할 수 없어 반려했습니다.';
+    var rec = verifyWithoutPhoto(v);
+    rec.status = '반려'; rec.reason = reason; rec.decidedAt = Date.now(); rec.issuedCode = ''; rec.code = v.code || S.code; rec.id = id;
+    vfCache[id] = rec;
+    AptCloud.setDoc(S.code, 'verifications', id, rec).then(function () {
+      closeModal(); toast('반려했어요. 서류 사진도 삭제했습니다.'); render();
+    }).catch(function () { toast('반려하지 못했어요. 다시 시도해 주세요.'); });
+  };
+  H['adm-vf-kakao'] = function (el) {
+    var v = vfRecord(el.getAttribute('data-id')); if (!v) return;
+    var text = kakaoCodeText(v, S.name);
+    shareToKakao(text, entryLink(S.code, v.dong, v.ho), '보낼 카톡 문구를 복사했어요. 카톡에 붙여 넣어 주세요.');
+  };
+  H['adm-vf-copy'] = function (el) {
+    var v = vfRecord(el.getAttribute('data-id')); if (!v) return;
+    copyText(v.issuedCode || '', '입주자 코드 ' + (v.issuedCode || '') + ' 를 복사했어요.');
+  };
+
   /* ── 이벤트 연결 ─────────────────────────────────────────────── */
   document.addEventListener('click', function (ev) {
     var chip = ev.target.closest('[data-chip]');
@@ -2280,6 +3036,18 @@
 
   document.addEventListener('input', function (ev) {
     var id = ev.target && ev.target.id;
+    if (id === 'vfCode') { S.vfCode = ev.target.value || ''; S.vfComplexName = ''; return; }
+    if (id === 'vfName') { S.vfName = ev.target.value || ''; return; }
+    if (id === 'vfDong') { S.vfDong = ev.target.value || ''; return; }
+    if (id === 'vfHo') { S.vfHo = ev.target.value || ''; return; }
+    if (id === 'vfPhone') { S.vfPhone = ev.target.value || ''; return; }
+    if (id === 'vfKakao') { S.vfKakao = ev.target.value || ''; return; }
+    if (id === 'vfLookup') { S.vfLookup = ev.target.value || ''; return; }
+    if (id === 'vfLookupName') { S.vfLookupName = ev.target.value || ''; return; }
+    if (id === 'vfLookupDong') { S.vfLookupDong = ev.target.value || ''; return; }
+    if (id === 'vfLookupHo') { S.vfLookupHo = ev.target.value || ''; return; }
+    if (id === 'setKakaoUrl') { S.kakaoUrl = ev.target.value || ''; return; }
+    if (id === 'setKakaoKey') { S.kakaoKey = ev.target.value || ''; return; }
     if (id === 'admCompSearch') {
       S.admCompQ = ev.target.value || '';
       var box = $('admCompList'); if (box) { box.innerHTML = admComplaintsListHtml(); restoreFocus(id, ev.target.selectionStart); }
@@ -2308,12 +3076,26 @@
     // 단지 코드 입력칸은 대문자·영숫자로 정리
     if (ev.target && ev.target.id === 'obCode') ev.target.value = AptCloud.normCode(ev.target.value);
     if (ev.target && ev.target.id === 'agCode') ev.target.value = AptCloud.normCode(ev.target.value);
+    if (ev.target && ev.target.id === 'vfCode') { ev.target.value = AptCloud.normCode(ev.target.value); S.vfCode = ev.target.value; }
+    // 제출할 서류 사진 — 720px로 압축해 Firestore에 저장(문서당 1MB 제한 안으로)
+    if (ev.target && ev.target.id === 'vfFile' && ev.target.files && ev.target.files[0]) {
+      var file = ev.target.files[0];
+      if (!/^image\//.test(file.type || '')) { toast('이미지 파일만 올릴 수 있어요.'); return; }
+      toast('사진을 압축하는 중…');
+      compressImage(file, 720, 0.62).then(function (dataUrl) {
+        S.vfPhoto = dataUrl;
+        S.vfDocLabel = S.vfType === '전세·월세' ? '전월세 확인서·임대차계약서' : '모바일 신분증·고지서';
+        render();
+        toast('서류 사진을 첨부했어요. 승인·반려 즉시 삭제됩니다.');
+      }).catch(function () { toast('사진을 불러오지 못했어요. 다른 사진으로 다시 시도해 주세요.'); });
+    }
   });
 
   /* ── 시작 ────────────────────────────────────────────────────── */
   function init() {
     var params = new URLSearchParams(location.search || '');
     var qc = AptCloud.normCode(params.get('c') || params.get('code') || '');
+    var mu = /^(\d{1,4})\s*-\s*(\d{1,5})$/.exec(String(params.get('u') || '').trim());
     if (qc || params.get('c')) {
       try { history.replaceState(null, '', location.pathname); } catch (e) { }
     }
@@ -2330,7 +3112,9 @@
     p.then(function (m) {
       if (!m || !m.exists) { if (qc) toast('그 단지 코드를 찾을 수 없어요.'); return; }
       S.code = code; applyMeta(m.data || {}); saveSel(); loadMyReports(); resolveAirpass();
-      if (saved && saved.code === code && saved.dong && saved.ho) {
+      if (mu) {
+        S.dong = mu[1]; S.ho = mu[2]; S.unitKey = S.dong + '-' + S.ho; saveSel(); S.route = 'home';
+      } else if (saved && saved.code === code && saved.dong && saved.ho) {
         S.dong = saved.dong; S.ho = saved.ho; S.unitKey = S.dong + '-' + S.ho; S.route = 'home';
       } else {
         S.route = 'unit';
