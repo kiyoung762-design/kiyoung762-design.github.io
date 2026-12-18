@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright
 
 ROOT = str(Path(__file__).resolve().parent.parent)
 OUT = Path(os.environ.get('VERIFY_OUT') or '/workspace/downloads/airpass-filter')
-PORT = 8141
+PORT = int(os.environ.get('VERIFY_PORT') or 8141)
 URL = os.environ.get('VERIFY_URL') or f'http://127.0.0.1:{PORT}/'
 if os.environ.get('VERIFY_URL'):
     OUT = Path('/workspace/downloads/airpass-filter/live')

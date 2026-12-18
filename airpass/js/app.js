@@ -45,7 +45,8 @@
     wrench: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.4 5.4L4 17l3 3 5.1-5.1a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.6-.6-.6-2.6 2.5-2.1z"/></svg>',
     link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4l-1.4 1.4"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.4-1.4"/></svg>',
     qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h2.6v2.6H14zM19.6 14v.01M14 19.6v-1.2M17.4 17.4h3.2v3.2h-3.2z"/></svg>',
-    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 11l4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg>'
+    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 11l4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg>',
+    ac: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="8.5" rx="2.6"/><path d="M6.5 10.3h11"/><path d="M8 16.5c0 1.4-1 1.9-1 2.7M12 16.5v2.9M16 16.5c0 1.4 1 1.9 1 2.7"/></svg>'
   };
 
   /* ── 상수 ────────────────────────────────────────────────────────────── */
@@ -77,15 +78,15 @@
     { k: 'pre1', label: '프리필터 1매', sub: '큰 먼지·털 먼지 · 2~3개월 (센도리 권장 3개월)' },
     { k: 'hepa1', label: '주필터 1매', sub: '헤파(H13)·고성능·집진 · 6개월마다' },
     { k: 'carbon1', label: '활성탄 필터 1매', sub: '냄새·유해가스 흡착 (추가 옵션)' },
-    { k: 'plan1y', label: '1년 정기 교체 (2세트)', sub: '6개월 간격으로 기본 세트 2번' },
-    { k: 'plan1y4', label: '1년 정기 교체 (4세트)', sub: '3개월 간격으로 기본 세트 4번' }
+    { k: 'plan1y', label: '1년치 정기교체 (2세트)', sub: '1년치 · 6개월 간격 2번 (프리+헤파 세트)' },
+    { k: 'plan1y4', label: '1년치 정기교체 (4세트)', sub: '1년치 · 3개월 간격 4번 (프리+헤파 세트)' }
   ];
   const BADGE_TEXT = { set1: '기본 1세트', pre1: '프리필터', hepa1: '주필터', carbon1: '활성탄', plan1y: '1년 정기(2세트)', plan1y4: '1년 정기(4세트)', ask: '모델 확인 문의' };
   const ORDER_TYPE_MAP = Object.fromEntries(ORDER_TYPES.map((t) => [t.k, t]));
   const AC_CLEAN = [
-    { k: 'wall', label: '벽걸이 에어컨' },
-    { k: 'stand', label: '스탠드 에어컨' },
-    { k: 'ceiling', label: '천장형 시스템에어컨' }
+    { k: 'wall', label: '벽걸이 에어컨', short: '벽걸이', sub: '완전 분해 세척' },
+    { k: 'stand', label: '스탠드 에어컨', short: '스탠드', sub: '완전 분해 세척' },
+    { k: 'ceiling', label: '천장형 시스템에어컨', short: '시스템', sub: '천장형 · 분해 세척' }
   ];
   const AC_CLEAN_MAP = Object.fromEntries(AC_CLEAN.map((a) => [a.k, a]));
   const FILTER_PARTS = [
@@ -105,8 +106,9 @@
     items: [], byId: new Map(), meta: null, models: null, sidoArea: {}, cendori: null, jeongmin: null,
     tab: 'home',
     aptId: '', aptMissing: '', aptLastOrderId: '', aptSavedSig: '',
-    aptForm: { dongho: '', name: '', phone: '', note: '', ac: [] },
-    orderAc: [],
+    aptForm: { dongho: '', name: '', phone: '', note: '', ac: { wall: 0, stand: 0, ceiling: 0 } },
+    orderAc: { wall: 0, stand: 0, ceiling: 0 }, homeAc: { wall: 0, stand: 0, ceiling: 0 },
+    aptKitMoreOpen: false, aptFormMoreOpen: false,
     front: { area: 'all', sido: '', district: '', spec: '', q: '', limit: 24 },
     model: { brand: '', q: '', w: '', h: '', d: '' },
     cart: [], cartMeta: {},
@@ -440,13 +442,14 @@
       missHtml +
       '<div class="hero">' +
         '<h1>우리 아파트 <span class="hl">전열교환기 필터</span>,<br>규격 찾고 바로 주문하세요</h1>' +
-        '<p class="hero-sub">아파트 이름이나 지역을 검색하면 납품된 환기장비 규격과 호환 필터, 권장 교체주기를 바로 알려드려요.</p>' +
+        '<p class="hero-sub">아파트 이름이나 지역을 검색하면 납품된 환기장비 규격과 호환 필터, 권장 교체주기를 바로 알려드려요. <b>에어컨 완전 분해 세척</b>도 함께 신청할 수 있어요.</p>' +
         '<div class="searchbox ' + (f.q ? 'has-q' : '') + '" id="homeSearchBox">' + ICON.search +
           '<input id="homeSearch" type="search" enterkeyhint="search" autocomplete="off" value="' + esc(f.q) + '" placeholder="아파트 이름 · 지역 (예: 힐스테이트)" aria-label="아파트 이름 또는 지역 검색">' +
           '<button class="s-clear" type="button" data-act="clearQ" aria-label="검색어 지우기">✕</button>' +
         '</div>' +
-        '<div class="hero-meta"><span>전국 ' + m.ledger.detailCards + '개 단지</span><span>·</span><span>' + won(m.ledger.detailQty) + '대 납품 실적</span></div>' +
+        '<div class="hero-meta"><span>전국 ' + m.ledger.detailCards + '개 단지</span><span>·</span><span>' + won(m.ledger.detailQty) + '대 납품 실적</span><span>·</span><span>환기필터 · 에어컨 세척 공동구매</span></div>' +
       '</div>' +
+      '<div id="homeAcSlot"></div>' +
       '<div class="area-tabs" id="homeTabs" role="tablist" aria-label="지역 선택"></div>' +
       '<div class="subfilters" id="homeSub"></div>' +
       '<div id="homeBody"></div>' +
@@ -465,6 +468,12 @@
   function renderHomeParts() {
     if (!S.loaded) return;
     const m = S.meta, f = S.front;
+    const active = !!(f.q.trim() || f.area !== 'all' || f.sido || f.district || f.spec);
+    const acSlot = $('#homeAcSlot');
+    if (acSlot) {
+      if (active) acSlot.innerHTML = '';
+      else { acSlot.innerHTML = acShowcaseHtml(S.homeAc, 'home', 'home'); updateHomeAcUi(); }
+    }
     $('#homeTabs').innerHTML = areaTabsHtml('front');
     let sub = '';
     const sidosHtml = sidoChipsHtml('front');
@@ -481,7 +490,6 @@
     if (ds) ds.addEventListener('change', function () { f.district = ds.value; f.limit = 24; renderHomeParts(); });
 
     const body = $('#homeBody');
-    const active = !!(f.q.trim() || f.area !== 'all' || f.sido || f.district || f.spec);
     if (active) {
       const list = frontList();
       const bits = [];
@@ -550,11 +558,11 @@
     const tabHome = $('#tabbar .tab[data-tab="home"] span:last-child');
     if (c) {
       const short = aptShortName(c);
-      document.title = short + ' · 환기필터 전용관 — 에어패스 필터찾기';
+      document.title = short + ' · 환기필터·에어컨 세척 전용관 — 에어패스 필터찾기';
       if (st) st.textContent = short + ' 전용관';
-      if (em) em.textContent = '입주민 전용 · 환기필터 공동구매';
+      if (em) em.textContent = '입주민 전용 · 환기필터·에어컨 세척';
       if (btn) btn.setAttribute('aria-label', short + ' 전용관 처음 화면');
-      if (desc) desc.setAttribute('content', short + ' 입주민 전용 환기필터 공동구매 — 납품 규격 ' + c.specText + '에 맞는 호환 필터를 골라 동·호수와 연락처만 입력하고 바로 주문하세요.');
+      if (desc) desc.setAttribute('content', short + ' 입주민 전용 환기필터·에어컨 세척 공동구매 — 납품 규격 ' + c.specText + '에 맞는 호환 필터와 에어컨 완전 분해 세척을 골라 동·호수와 연락처만 입력하고 바로 주문하세요.');
       if (tabHome) tabHome.textContent = '우리 단지';
       document.body.classList.add('apt-mode');
     } else {
@@ -575,36 +583,78 @@
     saveJSON(LS.cart, S.cart);
   }
   function aptCtx(c) { return { keyBase: 'c:' + c.id, complexId: c.id, place: c.name, specText: c.specText }; }
-  function acChipsHtml(selected, actName) {
-    const sel = selected || [];
-    return '<div class="ac-chips">' + AC_CLEAN.map((a) => {
-      const on = sel.indexOf(a.k) >= 0;
-      return '<button type="button" class="ac-chip ' + (on ? 'is-on' : '') + '" data-act="' + actName + '" data-ac="' + a.k + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="ac-box">' + (on ? ICON.check : '') + '</span>' + esc(a.label) + '</button>';
-    }).join('') + '</div>';
+  const AC_MAX_UNITS = 9;
+  function acZero() { return { wall: 0, stand: 0, ceiling: 0 }; }
+  function acNorm(v) {
+    const out = acZero();
+    if (!v) return out;
+    if (Array.isArray(v)) { v.forEach((k) => { if (k in out) out[k] = 1; }); return out; }
+    AC_CLEAN.forEach((a) => { const n = parseInt(v[a.k], 10); out[a.k] = (isFinite(n) && n > 0) ? Math.min(AC_MAX_UNITS, n) : 0; });
+    return out;
   }
-  function acSectionHtml(selected, actName) {
-    return '<div class="ac-block"><div class="ac-head"><b>에어컨 분해 세척 함께 신청</b><span>선택 · 공구 특가 문의</span></div>' +
-      acChipsHtml(selected, actName) +
+  function acTotal(ac) { const o = acNorm(ac); return AC_CLEAN.reduce((s, a) => s + o[a.k], 0); }
+  function acLineText(ac) {
+    const o = acNorm(ac);
+    return AC_CLEAN.filter((a) => o[a.k] > 0).map((a) => a.short + ' ' + o[a.k] + '대').join(', ');
+  }
+  function acRowHtml(a, ac, prefix) {
+    const n = Number((acNorm(ac))[a.k] || 0);
+    return '<div class="ac-row ' + (n > 0 ? 'is-on' : '') + '" data-ac-prefix="' + prefix + '" data-ac="' + a.k + '">' +
+      '<span class="ac-row-ico" aria-hidden="true">' + ICON.ac + '</span>' +
+      '<span class="ac-row-main"><b>' + esc(a.label) + '</b><small>' + esc(a.sub) + '</small></span>' +
+      '<div class="ac-step" role="group" aria-label="' + esc(a.label) + ' 대수">' +
+        '<button type="button" class="ac-step-btn" data-act="' + prefix + 'AcMinus" data-ac="' + a.k + '" aria-label="' + esc(a.label) + ' 1대 빼기"' + (n <= 0 ? ' aria-disabled="true"' : '') + '>−</button>' +
+        '<b class="ac-step-n" aria-live="polite">' + n + '대</b>' +
+        '<button type="button" class="ac-step-btn plus" data-act="' + prefix + 'AcPlus" data-ac="' + a.k + '" aria-label="' + esc(a.label) + ' 1대 더하기"' + (n >= AC_MAX_UNITS ? ' aria-disabled="true"' : '') + '>＋</button>' +
+      '</div></div>';
+  }
+  function acRowsHtml(ac, prefix) { return '<div class="ac-rows">' + AC_CLEAN.map((a) => acRowHtml(a, ac, prefix)).join('') + '</div>'; }
+  function acSectionHtml(ac, prefix) {
+    return '<div class="ac-block"><div class="ac-head"><b>에어컨 분해 세척 함께 신청</b><span>대수를 고르세요 · 공구 특가 문의</span></div>' +
+      acRowsHtml(ac, prefix) +
       '<div class="ac-note">방문 시 필터 교체와 동시 진행 · 견적 상담</div></div>';
   }
-  function acLabelList(keys) {
-    const sel = keys || [];
-    return AC_CLEAN.filter((a) => sel.indexOf(a.k) >= 0).map((a) => a.label).join(', ');
+  /* 메인 화면용 — ❄️ 에어컨 완전 분해 세척 (공동구매 특가) · 종류별 − / + 대수 */
+  function acShowcaseHtml(ac, prefix, mode) {
+    const foot = mode === 'home'
+      ? '<div class="ac-show-foot"><button type="button" class="btn btn-soft btn-block ac-ask-btn" id="homeAcAskBtn" data-act="homeAcAsk">에어컨 세척 견적 문의하기 →</button></div>'
+      : '<div class="ac-show-foot"><div class="ac-foot-note" id="acShowFoot"></div></div>';
+    return '<section class="ac-show" id="acShow' + (mode === 'home' ? 'Home' : 'Apt') + '" aria-label="에어컨 완전 분해 세척 공동구매 특가">' +
+      '<div class="ac-show-head">' +
+        '<span class="ac-show-snow" aria-hidden="true">❄️</span>' +
+        '<div class="ac-show-ht"><h3>에어컨 완전 분해 세척 <em>공동구매 특가</em></h3><p>방문 시 필터 교체와 동시 진행 · −／＋로 대수 선택</p></div>' +
+      '</div>' +
+      acRowsHtml(ac, prefix) +
+      foot +
+      '</section>';
   }
-  function syncAcChip(el, on) {
-    el.classList.toggle('is-on', on);
-    el.setAttribute('aria-pressed', on ? 'true' : 'false');
-    const box = el.querySelector('.ac-box'); if (box) box.innerHTML = on ? ICON.check : '';
+  function paintAcRows(prefix, ac) {
+    const o = acNorm(ac);
+    $$('.ac-row[data-ac-prefix="' + prefix + '"]').forEach((row) => {
+      const k = row.dataset.ac; const n = o[k] || 0;
+      row.classList.toggle('is-on', n > 0);
+      const nb = row.querySelector('.ac-step-n'); if (nb) nb.textContent = n + '대';
+      const minus = row.querySelector('[data-act="' + prefix + 'AcMinus"]'); if (minus) minus.setAttribute('aria-disabled', n <= 0 ? 'true' : 'false');
+      const plus = row.querySelector('[data-act="' + prefix + 'AcPlus"]'); if (plus) plus.setAttribute('aria-disabled', n >= AC_MAX_UNITS ? 'true' : 'false');
+    });
   }
-  function toggleAcKey(arr, key) {
-    const i = arr.indexOf(key);
-    if (i >= 0) { arr.splice(i, 1); return false; }
-    arr.push(key); return true;
+  function stepAc(ac, key, delta) {
+    const o = acNorm(ac); if (!(key in o)) return o;
+    o[key] = Math.max(0, Math.min(AC_MAX_UNITS, o[key] + delta));
+    return o;
   }
-  function aptCartItems() { return S.cart.filter((i) => i.complexId === S.aptId && i.type !== 'ask'); }
+  function updateHomeAcUi() {
+    const btn = document.getElementById('homeAcAskBtn'); if (!btn) return;
+    const n = acTotal(S.homeAc);
+    btn.textContent = n ? '선택한 에어컨 세척 ' + n + '대 견적 문의하기 →' : '에어컨 세척 견적 문의하기 →';
+    btn.classList.toggle('is-off', !n);
+  }
+  function aptCartItems() { return S.cart.filter((i) => i.complexId === S.aptId && i.type !== 'ask' && i.type !== 'acclean'); }
   function aptDraftOrder() {
     const c = S.byId.get(S.aptId); if (!c) return null;
-    const items = aptCartItems(); if (!items.length) return null;
+    const items = aptCartItems();
+    const ac = acNorm(S.aptForm.ac);
+    if (!items.length && !acTotal(ac)) return null;
     const f = S.aptForm || {};
     const now = Date.now();
     return {
@@ -614,7 +664,7 @@
       items: items.map((it) => ({ label: typeLabel(it.type), spec: it.specText || '', type: it.type, qty: it.qty })),
       dongho: String(f.dongho || '').trim(), name: String(f.name || '').trim(),
       phone: String(f.phone || '').trim(), note: String(f.note || '').trim(),
-      acClean: (f.ac || []).slice(),
+      acClean: ac,
       sellerPhone: S.settings.sellerPhone
     };
   }
@@ -631,7 +681,7 @@
     const pi = document.getElementById('aptPhone'); if (pi) pi.focus();
   }
   function saveAptOrderOnce(order) {
-    const sig = [order.phone, order.dongho, order.name, order.note, (order.acClean || []).join('+'), order.items.map((i) => i.type + 'x' + i.qty).join(',')].join('|');
+    const sig = [order.phone, order.dongho, order.name, order.note, acLineText(order.acClean), order.items.map((i) => i.type + 'x' + i.qty).join(',')].join('|');
     if (S.aptSavedSig === sig && S.aptLastOrderId) {
       const prev = S.orders.find((o) => o.id === S.aptLastOrderId);
       if (prev) return prev;
@@ -642,17 +692,77 @@
     cloudPutOrder(order);
     return order;
   }
+  function aptMainKit(c) {
+    const k1 = 'c:' + c.id + ':plan1y', k2 = 'c:' + c.id + ':set1';
+    if (cartQty(k1) > 0 && cartQty(k2) === 0) return 'plan1y';
+    return 'set1';
+  }
+  function setAptKitQty(key, delta) {
+    const c = S.byId.get(S.aptId); if (!c) return;
+    const full = 'c:' + c.id + ':' + key;
+    let ex = S.cart.find((i) => i.key === full);
+    if (!ex) {
+      if (delta <= 0) return;
+      const meta = S.cartMeta[full] || { complexId: c.id, place: c.name, specText: c.specText, type: key };
+      S.cart.push(Object.assign({ key: full, qty: 0 }, meta));
+      ex = S.cart.find((i) => i.key === full);
+    }
+    ex.qty = Math.max(0, Math.min(99, ex.qty + delta));
+    if (ex.qty <= 0) S.cart = S.cart.filter((i) => i.key !== full);
+    saveJSON(LS.cart, S.cart);
+    refreshOptRow(full);
+    updateBadge();
+    if (S.tab === 'cart' && !S.sheet) renderCart();
+  }
+  function pickAptKit(key) {
+    const c = S.byId.get(S.aptId); if (!c) return;
+    const full = 'c:' + c.id + ':' + key;
+    const other = key === 'plan1y' ? 'set1' : 'plan1y';
+    S.cart = S.cart.filter((i) => i.key !== ('c:' + c.id + ':' + other));
+    if (cartQty(full) <= 0) {
+      const meta = S.cartMeta[full] || { complexId: c.id, place: c.name, specText: c.specText, type: key };
+      S.cart.push(Object.assign({ key: full, qty: 1 }, meta));
+    }
+    saveJSON(LS.cart, S.cart);
+    updateBadge();
+    renderAptHome();
+  }
+  function updateAptKitUi() {
+    const c = S.aptId ? S.byId.get(S.aptId) : null; if (!c) return;
+    const main = aptMainKit(c);
+    const mainQ = cartQty('c:' + c.id + ':' + main);
+    $$('#aptKitPick .kit-card').forEach((b) => {
+      const on = b.dataset.kit === main && mainQ > 0;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const row = $('#aptKitQtyRow'); if (row) row.dataset.key = 'c:' + c.id + ':' + main;
+    const qn = $('#aptKitSelQty'); if (qn) qn.textContent = String(mainQ);
+    const t = ORDER_TYPE_MAP[main];
+    const nm = $('#aptKitSelName'); if (nm && t) nm.textContent = t.label;
+    const sb = $('#aptKitSelSub'); if (sb && t) sb.textContent = t.sub;
+    const tot = aptCartItems().reduce((s, i) => s + i.qty, 0);
+    const tm = $('#aptKitTotal'); if (tm) tm.textContent = tot ? '환기필터 ' + tot + '개 선택' : '환기필터 선택 없음';
+  }
+  function aptOrderSummaryText() {
+    const parts = aptCartItems().map((it) => typeLabel(it.type) + ' × ' + it.qty);
+    const ac = acLineText(S.aptForm.ac);
+    if (ac) parts.push('에어컨 세척 ' + ac);
+    return parts.length ? parts.join(' · ') : '';
+  }
   function updateAptOrderUi() {
     if (!S.aptId) return;
-    const items = aptCartItems();
     const sum = $('#aptCartSum');
     if (sum) {
-      const ac = acLabelList(S.aptForm.ac);
-      sum.innerHTML = (items.length
-        ? '<b>선택한 키트</b>' + items.map((it) => esc(typeLabel(it.type)) + ' × ' + it.qty).join(' · ')
-        : '<b>선택한 키트 없음</b>위에서 필터 키트를 하나 이상 담아 주세요.') +
-        (ac ? '<br><b>에어컨 세척</b>' + esc(ac) : '');
+      const txt = aptOrderSummaryText();
+      sum.innerHTML = txt ? '<b>신청 내용</b>' + esc(txt) : '<b>신청 내용 없음</b>위에서 환기필터나 에어컨 세척을 골라 주세요.';
     }
+    const acFoot = $('#acShowFoot');
+    if (acFoot) {
+      const ac = acLineText(S.aptForm.ac);
+      acFoot.innerHTML = ac ? '<b>선택 완료</b> · ' + esc(ac) : '에어컨은 선택 사항 — ＋ 를 눌러 대수를 고르세요';
+    }
+    updateAptKitUi();
     const btn = $('#aptSmsBtn');
     const draft = aptDraftOrder();
     if (btn) {
@@ -666,44 +776,56 @@
     const v = $('#view-home');
     const ctx = aptCtx(c);
     const f = S.aptForm;
+    const short = aptShortName(c);
     ORDER_TYPES.forEach((t) => { S.cartMeta[ctx.keyBase + ':' + t.k] = { complexId: c.id, place: c.name, specText: c.specText, type: t.k }; });
     v.innerHTML =
-      '<div class="apt-hero">' +
-        '<div class="apt-kicker">' + ICON.check + ' 입주민 전용 · 환기필터 공동구매</div>' +
-        '<h1 class="apt-name">' + esc(c.name) + '</h1>' +
-        '<p class="apt-sub">' + esc(c.region || '지역 미상') + ' · ' + esc(c.builder) + '<br>(주)에어패스 환기장비 <b>' + esc(c.specText) + '</b> 기준 <b>' + won(c.qty) + '대</b>가 납품된 단지예요.</p>' +
-        '<div class="apt-stats">' +
-          '<div class="apt-stat"><span>납품 규격</span><b>' + esc(c.specText) + '</b></div>' +
-          '<div class="apt-stat"><span>납품 대수</span><b>' + won(c.qty) + '대</b></div>' +
-          '<div class="apt-stat"><span>지역</span><b>' + esc(c.sido === '미상' ? '기타' : c.sido) + (c.district ? ' ' + esc(c.district) : '') + '</b></div>' +
+      '<header class="apt-hero apt-hero-mini">' +
+        '<div class="apt-kicker">' + ICON.check + ' 입주민 전용 · 환기필터·에어컨 세척 공동구매</div>' +
+        '<h1 class="apt-name" title="' + esc(c.name) + '">' + esc(short) + '</h1>' +
+        '<div class="apt-facts"><span><b>' + esc(c.specText) + '</b></span><span><b>' + won(c.qty) + '대</b></span><span>' + esc(c.sido === '미상' ? '기타' : c.sido) + (c.district ? ' ' + esc(c.district) : '') + '</span></div>' +
+        '<p class="apt-sub">' + esc(c.builder) + ' 시공 · (주)에어패스 환기장비 납품 단지</p>' +
+      '</header>' +
+      '<section class="apt-block" id="aptChoice" aria-label="공동구매 선택">' +
+        '<div class="blk-head"><h2>공동구매 선택</h2><span class="blk-sub" id="aptKitTotal"></span></div>' +
+        '<h3 class="blk-subhead">환기필터 <small>1회분 / 1년치</small></h3>' +
+        '<div class="kit-pick" id="aptKitPick">' +
+          '<button type="button" class="kit-card" data-act="aptKitPick" data-kit="set1" aria-pressed="false">' +
+            '<span class="kit-t">1회분</span><span class="kit-d">기본 1세트<br>프리필터 + 헤파(H13)</span></button>' +
+          '<button type="button" class="kit-card" data-act="aptKitPick" data-kit="plan1y" aria-pressed="false">' +
+            '<span class="kit-tag">1년치</span><span class="kit-t">1년치</span><span class="kit-d">정기교체 패키지<br>2세트 · 6개월 간격</span></button>' +
         '</div>' +
-      '</div>' +
-      '<div class="info-note">' + ICON.info + '<span>같은 풍량(CMH)이라도 제조사·연식에 따라 필터 치수가 다르니, 주문 전 기기 명판의 모델명을 한 번 확인해 주세요. 모델명을 모르면 <b>기본 1세트</b>로 담아 두고 연락처를 남겨 주시면 확인 후 안내드려요.</span></div>' +
-      (c.merged ? '<div class="info-note mint">' + ICON.info + '<span>원장에 같은 단지가 NO. ' + c.nos.join('·') + ' 두 줄(규격별)로 기록되어 한 화면으로 묶어 안내해요.</span></div>' : '') +
-      '<div class="block-title"><h4>호환 필터 · 권장 교체주기</h4><span>3~6개월 주기 권장</span></div>' +
-      FILTER_PARTS.map((p) =>
-        '<div class="comp"><span class="comp-badge ' + p.cls + '">' + esc(p.badge) + '</span>' +
-        '<div class="comp-main"><div class="comp-name">' + esc(p.name) + '<small>' + esc(p.grade) + '</small></div><div class="comp-desc">' + esc(p.desc) + '</div></div>' +
-        '<div class="comp-cycle">' + esc(p.cycle) + '<small>' + esc(p.cycleSub) + '</small></div></div>'
-      ).join('') +
-      '<div class="block-title" id="aptKitTitle"><h4>필터 키트 담기</h4><span>기본 1세트가 미리 담겨 있어요 · 수량은 −／＋</span></div>' +
-      '<div id="optList" class="apt-opts">' + ORDER_TYPES.map((t) => optRowHtml(ctx, t.k)).join('') + '</div>' +
-      '<p style="margin:12px 2px 0;font-size:12px;color:var(--ink-3);font-weight:600;line-height:1.55">기기 모델명을 알고 있으면 필터 치수를 더 정확히 확인할 수 있어요. <button type="button" class="btn btn-xs btn-ghost" style="margin-left:4px" data-act="gotoModel">모델명으로 찾기 →</button></p>' +
-      '<div class="block-title" id="aptFormTitle"><h4>주문 정보 입력</h4><span>문자 주문 · 주문서 복사 · 전화</span></div>' +
-      '<div class="apt-form">' +
+        '<div class="kit-qty-row" id="aptKitQtyRow" data-key="' + ctx.keyBase + ':set1">' +
+          '<div class="kit-qty-info"><b id="aptKitSelName">기본 1세트</b><span id="aptKitSelSub"></span></div>' +
+          '<div class="qty"><button type="button" data-act="aptKitMinus" aria-label="수량 빼기">−</button><b id="aptKitSelQty">0</b><button type="button" data-act="aptKitPlus" aria-label="수량 더하기">＋</button></div>' +
+        '</div>' +
+        '<button type="button" class="kit-more-link" id="aptKitMoreBtn" data-act="aptKitMore" aria-expanded="' + (S.aptKitMoreOpen ? 'true' : 'false') + '">' + (S.aptKitMoreOpen ? '다른 구성 접기 ▴' : '다른 구성 보기 (개별 필터 · 4세트) ▾') + '</button>' +
+        '<div id="aptKitDetails" class="kit-details"' + (S.aptKitMoreOpen ? '' : ' hidden') + '>' +
+          '<div id="optList" class="apt-opts">' +
+            '<div class="kit-group-head"><b>1회 교체</b><span>개별 필터</span></div>' +
+            ['set1', 'pre1', 'hepa1', 'carbon1'].map((k) => optRowHtml(ctx, k)).join('') +
+            '<div class="kit-group-head plan"><b>1년치 정기교체</b><span>2~4세트 패키지</span></div>' +
+            ['plan1y', 'plan1y4'].map((k) => optRowHtml(ctx, k, 'opt-plan')).join('') +
+          '</div>' +
+          '<p class="kit-details-note">모델명을 알면 더 정확히 확인할 수 있어요. <button type="button" class="link-btn" data-act="gotoModel">모델명으로 찾기 →</button></p>' +
+        '</div>' +
+        acShowcaseHtml(f.ac, 'apt', 'apt') +
+      '</section>' +
+      '<section class="apt-block" id="aptOrderBlock" aria-label="주문 정보 입력">' +
+        '<div class="blk-head"><h2>주문 정보</h2><span class="blk-sub">문자로 신청</span></div>' +
         '<div class="apt-sum" id="aptCartSum"></div>' +
         '<div class="field"><label for="aptDongho">동 · 호수</label><input class="input" id="aptDongho" autocomplete="off" value="' + esc(f.dongho) + '" placeholder="예: 105동 1203호"></div>' +
-        '<div class="field"><label for="aptName">주문자명 (선택)</label><input class="input" id="aptName" autocomplete="name" value="' + esc(f.name) + '" placeholder="예: 김기영"></div>' +
         '<div class="field"><label for="aptPhone">연락처 (필수)</label><input class="input" id="aptPhone" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(f.phone) + '" placeholder="010-0000-0000"><div class="form-error" id="aptPhoneErr">연락처를 정확히 입력해 주세요 (예: 010-1234-5678)</div></div>' +
-        '<div class="field"><label for="aptNote">요청사항 (선택)</label><textarea class="textarea" id="aptNote" placeholder="예: 프리필터만 먼저 받아보고 싶어요 / 방문 교체 문의">' + esc(f.note) + '</textarea></div>' +
-        acSectionHtml(f.ac, 'aptAcToggle') +
-        '<div class="apt-actions">' +
-          '<a class="btn btn-primary btn-block" id="aptSmsBtn" href="#" data-act="aptSms">' + ICON.sms + ' 문자로 주문하기</a>' +
-          '<div class="row2"><button class="btn btn-soft" type="button" data-act="aptCopy">' + ICON.copy + ' 주문서 복사</button>' +
-          '<a class="btn btn-mint" href="' + telHref(s.sellerPhone) + '">' + ICON.phone + ' 전화 상담</a></div>' +
+        '<button type="button" class="apt-more-link" id="aptFormMoreBtn" data-act="aptFormMore" aria-expanded="' + (S.aptFormMoreOpen ? 'true' : 'false') + '">' + (S.aptFormMoreOpen ? '이름 · 요청사항 접기 ▴' : '이름 · 요청사항 입력 (선택) ▾') + '</button>' +
+        '<div id="aptFormMore"' + (S.aptFormMoreOpen ? '' : ' hidden') + '>' +
+          '<div class="field"><label for="aptName">주문자명 (선택)</label><input class="input" id="aptName" autocomplete="name" value="' + esc(f.name) + '" placeholder="예: 김기영"></div>' +
+          '<div class="field"><label for="aptNote">요청사항 (선택)</label><textarea class="textarea" id="aptNote" placeholder="예: 프리필터만 먼저 받아보고 싶어요 / 방문 교체 문의">' + esc(f.note) + '</textarea></div>' +
         '</div>' +
-        '<p class="apt-fine">[문자로 주문하기]를 누르면 문자 앱에 주문 내용이 미리 채워져요. 전송 버튼만 눌러 주세요.<br>판매자 ' + esc(s.sellerPhone) + (s.hours ? ' · ' + esc(s.hours) : '') + '</p>' +
-      '</div>' +
+        '<div class="apt-actions">' +
+          '<a class="btn btn-primary btn-block apt-submit" id="aptSmsBtn" href="#" data-act="aptSms">' + ICON.sms + ' 공동구매 신청하기 (문자)</a>' +
+        '</div>' +
+        '<div class="apt-sub-actions"><button type="button" class="link-btn" data-act="aptCopy">주문서 복사</button><i>·</i><a class="link-btn" href="' + telHref(s.sellerPhone) + '">' + ICON.phone + ' 전화 상담 ' + esc(s.sellerPhone) + '</a></div>' +
+        '<p class="apt-fine">신청 버튼을 누르면 문자 앱에 주문 내용이 채워져요. 전송만 누르시면 돼요.</p>' +
+      '</section>' +
       footHtml() +
       '<div class="apt-foot-link"><button type="button" class="apt-all-link" data-act="exitApt">전체 단지 검색으로 보기 →</button></div>';
 
@@ -717,6 +839,7 @@
         updateAptOrderUi();
       });
     });
+    updateAptKitUi();
     updateAptOrderUi();
   }
   function exitApt() {
@@ -757,12 +880,12 @@
     html += '<p style="margin:12px 2px 0;font-size:12px;color:var(--ink-3);font-weight:600;line-height:1.55">모델명을 알면 필터 치수를 더 정확히 확인할 수 있어요. <button type="button" class="btn btn-xs btn-ghost" style="margin-left:4px" data-act="gotoModel">모델명으로 찾기 →</button></p>';
     return html;
   }
-  function optRowHtml(ctx, type) {
+  function optRowHtml(ctx, type, extraCls, tag) {
     const key = ctx.keyBase + ':' + type;
     const t = ORDER_TYPE_MAP[type];
     const q = cartQty(key);
-    return '<div class="opt ' + (q ? 'is-in' : '') + '" data-key="' + esc(key) + '">' +
-      '<div class="opt-main"><div class="opt-name">' + esc(t.label) + '</div><div class="opt-sub">' + esc(t.sub) + '</div></div>' +
+    return '<div class="opt ' + (q ? 'is-in ' : '') + (extraCls || '') + '" data-key="' + esc(key) + '">' +
+      '<div class="opt-main"><div class="opt-name">' + esc(t.label) + (tag ? '<span class="opt-tag">' + esc(tag) + '</span>' : '') + '</div><div class="opt-sub">' + esc(t.sub) + '</div></div>' +
       '<div class="opt-side">' + (q ? qtyHtml(key, q) : '<button class="btn btn-soft btn-xs opt-add" type="button" data-act="addCart" data-key="' + esc(key) + '">＋ 담기</button>') + '</div>' +
       '</div>';
   }
@@ -959,7 +1082,7 @@
   /* ══════════════════════════════════════════════════════════════════════
      앞단 — 장바구니 · 주문 · 주문내역
      ══════════════════════════════════════════════════════════════════════ */
-  function typeLabel(type) { const t = ORDER_TYPE_MAP[type]; return t ? t.label : (type === 'ask' ? '모델 확인 문의' : '필터'); }
+  function typeLabel(type) { const t = ORDER_TYPE_MAP[type]; return t ? t.label : (type === 'ask' ? '모델 확인 문의' : (type === 'acclean' ? '에어컨 분해 세척 문의' : '필터')); }
   function cartItemSub(it) { return (it.place || '') + (it.specText ? ' · ' + it.specText : ''); }
 
   function renderCart() {
@@ -995,15 +1118,15 @@
     }
     return first.place || '모델 문의';
   }
-  function openOrder(itemsOverride) {
+  function openOrder(itemsOverride, acInit) {
     let items = itemsOverride && itemsOverride.length ? itemsOverride : S.cart;
     if (itemsOverride && itemsOverride.length) {
       // pseudo item → cart 형식으로
-      items = itemsOverride.map((it) => ({ key: it.key, complexId: null, place: it.place, specText: it.specText || '', type: it.type || 'ask', qty: 1, label: it.label }));
+      items = itemsOverride.map((it) => ({ key: it.key, complexId: null, place: it.place, specText: it.specText || '', type: it.type || 'ask', qty: it.qty || 1, label: it.label }));
     }
     if (!items.length) { toast('먼저 필터를 담아 주세요'); return; }
-    S.orderAc = [];
-    S.sheet = { type: 'order', items: items, title: items[0].complexId ? '주문 · 문의' : '모델 문의' };
+    S.orderAc = acNorm(acInit);
+    S.sheet = { type: 'order', items: items, title: items[0].complexId ? '주문 · 문의' : (items[0].type === 'acclean' ? '에어컨 세척 문의' : '모델 문의') };
     renderSheet();
   }
   function orderFormBody(items) {
@@ -1017,7 +1140,7 @@
       '<div class="field"><label for="ofName">주문자명 (선택)</label><input class="input" id="ofName" autocomplete="name" placeholder="예: 김기영"></div>' +
       '<div class="field"><label for="ofPhone">연락처 (필수)</label><input class="input" id="ofPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"><div class="form-error" id="ofPhoneErr">연락처를 정확히 입력해 주세요 (예: 010-1234-5678)</div></div>' +
       '<div class="field"><label for="ofNote">요청사항 (선택)</label><textarea class="textarea" id="ofNote" placeholder="예: 프리필터만 먼저 받아보고 싶어요 / 방문 교체 문의"></textarea></div>' +
-      acSectionHtml(S.orderAc, 'orderAcToggle') +
+      acSectionHtml(S.orderAc, 'order') +
       '<p style="margin:10px 2px 0;font-size:11.5px;color:var(--ink-3);font-weight:600;line-height:1.5">주문서를 만들면 이 기기에 저장되고, 문자·전화로 보낼 수 있어요.<br>판매자 연락처: ' + esc(S.settings.sellerPhone) + '</p>';
   }
   function orderLogoItem(it) { return { label: typeLabel(it.type), spec: it.specText || '', type: it.type, qty: it.qty }; }
@@ -1041,10 +1164,10 @@
       hasComplex: hasComplex,
       items: items.map(orderLogoItem),
       dongho: dongho, name: name, phone: phone, note: note,
-      acClean: (S.orderAc || []).slice(),
+      acClean: acNorm(S.orderAc),
       sellerPhone: S.settings.sellerPhone
     };
-    S.orderAc = [];
+    S.orderAc = acZero();
     S.orders.unshift(order); if (S.orders.length > 50) S.orders = S.orders.slice(0, 50);
     saveJSON(LS.orders, S.orders);
     cloudPutOrder(order);
@@ -1056,7 +1179,7 @@
   function orderText(o) {
     const lines = ['[에어패스 필터 주문] ' + o.id, '· 단지/모델: ' + (o.place || '-')];
     (o.items || []).forEach((it) => { lines.push('· ' + it.label + ' × ' + it.qty + (it.spec ? ' (' + it.spec + ')' : '')); });
-    if (o.acClean && o.acClean.length) lines.push('· 에어컨 분해 세척 함께 신청: ' + acLabelList(o.acClean) + ' (방문 시 동시 진행 · 견적 상담)');
+    if (acTotal(o.acClean) > 0) lines.push('· 에어컨 분해 세척 함께 신청: ' + acLineText(o.acClean) + ' (방문 시 동시 진행 · 견적 상담)');
     if (o.dongho) lines.push('· 동/호수: ' + o.dongho);
     if (o.name) lines.push('· 주문자: ' + o.name);
     lines.push('· 연락처: ' + o.phone);
@@ -1094,7 +1217,7 @@
         const text = orderText(o);
         return '<div class="order-card"><div class="oc-top"><span class="oc-id">' + esc(o.id) + '</span><span class="oc-date">' + fmtDT(o.createdAt) + '</span></div>' +
           '<div class="oc-title">' + esc(o.place || '-') + '</div>' +
-          '<div class="oc-lines">' + (first ? esc(first.label) + ' × ' + first.qty : '') + esc(more) + (o.dongho ? ' · ' + esc(o.dongho) : '') + (o.acClean && o.acClean.length ? ' · 에어컨 세척 ' + o.acClean.length + '종' : '') + '</div>' +
+          '<div class="oc-lines">' + (first ? esc(first.label) + ' × ' + first.qty : '') + esc(more) + (o.dongho ? ' · ' + esc(o.dongho) : '') + (acTotal(o.acClean) > 0 ? ' · 에어컨 세척 ' + acTotal(o.acClean) + '대' : '') + '</div>' +
           '<div class="oc-actions"><a class="btn btn-xs btn-primary" href="' + smsHref(S.settings.sellerPhone, text) + '">' + ICON.sms + ' 문자로 보내기</a>' +
           '<button class="btn btn-xs btn-soft" type="button" data-act="copyOrderText" data-id="' + esc(o.id) + '">' + ICON.copy + ' 복사</button>' +
           '<a class="btn btn-xs btn-ghost" href="' + telHref(S.settings.sellerPhone) + '">' + ICON.phone + ' 전화</a></div></div>';
@@ -1661,15 +1784,34 @@
         copyText(orderText(r.order), '주문서 ' + r.order.id + ' 복사했어요 · 문자·카톡에 붙여넣어 보내세요');
         break;
       }
-      case 'aptAcToggle': {
-        const on = toggleAcKey(S.aptForm.ac, el.dataset.ac);
-        syncAcChip(el, on);
-        updateAptOrderUi();
+      case 'aptKitPick': pickAptKit(el.dataset.kit); break;
+      case 'aptKitPlus': { const r = el.closest('#aptKitQtyRow'); if (r) { setAptKitQty(String(r.dataset.key || '').split(':').pop(), 1); break; } }
+      case 'aptKitMinus': { const r = el.closest('#aptKitQtyRow'); if (r) { setAptKitQty(String(r.dataset.key || '').split(':').pop(), -1); break; } }
+      case 'aptKitMore': {
+        S.aptKitMoreOpen = !S.aptKitMoreOpen;
+        const box = document.getElementById('aptKitDetails'); const btn = document.getElementById('aptKitMoreBtn');
+        if (box) box.hidden = !S.aptKitMoreOpen;
+        if (btn) { btn.setAttribute('aria-expanded', S.aptKitMoreOpen ? 'true' : 'false'); btn.textContent = S.aptKitMoreOpen ? '다른 구성 접기 ▴' : '다른 구성 보기 (개별 필터 · 4세트) ▾'; }
         break;
       }
-      case 'orderAcToggle': {
-        const on = toggleAcKey(S.orderAc, el.dataset.ac);
-        syncAcChip(el, on);
+      case 'aptFormMore': {
+        S.aptFormMoreOpen = !S.aptFormMoreOpen;
+        const box = document.getElementById('aptFormMore'); const btn = document.getElementById('aptFormMoreBtn');
+        if (box) box.hidden = !S.aptFormMoreOpen;
+        if (btn) { btn.setAttribute('aria-expanded', S.aptFormMoreOpen ? 'true' : 'false'); btn.textContent = S.aptFormMoreOpen ? '이름 · 요청사항 접기 ▴' : '이름 · 요청사항 입력 (선택) ▾'; }
+        break;
+      }
+      case 'aptAcPlus': { S.aptForm.ac = stepAc(S.aptForm.ac, el.dataset.ac, 1); paintAcRows('apt', S.aptForm.ac); updateAptOrderUi(); break; }
+      case 'aptAcMinus': { S.aptForm.ac = stepAc(S.aptForm.ac, el.dataset.ac, -1); paintAcRows('apt', S.aptForm.ac); updateAptOrderUi(); break; }
+      case 'homeAcPlus': { S.homeAc = stepAc(S.homeAc, el.dataset.ac, 1); paintAcRows('home', S.homeAc); updateHomeAcUi(); break; }
+      case 'homeAcMinus': { S.homeAc = stepAc(S.homeAc, el.dataset.ac, -1); paintAcRows('home', S.homeAc); updateHomeAcUi(); break; }
+      case 'orderAcPlus': { S.orderAc = stepAc(S.orderAc, el.dataset.ac, 1); paintAcRows('order', S.orderAc); break; }
+      case 'orderAcMinus': { S.orderAc = stepAc(S.orderAc, el.dataset.ac, -1); paintAcRows('order', S.orderAc); break; }
+      case 'homeAcAsk': {
+        const total = acTotal(S.homeAc);
+        if (!total) { toast('세척할 에어컨 종류를 먼저 선택해 주세요'); break; }
+        const sel = acNorm(S.homeAc);
+        openOrder([{ key: 'ac:' + acLineText(sel).replace(/\s+/g, ''), complexId: null, place: '에어컨 분해 세척 문의', specText: '', type: 'acclean', label: '에어컨 분해 세척 문의', qty: total }], sel);
         break;
       }
       case 'copyAptLink': { const c = S.byId.get(el.dataset.id); if (c) copyText(aptLink(c.id), '‘' + aptShortName(c) + '’ 전용 앱 링크를 복사했어요'); break; }

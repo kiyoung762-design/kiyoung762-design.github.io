@@ -606,6 +606,113 @@ body.apt-mode .brand-name strong { max-width: 188px; overflow: hidden; text-over
 .ac-chip.is-on .ac-box { background: var(--blue); border-color: var(--blue); color: #fff; }
 .ac-note { margin-top: 7px; font-size: 11.5px; color: var(--ink-3); font-weight: 600; line-height: 1.45; }
 
+/* ── 메인 화면 — ❄️ 에어컨 완전 분해 세척 (공동구매 특가) · 대수 스텝퍼 ── */
+.ac-show {
+  margin-top: 14px; border-radius: 20px; padding: 13px 13px 12px;
+  background: linear-gradient(165deg, #EAF8FD 0%, #E9FBF7 100%);
+  border: 1px solid #C9E8F2; box-shadow: var(--shadow-s);
+}
+.ac-show-head { display: flex; align-items: center; gap: 10px; }
+.ac-show-snow {
+  flex: none; width: 40px; height: 40px; border-radius: 12px; background: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: 21px; line-height: 1;
+  box-shadow: 0 2px 8px rgba(10, 132, 200, .14);
+}
+.ac-show-ht { flex: 1; min-width: 0; }
+.ac-show-ht h3 { font-size: 16px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); line-height: 1.3; }
+.ac-show-ht h3 em {
+  font-style: normal; display: inline-block; margin-left: 3px; padding: 1px 7px; border-radius: 999px;
+  background: var(--blue); color: #fff; font-size: 10.5px; font-weight: 800; vertical-align: 2px; letter-spacing: 0; white-space: nowrap;
+}
+.ac-show-ht p { margin-top: 2px; font-size: 11.5px; color: var(--ink-2); font-weight: 600; line-height: 1.4; word-break: keep-all; }
+.ac-rows { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.ac-row {
+  display: flex; align-items: center; gap: 9px; padding: 7px 7px 7px 10px; border-radius: 14px;
+  border: 1.5px solid #D5EAF2; background: #fff; min-height: 56px; transition: border-color .15s, background .15s;
+}
+.ac-row.is-on { border-color: var(--blue); background: #F2FBFF; }
+.ac-row-ico {
+  flex: none; width: 30px; height: 30px; border-radius: 9px; background: var(--blue-t); color: var(--blue-d);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ac-row-ico svg { width: 17px; height: 17px; }
+.ac-row.is-on .ac-row-ico { background: var(--blue); color: #fff; }
+.ac-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; }
+.ac-row-main b { font-size: 14px; font-weight: 800; color: var(--ink); letter-spacing: -.02em; line-height: 1.25; word-break: keep-all; }
+.ac-row-main small { font-size: 11px; color: var(--ink-3); font-weight: 600; line-height: 1.3; }
+.ac-step { flex: none; display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: 12px; padding: 2px; background: #fff; }
+.ac-step-btn {
+  width: 36px; height: 38px; border: 0; border-radius: 9px; background: var(--line-2); font-size: 18px; font-weight: 800; color: var(--ink);
+  line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+}
+.ac-step-btn.plus { background: var(--blue-t); color: var(--blue-d); }
+.ac-row.is-on .ac-step-btn.plus { background: var(--blue); color: #fff; }
+.ac-step-btn[aria-disabled="true"] { opacity: .35; }
+.ac-step-n { min-width: 34px; text-align: center; font-size: 14px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ac-show-foot { margin-top: 9px; }
+.ac-foot-note { font-size: 12px; font-weight: 700; color: var(--ink-2); text-align: center; line-height: 1.45; word-break: keep-all; }
+.ac-foot-note b { color: var(--blue-d); }
+.ac-ask-btn.is-off { opacity: .62; }
+.ac-block .ac-rows { margin-top: 8px; }
+.ac-block .ac-row { min-height: 52px; padding: 5px 7px 5px 9px; }
+
+/* ── 전용관 — 초간단 3블록 (?apt=<id>) ────────────────── */
+.apt-hero-mini { padding: 15px 16px 14px; border-radius: 20px; }
+.apt-hero-mini .apt-kicker { height: 25px; font-size: 11px; }
+.apt-hero-mini .apt-name { margin-top: 8px; font-size: 22px; }
+.apt-facts { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.apt-facts span {
+  display: inline-flex; align-items: center; height: 27px; padding: 0 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .24); font-size: 12.5px; font-weight: 700; color: #fff; white-space: nowrap;
+}
+.apt-facts b { font-weight: 800; }
+.apt-hero-mini .apt-sub { margin-top: 8px; font-size: 12px; }
+.apt-block { margin-top: 12px; background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 14px 14px 14px; box-shadow: var(--shadow-s); }
+.blk-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.blk-head h2 { font-size: 17px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
+.blk-sub { font-size: 12px; font-weight: 700; color: var(--blue-d); }
+.blk-subhead { margin: 12px 0 6px; font-size: 13.5px; font-weight: 800; color: var(--ink-2); letter-spacing: -.01em; }
+.blk-subhead small { margin-left: 4px; font-size: 11.5px; font-weight: 600; color: var(--ink-3); }
+.kit-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.kit-card {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
+  padding: 12px 12px 11px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; min-height: 88px;
+  transition: border-color .15s, background .15s, box-shadow .15s;
+}
+.kit-card.is-on { border-color: var(--blue); background: #F2FBFF; box-shadow: 0 0 0 3px rgba(10, 132, 200, .12); }
+.kit-t { font-size: 17px; font-weight: 800; color: var(--ink); letter-spacing: -.02em; line-height: 1.2; }
+.kit-card.is-on .kit-t { color: var(--blue-d); }
+.kit-d { font-size: 11.5px; color: var(--ink-2); font-weight: 600; line-height: 1.4; margin-top: 2px; }
+.kit-tag { position: absolute; top: 9px; right: 9px; padding: 1px 7px; border-radius: 999px; background: var(--mint); color: #fff; font-size: 10.5px; font-weight: 800; }
+.kit-qty-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 8px 8px 8px 12px; border-radius: 14px; background: #F6FAFC; border: 1px solid var(--line-2); }
+.kit-qty-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.kit-qty-info b { font-size: 14px; font-weight: 800; color: var(--ink); letter-spacing: -.02em; }
+.kit-qty-info span { font-size: 11px; color: var(--ink-3); font-weight: 600; }
+.kit-more-link, .apt-more-link { display: block; margin: 8px auto 0; border: 0; background: none; padding: 8px 6px; font-size: 12px; font-weight: 700; color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; min-height: 36px; }
+.kit-details { margin-top: 6px; }
+.kit-details-note { margin: 8px 2px 0; font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
+.kit-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 10px 2px 4px; }
+.kit-group-head:first-child { margin-top: 2px; }
+.kit-group-head b { font-size: 13px; font-weight: 800; color: var(--ink); }
+.kit-group-head span { font-size: 11px; font-weight: 600; color: var(--ink-3); }
+.kit-group-head.plan b, .kit-group-head.plan span { color: var(--mint-d); }
+.opt.opt-plan { border-color: #BFE9E2; background: #F6FDFB; }
+.opt.opt-plan.is-in { border-color: var(--mint); background: #EFFBF8; }
+.opt-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: var(--mint); color: #fff; font-size: 10px; font-weight: 800; vertical-align: 1px; }
+.apt-block .ac-show { margin-top: 14px; box-shadow: none; }
+.apt-submit { min-height: 54px; font-size: 16.5px; border-radius: 16px; }
+.apt-sub-actions { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; }
+.apt-sub-actions i { font-style: normal; color: #B7CBD6; }
+.link-btn { border: 0; background: none; padding: 8px 4px; font-size: 12.5px; font-weight: 700; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; min-height: 36px; display: inline-flex; align-items: center; gap: 4px; }
+.link-btn svg { width: 14px; height: 14px; }
+.apt-block .apt-sum { box-shadow: none; margin-top: 10px; }
+.apt-block .field { margin-top: 10px; }
+@media (min-width: 720px) {
+  .ac-show { padding: 16px 16px 14px; }
+  .ac-show-ht h3 { font-size: 18px; }
+  .apt-hero-mini .apt-name { font-size: 26px; }
+}
+
 /* ── 관리자 — 전용 앱 링크·QR 공유 ─────────────────────── */
 .ad-share { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .ad-sbtn {
