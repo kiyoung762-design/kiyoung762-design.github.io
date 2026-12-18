@@ -33,6 +33,7 @@
       <em>아파트 전열교환기 필터 검색·주문</em>
     </span>
   </button>
+  <span class="today" id="todayVisitors" hidden aria-live="polite" title="오늘 이 앱을 찾은 방문자 수">👀 <span class="today-t">오늘 방문자 </span><b id="todayCount">0</b>명</span>
   <button class="admin-link" id="adminLink" type="button" data-act="openPin" aria-label="관리자 모드 열기">
     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9"/></svg>
     <span>관리자</span>
@@ -76,5 +77,64 @@
 <script src="pkl-auth.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="js/app.js"></script>
+
+<!-- 👀 오늘 방문자 수 — 무료 경량 카운터(하루 1회 +1, 이후 조회). 실패해도 앱은 그대로 동작 -->
+<script>
+(function () {
+  var VISIT_API = 'https://abacus.jasoncameron.dev';
+  var VISIT_NS = 'airpass-app';
+  var VISIT_KEY = 'airpass-daily-';
+  var VISIT_SAVED = 'airpass_visit_';
+  function dayKey() {
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    } catch (e) {
+      var d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+  }
+  async function initTodayVisitors() {
+    var pill = document.getElementById('todayVisitors'), num = document.getElementById('todayCount');
+    if (!pill || !num) return;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      var day = dayKey();
+      var key = VISIT_KEY + day, seenKey = VISIT_SAVED + day, seen = false;
+      try { seen = localStorage.getItem(seenKey) === '1'; } catch (e) {}
+      if (!seen) { try { seen = sessionStorage.getItem(seenKey) === '1'; } catch (e) {} }
+      var ctl = null, timer = null;
+      try {
+        if (typeof AbortController !== 'undefined') {
+          ctl = new AbortController();
+          timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 4500);
+        }
+      } catch (e) {}
+      var r;
+      try {
+        r = await fetch(VISIT_API + '/' + (seen ? 'get' : 'hit') + '/' + VISIT_NS + '/' + encodeURIComponent(key),
+          { method: 'GET', cache: 'no-store', keepalive: true, signal: ctl ? ctl.signal : undefined });
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+      if (!r || !r.ok) return;
+      var d = await r.json();
+      var n = Number(d && (d.value !== undefined ? d.value : d.count));
+      if (!isFinite(n) || n < 0) return;
+      num.textContent = n.toLocaleString('ko-KR');
+      pill.hidden = false;
+      if (!seen) {
+        try { localStorage.setItem(seenKey, '1'); } catch (e) {}
+        try { sessionStorage.setItem(seenKey, '1'); } catch (e) {}
+      }
+    } catch (e) { /* 오프라인·차단·실패 시에는 조용히 표시하지 않음 */ }
+  }
+  function schedule() {
+    var run = function () { setTimeout(initTodayVisitors, 3000); };
+    if (document.readyState === 'complete') run();
+    else window.addEventListener('load', run, { once: true });
+  }
+  schedule();
+})();
+</script>
 </body>
 </html>

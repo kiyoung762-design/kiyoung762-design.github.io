@@ -49,6 +49,9 @@ header{display:flex;align-items:center;gap:14px;margin-bottom:26px}
 h1{font-family:Jua,'Pretendard Variable',Pretendard,sans-serif;font-size:28px;letter-spacing:-.5px;line-height:1.15}
 .tagline{color:var(--sub);font-size:13.5px;margin-top:3px}
 .tagline b{color:var(--gold);font-weight:700}
+.today{display:inline-flex;align-items:center;gap:3px;margin-top:5px;padding:3px 10px;border-radius:999px;background:rgba(91,140,255,.14);border:1px solid rgba(91,140,255,.34);color:var(--tx);font-size:11px;font-weight:700;white-space:nowrap;letter-spacing:-.01em}
+.today[hidden]{display:none}
+.today b{color:var(--gold);font-size:12px;font-weight:800}
 section{margin-bottom:26px}
 .sec-head{display:flex;align-items:center;gap:8px;margin-bottom:11px}
 .sec-head .em{font-size:19px;line-height:1}
@@ -91,6 +94,7 @@ footer b{color:var(--tx);font-weight:600}
     <div>
       <h1>기영 허브</h1>
       <p class="tagline">내가 만든 앱 <b>20개</b>를 한곳에</p>
+      <span class="today" id="todayVisitors" hidden aria-live="polite" title="오늘 이 앱을 찾은 방문자 수">👀 오늘 방문자 <b id="todayCount">0</b>명</span>
     </div>
   </header>
 
@@ -222,5 +226,64 @@ footer b{color:var(--tx);font-weight:600}
 
   <footer>🐯 <b>기영 허브</b> · 앱 20개 · 새 앱이 생기면 여기에 바로 올라와요</footer>
 </div>
+
+<!-- 👀 오늘 방문자 수 — 무료 경량 카운터(하루 1회 +1, 이후 조회). 실패해도 허브는 그대로 동작 -->
+<script>
+(function () {
+  var VISIT_API = 'https://abacus.jasoncameron.dev';
+  var VISIT_NS = 'kiyoung-hub';
+  var VISIT_KEY = 'kiyoung-hub-daily-';
+  var VISIT_SAVED = 'kiyoung-hub_visit_';
+  function dayKey() {
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    } catch (e) {
+      var d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+  }
+  async function initTodayVisitors() {
+    var pill = document.getElementById('todayVisitors'), num = document.getElementById('todayCount');
+    if (!pill || !num) return;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      var day = dayKey();
+      var key = VISIT_KEY + day, seenKey = VISIT_SAVED + day, seen = false;
+      try { seen = localStorage.getItem(seenKey) === '1'; } catch (e) {}
+      if (!seen) { try { seen = sessionStorage.getItem(seenKey) === '1'; } catch (e) {} }
+      var ctl = null, timer = null;
+      try {
+        if (typeof AbortController !== 'undefined') {
+          ctl = new AbortController();
+          timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 4500);
+        }
+      } catch (e) {}
+      var r;
+      try {
+        r = await fetch(VISIT_API + '/' + (seen ? 'get' : 'hit') + '/' + VISIT_NS + '/' + encodeURIComponent(key),
+          { method: 'GET', cache: 'no-store', keepalive: true, signal: ctl ? ctl.signal : undefined });
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+      if (!r || !r.ok) return;
+      var d = await r.json();
+      var n = Number(d && (d.value !== undefined ? d.value : d.count));
+      if (!isFinite(n) || n < 0) return;
+      num.textContent = n.toLocaleString('ko-KR');
+      pill.hidden = false;
+      if (!seen) {
+        try { localStorage.setItem(seenKey, '1'); } catch (e) {}
+        try { sessionStorage.setItem(seenKey, '1'); } catch (e) {}
+      }
+    } catch (e) { /* 오프라인·차단·실패 시에는 조용히 표시하지 않음 */ }
+  }
+  function schedule() {
+    var run = function () { setTimeout(initTodayVisitors, 3000); };
+    if (document.readyState === 'complete') run();
+    else window.addEventListener('load', run, { once: true });
+  }
+  schedule();
+})();
+</script>
 </body>
 </html>

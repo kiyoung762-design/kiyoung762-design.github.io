@@ -2,7 +2,7 @@
  * - 앱 껍데기(HTML·CSS·JS·아이콘)를 캐시해 오프라인에서도 열린다
  * - 앱 파일은 네트워크 우선 + 실패 시 캐시 (업데이트가 바로 반영되도록)
  */
-const CACHE_NAME = 'gyeonjeok-pro-v1';
+const CACHE_NAME = 'gyeonjeok-pro-v2'; // v2: 상단바에 👀 오늘 방문자 수 추가
 const APP_SHELL = [
   './index.html',
   './manifest.json',

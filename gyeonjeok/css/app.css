@@ -40,6 +40,13 @@ input,textarea,select{font-family:inherit}
 .topnav{display:none}
 .top-new{margin-left:auto;flex:none;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:10px;cursor:pointer;white-space:nowrap}
 .top-new:active{transform:scale(.96)}
+/* 👀 오늘 방문자 수 — 무료 경량 카운터 */
+.topbar .today{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:999px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#dbe7ff;font-size:10.5px;font-weight:800;white-space:nowrap;letter-spacing:-.01em}
+.topbar .today[hidden]{display:none}
+.topbar .today b{color:#fbbf24;font-size:11.5px;font-weight:900}
+.topbar .today + .top-new{margin-left:0}
+@media (max-width:460px){ .topbar .today .today-t{display:none} }
 
 /* ---------------------------------------------------------------- 레이아웃 */
 .layout{max-width:1220px;margin:0 auto;padding:12px 12px 22px;display:block}

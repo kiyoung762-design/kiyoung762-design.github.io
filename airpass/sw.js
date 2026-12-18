@@ -1,5 +1,5 @@
 /* 에어패스 필터찾기 서비스워커 — 앱 껍데기는 캐시 우선, 데이터(JSON)는 네트워크 우선 */
-const SHELL = 'airpass-shell-v5';
+const SHELL = 'airpass-shell-v6'; // v6: 상단바에 👀 오늘 방문자 수 추가
 const DATA = 'airpass-data-v5';
 const SHELL_FILES = [
   './', './index.html', './css/app.css', './js/app.js', './pkl-auth.js', './vendor/qrcode.js', './manifest.json',
