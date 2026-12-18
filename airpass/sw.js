@@ -1,8 +1,8 @@
 /* 에어패스 필터찾기 서비스워커 — 앱 껍데기는 캐시 우선, 데이터(JSON)는 네트워크 우선 */
-const SHELL = 'airpass-shell-v2';
-const DATA = 'airpass-data-v2';
+const SHELL = 'airpass-shell-v3';
+const DATA = 'airpass-data-v3';
 const SHELL_FILES = [
-  './', './index.html', './css/app.css', './js/app.js', './pkl-auth.js', './manifest.json',
+  './', './index.html', './css/app.css', './js/app.js', './pkl-auth.js', './vendor/qrcode.js', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'
 ];
 

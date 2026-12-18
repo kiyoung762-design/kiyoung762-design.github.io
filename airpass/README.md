@@ -41,6 +41,20 @@
 - 저장 키: `airpass_crm_v1_<단지id>` 레코드에 `status·phone·fax·rep·memo·updatedAt` (rep = 입주자대표 연락처, memo = 영업·회의 메모)
 - 설정: **고객센터 전화번호(판매자 번호, 기본 010-3603-1800)**·상호·담당자·상담시간 — 저장 즉시 앞단 전화/문자/주문서 링크에 반영. PIN 변경, JSON 내보내기/불러오기, CRM 초기화, 구글 로그인 클라우드 동기화.
 
+## 단지별 전용관 (?apt=<id>)
+- 주소 예: **https://kiyoung762-design.github.io/airpass/?apt=c444** (해시 `#apt=c444`도 동일하게 열림)
+- 단지 하나를 위한 전용 화면 — 전국 629개 단지 검색·지역 탐색을 숨기고 그 단지의 납품 규격·대수·시공사와 호환 필터·교체주기를 바로 보여 줍니다.
+- `<title>`·상단 브랜드가 `○○ 전용관`으로 바뀌고, 탭 이름도 `우리 단지`로 변경됩니다.
+- **기본 1세트가 미리 담긴 상태**로 열립니다(장바구니가 비어 있을 때만). 필터 키트 6종을 수량 조절해 고르고, **동·호수 / 주문자명 / 연락처(필수) / 요청사항**만 넣으면 `문자로 주문하기(sms:)` · `주문서 복사` · `전화 상담(tel:010-3603-1800)` 한 화면에서 끝납니다.
+- **에어컨 분해 세척 함께 신청 (선택)**: 벽걸이 / 스탠드 / 천장형 시스템에어컨 — 체크한 품목이 주문서·문자 본문에 `· 에어컨 분해 세척 함께 신청: … (방문 시 동시 진행 · 견적 상담)` 줄로 들어갑니다. 일반 주문서(장바구니 → 주문)에도 같은 선택 영역이 있습니다.
+- 맨 아래 작은 `전체 단지 검색으로 보기 →` 링크 → 전국 검색으로 복귀(URL에서 `?apt` 제거). 없는 id로 들어오면 안내 문구와 함께 전국 검색을 보여 줍니다.
+
+## 관리자 — 전용 앱 링크·QR 공유
+- 관리자 카드·단지 상세마다 **전용 앱 링크 복사**(`https://kiyoung762-design.github.io/airpass/?apt=<id>`) · **전용 QR 코드** 버튼.
+- QR 모달: 단지명·URL과 250px QR(캔버스) + `QR 이미지 저장`(1080×1440 전단지용 포스터 PNG: 단지명·QR·URL·주문 전화 010-3603-1800) · `QR만 저장` · `링크 복사`.
+- QR 생성은 `vendor/qrcode.js`(Kazuhiko Arase, MIT)를 로컬에 번들해 외부 API 없이 오프라인에서도 동작합니다.
+- 공유 URL의 기준 주소는 `APP_BASE_URL` 상수(`https://kiyoung762-design.github.io/airpass/`).
+
 ## 저장·동기화
 - 기본: 이 기기 `localStorage` (`airpass_settings_v1`, `airpass_pin_v1`, `airpass_cart_v1`, `airpass_orders_v1`, `airpass_crm_v1_<단지id>`)
 - 구글 로그인 시(Firebase `giyeong-apps`, `pkl-auth.js`): `users/<uid>/airpass_complex|airpass_meta|airpass_orders` 로 백업·병합(최신 updatedAt 우선)
@@ -50,5 +64,7 @@
 - `python3 tools/build_data.py` — xlsx → `data/*.json`
 - `python3 tools/make_icons.py` — 아이콘 생성
 - `python3 tools/verify.py` — 로컬 검수(390×844 · 1280×900, 기능 84항목 + 스크린샷 `/workspace/downloads/airpass-filter/`)
+- `python3 tools/verify_v3.py` — v3 검수: 전용관 `?apt=c444`(모바일 390×844·데스크톱) + 세척 번들 + 일반 주문서 + 관리자 링크 복사/QR 모달/QR 디코드(cv2)/포스터 PNG 저장 → 스크린샷 `v3-*.png`
+  - 라이브: `VERIFY_V3_URL=https://kiyoung762-design.github.io/airpass/ python3 tools/verify_v3.py`
 - `python3 tools/verify_live.py` — 라이브 검수(`/workspace/downloads/airpass-filter/live/`)
 - Chromium 실행에 `LD_LIBRARY_PATH=/workspace/.sysroot/root/usr/lib/x86_64-linux-gnu` 가 필요합니다.
