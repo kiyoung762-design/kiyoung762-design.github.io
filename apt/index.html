@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>단지ON — 우리 아파트 입주민 올인원</title>
+<meta name="description" content="우리 아파트 입주민 앱. 공지·일정, 민원·하자 접수, 도면·조감도 핀 지적, 방문차량 등록, 입주민 투표, 인테리어 공사 신고, 환기필터·에어컨 세척 공동구매까지 한 곳에서.">
+<meta name="theme-color" content="#0E2A47">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="단지ON">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=1">
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <button class="brand" id="brandBtn" type="button" data-act="brand-tap" aria-label="단지ON — 관리자 모드 열기(로고를 5번 누르세요)">
+    <span class="brand-logo" aria-hidden="true">
+      <svg viewBox="0 0 40 40" fill="none">
+        <rect width="40" height="40" rx="12" fill="url(#aptG)"/>
+        <path d="M10 31V17.2L18 12l8 5.2V31" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M26 31V20.5l4.5 2.9V31" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>
+        <path d="M15 21h2.2M15 25h2.2M19 21h2.2M19 25h2.2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="30" cy="11.5" r="3.2" fill="#8DF5C8"/>
+        <defs><linearGradient id="aptG" x1="0" y1="0" x2="40" y2="40"><stop stop-color="#0F3D5C"/><stop offset="1" stop-color="#0FA37F"/></linearGradient></defs>
+      </svg>
+    </span>
+    <span class="brand-name">
+      <strong>단지ON</strong>
+      <em id="brandSub">우리 아파트 입주민 올인원</em>
+    </span>
+  </button>
+  <span class="today" id="todayVisitors" hidden aria-live="polite" title="오늘 이 앱을 찾은 방문자 수">👀 <span class="today-t">오늘 방문자 </span><b id="todayCount">0</b>명</span>
+  <button class="admin-link" id="adminLink" type="button" data-act="admin-gate" aria-label="관리자 모드 열기">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9"/></svg>
+    <span>관리자</span>
+  </button>
+</header>
+
+<main id="view" class="view" aria-live="polite"></main>
+
+<nav class="tabbar" id="tabbar" aria-label="주요 메뉴" hidden></nav>
+
+<section id="adminView" class="admin" hidden aria-label="관리자 모드"></section>
+
+<div id="modalRoot"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="printArea"></div>
+
+<script src="js/cloud.js?v=1"></script>
+<script src="js/seed.js?v=1"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="js/app.js?v=1"></script>
+
+<!-- 👀 오늘 방문자 수 — 무료 경량 카운터(하루 1회 +1, 이후 조회). 실패해도 앱은 그대로 동작 -->
+<script>
+(function () {
+  var VISIT_API = 'https://abacus.jasoncameron.dev';
+  var VISIT_NS = 'apton-app';
+  var VISIT_KEY = 'apton-daily-';
+  var VISIT_SAVED = 'apton_visit_';
+  function dayKey() {
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    } catch (e) {
+      var d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+  }
+  async function initTodayVisitors() {
+    var pill = document.getElementById('todayVisitors'), num = document.getElementById('todayCount');
+    if (!pill || !num) return;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      var day = dayKey();
+      var key = VISIT_KEY + day, seenKey = VISIT_SAVED + day, seen = false;
+      try { seen = localStorage.getItem(seenKey) === '1'; } catch (e) {}
+      if (!seen) { try { seen = sessionStorage.getItem(seenKey) === '1'; } catch (e) {} }
+      var ctl = null, timer = null;
+      try {
+        if (typeof AbortController !== 'undefined') {
+          ctl = new AbortController();
+          timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 4500);
+        }
+      } catch (e) {}
+      var r;
+      try {
+        r = await fetch(VISIT_API + '/' + (seen ? 'get' : 'hit') + '/' + VISIT_NS + '/' + encodeURIComponent(key),
+          { method: 'GET', cache: 'no-store', keepalive: true, signal: ctl ? ctl.signal : undefined });
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+      if (!r || !r.ok) return;
+      var d = await r.json();
+      var n = Number(d && (d.value !== undefined ? d.value : d.count));
+      if (!isFinite(n) || n < 0) return;
+      num.textContent = n.toLocaleString('ko-KR');
+      pill.hidden = false;
+      if (!seen) {
+        try { localStorage.setItem(seenKey, '1'); } catch (e) {}
+        try { sessionStorage.setItem(seenKey, '1'); } catch (e) {}
+      }
+    } catch (e) { /* 오프라인·차단·실패 시에는 조용히 표시하지 않음 */ }
+  }
+  function schedule() {
+    var run = function () { setTimeout(initTodayVisitors, 3000); };
+    if (document.readyState === 'complete') run();
+    else window.addEventListener('load', run, { once: true });
+  }
+  schedule();
+})();
+</script>
+
+<!-- 구글플레이 평점 팝업 — 출시 때 채울 패키지명은 pkl-rate.js 맨 위 PLAY_PACKAGE 한 줄 -->
+<script src="pkl-rate.js?v=1"></script>
+</body>
+</html>
