@@ -52,6 +52,8 @@
 
 - `tools/verify.py` — 2-컨텍스트(관리자 데스크톱 1280×900 A · 입주민 모바일 390×844 B) E2E. 라이브는 `BASE=https://kiyoung762-design.github.io/apt/ python3 tools/verify.py`. 결과 스크린샷·`result.json` → `/workspace/downloads/apt-app/`.
 - `tools/verify_verification.py` — 🪪 입주자 코드 신청·승인 E2E(자가 신분증 → 승인·사진 삭제 → 코드로 입장 / 전세·월세 서류 → 반려 / 카톡 문구·링크 / 발급 방식 전환). 결과: `verify-verification-result.json`·스크린샷 `31~48-*.png`.
+- (검증 환경 메모) 이 작업환경의 Playwright용 Chromium은 시스템 라이브러리(nspr/nss/atk 등)가 빠져 있어, `/workspace/.tmp/libs`에 받아 둔 라이브러리 경로를 걸어 실행합니다:
+  `LD_LIBRARY_PATH=/workspace/.tmp/libs/usr/lib/x86_64-linux-gnu PW_CHROME=/workspace/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome python3 tools/verify_verification.py`
 - `tools/cleanup_test_data.py` — 검증 도중 실패했을 때 파일럿 단지에 남은 테스트 자료 정리·점검 항목 원복.
 - `tools/make_icons.py` — 앱 아이콘 생성(Pillow + Playwright SVG 렌더).
 
