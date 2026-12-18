@@ -1,0 +1,1284 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   에어패스 필터찾기 + 영업 CRM
+   · 앞단: 입주민·관리사무소용 아파트 검색 → 규격·호환 필터·교체주기 → 장바구니 → 주문/문의
+   · 뒷단: 관리자 PIN → 629개 단지(원장 633행) 영업 CRM (상태·전화·팩스·메모·제안 멘트)
+   · 지역은 지도 없이 권역 탭 → 시·도 칩 → 세부 지역(구·군) 셀렉트로 나눈다.
+   · 저장: localStorage 우선 + 구글 로그인 시 Firestore(users/<uid>/airpass_*) 동기화
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  /* ── 작은 도우미 ─────────────────────────────────────────────────────── */
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = (s) => String(s == null ? '' : s).toLowerCase().replace(/\s+/g, '');
+  const digits = (s) => String(s == null ? '' : s).replace(/[^0-9+]/g, '');
+  const telHref = (p) => 'tel:' + digits(p);
+  const smsHref = (p, body) => 'sms:' + digits(p).replace(/\+/g, '') + '?body=' + encodeURIComponent(body);
+  const won = (n) => Number(n || 0).toLocaleString('ko-KR');
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const ymd = (d) => { d = d || new Date(); return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()); };
+  const fmtDT = (ts) => { const d = new Date(ts); return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+  const fmtDate = (ts) => { const d = new Date(ts); return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()); };
+  const josa = (w, a, b) => { w = String(w || ''); if (!w) return b; const c = w.charCodeAt(w.length - 1); if (c < 0xAC00 || c > 0xD7A3) return b; return ((c - 0xAC00) % 28) ? a : b; };
+  const qtyShort = (n) => { n = Number(n || 0); if (n >= 10000) return (Math.round(n / 1000) / 10).toFixed(1).replace(/\.0$/, '') + '만'; return won(n); };
+  const rnd = (len) => { const b = new Uint8Array(len || 4); if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(b); else for (let i = 0; i < b.length; i++) b[i] = Math.floor(Math.random() * 256); return Array.from(b).map((x) => '0123456789'[x % 10]).join(''); };
+
+  const ICON = {
+    search: '<svg class="s-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+    chev: '<svg class="ccard-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4h3l1.6 4-2 1.4a12 12 0 0 0 6.5 6.5l1.4-2 4 1.6v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 3.5 6.2 2 2 0 0 1 5.5 4z"/></svg>',
+    fax: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V4h10v4"/><rect x="4" y="8" width="16" height="9" rx="2"/><path d="M7 14h10v6H7z"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".8" fill="currentColor"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9"/></svg>',
+    sms: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H9l-5 3.5V7A1.5 1.5 0 0 1 4 5.5z"/></svg>',
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20V5a1.5 1.5 0 0 1 1-1.5z"/><path d="M14 3.5V7.5h4"/></svg>',
+    cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h2.2l2.2 10.5a2 2 0 0 0 2 1.6h7.3a2 2 0 0 0 2-1.5L21 8.5H7.1"/><circle cx="10.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    wrench: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.4 5.4L4 17l3 3 5.1-5.1a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.6-.6-.6-2.6 2.5-2.1z"/></svg>'
+  };
+
+  /* ── 상수 ────────────────────────────────────────────────────────────── */
+  const LS = {
+    settings: 'airpass_settings_v1',
+    pin: 'airpass_pin_v1',
+    cart: 'airpass_cart_v1',
+    orders: 'airpass_orders_v1',
+    crm: 'airpass_crm_v1_'
+  };
+  const DEFAULT_PIN = '1800';
+  const DEFAULT_SETTINGS = {
+    sellerPhone: '010-3603-1800',
+    sellerName: '에어패스 필터찾기',
+    contactName: '김기영',
+    hours: '평일 09:00~18:00',
+    updatedAt: 0
+  };
+  const STATUS = [
+    { k: 'new', label: '미접촉' },
+    { k: 'called', label: '전화완료' },
+    { k: 'proposal', label: '제안서발송' },
+    { k: 'sample', label: '샘플전달' },
+    { k: 'contract', label: '계약완료' }
+  ];
+  const STATUS_MAP = Object.fromEntries(STATUS.map((s) => [s.k, s]));
+  const ORDER_TYPES = [
+    { k: 'set1', label: '기본 1세트', sub: '프리필터 1 + 주필터(헤파·고성능) 1 · 1회 교체분' },
+    { k: 'pre1', label: '프리필터 1매', sub: '큰 먼지·털 먼지 · 2~3개월 (센도리 권장 3개월)' },
+    { k: 'hepa1', label: '주필터 1매', sub: '헤파(H13)·고성능·집진 · 6개월마다' },
+    { k: 'carbon1', label: '활성탄 필터 1매', sub: '냄새·유해가스 흡착 (추가 옵션)' },
+    { k: 'plan1y', label: '1년 정기 교체 (2세트)', sub: '6개월 간격으로 기본 세트 2번' },
+    { k: 'plan1y4', label: '1년 정기 교체 (4세트)', sub: '3개월 간격으로 기본 세트 4번' }
+  ];
+  const BADGE_TEXT = { set1: '기본 1세트', pre1: '프리필터', hepa1: '주필터', carbon1: '활성탄', plan1y: '1년 정기(2세트)', plan1y4: '1년 정기(4세트)', ask: '모델 확인 문의' };
+  const ORDER_TYPE_MAP = Object.fromEntries(ORDER_TYPES.map((t) => [t.k, t]));
+  const FILTER_PARTS = [
+    { badge: 'G4', cls: 'pre', name: '프리필터', grade: 'G4', desc: '큰 먼지·털 먼지를 1차로 걸러요', cycle: '2~3개월', cycleSub: '물세척 가능' },
+    { badge: 'H13', cls: 'hepa', name: '헤파필터', grade: 'H13', desc: '미세먼지·초미세먼지를 99% 이상 포집', cycle: '6개월', cycleSub: '오염 심하면 3~4개월' },
+    { badge: '선택', cls: 'carbon', name: '활성탄 필터', grade: '옵션', desc: '냄새·생활 악취·유해가스를 흡착', cycle: '6개월', cycleSub: '추가 옵션' }
+  ];
+  const CLOUD = { crm: 'airpass_complex', meta: 'airpass_meta', orders: 'airpass_orders' };
+
+  /* ── 상태 ────────────────────────────────────────────────────────────── */
+  const S = {
+    loaded: false,
+    items: [], byId: new Map(), meta: null, models: null, sidoArea: {}, cendori: null, jeongmin: null,
+    tab: 'home',
+    front: { area: 'all', sido: '', district: '', spec: '', q: '', limit: 24 },
+    model: { brand: '', q: '', w: '', h: '', d: '' },
+    cart: [], cartMeta: {},
+    orders: [],
+    settings: Object.assign({}, DEFAULT_SETTINGS),
+    pin: DEFAULT_PIN,
+    crm: {},
+    admin: { open: false, authed: false, area: 'all', sido: '', district: '', q: '', status: 'all', spec: 'all', sort: 'qty', noPhone: false, noFax: false, edited: false, limit: 30, built: false },
+    sheet: null, pinBuf: '', confirmReset: false, user: null, syncing: false
+  };
+
+  /* ── 저장소 ──────────────────────────────────────────────────────────── */
+  function loadJSON(k, def) { try { const v = localStorage.getItem(k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } }
+  function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  function loadLocal() {
+    S.settings = Object.assign({}, DEFAULT_SETTINGS, loadJSON(LS.settings, {}) || {});
+    try { S.pin = localStorage.getItem(LS.pin) || DEFAULT_PIN; } catch (e) { S.pin = DEFAULT_PIN; }
+    S.cart = loadJSON(LS.cart, []) || [];
+    S.orders = loadJSON(LS.orders, []) || [];
+    S.crm = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf(LS.crm) === 0) {
+          const id = k.slice(LS.crm.length);
+          const v = loadJSON(k, null);
+          if (v && typeof v === 'object') S.crm[id] = v;
+        }
+      }
+    } catch (e) { }
+  }
+  function crmSave(id, patch) {
+    const c = S.byId.get(id); if (!c) return null;
+    const cur = Object.assign({ status: '', phone: (c.phone || ''), fax: '', memo: '', updatedAt: 0 }, S.crm[id] || {});
+    const next = Object.assign({}, cur, patch, { updatedAt: Date.now() });
+    // 빈 문자열 정리
+    next.phone = String(next.phone || '').trim();
+    next.fax = String(next.fax || '').trim();
+    next.memo = String(next.memo || '');
+    next.status = next.status || '';
+    S.crm[id] = next;
+    saveJSON(LS.crm + id, next);
+    cloudPutCrm(id);
+    return next;
+  }
+  function phoneOf(c) { const r = S.crm[c.id]; return r && typeof r.phone === 'string' ? r.phone : (c.phone || ''); }
+  function faxOf(c) { const r = S.crm[c.id]; return r ? (r.fax || '') : ''; }
+  function statusOf(c) { const r = S.crm[c.id]; return (r && r.status) || 'new'; }
+  function memoOf(c) { const r = S.crm[c.id]; return (r && r.memo) || ''; }
+
+  /* ── 클라우드(Firestore, 구글 로그인 시) ─────────────────────────────── */
+  function cloudPutCrm(id) { if (window.PKL && PKL.user && PKL.user() && S.crm[id]) PKL.put(CLOUD.crm, id, S.crm[id]); }
+  function cloudPutSettings() { if (window.PKL && PKL.user && PKL.user()) PKL.put(CLOUD.meta, 'settings', S.settings); }
+  function cloudPutOrder(o) { if (window.PKL && PKL.user && PKL.user()) PKL.put(CLOUD.orders, o.id, o); }
+
+  let authHost = null, authBox = null;
+  function initAuth() {
+    authHost = document.createElement('div'); authHost.id = 'pklAuthHost'; authHost.hidden = true;
+    authBox = document.createElement('div'); authBox.id = 'pklAuth';
+    authHost.appendChild(authBox); document.body.appendChild(authHost);
+    if (!window.PKL) return;
+    try { PKL.mount(authBox, { key: 'airpass', toast: (m) => toast(m) }); } catch (e) { }
+    try {
+      PKL.onUser(function (u) {
+        S.user = u || null;
+        updateCloudText();
+        if (u) cloudSync();
+      });
+    } catch (e) { }
+  }
+  function cloudBoxText() {
+    const s = S.settings;
+    if (S.user) return '로그인됨 · <b>' + esc(S.user.displayName || S.user.email || '내 계정') + '</b><br>영업 상태·전화/팩스·메모·설정이 클라우드에 백업되고 다른 기기와 이어져요.';
+    return '이 기기에만 저장 중이에요.<br>구글 계정으로 로그인하면 다른 기기와 이어져요.';
+  }
+  function updateCloudText() {
+    const el = document.getElementById('cloudText');
+    if (el) el.innerHTML = cloudBoxText();
+  }
+  async function cloudSync() {
+    if (!window.PKL || !PKL.user || !PKL.user() || S.syncing) return;
+    S.syncing = true;
+    try {
+      const res = await Promise.all([PKL.pull(CLOUD.crm), PKL.pull(CLOUD.meta), PKL.pull(CLOUD.orders)]);
+      const rc = res[0] || {}, rm = res[1] || {}, ro = res[2] || {};
+      let changed = false, up = 0, down = 0;
+      // CRM
+      Object.keys(rc).forEach((id) => {
+        const r = rc[id] || {}; const l = S.crm[id];
+        if (S.byId.has(id) && (!l || (r.updatedAt || 0) > (l.updatedAt || 0))) { S.crm[id] = r; saveJSON(LS.crm + id, r); changed = true; down++; }
+      });
+      const push = [];
+      Object.keys(S.crm).forEach((id) => {
+        const l = S.crm[id]; const r = rc[id];
+        if (!r || (l.updatedAt || 0) > (r.updatedAt || 0)) { push.push({ id: id, data: l }); up++; }
+      });
+      if (push.length) await PKL.putMany(CLOUD.crm, push);
+      // 설정
+      if (rm.settings && (rm.settings.updatedAt || 0) > (S.settings.updatedAt || 0)) {
+        S.settings = Object.assign({}, DEFAULT_SETTINGS, rm.settings); saveJSON(LS.settings, S.settings); changed = true;
+      } else if ((S.settings.updatedAt || 0) > ((rm.settings && rm.settings.updatedAt) || 0)) {
+        PKL.put(CLOUD.meta, 'settings', S.settings);
+      }
+      // 주문서
+      const byId = {}; S.orders.forEach((o) => { byId[o.id] = o; });
+      const pushO = [];
+      Object.keys(ro).forEach((id) => { const r = ro[id]; if (r && r.id && (!byId[id] || (r.createdAt || 0) > (byId[id].createdAt || 0))) { byId[id] = r; changed = true; } });
+      S.orders = Object.values(byId).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      S.orders.forEach((o) => { if (!ro[o.id]) pushO.push({ id: o.id, data: o }); });
+      if (pushO.length) await PKL.putMany(CLOUD.orders, pushO);
+      saveJSON(LS.orders, S.orders);
+      updateCloudText();
+      toast('클라우드 동기화 완료 · 내려받기 ' + down + '건 · 올리기 ' + up + '건');
+      if (changed) { renderAdminParts(); if (!S.admin.open) renderView(); if (S.sheet && (S.sheet.type === 'detail' || S.sheet.type === 'complex')) renderSheet(); }
+    } catch (e) {
+      toast('클라우드 동기화에 실패했어요 · 이 기기 저장은 그대로예요');
+    }
+    S.syncing = false;
+  }
+
+  /* ── 토스트 / 시트 ───────────────────────────────────────────────────── */
+  let toastTimer = null;
+  function toast(msg) {
+    const root = $('#toastRoot'); if (!root) return;
+    while (root.children.length >= 2) { try { root.removeChild(root.firstElementChild); } catch (e) { break; } }
+    const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+    root.appendChild(el);
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => { try { el.remove(); } catch (e) { } }, 220); }, 2200);
+  }
+  async function copyText(text, okMsg) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); toast(okMsg || '복사했어요'); return true; }
+    } catch (e) { }
+    try {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      const ok = document.execCommand('copy'); ta.remove();
+      toast(ok ? (okMsg || '복사했어요') : '복사하지 못했어요 · 길게 눌러 직접 복사해 주세요');
+      return ok;
+    } catch (e) { toast('복사하지 못했어요'); return false; }
+  }
+
+  function sheetShell(title, body, foot, extra) {
+    return '<div class="backdrop" data-act="backdrop">' +
+      '<div class="sheet ' + ((extra && extra.cls) || '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title || '') + '">' +
+      '<div class="sheet-grab"></div>' +
+      (title ? '<div class="sheet-head"><h3>' + esc(title) + '</h3><button class="sheet-close" type="button" data-act="closeSheet" aria-label="닫기">' + ICON.close + '</button></div>' : '') +
+      '<div class="sheet-body">' + body + '</div>' +
+      (foot ? '<div class="sheet-foot">' + foot + '</div>' : '') +
+      '</div></div>';
+  }
+  function closeSheet() {
+    if (authBox && authHost && authBox.parentNode !== authHost) authHost.appendChild(authBox);
+    S.sheet = null; S.pinBuf = ''; S.confirmReset = false;
+    $('#modalRoot').innerHTML = '';
+    document.body.classList.remove('no-scroll');
+  }
+  function openSheetObj(o) { S.sheet = o; renderSheet(); }
+
+  function renderSheet() {
+    const root = $('#modalRoot');
+    if (!S.sheet) { root.innerHTML = ''; document.body.classList.remove('no-scroll'); return; }
+    document.body.classList.add('no-scroll');
+    const t = S.sheet.type;
+    if (t === 'complex') {
+      const c = S.byId.get(S.sheet.id); if (!c) { closeSheet(); return; }
+      root.innerHTML = sheetShell('필터 안내 · 주문', complexSheetBody(c), complexSheetFoot(c));
+    } else if (t === 'order') {
+      const items = S.sheet.items || [];
+      root.innerHTML = sheetShell(S.sheet.title || '주문 · 문의', orderFormBody(items), '<button class="btn btn-primary btn-block" type="button" data-act="submitOrder">' + ICON.check + ' 주문서 만들기</button>');
+      const ph = document.getElementById('ofPhone'); if (ph) ph.focus();
+    } else if (t === 'orderDone') {
+      root.innerHTML = sheetShell('', orderDoneBody(S.sheet.order), '', { cls: 'sheet-done' });
+    } else if (t === 'pin') {
+      root.innerHTML = sheetShell('', pinBody(), '');
+      updatePinDots();
+    } else if (t === 'settings') {
+      root.innerHTML = sheetShell('관리자 설정', settingsBody(), '<button class="btn btn-primary btn-block" type="button" data-act="saveSettings">' + ICON.check + ' 설정 저장</button>');
+      const slot = document.getElementById('pklSlot'); if (slot && authBox) { slot.appendChild(authBox); }
+      const f = document.getElementById('importFile');
+      if (f) f.addEventListener('change', onImportFile);
+    } else if (t === 'detail') {
+      const c = S.byId.get(S.sheet.id); if (!c) { closeSheet(); return; }
+      root.innerHTML = sheetShell('단지 상세 · 영업 관리', adminDetailBody(c), '');
+      if (S.sheet.focus) {
+        const el = document.getElementById(S.sheet.focus === 'fax' ? 'dtFax' : 'dtPhone');
+        if (el) { try { el.scrollIntoView({ block: 'center' }); el.focus(); } catch (e) { } }
+      }
+    }
+  }
+
+  /* ── 데이터 로드 ─────────────────────────────────────────────────────── */
+  async function boot() {
+    loadLocal();
+    initAuth();
+    renderTabbar();
+    showTab('home');
+    try {
+      const [c, m, md, cd, jd] = await Promise.all([
+        fetch('data/complexes.json').then((r) => r.json()),
+        fetch('data/meta.json').then((r) => r.json()),
+        fetch('data/models.json').then((r) => r.json()),
+        fetch('data/cendori.json').then((r) => r.json()).catch(() => null),
+        fetch('data/jeongmin.json').then((r) => r.json()).catch(() => null)
+      ]);
+      S.items = c.items || []; S.meta = m; S.models = md; S.cendori = cd; S.jeongmin = jd;
+      [cd, jd].forEach((x) => { if (x && x.models && x.models.length) { S.models.items = (S.models.items || []).concat(x.models); } });
+      {
+        const br = (S.models.brands || []).slice();
+        const add = [];
+        if (cd && br.indexOf('센도리') < 0) add.push('센도리');
+        if (jd && br.indexOf('정민') < 0) add.push('정민');
+        if (add.length) { const at = br.indexOf('하츠'); br.splice(at >= 0 ? at + 1 : 0, 0, ...add); }
+        S.models.brands = br;
+      }
+      S.byId = new Map(S.items.map((x) => [x.id, x]));
+      const map = {}; S.items.forEach((x) => { map[x.sido] = x.area; }); S.sidoArea = map;
+      S.loaded = true;
+      renderView();
+    } catch (e) {
+      $('#view-home').innerHTML = '<div class="empty"><div class="em-ico">' + ICON.info + '</div><b>단지 데이터를 불러오지 못했어요</b><p>인터넷 연결을 확인한 뒤 새로고침해 주세요.</p></div>';
+    }
+  }
+
+  /* ── 상단 탭바 ───────────────────────────────────────────────────────── */
+  function renderTabbar() { bindTabbar(); }
+  function bindTabbar() {
+    $$('#tabbar .tab').forEach((b) => {
+      if (b.dataset.bound) return; b.dataset.bound = '1';
+      b.addEventListener('click', () => showTab(b.dataset.tab));
+    });
+  }
+  function showTab(tab) {
+    S.tab = tab;
+    ['home', 'model', 'cart', 'orders'].forEach((t) => { const v = $('#view-' + t); if (v) v.hidden = (t !== tab); });
+    $$('#tabbar .tab').forEach((b) => b.classList.toggle('is-on', b.dataset.tab === tab));
+    renderView();
+    try { window.scrollTo({ top: 0 }); } catch (e) { }
+  }
+  function renderView() {
+    if (!S.loaded) return;
+    if (S.tab === 'home') renderHome();
+    else if (S.tab === 'model') renderModel();
+    else if (S.tab === 'cart') renderCart();
+    else if (S.tab === 'orders') renderOrders();
+    updateBadge();
+  }
+  function updateBadge() {
+    const n = S.cart.reduce((a, b) => a + (b.qty || 0), 0);
+    const b = $('#cartBadge'); if (!b) return;
+    b.hidden = !n; b.textContent = n > 99 ? '99+' : String(n);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     앞단 — 아파트 찾기
+     ══════════════════════════════════════════════════════════════════════ */
+  function areaTabsHtml(scope) {
+    const cur = scope === 'admin' ? S.admin.area : S.front.area;
+    return (S.meta.areas || []).map((a) =>
+      '<button type="button" class="area-tab ' + (cur === a.id ? 'is-on' : '') + '" role="tab" aria-selected="' + (cur === a.id) + '" data-act="pickArea" data-scope="' + scope + '" data-area="' + a.id + '">' + esc(a.label) + ' <span class="cnt">' + a.count + '</span></button>'
+    ).join('');
+  }
+  function sidosInArea(area) { return (S.meta.sidos || []).filter((s) => !area || area === 'all' || S.sidoArea[s.sido] === area); }
+  function districtList(sido) { return ((S.meta.districts || {})[sido]) || []; }
+  function sidoChipsHtml(scope) {
+    const st = scope === 'admin' ? S.admin : S.front;
+    const list = sidosInArea(st.area);
+    if (list.length <= 1) return '';
+    return '<button type="button" class="chip ' + (!st.sido ? 'is-on' : '') + '" data-act="pickSido" data-scope="' + scope + '" data-sido="">시·도 전체</button>' +
+      list.map((s) => '<button type="button" class="chip ' + (st.sido === s.sido ? 'is-on' : '') + '" data-act="pickSido" data-scope="' + scope + '" data-sido="' + esc(s.sido) + '">' + esc(s.sido === '미상' ? '기타' : s.sido) + ' <span class="cnt">' + s.count + '</span></button>').join('');
+  }
+  function matchQuery(c, qn) {
+    if (!qn) return true;
+    return norm(c.name).indexOf(qn) >= 0 || norm(c.builder).indexOf(qn) >= 0 || norm(c.region).indexOf(qn) >= 0 ||
+      norm(c.specText).indexOf(qn) >= 0 || c.nos.some((n) => String(n).indexOf(qn) >= 0);
+  }
+  function frontList() {
+    const f = S.front; const qn = norm(f.q);
+    return S.items.filter((c) => {
+      if (f.area !== 'all' && c.area !== f.area) return false;
+      if (f.sido && c.sido !== f.sido) return false;
+      if (f.district && (c.district || '기타') !== f.district) return false;
+      if (f.spec && !c.specs.some((s) => s.spec === f.spec)) return false;
+      return matchQuery(c, qn);
+    }).sort((a, b) => b.qty - a.qty || a.nos[0] - b.nos[0]);
+  }
+  function complexCardHtml(c) {
+    return '<button type="button" class="ccard" data-act="openComplex" data-id="' + c.id + '">' +
+      '<div class="ccard-main">' +
+      '<div class="ccard-name">' + esc(c.name) + '</div>' +
+      '<div class="ccard-meta">' + esc(c.region || '지역 미상') + ' · ' + esc(c.builder) + '</div>' +
+      '<div class="ccard-pills"><span class="pill pill-blue">' + esc(c.specText) + '</span><span class="pill pill-mint">' + won(c.qty) + '대</span>' +
+      (c.merged ? '<span class="pill pill-gray">원장 2줄</span>' : '') + '</div>' +
+      '</div>' + ICON.chev + '</button>';
+  }
+  function footHtml() {
+    const s = S.settings, m = S.meta;
+    return '<div class="foot" id="frontFoot">' +
+      '<div class="foot-contact"><a class="fc-phone" href="' + telHref(s.sellerPhone) + '">' + ICON.phone + esc(s.sellerPhone) + '</a><span>' + esc(s.hours || '') + '</span></div>' +
+      '<div>자료: (주)에어패스 아파트 환기장비 납품실적 대장 — 전체 713개 단지 · 466,548대 중 상세 ' + m.ledger.detailCards + '개 단지 · ' + won(m.ledger.detailQty) + '대 수록</div>' +
+      '<div>이 앱은 납품 실적 자료를 바탕으로 한 필터 안내·주문 서비스이며, (주)에어패스 공식 앱이 아닙니다.</div>' +
+      '</div>';
+  }
+
+  function renderHome() {
+    const m = S.meta, f = S.front, s = S.settings;
+    const v = $('#view-home');
+    v.innerHTML =
+      '<div class="hero">' +
+        '<h1>우리 아파트 <span class="hl">전열교환기 필터</span>,<br>규격 찾고 바로 주문하세요</h1>' +
+        '<p class="hero-sub">아파트 이름이나 지역을 검색하면 납품된 환기장비 규격과 호환 필터, 권장 교체주기를 바로 알려드려요.</p>' +
+        '<div class="searchbox ' + (f.q ? 'has-q' : '') + '" id="homeSearchBox">' + ICON.search +
+          '<input id="homeSearch" type="search" enterkeyhint="search" autocomplete="off" value="' + esc(f.q) + '" placeholder="아파트 이름 · 지역 (예: 힐스테이트)" aria-label="아파트 이름 또는 지역 검색">' +
+          '<button class="s-clear" type="button" data-act="clearQ" aria-label="검색어 지우기">✕</button>' +
+        '</div>' +
+        '<div class="hero-meta"><span>전국 ' + m.ledger.detailCards + '개 단지</span><span>·</span><span>' + won(m.ledger.detailQty) + '대 납품 실적</span></div>' +
+      '</div>' +
+      '<div class="area-tabs" id="homeTabs" role="tablist" aria-label="지역 선택"></div>' +
+      '<div class="subfilters" id="homeSub"></div>' +
+      '<div id="homeBody"></div>' +
+      footHtml();
+
+    const inp = $('#homeSearch');
+    inp.addEventListener('input', function () {
+      f.q = inp.value; f.limit = 24;
+      $('#homeSearchBox').classList.toggle('has-q', !!f.q);
+      renderHomeParts();
+    });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
+    renderHomeParts();
+  }
+
+  function renderHomeParts() {
+    if (!S.loaded) return;
+    const m = S.meta, f = S.front;
+    $('#homeTabs').innerHTML = areaTabsHtml('front');
+    let sub = '';
+    const sidosHtml = sidoChipsHtml('front');
+    if (sidosHtml) sub += '<div class="chip-row">' + sidosHtml + '</div>';
+    const dl = f.sido ? districtList(f.sido) : [];
+    if (f.sido && dl.length > 1) {
+      sub += '<div class="filter-line"><div class="sel-wrap"><select id="homeDistrict" aria-label="세부 지역 선택">' +
+        '<option value="">' + esc(f.sido) + ' 전체</option>' +
+        dl.map((d) => '<option value="' + esc(d.name) + '" ' + (f.district === d.name ? 'selected' : '') + '>' + esc(d.name) + ' (' + d.count + ')</option>').join('') +
+        '</select></div></div>';
+    }
+    $('#homeSub').innerHTML = sub;
+    const ds = $('#homeDistrict');
+    if (ds) ds.addEventListener('change', function () { f.district = ds.value; f.limit = 24; renderHomeParts(); });
+
+    const body = $('#homeBody');
+    const active = !!(f.q.trim() || f.area !== 'all' || f.sido || f.district || f.spec);
+    if (active) {
+      const list = frontList();
+      const bits = [];
+      if (f.q.trim()) bits.push('‘<b>' + esc(f.q.trim()) + '</b>’');
+      if (f.spec) bits.push('규격 <b>' + esc(f.spec) + '</b>');
+      const head = '<div class="result-line"><div class="r-count">' + (bits.length ? bits.join(' · ') + ' ' : '') + '결과 <b>' + list.length + '</b>개 단지 · ' + won(list.reduce((a, c) => a + c.qty, 0)) + '대' +
+        (f.sido ? ' · ' + esc(f.sido) + (f.district ? ' ' + esc(f.district) : '') : '') + '</div>' +
+        '<button class="btn btn-xs btn-ghost" type="button" data-act="resetFront">조건 초기화</button></div>';
+      if (!list.length) {
+        body.innerHTML = head + '<div class="empty"><div class="em-ico">' + ICON.search + '</div><b>검색 결과가 없어요</b><p>아파트 이름을 줄여서 검색하거나,<br>지역 탭에서 골라 보세요. 목록에 없어도 모델명으로 찾을 수 있어요.</p><button class="btn btn-soft btn-sm" type="button" data-act="gotoModel">모델명으로 찾기</button></div>' + pressSitesHtml(pressSitesFor(f.q));
+      } else {
+        const shown = list.slice(0, f.limit);
+        const ps = pressSitesFor(f.q);
+        body.innerHTML = head + '<div class="clist">' + shown.map(complexCardHtml).join('') + '</div>' +
+          (list.length > shown.length ? '<div class="ad-more-wrap"><button class="btn btn-ghost btn-sm" type="button" data-act="frontMore">더 보기 (' + (list.length - shown.length) + '개 남음)</button></div>' : '') +
+          (ps.length ? pressSitesHtml(ps) : '');
+      }
+      return;
+    }
+    // 처음 화면 — 지역별·규격별·대수 순
+    const areas = (m.areas || []).filter((a) => a.id !== 'all' && a.count > 0);
+    const top5 = S.items.slice().sort((a, b) => b.qty - a.qty).slice(0, 5);
+    body.innerHTML =
+      '<div class="sec-head"><h2>지역별로 찾기</h2><span class="sec-sub">시·도별 · 지도 없이 목록으로</span></div>' +
+      '<div class="quick-grid">' + areas.map((a) => '<button type="button" class="quick-card" data-act="pickArea" data-scope="front" data-area="' + a.id + '"><strong>' + esc(a.label) + '</strong><span>' + a.count + '개 단지 · ' + qtyShort(a.qty) + '대</span><span class="q-arrow">→</span></button>').join('') + '</div>' +
+      '<div class="sec-head"><h2>규격별로 찾기</h2><span class="sec-sub">풍량(CMH)</span></div>' +
+      '<div class="spec-row">' + (m.specs || []).filter((s) => s.spec !== '미상').map((s) => '<button type="button" class="chip" data-act="pickSpec" data-spec="' + esc(s.spec) + '">' + esc(s.spec) + ' <span class="cnt">' + s.count + '</span></button>').join('') +
+      (S.cendori ? '<button type="button" class="chip" data-act="pickBrandGo" data-brand="센도리">센도리 모델로 찾기 →</button>' : '') + '</div>' +
+      '<div class="sec-head"><h2>납품 대수 많은 단지</h2><span class="sec-sub">TOP 5</span></div>' +
+      '<div class="clist">' + top5.map(complexCardHtml).join('') + '</div>';
+  }
+
+  /* ── 단지 상세(고객) ─────────────────────────────────────────────────── */
+  function cartQty(key) { const x = S.cart.find((i) => i.key === key); return x ? x.qty : 0; }
+  function complexSheetBody(c) {
+    const specs = c.specs && c.specs.length ? c.specText : c.spec;
+    let html = '<div class="cplx-head">' +
+      '<div class="cplx-region">' + esc(c.region || '지역 미상') + '</div>' +
+      '<div class="cplx-title">' + esc(c.name) + '</div>' +
+      '<div class="cplx-sub">NO. ' + c.nos.join('·') + ' · ' + esc(c.builder) + '</div>' +
+      '<div class="stat-row">' +
+        '<div class="stat"><span>납품 규격</span><b class="sm">' + esc(specs) + '</b></div>' +
+        '<div class="stat"><span>납품 대수</span><b>' + won(c.qty) + '대</b></div>' +
+        '<div class="stat"><span>지역</span><b class="sm">' + esc(c.sido === '미상' ? '기타' : c.sido) + (c.district ? ' ' + esc(c.district) : '') + '</b></div>' +
+      '</div>' +
+      '<div class="info-note">' + ICON.info + '<span>이 단지에는 (주)에어패스 환기장비 <b>' + esc(specs) + '</b> 기준 <b>' + won(c.qty) + '대</b>가 납품된 기록이 있어요. 같은 풍량(CMH)이라도 제조사·연식에 따라 필터 치수가 다르니, 기기 명판의 모델명을 한 번 확인해 주세요.</span></div>' +
+      (c.merged ? '<div class="info-note mint">' + ICON.info + '<span>원장에 같은 단지가 NO. ' + c.nos.join('·') + ' 두 줄(규격별)로 기록되어 있어 한 카드로 묶어 보여드려요.</span></div>' : '') +
+      '</div>';
+    html += '<div class="block-title"><h4>호환 필터 · 권장 교체주기</h4><span>3~6개월 주기 권장</span></div>';
+    html += FILTER_PARTS.map((p) =>
+      '<div class="comp"><span class="comp-badge ' + p.cls + '">' + esc(p.badge) + '</span>' +
+      '<div class="comp-main"><div class="comp-name">' + esc(p.name) + '<small>' + esc(p.grade) + '</small></div><div class="comp-desc">' + esc(p.desc) + '</div></div>' +
+      '<div class="comp-cycle">' + esc(p.cycle) + '<small>' + esc(p.cycleSub) + '</small></div></div>'
+    ).join('');
+    html += '<div class="block-title"><h4>필터 담기</h4><span>가격·배송비는 주문 후 안내</span></div>';
+    const ctx = { keyBase: 'c:' + c.id, complexId: c.id, place: c.name, specText: c.specText };
+    ORDER_TYPES.forEach((t) => { S.cartMeta[ctx.keyBase + ':' + t.k] = { complexId: c.id, place: c.name, specText: c.specText, type: t.k }; });
+    html += '<div id="optList">' + ORDER_TYPES.map((t) => optRowHtml(ctx, t.k)).join('') + '</div>';
+    html += '<p style="margin:12px 2px 0;font-size:12px;color:var(--ink-3);font-weight:600;line-height:1.55">모델명을 알면 필터 치수를 더 정확히 확인할 수 있어요. <button type="button" class="btn btn-xs btn-ghost" style="margin-left:4px" data-act="gotoModel">모델명으로 찾기 →</button></p>';
+    return html;
+  }
+  function optRowHtml(ctx, type) {
+    const key = ctx.keyBase + ':' + type;
+    const t = ORDER_TYPE_MAP[type];
+    const q = cartQty(key);
+    return '<div class="opt ' + (q ? 'is-in' : '') + '" data-key="' + esc(key) + '">' +
+      '<div class="opt-main"><div class="opt-name">' + esc(t.label) + '</div><div class="opt-sub">' + esc(t.sub) + '</div></div>' +
+      '<div class="opt-side">' + (q ? qtyHtml(key, q) : '<button class="btn btn-soft btn-xs opt-add" type="button" data-act="addCart" data-key="' + esc(key) + '">＋ 담기</button>') + '</div>' +
+      '</div>';
+  }
+  function qtyHtml(key, q) {
+    return '<div class="qty"><button type="button" data-act="qtyMinus" data-key="' + esc(key) + '" aria-label="수량 빼기">−</button><b>' + q + '</b><button type="button" data-act="qtyPlus" data-key="' + esc(key) + '" aria-label="수량 더하기">+</button></div>';
+  }
+  function complexSheetFoot(c) {
+    const n = S.cart.reduce((a, b) => a + b.qty, 0);
+    const s = S.settings;
+    return '<a class="btn btn-mint" style="flex:none" href="' + telHref(s.sellerPhone) + '">' + ICON.phone + ' 전화 문의</a>' +
+      '<button class="btn btn-primary" style="flex:1" type="button" data-act="goCart" id="sheetCartBtn">' + (n ? '장바구니 ' + n + '개 · 주문하기' : '장바구니 보기') + '</button>';
+  }
+  function refreshOptRow(key) {
+    const q = cartQty(key);
+    $$('.opt').forEach((row) => {
+      if (row.dataset.key !== key) return;
+      row.classList.toggle('is-in', !!q);
+      const slot = row.querySelector('.opt-side'); if (!slot) return;
+      slot.innerHTML = q ? qtyHtml(key, q) : '<button class="btn btn-soft btn-xs opt-add" type="button" data-act="addCart" data-key="' + esc(key) + '">＋ 담기</button>';
+    });
+    const btn = document.getElementById('sheetCartBtn');
+    if (btn) { const n = S.cart.reduce((a, b) => a + b.qty, 0); btn.textContent = n ? '장바구니 ' + n + '개 · 주문하기' : '장바구니 보기'; }
+    updateBadge();
+  }
+  function cartAdd(key) {
+    const meta = S.cartMeta[key] || S.sheetMeta && S.sheetMeta[key];
+    if (!meta) return;
+    const ex = S.cart.find((i) => i.key === key);
+    if (ex) ex.qty += 1; else S.cart.push(Object.assign({ key: key, qty: 1 }, meta));
+    saveJSON(LS.cart, S.cart);
+    refreshOptRow(key);
+    if (S.tab === 'cart' && !S.sheet) renderCart();
+    toast((ORDER_TYPE_MAP[meta.type] ? ORDER_TYPE_MAP[meta.type].label : '필터') + ' 담았어요');
+  }
+  function cartQtyChange(key, delta) {
+    const ex = S.cart.find((i) => i.key === key); if (!ex) return;
+    ex.qty += delta;
+    if (ex.qty <= 0) S.cart = S.cart.filter((i) => i.key !== key);
+    saveJSON(LS.cart, S.cart);
+    refreshOptRow(key);
+    updateBadge();
+    if (S.sheet && S.sheet.type === 'complex') { /* row refreshed above */ }
+    if (S.tab === 'cart') renderCart();
+  }
+  function cartRemove(key) {
+    S.cart = S.cart.filter((i) => i.key !== key);
+    saveJSON(LS.cart, S.cart); updateBadge();
+    if (S.tab === 'cart') renderCart();
+    if (S.sheet && S.sheet.type === 'complex') refreshOptRow(key);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     앞단 — 모델명으로 찾기
+     ══════════════════════════════════════════════════════════════════════ */
+  function renderBrandChips() {
+    const el = $('#brandChips'); if (!el) return;
+    const b = S.model.brand;
+    el.innerHTML = '<button type="button" class="chip ' + (!b ? 'is-on' : '') + '" data-act="pickBrand" data-brand="">전체</button>' +
+      (S.models.brands || []).map((x) => '<button type="button" class="chip ' + (b === x ? 'is-on' : '') + '" data-act="pickBrand" data-brand="' + esc(x) + '">' + esc(x) + '</button>').join('');
+  }
+  function modelHits() {
+    const st = S.model, qn = norm(st.q);
+    if (st.brand === '기타') return [];
+    return (S.models.items || []).filter((it) => {
+      if (st.brand && it.brand !== st.brand) return false;
+      if (!qn) return true;
+      return norm(it.model).indexOf(qn) >= 0 || norm(it.brand).indexOf(qn) >= 0 || norm(it.cmh).indexOf(qn) >= 0 ||
+        norm(it.size).indexOf(qn) >= 0 || norm(it.series).indexOf(qn) >= 0 || norm(it.filterText).indexOf(qn) >= 0;
+    });
+  }
+  function renderModel() {
+    const md = S.models, st = S.model;
+    const v = $('#view-model');
+    v.innerHTML =
+      '<div class="panel">' +
+        '<h2>모델명으로 필터 찾기</h2>' +
+        '<p class="lead">아파트 목록에 없거나 힘펠·경동나비엔·하츠·센도리·정민 등 다른 브랜드의 전열교환기라도, 모델명이나 필터 치수로 호환 필터를 찾을 수 있어요.</p>' +
+        '<div class="field"><label>전열교환기 브랜드</label><div id="brandChips" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>' +
+        '<div class="field"><label for="modelQ">모델명</label><input class="input" id="modelQ" autocomplete="off" value="' + esc(st.q) + '" placeholder="예: HRD-150, V0150HDC-B, PHES-150P-JMBP/2"></div>' +
+        '<div class="field"><label>또는 필터 치수 직접 입력 (mm)</label>' +
+          '<div class="dim-row"><input class="input" id="dimW" inputmode="numeric" autocomplete="off" placeholder="가로" value="' + esc(st.w) + '"><input class="input" id="dimH" inputmode="numeric" autocomplete="off" placeholder="세로" value="' + esc(st.h) + '"><input class="input" id="dimD" inputmode="numeric" autocomplete="off" placeholder="두께" value="' + esc(st.d) + '"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div id="modelResult"></div>' +
+      '<div class="panel" style="margin-top:10px">' +
+        '<h4 style="font-size:15px;font-weight:800">모델명 확인 방법</h4>' +
+        '<ul class="guide-list">' + (md.guide || []).map((g) => '<li>' + esc(g) + '</li>').join('') + '</ul>' +
+        '<p style="font-size:11.5px;color:var(--ink-3);font-weight:600;margin-top:6px;line-height:1.5">' + esc(md.note) + '</p>' +
+      '</div>';
+    renderBrandChips();
+    const q = $('#modelQ');
+    q.addEventListener('input', function () { st.q = q.value; renderModelResult(); });
+    ['dimW: w', 'dimH: h', 'dimD: d'].forEach((pair) => {
+      const [id, key] = pair.split(': ');
+      const el = document.getElementById(id);
+      el.addEventListener('input', function () { st[key] = el.value.replace(/[^0-9]/g, ''); renderModelResult(); });
+    });
+    renderModelResult();
+  }
+  function renderModelResult() {
+    const box = $('#modelResult'); if (!box) return;
+    const st = S.model, md = S.models;
+    const hits = modelHits();
+    const w = parseInt(st.w || '0', 10), h = parseInt(st.h || '0', 10), d = parseInt(st.d || '0', 10);
+    const hasDim = w > 0 && h > 0 && d > 0;
+    const dimStr = hasDim ? (w + '×' + h + '×' + d + ' mm') : '';
+    let html = '';
+    if (hits.length > 4) {
+      html += '<div class="panel" style="margin-top:10px"><div style="font-size:14.5px;font-weight:800;margin-bottom:6px">‘' + esc([st.brand, st.q.trim()].filter(Boolean).join(' ')) + '’ 모델 ' + hits.length + '개 — 하나를 고르면 필터 정보가 나와요</div>' +
+        '<div class="model-list">' + hits.map((it) => '<button type="button" class="model-row" data-act="pickModel" data-model="' + esc(it.model) + '"><span class="mr-model">' + esc(it.model) + '</span><span class="mr-meta">' + esc(it.cmh) + 'CMH · ' + esc(it.filterText || (it.size ? it.size + 'mm' : '')) + '</span></button>').join('') + '</div></div>';
+    } else {
+      hits.forEach((it) => { html += modelHitCardHtml(it); });
+    }
+    if (hasDim) {
+      const pseudo = { key: 'dim:' + dimStr, complexId: null, place: '필터 치수 문의', specText: dimStr, type: 'ask', label: '직접 입력한 치수 확인 문의', qty: 1 };
+      html += '<div class="model-miss"><b style="color:var(--ink);font-size:14.5px">직접 입력한 필터 치수 · ' + esc(dimStr) + '</b><br>이 치수로 맞는 필터를 확인해 드려요. 문의를 남겨 주세요.' +
+        '<div style="margin-top:10px"><button class="btn btn-primary btn-sm" type="button" data-act="modelAsk" data-place="필터 치수 문의" data-spec="' + esc(dimStr) + '">이 치수로 문의하기</button></div></div>';
+    }
+    if (st.brand || st.q.trim()) {
+      if (!hits.length) {
+        const label = [st.brand, st.q.trim()].filter(Boolean).join(' ');
+        html += '<div class="model-miss"><b style="color:var(--ink);font-size:14.5px">‘' + esc(label) + '’ — 아직 등록되지 않은 모델이에요.</b><br>모델명(또는 가로×세로×두께 실측 치수)을 남겨 주시면 확인해서 맞는 필터를 안내해 드려요.' +
+          '<div style="margin-top:10px"><button class="btn btn-primary btn-sm" type="button" data-act="modelAsk" data-place="모델 확인 문의 · ' + esc(label) + '" data-spec="">이 모델 문의하기</button></div></div>';
+      } else if (hits.length && !hasDim) {
+        html += '<p style="margin:12px 4px 0;font-size:12px;color:var(--ink-3);font-weight:600">찾는 모델이 없나요? 모델명을 남기면 확인해서 안내해 드려요. <button class="btn btn-xs btn-ghost" type="button" data-act="modelAsk" data-place="모델 확인 문의 · ' + esc([st.brand, st.q.trim()].filter(Boolean).join(' ')) + '" data-spec="">문의하기</button></p>';
+      }
+    } else if (!hasDim) {
+      html += '<div class="model-miss" style="border-style:solid;border-color:var(--line)"><b style="color:var(--ink);font-size:14.5px">브랜드를 고르거나 모델명을 입력해 보세요.</b><br>위 목록에 없는 브랜드·모델도 문의로 접수하면 확인해서 안내해 드려요.</div>';
+    }
+    box.innerHTML = html + brandInfoHtml(st.brand);
+  }
+  function brandData(brand) { if (brand === '센도리') return S.cendori; if (brand === '정민') return S.jeongmin; return null; }
+  function brandInfoHtml(brand) {
+    const d = brandData(brand); if (!d) return '';
+    if (brand === '센도리') return pressSitesHtml(d.pressSites) + (d.sourceNote ? '<p class="site-fine" style="margin:8px 4px 0">' + esc(d.sourceNote) + '</p>' : '');
+    if (brand === '정민') {
+      return '<div class="site-box">' +
+        '<div class="site-title">정민 전열교환기 참고 정보 <small>(JEONGMIN · 하츠 OEM 포함)</small></div>' +
+        '<div class="site-note" style="margin-top:6px;font-size:12.5px;color:var(--ink);font-weight:700">참고 시세 · ' + esc(d.priceText) + '</div>' +
+        '<div class="site-note">' + esc(d.brandNote) + '</div>' +
+        '<div class="site-note" style="margin-top:6px"><b style="color:var(--ink)">주요 납품·시공사 참고</b> · ' + (d.builders || []).map(esc).join(' · ') + '</div>' +
+        '<div class="site-fine">' + esc(d.builderNote || '') + ' · ' + esc(d.priceNote || '') + '</div>' +
+        '</div>';
+    }
+    return '';
+  }
+  function modelHitCardHtml(it) {
+    const keyBase = 'm:' + it.brand + ':' + it.model;
+    const place = it.brand + ' ' + it.model;
+    const hasSize = !!it.size;
+    const specText = hasSize ? (it.size + 'mm') : (it.filterText || '');
+    const types = hasSize ? ['set1', 'pre1', 'hepa1', 'carbon1'] : ['set1', 'pre1', 'hepa1', 'plan1y', 'plan1y4'];
+    const ctx = { keyBase: keyBase, complexId: null, place: place, specText: specText };
+    const bd = brandData(it.brand);
+    types.forEach((t) => { S.cartMeta[keyBase + ':' + t] = { complexId: null, place: place, specText: specText, type: t }; });
+    let head = '';
+    if (hasSize) {
+      head = '<div class="mh-size"><b>' + esc(it.size) + '</b><span>mm · 필터 규격(가로×세로×두께)</span></div>' +
+        '<div class="mh-line">전열교환기 ' + esc(it.cmh) + 'CMH급 · 주문 전 기기 명판 모델명을 한 번 더 확인해 주세요.</div>';
+    } else {
+      const extraNote = it.priceKind === 'ask' ? ((S.cendori && S.cendori.askNote) || '') : (it.priceKind === 'market' && bd ? (bd.priceNote || '') : '');
+      head = '<div class="mh-lines">' +
+        '<div class="mh-line"><span>필터 구성</span><b>' + esc(it.filterText || '-') + '</b></div>' +
+        '<div class="mh-line"><span>교체주기</span><b>' + esc(it.cycleText || '-') + '</b></div>' +
+        '<div class="mh-line"><span>풍량 · 형태</span><b>' + esc(it.cmh) + 'CMH · ' + esc(it.series || '-') + '</b></div>' +
+        '</div>' +
+        '<div class="mh-price"><span>' + (it.priceKind === 'market' ? '참고 시세' : '정품 참고가') + '</span><b>' + esc(it.price || '가격문의') + '</b>' +
+          (extraNote ? '<em>' + esc(extraNote) + '</em>' : '') +
+          (it.url ? '<a href="' + esc(it.url) + '" target="_blank" rel="noopener">센도리몰에서 보기 ↗</a>' : '') + '</div>' +
+        '<div class="mh-fine">' + esc(it.productName || '') + (it.priceKind === 'price' && S.cendori ? ' · ' + esc(S.cendori.priceNote) : '') + '</div>' +
+        ((it.brand === '정민' && bd && bd.brandNote) ? '<div class="info-note" style="margin-top:8px">' + ICON.info + '<span>' + esc(bd.brandNote) + '</span></div>' : '');
+    }
+    return '<div class="model-hit">' +
+      '<div class="mh-top">' + ICON.check + ' 등록된 모델이에요</div>' +
+      '<div class="mh-model">' + esc(place) + '</div>' + head +
+      '<div style="margin-top:10px">' + types.map((t) => optRowHtml(ctx, t)).join('') + '</div>' +
+      '</div>';
+  }
+  function pressSitesHtml(sites) {
+    if (!sites || !sites.length) return '';
+    return '<div class="site-box">' +
+      '<div class="site-title">📰 기사로 확인된 센도리 공급 지역 <small>(참고 · 단지별 모델 미확인)</small></div>' +
+      '<ul class="site-list">' + sites.map((s) => '<li><b>' + esc(s.name) + '</b> <span>' + esc(s.builder) + ' · ' + esc(s.region) + '</span>' +
+        ' <a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.source || '기사') + ' ↗</a>' +
+        '<div class="site-note">' + esc(s.note) + '</div></li>').join('') + '</ul>' +
+      '<p class="site-fine">' + esc((S.cendori && S.cendori.pressNote) || '') + '</p></div>';
+  }
+  function pressSitesFor(qstr) {
+    const qn = norm(qstr || ''); if (!qn || !S.cendori) return [];
+    return (S.cendori.pressSites || []).filter((s) => (s.keys || []).some((k) => qn.indexOf(norm(k)) >= 0 || norm(k).indexOf(qn) >= 0) || norm(s.region).indexOf(qn) >= 0 || norm(s.name).indexOf(qn) >= 0);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     앞단 — 장바구니 · 주문 · 주문내역
+     ══════════════════════════════════════════════════════════════════════ */
+  function typeLabel(type) { const t = ORDER_TYPE_MAP[type]; return t ? t.label : (type === 'ask' ? '모델 확인 문의' : '필터'); }
+  function cartItemSub(it) { return (it.place || '') + (it.specText ? ' · ' + it.specText : ''); }
+
+  function renderCart() {
+    const v = $('#view-cart');
+    if (!S.cart.length) {
+      v.innerHTML = '<div class="empty"><div class="em-ico">' + ICON.cart + '</div><b>장바구니가 비어 있어요</b><p>아파트를 찾아 우리 집 전열교환기 규격에 맞는 필터를 담아 보세요.</p><button class="btn btn-primary btn-sm" type="button" data-act="goHome">아파트 찾기</button></div>';
+      return;
+    }
+    const total = S.cart.reduce((a, b) => a + b.qty, 0);
+    v.innerHTML =
+      '<div class="sec-head" style="margin-top:4px"><h2>장바구니</h2><span class="sec-sub">' + S.cart.length + '개 품목 · 총 ' + total + '개</span></div>' +
+      S.cart.map((it) =>
+        '<div class="cart-item">' +
+          '<div class="cart-main"><div class="ci-name">' + esc(typeLabel(it.type)) + '</div><div class="ci-sub">' + esc(it.place || '') + '</div>' +
+          '<div class="ci-spec"><span class="pill pill-blue">' + esc(it.specText || '') + '</span></div></div>' +
+          qtyHtml(it.key, it.qty) +
+          '<button class="cart-remove" type="button" data-act="cartRemove" data-key="' + esc(it.key) + '" aria-label="삭제">' + ICON.x + '</button>' +
+        '</div>'
+      ).join('') +
+      '<div class="cart-sum"><div class="cs-row"><span>총 수량</span><b>' + total + '개</b></div><div class="cs-row"><span>가격·배송비</span><b>주문 후 안내</b></div>' +
+      '<div class="cs-note">주문서를 만들면 문자·전화로 바로 보낼 수 있어요. 단지와 규격은 자동으로 들어가요.</div></div>' +
+      '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn btn-ghost" type="button" data-act="goHome">＋ 더 담기</button><button class="btn btn-primary" style="flex:1" type="button" data-act="openOrder">주문 · 문의하기</button></div>' +
+      '<div class="foot" style="margin-top:18px"><div class="foot-contact"><a class="fc-phone" href="' + telHref(S.settings.sellerPhone) + '">' + ICON.phone + esc(S.settings.sellerPhone) + '</a><span>' + esc(S.settings.hours || '') + '</span></div></div>';
+  }
+
+  function placeOfItems(items) {
+    if (!items.length) return '';
+    const first = items[0];
+    if (first.complexId) {
+      const ids = Array.from(new Set(items.map((i) => i.complexId).filter(Boolean)));
+      if (ids.length === 1) { const c = S.byId.get(ids[0]); return c ? c.name : ''; }
+      return ids.map((id) => { const c = S.byId.get(id); return c ? c.name : ''; }).filter(Boolean).join(', ');
+    }
+    return first.place || '모델 문의';
+  }
+  function openOrder(itemsOverride) {
+    let items = itemsOverride && itemsOverride.length ? itemsOverride : S.cart;
+    if (itemsOverride && itemsOverride.length) {
+      // pseudo item → cart 형식으로
+      items = itemsOverride.map((it) => ({ key: it.key, complexId: null, place: it.place, specText: it.specText || '', type: it.type || 'ask', qty: 1, label: it.label }));
+    }
+    if (!items.length) { toast('먼저 필터를 담아 주세요'); return; }
+    S.sheet = { type: 'order', items: items, title: items[0].complexId ? '주문 · 문의' : '모델 문의' };
+    renderSheet();
+  }
+  function orderFormBody(items) {
+    const hasComplex = !!items[0].complexId;
+    const place = placeOfItems(items);
+    const rows = items.map((it) =>
+      '<div class="sb-item"><span>' + esc(typeLabel(it.type)) + (it.specText ? ' · ' + esc(it.specText) : '') + '</span><b>× ' + it.qty + '</b></div>').join('');
+    return '<div class="sum-box" style="margin-bottom:4px"><div style="font-size:12px;font-weight:800;color:var(--blue-d);margin-bottom:4px">' + esc(place || '') + '</div>' + rows + '</div>' +
+      (hasComplex ? '' : '<div class="field"><label for="ofApt">아파트 · 단지명 (선택)</label><input class="input" id="ofApt" autocomplete="off" placeholder="예: 수완 진흥더루벤스 105동"></div>') +
+      (hasComplex ? '<div class="field"><label for="ofDongho">동 · 호수 (선택)</label><input class="input" id="ofDongho" autocomplete="off" placeholder="예: 105동 1203호"></div>' : '') +
+      '<div class="field"><label for="ofName">주문자명 (선택)</label><input class="input" id="ofName" autocomplete="name" placeholder="예: 김기영"></div>' +
+      '<div class="field"><label for="ofPhone">연락처 (필수)</label><input class="input" id="ofPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"><div class="form-error" id="ofPhoneErr">연락처를 정확히 입력해 주세요 (예: 010-1234-5678)</div></div>' +
+      '<div class="field"><label for="ofNote">요청사항 (선택)</label><textarea class="textarea" id="ofNote" placeholder="예: 프리필터만 먼저 받아보고 싶어요 / 방문 교체 문의"></textarea></div>' +
+      '<p style="margin:10px 2px 0;font-size:11.5px;color:var(--ink-3);font-weight:600;line-height:1.5">주문서를 만들면 이 기기에 저장되고, 문자·전화로 보낼 수 있어요.<br>판매자 연락처: ' + esc(S.settings.sellerPhone) + '</p>';
+  }
+  function orderLogoItem(it) { return { label: typeLabel(it.type), spec: it.specText || '', type: it.type, qty: it.qty }; }
+  function submitOrder() {
+    const sheet = S.sheet; if (!sheet || sheet.type !== 'order') return;
+    const items = sheet.items;
+    const hasComplex = !!items[0].complexId;
+    const phoneEl = document.getElementById('ofPhone');
+    const phone = (phoneEl.value || '').trim();
+    const dg = digits(phone).replace(/\+/g, '');
+    if (dg.length < 9 || dg.length > 11) { $('#ofPhoneErr').classList.add('show'); phoneEl.focus(); return; }
+    const dongho = hasComplex ? ((document.getElementById('ofDongho') || {}).value || '').trim() : '';
+    const apt = hasComplex ? '' : ((document.getElementById('ofApt') || {}).value || '').trim();
+    const name = ((document.getElementById('ofName') || {}).value || '').trim();
+    const note = ((document.getElementById('ofNote') || {}).value || '').trim();
+    const now = Date.now();
+    const order = {
+      id: 'AP-' + ymd(new Date(now)).slice(2) + '-' + rnd(4),
+      createdAt: now,
+      place: placeOfItems(items) + (apt ? ' / ' + apt : ''),
+      hasComplex: hasComplex,
+      items: items.map(orderLogoItem),
+      dongho: dongho, name: name, phone: phone, note: note,
+      sellerPhone: S.settings.sellerPhone
+    };
+    S.orders.unshift(order); if (S.orders.length > 50) S.orders = S.orders.slice(0, 50);
+    saveJSON(LS.orders, S.orders);
+    cloudPutOrder(order);
+    if (!hasComplex) { /* 모델 문의는 장바구니와 별개 */ } else { S.cart = []; saveJSON(LS.cart, S.cart); updateBadge(); }
+    S.sheet = { type: 'orderDone', order: order };
+    renderSheet();
+    toast('주문서를 저장했어요 · 문자로 보내 주세요');
+  }
+  function orderText(o) {
+    const lines = ['[에어패스 필터 주문] ' + o.id, '· 단지/모델: ' + (o.place || '-')];
+    (o.items || []).forEach((it) => { lines.push('· ' + it.label + ' × ' + it.qty + (it.spec ? ' (' + it.spec + ')' : '')); });
+    if (o.dongho) lines.push('· 동/호수: ' + o.dongho);
+    if (o.name) lines.push('· 주문자: ' + o.name);
+    lines.push('· 연락처: ' + o.phone);
+    if (o.note) lines.push('· 요청: ' + o.note);
+    return lines.join('\n');
+  }
+  function orderDoneBody(o) {
+    const s = S.settings;
+    const text = orderText(o);
+    return '<div class="done-wrap">' +
+      '<div class="done-ico">' + ICON.check + '</div>' +
+      '<h4>주문서가 준비됐어요</h4>' +
+      '<p>문자로 바로 보내거나, 복사해서 카톡으로 보내세요.</p>' +
+      '<div class="order-id">' + esc(o.id) + '</div>' +
+      '<div class="order-preview">' + esc(text) + '</div>' +
+      '<div class="done-actions">' +
+        '<a class="btn btn-primary btn-block" href="' + smsHref(s.sellerPhone, text) + '">' + ICON.sms + ' 문자로 주문 보내기</a>' +
+        '<div class="row2"><button class="btn btn-soft" type="button" data-act="copyOrderText" data-id="' + esc(o.id) + '">' + ICON.copy + ' 주문서 복사</button>' +
+        '<a class="btn btn-mint" href="' + telHref(s.sellerPhone) + '">' + ICON.phone + ' 전화 상담</a></div>' +
+        '<button class="btn btn-ghost btn-block" type="button" data-act="closeSheet">닫기</button>' +
+      '</div>' +
+      '<p style="font-size:11.5px;color:var(--ink-3);margin-top:10px;font-weight:600">문자 앱에 주문 내용이 미리 채워져요. 전송 버튼만 눌러 주세요.</p>' +
+      '</div>';
+  }
+  function renderOrders() {
+    const v = $('#view-orders');
+    if (!S.orders.length) {
+      v.innerHTML = '<div class="empty"><div class="em-ico">' + ICON.doc + '</div><b>아직 주문 내역이 없어요</b><p>필터를 담아 주문서를 만들면 여기에 쌓여요.</p><button class="btn btn-primary btn-sm" type="button" data-act="goHome">아파트 찾기</button></div>';
+      return;
+    }
+    v.innerHTML = '<div class="sec-head" style="margin-top:4px"><h2>주문 내역</h2><span class="sec-sub">이 기기에 저장된 주문서</span></div>' +
+      S.orders.map((o) => {
+        const first = o.items && o.items[0];
+        const more = o.items && o.items.length > 1 ? ' 외 ' + (o.items.length - 1) + '건' : '';
+        const text = orderText(o);
+        return '<div class="order-card"><div class="oc-top"><span class="oc-id">' + esc(o.id) + '</span><span class="oc-date">' + fmtDT(o.createdAt) + '</span></div>' +
+          '<div class="oc-title">' + esc(o.place || '-') + '</div>' +
+          '<div class="oc-lines">' + (first ? esc(first.label) + ' × ' + first.qty : '') + esc(more) + (o.dongho ? ' · ' + esc(o.dongho) : '') + '</div>' +
+          '<div class="oc-actions"><a class="btn btn-xs btn-primary" href="' + smsHref(S.settings.sellerPhone, text) + '">' + ICON.sms + ' 문자로 보내기</a>' +
+          '<button class="btn btn-xs btn-soft" type="button" data-act="copyOrderText" data-id="' + esc(o.id) + '">' + ICON.copy + ' 복사</button>' +
+          '<a class="btn btn-xs btn-ghost" href="' + telHref(S.settings.sellerPhone) + '">' + ICON.phone + ' 전화</a></div></div>';
+      }).join('');
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     관리자 — PIN · 영업 CRM
+     ══════════════════════════════════════════════════════════════════════ */
+  function pinBody() {
+    return '<div class="pin-wrap" id="pinWrap">' +
+      '<div class="pin-ico">' + ICON.lock + '</div>' +
+      '<h4>관리자 모드</h4>' +
+      '<p>영업 CRM에 들어가려면 관리자 PIN을 입력하세요.</p>' +
+      '<div class="pin-dots" id="pinDots"></div>' +
+      '<div class="pin-err" id="pinErr"></div>' +
+      '<div class="keypad" id="keypad">' +
+        [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => '<button type="button" data-act="pinKey" data-k="' + n + '">' + n + '</button>').join('') +
+        '<button type="button" class="fn" data-act="pinKey" data-k="del">지우기</button>' +
+        '<button type="button" data-act="pinKey" data-k="0">0</button>' +
+        '<button type="button" class="ok" data-act="pinKey" data-k="ok">확인</button>' +
+      '</div>' +
+      '</div>';
+  }
+  function updatePinDots() {
+    const dots = document.getElementById('pinDots'); if (!dots) return;
+    const n = Math.max(4, S.pin.length);
+    let h = '';
+    for (let i = 0; i < n; i++) h += '<i class="' + (i < S.pinBuf.length ? 'on' : '') + '"></i>';
+    dots.innerHTML = h;
+  }
+  function pinKey(k) {
+    if (k === 'del') { S.pinBuf = S.pinBuf.slice(0, -1); updatePinDots(); return; }
+    if (k === 'ok') { verifyPin(); return; }
+    if (S.pinBuf.length >= 6) return;
+    S.pinBuf += k; updatePinDots();
+    if (S.pinBuf.length === S.pin.length) setTimeout(verifyPin, 140);
+  }
+  function verifyPin() {
+    const err = document.getElementById('pinErr');
+    if (S.pinBuf === S.pin) { S.pinBuf = ''; closeSheet(); enterAdmin(); return; }
+    if (err) err.textContent = 'PIN이 맞지 않아요. 다시 입력해 주세요.';
+    const w = document.getElementById('pinWrap');
+    if (w) { w.classList.add('shake'); setTimeout(() => w.classList.remove('shake'), 320); }
+    S.pinBuf = ''; updatePinDots();
+  }
+  function enterAdmin() {
+    S.admin.open = true; S.admin.authed = true; S.admin.built = false;
+    $('#topbar').hidden = true; $('#frontMain').hidden = true; $('#tabbar').hidden = true;
+    $('#adminView').hidden = false;
+    document.body.classList.add('admin-open');
+    renderAdmin();
+    try { window.scrollTo({ top: 0 }); } catch (e) { }
+  }
+  function exitAdmin() {
+    S.admin.open = false; S.admin.authed = false;
+    $('#adminView').hidden = true; $('#adminView').innerHTML = '';
+    $('#topbar').hidden = false; $('#frontMain').hidden = false; $('#tabbar').hidden = false;
+    document.body.classList.remove('admin-open');
+    renderView();
+    try { window.scrollTo({ top: 0 }); } catch (e) { }
+  }
+
+  function renderAdmin() {
+    const v = $('#adminView');
+    v.innerHTML =
+      '<div class="admin-top">' +
+        '<button class="a-back" type="button" data-act="exitAdmin">← 고객 화면</button>' +
+        '<div class="a-title">영업 CRM<small>에어패스 납품단지 · 필터 영업관리</small></div>' +
+        '<button class="a-btn" type="button" data-act="openSettings" aria-label="관리자 설정">' + ICON.gear + '</button>' +
+      '</div>' +
+      '<div class="admin-body">' +
+        '<div class="ad-stats" id="adStats"></div>' +
+        '<div class="ad-note" id="adNote"></div>' +
+        '<div class="area-tabs" id="adTabs" style="margin:12px -14px 0;padding:2px 14px 4px"></div>' +
+        '<div class="ad-filterbar">' +
+          '<div class="ad-search" id="adSearchBox">' + ICON.search + '<input id="adSearch" type="search" enterkeyhint="search" autocomplete="off" value="' + esc(S.admin.q) + '" placeholder="단지명 · 발주처 · 지역 · 번호 검색" aria-label="단지 검색"><button class="s-clear" type="button" data-act="adClearQ" aria-label="검색어 지우기">✕</button></div>' +
+          '<div class="chip-row" id="adSido" style="margin:0;padding:0"></div>' +
+          '<div id="adDistLine"></div>' +
+          '<div class="ad-selects">' +
+            '<div class="sel-wrap"><select id="adStatus" aria-label="영업 상태">' +
+              '<option value="all">상태 전체</option>' + STATUS.map((s) => '<option value="' + s.k + '">' + s.label + '</option>').join('') + '</select></div>' +
+            '<div class="sel-wrap"><select id="adSpec" aria-label="규격">' +
+              '<option value="all">규격 전체</option>' + (S.meta.specs || []).filter((s) => s.spec !== '미상').map((s) => '<option value="' + esc(s.spec) + '">' + esc(s.spec) + ' (' + s.count + ')</option>').join('') + '</select></div>' +
+            '<div class="sel-wrap"><select id="adSort" aria-label="정렬">' +
+              '<option value="qty">대수 많은 순</option><option value="qtyAsc">대수 적은 순</option><option value="no">번호(NO) 순</option><option value="name">단지명 순</option><option value="recent">최근 수정 순</option><option value="phone">전화번호 있는 순</option></select></div>' +
+          '</div>' +
+          '<div class="chip-row" id="adToggles" style="margin:0;padding:0"></div>' +
+        '</div>' +
+        '<div class="result-line" id="adCount"></div>' +
+        '<div class="ad-grid" id="adGrid"></div>' +
+        '<div class="ad-more-wrap" id="adMore"></div>' +
+      '</div>';
+
+    const inp = $('#adSearch');
+    inp.addEventListener('input', function () { S.admin.q = inp.value; S.admin.limit = 30; $('#adSearchBox').classList.toggle('has-q', !!inp.value); renderAdminParts(); });
+    $('#adStatus').addEventListener('change', function (e) { S.admin.status = e.target.value; S.admin.limit = 30; renderAdminParts(); });
+    $('#adSpec').addEventListener('change', function (e) { S.admin.spec = e.target.value; S.admin.limit = 30; renderAdminParts(); });
+    $('#adSort').addEventListener('change', function (e) { S.admin.sort = e.target.value; renderAdminParts(); });
+    renderAdminParts();
+  }
+
+  function adminList() {
+    const a = S.admin, qn = norm(a.q);
+    const list = S.items.filter((c) => {
+      if (a.area !== 'all' && c.area !== a.area) return false;
+      if (a.sido && c.sido !== a.sido) return false;
+      if (a.district && (c.district || '기타') !== a.district) return false;
+      if (a.spec !== 'all' && !c.specs.some((s) => s.spec === a.spec)) return false;
+      if (a.status !== 'all' && statusOf(c) !== a.status) return false;
+      if (a.noPhone && phoneOf(c)) return false;
+      if (a.noFax && faxOf(c)) return false;
+      if (a.edited && !S.crm[c.id]) return false;
+      return matchQuery(c, qn);
+    });
+    const cmps = {
+      qty: (x, y) => y.qty - x.qty || x.nos[0] - y.nos[0],
+      qtyAsc: (x, y) => x.qty - y.qty || x.nos[0] - y.nos[0],
+      no: (x, y) => x.nos[0] - y.nos[0],
+      name: (x, y) => x.name.localeCompare(y.name, 'ko'),
+      recent: (x, y) => ((S.crm[y.id] && S.crm[y.id].updatedAt) || 0) - ((S.crm[x.id] && S.crm[x.id].updatedAt) || 0) || x.nos[0] - y.nos[0],
+      phone: (x, y) => (phoneOf(y) ? 1 : 0) - (phoneOf(x) ? 1 : 0) || y.qty - x.qty
+    };
+    list.sort(cmps[a.sort] || cmps.qty);
+    return list;
+  }
+  function adminStats() {
+    const l = S.meta.ledger;
+    let contract = 0, progress = 0, untouched = 0, edited = 0;
+    S.items.forEach((c) => {
+      const st = statusOf(c);
+      if (st === 'contract') contract++;
+      else if (st === 'called' || st === 'proposal' || st === 'sample') progress++;
+      else untouched++;
+      if (S.crm[c.id]) edited++;
+    });
+    const phones = S.items.filter((c) => phoneOf(c)).length;
+    const faxes = S.items.filter((c) => faxOf(c)).length;
+    return '<div class="ad-stat"><span>전체 실적 (시트 1~713)</span><b>' + won(l.totalCount) + '<small>개 단지</small></b><em>' + won(l.totalQty) + '대 · 일괄 집계 131,074대 포함</em></div>' +
+      '<div class="ad-stat"><span>상세 CRM</span><b>' + l.detailCards + '<small>개 단지</small></b><em>' + won(l.detailQty) + '대 · 원장 ' + l.detailRows + '행(중복 ' + l.mergedCount + '쌍 합침)</em></div>' +
+      '<div class="ad-stat"><span>연락처 확보</span><b>' + phones + '<small>/ ' + l.detailCards + '</small></b><em>전화 미등록 ' + (l.detailCards - phones) + ' · 팩스 ' + faxes + '건</em></div>' +
+      '<div class="ad-stat"><span>내 영업 진행</span><b>' + contract + '<small>건 계약</small></b><em>진행 ' + progress + ' · 미접촉 ' + untouched + ' · 수정 ' + edited + '</em></div>';
+  }
+  function adToggleHtml(key, label, on) {
+    return '<button type="button" class="toggle-chip ' + (on ? 'is-on' : '') + '" data-act="toggleAdmin" data-key="' + key + '">' + (on ? ICON.check : '') + esc(label) + '</button>';
+  }
+  function renderAdminParts() {
+    if (!S.meta) return;
+    const a = S.admin;
+    $('#adStats').innerHTML = adminStats();
+    const l = S.meta.ledger;
+    $('#adNote').textContent = '※ NO. ' + (l.aggregateRange || '214~293') + ' 구간 ' + l.aggregateCount + '개 단지(' + won(l.aggregateQty) + '대)는 시트에 개별 명단 없이 일괄 집계로만 있습니다. 전화·팩스가 빈 단지는 [입력]을 눌러 바로 저장하세요.';
+    $('#adTabs').innerHTML = areaTabsHtml('admin');
+    $('#adSido').innerHTML = sidoChipsHtml('admin');
+    const dl = a.sido ? districtList(a.sido) : [];
+    $('#adDistLine').innerHTML = (a.sido && dl.length > 1)
+      ? '<div class="filter-line"><div class="sel-wrap"><select id="adDistrict" aria-label="세부 지역"><option value="">' + esc(a.sido) + ' 전체</option>' + dl.map((d) => '<option value="' + esc(d.name) + '" ' + (a.district === d.name ? 'selected' : '') + '>' + esc(d.name) + ' (' + d.count + ')</option>').join('') + '</select></div></div>'
+      : '';
+    const dsel = $('#adDistrict'); if (dsel) dsel.addEventListener('change', function () { a.district = dsel.value; a.limit = 30; renderAdminParts(); });
+    $('#adToggles').innerHTML = adToggleHtml('noPhone', '전화번호 미등록', a.noPhone) + adToggleHtml('noFax', '팩스번호 미등록', a.noFax) + adToggleHtml('edited', '내가 수정한 단지만', a.edited);
+
+    const list = adminList();
+    const shown = list.slice(0, a.limit);
+    $('#adCount').innerHTML = '<div class="r-count">총 <b>' + S.items.length + '</b>개 중 <b>' + list.length + '</b>개 단지 · <b>' + won(list.reduce((x, c) => x + c.qty, 0)) + '</b>대</div>' +
+      '<span style="font-size:11.5px;color:var(--ink-3);font-weight:700">' + esc(({ qty: '대수 많은 순', qtyAsc: '대수 적은 순', no: '번호 순', name: '단지명 순', recent: '최근 수정 순', phone: '전화번호 있는 순' })[a.sort] || '') + '</span>';
+    $('#adGrid').innerHTML = shown.map(adminCardHtml).join('') || '<div class="empty"><div class="em-ico">' + ICON.search + '</div><b>조건에 맞는 단지가 없어요</b><p>검색어나 필터를 바꿔 보세요.</p></div>';
+    $('#adMore').innerHTML = list.length > shown.length
+      ? '<button class="btn btn-ghost btn-sm" type="button" data-act="adMore">더 보기 (' + (list.length - shown.length) + '개 남음)</button>' : '';
+  }
+  function adminCardHtml(c) {
+    const st = STATUS_MAP[statusOf(c)] || STATUS_MAP.new;
+    const ph = phoneOf(c), fx = faxOf(c), memo = memoOf(c);
+    const basePhone = c.phone || '';
+    return '<article class="ad-card" data-act="openDetail" data-id="' + c.id + '">' +
+      '<div class="ad-card-top"><span class="ad-no">NO. ' + c.nos.join('·') + '</span>' +
+        (c.merged ? '<span class="pill pill-gray">2줄 합침</span>' : '') + (c.dupName ? '<span class="pill pill-gray">동명 2건</span>' : '') +
+        '<span class="ad-spacer"></span><span class="st-badge st-' + st.k + '">' + st.label + '</span></div>' +
+      '<h3 class="ad-card-name">' + esc(c.name) + '</h3>' +
+      '<div class="ad-card-meta">' + esc(c.builder) + ' · ' + esc(c.region || '지역 미상') + '</div>' +
+      '<div class="ad-card-pills"><span class="pill pill-blue">' + esc(c.specText) + '</span><span class="pill pill-mint">' + won(c.qty) + '대</span></div>' +
+      '<div class="ad-contacts">' +
+        '<div class="ad-crow"><span class="ad-clabel">' + ICON.phone + '전화</span>' +
+          '<span class="ad-cval ' + (ph ? '' : 'empty-val') + '">' + (ph ? esc(ph) : '미등록') + '</span>' +
+          (ph
+            ? '<a class="ad-cbtn call" href="' + telHref(ph) + '" data-act="stop">' + ICON.phone + '전화</a><button type="button" class="ad-cbtn copy" data-act="copy" data-copy="' + esc(ph) + '" data-label="전화번호">' + ICON.copy + '복사</button>'
+            : '<button type="button" class="ad-cbtn copy" data-act="openDetail" data-id="' + c.id + '" data-focus="phone">' + ICON.edit + '입력</button>') +
+        '</div>' +
+        '<div class="ad-crow"><span class="ad-clabel">' + ICON.fax + '팩스</span>' +
+          '<span class="ad-cval ' + (fx ? '' : 'empty-val') + '">' + (fx ? esc(fx) : '미등록') + '</span>' +
+          (fx
+            ? '<button type="button" class="ad-cbtn copy" data-act="copy" data-copy="' + esc(fx) + '" data-label="팩스번호">' + ICON.copy + '복사</button>'
+            : '<button type="button" class="ad-cbtn copy" data-act="openDetail" data-id="' + c.id + '" data-focus="fax">' + ICON.edit + '입력</button>') +
+        '</div>' +
+      '</div>' +
+      (memo ? '<div class="ad-memo">' + esc(memo) + '</div>' : '') +
+      '<div class="ad-card-more"><button type="button" class="ad-card-open" data-act="openDetail" data-id="' + c.id + '">상태 · 메모 · 연락처 관리 →</button>' +
+        (S.crm[c.id] ? '<span class="ad-toast-saved">수정됨</span>' : (basePhone ? '' : '')) + '</div>' +
+      '</article>';
+  }
+  function adminDetailBody(c) {
+    const st = statusOf(c), ph = phoneOf(c), fx = faxOf(c), memo = memoOf(c);
+    const phHint = ph ? (c.phone && ph === c.phone ? '시트에 있던 번호예요. 바꾸면 이 기기에 저장돼요.' : '직접 입력·수정한 번호예요.') : (c.phone ? '' : '시트에 번호가 없어요. 직접 입력해 저장하세요.');
+    return '<div class="cplx-head"><div class="cplx-region">NO. ' + c.nos.join('·') + ' · ' + esc(c.region || '지역 미상') + '</div>' +
+      '<div class="dt-title">' + esc(c.name) + '</div>' +
+      '<div class="dt-meta">' + esc(c.builder) + ' · ' + esc(c.specText) + ' · ' + won(c.qty) + '대</div>' +
+      (c.merged ? '<div class="info-note">' + ICON.info + '<span>원장에 같은 단지가 NO. ' + c.nos.join('·') + ' 두 줄로 기록되어 한 카드로 묶었어요.</span></div>' : '') +
+      (c.dupName ? '<div class="info-note">' + ICON.info + '<span>같은 이름의 단지가 원장에 2건 있어요. 관리사무소 전화번호가 다르면 각각 따로 관리해 주세요.</span></div>' : '') +
+      '</div>' +
+      '<div class="block-title" style="margin-top:10px"><h4>영업 상태</h4><span>탭하면 바로 저장</span></div>' +
+      '<div class="seg" id="dtSeg">' + STATUS.map((s) => '<button type="button" class="seg-btn ' + (st === s.k ? 'is-on' : '') + '" data-act="setStatus" data-st="' + s.k + '" data-id="' + c.id + '" data-st="' + s.k + '">' + s.label + '</button>').join('') + '</div>' +
+      '<div class="edit-row"><label for="dtPhone">관리사무소 전화번호</label>' +
+        '<div class="edit-flex"><input class="input" id="dtPhone" type="tel" inputmode="tel" autocomplete="off" value="' + esc(ph) + '" placeholder="예: 062-675-8820">' +
+        '<a class="btn btn-mint btn-sm" href="' + (ph ? telHref(ph) : '#') + '" data-act="stop" id="dtCall" aria-label="전화 걸기">' + ICON.phone + '전화</a>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-act="copyField" data-field="dtPhone">' + ICON.copy + '복사</button></div>' +
+        '<div class="field-hint">' + phHint + '</div></div>' +
+      '<div class="edit-row"><label for="dtFax">팩스번호</label>' +
+        '<div class="edit-flex"><input class="input" id="dtFax" type="tel" inputmode="tel" autocomplete="off" value="' + esc(fx) + '" placeholder="예: 062-675-8821">' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-act="copyField" data-field="dtFax">' + ICON.copy + '복사</button></div>' +
+        '<div class="field-hint">' + (fx ? '저장된 팩스번호예요.' : '팩스번호가 아직 없어요. 입력해 저장하면 카드에 바로 보여요.') + '</div></div>' +
+      '<div class="edit-row"><label for="dtMemo">메모</label>' +
+        '<textarea class="textarea" id="dtMemo" placeholder="예: 3/2 통화 — 담당자 부재, 3/5 오전 재통화">' + esc(memo) + '</textarea></div>' +
+      '<div class="set-row" style="margin-top:12px">' +
+        '<button type="button" class="btn btn-primary" data-act="saveDetail" data-id="' + c.id + '">' + ICON.check + '저장</button>' +
+        '<button type="button" class="btn btn-soft" data-act="copyScript" data-id="' + c.id + '">' + ICON.copy + '제안 멘트 복사</button></div>' +
+      '<p style="margin:10px 2px 0;font-size:11.5px;color:var(--ink-3);font-weight:600;line-height:1.5">저장하면 이 기기의 카드·고객 화면(같은 기기)에 바로 반영되고, 구글 로그인 시 클라우드에도 올라가요.</p>';
+  }
+  function saveDetail(id) {
+    const phEl = $('#dtPhone'), fxEl = $('#dtFax'), mmEl = $('#dtMemo');
+    if (!phEl || !fxEl || !mmEl) return;
+    crmSave(id, { phone: phEl.value.trim(), fax: fxEl.value.trim(), memo: mmEl.value });
+    toast('저장했어요');
+    renderAdminParts();
+    S.sheet = { type: 'detail', id: id, saved: true };
+    renderSheet();
+  }
+  function proposalText(c) {
+    const s = S.settings, ph = phoneOf(c);
+    const lines = [
+      '안녕하세요, ' + c.name + ' 관리사무소 담당자님.',
+      '아파트 전열교환기 필터·케어 담당 ' + (s.contactName || '') + '입니다.',
+      c.name + josa(c.name, '은', '는') + ' (주)에어패스 환기장비 ' + c.specText + ' 기준 ' + won(c.qty) + '대가 납품된 단지로 기록되어 있어 연락드립니다.',
+      '전열교환기 필터는 3~6개월 주기로 교체할 때 환기 효율과 실내 공기질을 유지할 수 있습니다.',
+      '관리사무소·입주민 대상 필터 납품과 정기 교체 상담이 가능하오니, 편하실 때 회신 부탁드립니다.',
+      '',
+      (s.sellerName ? s.sellerName + ' · ' : '') + (s.contactName || '') + ' · ' + s.sellerPhone
+    ];
+    return lines.join('\n');
+  }
+
+  /* ── 관리자 설정 ─────────────────────────────────────────────────────── */
+  function settingsBody() {
+    const s = S.settings;
+    return '<div class="set-block">' +
+        '<h5>고객센터 전화번호 (판매자 번호)</h5>' +
+        '<div class="sb-desc">고객 화면의 [전화 문의]·[문자로 주문 보내기]·주문서에 이 번호가 쓰여요. 바꾸면 저장 즉시 앞단 링크에 반영됩니다.</div>' +
+        '<div class="field"><input class="input" id="setPhone" type="tel" inputmode="tel" autocomplete="off" value="' + esc(s.sellerPhone) + '" placeholder="010-3603-1800" aria-label="고객센터 전화번호"><div class="form-error" id="setPhoneErr">전화번호를 정확히 입력해 주세요 (예: 010-3603-1800)</div></div>' +
+        '<div class="field"><label for="setSellerName">상호 · 브랜드명</label><input class="input" id="setSellerName" autocomplete="off" value="' + esc(s.sellerName) + '" placeholder="예: 에어패스 필터찾기"></div>' +
+        '<div class="field"><label for="setContactName">담당자명</label><input class="input" id="setContactName" autocomplete="off" value="' + esc(s.contactName) + '" placeholder="예: 김기영"></div>' +
+        '<div class="field"><label for="setHours">상담 시간</label><input class="input" id="setHours" autocomplete="off" value="' + esc(s.hours) + '" placeholder="예: 평일 09:00~18:00"></div>' +
+        '<div class="field-hint">저장하면 이 기기에 즉시 저장되고, 구글 로그인 시 클라우드에도 올라가요. 고객 화면 미리보기: ' + esc(s.sellerPhone) + '</div>' +
+      '</div>' +
+      '<div class="set-block"><h5>관리자 PIN</h5><div class="sb-desc">관리자 모드에 들어갈 때 쓰는 숫자 PIN (4~6자리).</div>' +
+        '<div class="edit-flex" style="margin-top:8px"><input class="input" id="setPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="새 PIN"><button type="button" class="btn btn-soft btn-sm" style="min-height:48px" data-act="savePin">PIN 변경</button></div>' +
+      '</div>' +
+      '<div class="set-block"><h5>클라우드 동기화 (Firebase)</h5>' +
+        '<div class="sb-desc">구글 계정으로 로그인하면 영업 상태·전화/팩스·메모·설정·주문서가 내 계정(giyeong-apps)에 백업되고 다른 기기와 이어져요.</div>' +
+        '<div class="cloud-box"><div class="cb-text" id="cloudText">' + cloudBoxText() + '</div><div id="pklSlot"></div></div>' +
+      '</div>' +
+      '<div class="set-block"><h5>백업 · 초기화</h5>' +
+        '<div class="set-row"><button type="button" class="btn btn-ghost btn-sm" data-act="exportJson">' + ICON.doc + 'JSON 내보내기</button>' +
+        '<label class="btn btn-ghost btn-sm" style="cursor:pointer">' + ICON.doc + 'JSON 불러오기<input type="file" id="importFile" accept=".json,application/json" hidden></label></div>' +
+        '<div class="set-row"><button type="button" class="btn btn-danger btn-sm btn-block" data-act="resetCrm">' + (S.confirmReset ? '정말 초기화할까요? 한 번 더 누르면 초기화' : 'CRM 수정값 초기화 (상태·전화·팩스·메모)') + '</button></div>' +
+      '</div>' +
+      '<div class="set-block"><div class="sb-desc">데이터 기준: (주)에어패스 아파트 환기장비 납품실적 · 2026-12-18<br>전체 713개 단지 · 466,548대 중 상세 ' + S.meta.ledger.detailCards + '개 단지 · ' + won(S.meta.ledger.detailQty) + '대 수록 (원장 ' + S.meta.ledger.detailRows + '행, 중복 ' + S.meta.ledger.mergedCount + '쌍 합침)</div></div>';
+  }
+  function saveSettings() {
+    const ph = ($('#setPhone').value || '').trim();
+    const dg = digits(ph).replace(/\+/g, '');
+    if (dg.length < 9 || dg.length > 12) { $('#setPhoneErr').classList.add('show'); $('#setPhone').focus(); return; }
+    $('#setPhoneErr').classList.remove('show');
+    S.settings = Object.assign({}, S.settings, {
+      sellerPhone: ph,
+      sellerName: ($('#setSellerName').value || '').trim() || DEFAULT_SETTINGS.sellerName,
+      contactName: ($('#setContactName').value || '').trim(),
+      hours: ($('#setHours').value || '').trim(),
+      updatedAt: Date.now()
+    });
+    saveJSON(LS.settings, S.settings);
+    cloudPutSettings();
+    toast('저장했어요 · 고객 화면 전화·문자 링크에 바로 반영됩니다');
+    // 화면 갱신 (설정 시트는 유지, 미리보기 문구만)
+    const hint = $('#setPhone').closest('.set-block').querySelector('.field-hint');
+    if (hint) hint.textContent = '저장하면 이 기기에 즉시 저장되고, 구글 로그인 시 클라우드에도 올라가요. 고객 화면 미리보기: ' + S.settings.sellerPhone;
+  }
+  function savePin() {
+    const v = ($('#setPin').value || '').replace(/[^0-9]/g, '');
+    if (v.length < 4 || v.length > 6) { toast('PIN은 숫자 4~6자리로 정해 주세요'); return; }
+    S.pin = v; try { localStorage.setItem(LS.pin, v); } catch (e) { }
+    $('#setPin').value = '';
+    toast('관리자 PIN을 바꿨어요');
+  }
+  function exportJson() {
+    const data = { app: 'airpass-filter', exportedAt: new Date().toISOString(), settings: S.settings, crm: S.crm, orders: S.orders };
+    try {
+      const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'airpass-crm-backup-' + ymd() + '.json';
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+      toast('백업 파일을 만들었어요 (' + Object.keys(S.crm).length + '개 단지)');
+    } catch (e) { toast('백업 파일을 만들지 못했어요'); }
+  }
+  function onImportFile(e) {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = function () {
+      try {
+        const d = JSON.parse(String(rd.result || '{}'));
+        let n = 0;
+        if (d.crm && typeof d.crm === 'object') {
+          Object.keys(d.crm).forEach((id) => {
+            if (!S.byId.has(id)) return;
+            const r = d.crm[id] || {}; const l = S.crm[id];
+            if (!l || (r.updatedAt || 0) >= (l.updatedAt || 0)) { S.crm[id] = r; saveJSON(LS.crm + id, r); cloudPutCrm(id); n++; }
+          });
+        }
+        if (d.settings && (d.settings.updatedAt || 0) > (S.settings.updatedAt || 0)) { S.settings = Object.assign({}, DEFAULT_SETTINGS, d.settings); saveJSON(LS.settings, S.settings); cloudPutSettings(); }
+        if (Array.isArray(d.orders)) {
+          const ids = new Set(S.orders.map((o) => o.id));
+          d.orders.forEach((o) => { if (o && o.id && !ids.has(o.id)) { S.orders.push(o); ids.add(o.id); cloudPutOrder(o); } });
+          S.orders.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); saveJSON(LS.orders, S.orders);
+        }
+        toast('불러왔어요 · 단지 ' + n + '건 반영');
+        renderAdminParts();
+        if (S.sheet && S.sheet.type === 'settings') renderSheet();
+      } catch (err) { toast('백업 파일을 읽지 못했어요'); }
+    };
+    rd.readAsText(f);
+  }
+  function resetCrm() {
+    if (!S.confirmReset) { S.confirmReset = true; renderSheet(); return; }
+    Object.keys(S.crm).forEach((id) => { try { localStorage.removeItem(LS.crm + id); } catch (e) { } if (window.PKL && PKL.user && PKL.user() && PKL.del) PKL.del(CLOUD.crm, id).catch(function () { }); });
+    S.crm = {}; S.confirmReset = false;
+    toast('CRM 수정값을 초기화했어요 (시트 원본 번호는 그대로)');
+    renderSheet(); renderAdminParts();
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     이벤트 (위임)
+     ══════════════════════════════════════════════════════════════════════ */
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const act = el.dataset.act;
+    if (act === 'backdrop') { if (e.target === el) closeSheet(); return; }
+    if (act === 'stop') return;
+    switch (act) {
+      case 'openPin': S.pinBuf = ''; S.sheet = { type: 'pin' }; renderSheet(); break;
+      case 'closeSheet': closeSheet(); break;
+      case 'clearQ': S.front.q = ''; S.front.limit = 24; { const i = document.getElementById('homeSearch'); if (i) { i.value = ''; i.focus(); } const b = $('#homeSearchBox'); if (b) b.classList.remove('has-q'); } renderHomeParts(); break;
+      case 'adClearQ': S.admin.q = ''; S.admin.limit = 30; { const i = document.getElementById('adSearch'); if (i) { i.value = ''; i.focus(); } const b = $('#adSearchBox'); if (b) b.classList.remove('has-q'); } renderAdminParts(); break;
+      case 'pickArea': {
+        const scope = el.dataset.scope, id = el.dataset.area;
+        if (scope === 'admin') { S.admin.area = id; S.admin.sido = ''; S.admin.district = ''; S.admin.limit = 30; renderAdminParts(); }
+        else { S.front.area = id; S.front.sido = ''; S.front.district = ''; S.front.limit = 24; renderHomeParts(); }
+        break;
+      }
+      case 'pickSido': {
+        const scope = el.dataset.scope, s = el.dataset.sido || '';
+        if (scope === 'admin') { S.admin.sido = s; S.admin.district = ''; S.admin.limit = 30; renderAdminParts(); }
+        else { S.front.sido = s; S.front.district = ''; S.front.limit = 24; renderHomeParts(); }
+        break;
+      }
+      case 'pickSpec': S.front.spec = (S.front.spec === el.dataset.spec ? '' : el.dataset.spec); S.front.limit = 24; renderHomeParts(); break;
+      case 'resetFront': S.front = { area: 'all', sido: '', district: '', spec: '', q: '', limit: 24 }; renderHome(); break;
+      case 'frontMore': S.front.limit += 24; renderHomeParts(); break;
+      case 'openComplex': { S.sheet = { type: 'complex', id: el.dataset.id }; renderSheet(); break; }
+      case 'gotoModel': closeSheet(); showTab('model'); break;
+      case 'goCart': closeSheet(); showTab('cart'); break;
+      case 'goHome': S.front.q = ''; if (S.tab === 'home') renderHome(); else showTab('home'); break;
+      case 'addCart': cartAdd(el.dataset.key); break;
+      case 'qtyPlus': cartQtyChange(el.dataset.key, 1); break;
+      case 'qtyMinus': cartQtyChange(el.dataset.key, -1); break;
+      case 'cartRemove': cartRemove(el.dataset.key); break;
+      case 'openOrder': openOrder(); break;
+      case 'submitOrder': submitOrder(); break;
+      case 'copyOrderText': { const o = S.orders.find((x) => x.id === el.dataset.id); if (o) copyText(orderText(o), '주문서를 복사했어요 · 카톡에 붙여넣어 보내세요'); break; }
+      case 'pickBrand': S.model.brand = (S.model.brand === el.dataset.brand ? '' : el.dataset.brand); S.model.q = ''; { const mi = document.getElementById('modelQ'); if (mi) mi.value = ''; } renderBrandChips(); renderModelResult(); break;
+      case 'pickBrandGo': S.model.brand = el.dataset.brand || ''; S.model.q = ''; closeSheet(); showTab('model'); break;
+      case 'pickModel': S.model.q = el.dataset.model || ''; { const mi = document.getElementById('modelQ'); if (mi) mi.value = S.model.q; } renderModelResult(); try { const mr = document.getElementById('modelResult'); if (mr) mr.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e1) { } break;
+      case 'modelAsk': {
+        const place = el.dataset.place || '모델 확인 문의', spec = el.dataset.spec || '';
+        openOrder([{ key: 'ask', complexId: null, place: place, specText: spec, type: 'ask', label: '모델 확인 문의', qty: 1 }]);
+        break;
+      }
+      case 'copy': if (el.dataset.copy) copyText(el.dataset.copy, (el.dataset.label || '내용') + '를 복사했어요'); break;
+      case 'copyField': { const f = document.getElementById(el.dataset.field); const v = f ? f.value.trim() : ''; if (!v) { toast('복사할 번호가 없어요'); break; } copyText(v, (el.dataset.field === 'dtFax' ? '팩스번호' : '전화번호') + '를 복사했어요'); break; }
+      case 'openDetail': { S.sheet = { type: 'detail', id: el.dataset.id, focus: el.dataset.focus || '' }; renderSheet(); break; }
+      case 'setStatus': {
+        const id = el.dataset.id, st = el.dataset.st;
+        crmSave(id, { status: st });
+        $$('#dtSeg .seg-btn').forEach((b) => b.classList.toggle('is-on', b.dataset.st === st));
+        toast('‘' + (STATUS_MAP[st] ? STATUS_MAP[st].label : st) + '’(으)로 저장했어요');
+        renderAdminParts();
+        break;
+      }
+      case 'saveDetail': saveDetail(el.dataset.id); break;
+      case 'copyScript': { const c = S.byId.get(el.dataset.id); if (c) copyText(proposalText(c), '제안 멘트를 복사했어요 · 문자·카톡에 붙여넣으세요'); break; }
+      case 'exitAdmin': exitAdmin(); break;
+      case 'openSettings': S.sheet = { type: 'settings' }; renderSheet(); break;
+      case 'saveSettings': saveSettings(); break;
+      case 'savePin': savePin(); break;
+      case 'exportJson': exportJson(); break;
+      case 'resetCrm': resetCrm(); break;
+      case 'toggleAdmin': { const k = el.dataset.key; S.admin[k] = !S.admin[k]; S.admin.limit = 30; renderAdminParts(); break; }
+      case 'adMore': S.admin.limit += 30; renderAdminParts(); break;
+      case 'pinKey': pinKey(el.dataset.k); break;
+      default: break;
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (S.sheet && S.sheet.type === 'pin') {
+      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); pinKey(e.key); }
+      else if (e.key === 'Backspace') { e.preventDefault(); pinKey('del'); }
+      else if (e.key === 'Enter') { e.preventDefault(); pinKey('ok'); }
+      return;
+    }
+    if (e.key === 'Escape' && S.sheet) closeSheet();
+  });
+
+  /* 로고 5번 탭 → 관리자 PIN */
+  let logoTaps = 0, logoTimer = null;
+  function bindLogo() {
+    const b = $('#brandBtn'); if (!b) return;
+    b.addEventListener('click', function () {
+      logoTaps++; clearTimeout(logoTimer); logoTimer = setTimeout(() => { logoTaps = 0; }, 2200);
+      if (logoTaps >= 5) { logoTaps = 0; clearTimeout(logoTimer); S.pinBuf = ''; S.sheet = { type: 'pin' }; renderSheet(); return; }
+      if (S.tab !== 'home') showTab('home'); else { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e2) { } }
+    });
+  }
+
+  /* ── 시작 ────────────────────────────────────────────────────────────── */
+  bindLogo();
+  boot();
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); });
+  }
+})();

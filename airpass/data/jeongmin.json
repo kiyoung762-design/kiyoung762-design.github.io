@@ -1,0 +1,20 @@
+{
+  "brand": "정민",
+  "brandTitle": "정민 (JEONGMIN · 하츠 OEM 포함)",
+  "sourceNote": "정민 전열교환기 모델명 및 판매처(필터랜드·케이웨더·위덱·에어스윗 등) 표기 기준 참고 정보입니다. 가격·규격은 연식과 버전에 따라 달라질 수 있어요.",
+  "cycles": { "pre": "3개월", "main": "6개월", "element": "2년" },
+  "priceText": "호환 필터 세트 약 2~3만 원대 · 단품 헤파 약 1.5만 원 · 정품 약 3만 원대",
+  "priceNote": "판매처·연식·옵션에 따라 다름 (2026-12-18 온라인 판매가 기준 참고)",
+  "brandNote": "연식·버전마다 필터 두께와 규격이 달라요. 주문 전 기존 필터를 꺼내 가로×세로×두께(mm)를 실측해 요청사항에 적어 주시면 정확해요. 기기 명판의 모델명(끝 글자까지)도 함께 확인해 주세요.",
+  "builders": ["SK", "대우", "GS", "삼성", "롯데", "일신건영(화성 봉담, 창원 감계 등)"],
+  "builderNote": "주요 납품·시공사 참고 (업계·판매처 정보 기준, 단지별 실제 모델은 기기 명판 확인 필요)",
+  "models": [
+    { "brand": "정민", "model": "PHES-100P-JMBP/2", "cmh": "100", "series": "아파트 덕트형", "filterText": "헤파(H13) + 프리필터", "cycleText": "프리필터 3개월 · 헤파필터 6개월", "price": "호환 세트 2~3만원대", "priceKind": "market", "oem": "" },
+    { "brand": "정민", "model": "PHES-150P-JMBP/2", "cmh": "150", "series": "아파트 덕트형", "filterText": "헤파(H13) + 프리필터", "cycleText": "프리필터 3개월 · 헤파필터 6개월", "price": "호환 세트 2~3만원대", "priceKind": "market", "oem": "" },
+    { "brand": "정민", "model": "PHES-150(S)E-JM", "cmh": "150", "series": "아파트 덕트형 · 하츠 OEM", "filterText": "세미헤파(H11)·헤파(H13) + 프리필터", "cycleText": "프리필터 3개월 · 헤파필터 6개월", "price": "호환 세트 2~3만원대", "priceKind": "market", "oem": "하츠" },
+    { "brand": "정민", "model": "PHES-150(S)E-HT", "cmh": "150", "series": "아파트 덕트형 · 하츠 OEM", "filterText": "세미헤파(H11)·헤파(H13) + 프리필터", "cycleText": "프리필터 3개월 · 헤파필터 6개월", "price": "호환 세트 2~3만원대", "priceKind": "market", "oem": "하츠" },
+    { "brand": "정민", "model": "PHES-500E-JM", "cmh": "500", "series": "대형 덕트형", "filterText": "헤파(H13) + 프리필터", "cycleText": "프리필터 3개월 · 헤파필터 6개월", "price": "호환 세트 2~3만원대", "priceKind": "market", "oem": "" },
+    { "brand": "정민", "model": "MVS-150E-JMBP", "cmh": "150", "series": "아파트 덕트형", "filterText": "헤파(H13) + 프리필터", "cycleText": "프리필터 3개월 · 헤파필터 6개월", "price": "호환 세트 2~3만원대", "priceKind": "market", "oem": "" },
+    { "brand": "정민", "model": "IVS-050P-JMS", "cmh": "50", "series": "소형 덕트형", "filterText": "헤파(H13) + 프리필터", "cycleText": "프리필터 3개월 · 헤파필터 6개월", "price": "호환 세트 2~3만원대", "priceKind": "market", "oem": "" }
+  ]
+}

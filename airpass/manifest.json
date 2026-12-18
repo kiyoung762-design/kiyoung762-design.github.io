@@ -1,0 +1,24 @@
+{
+  "name": "에어패스 필터찾기 — 아파트 전열교환기 필터 검색·주문",
+  "short_name": "에어패스 필터",
+  "description": "아파트 이름이나 지역으로 검색하면 납품된 전열교환기 규격과 호환 필터, 권장 교체주기를 알려드리고 주문·문의까지 연결합니다. 관리자 모드에서 629개 단지 영업 CRM.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F8FB",
+  "theme_color": "#0A84C8",
+  "categories": ["utilities", "business", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "아파트 찾기", "short_name": "아파트 찾기", "url": "./#home" },
+    { "name": "모델로 찾기", "short_name": "모델로 찾기", "url": "./#model" },
+    { "name": "주문 내역", "short_name": "주문 내역", "url": "./#orders" }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "brand": "센도리",
+  "sourceNote": "(주)센도리 종합 카탈로그(2025-10) 사양표 · 유지관리 사용설명서(ver. 24.06) p11 · 센도리몰(cendori.com/shop) 2026-12-18 확인. 가격은 센도리몰 표시 판매가(옵션 선택에 따라 달라질 수 있음)이며, 판매·재고는 센도리몰에서 확인하세요.",
+  "cycles": {
+    "pre": "3개월",
+    "main": "6개월",
+    "element": "2년",
+    "clean": "프리필터 1~2개월 · 고성능(집진)필터 2~3개월 · 전열교환소자 6개월"
+  },
+  "priceNote": "센도리몰 표시 판매가(2026-12-18 확인) · 필터 선택(프리필터/주필터/필터패키지)에 따라 달라짐",
+  "askNote": "센도리몰 '가격문의' 상품 · 센도리 고객센터 1899-2259로 문의",
+  "models": [
+    {"brand":"센도리","model":"V0100HDC-B","cmh":"100","series":"덕트형 전열/바이패스","filterText":"고성능필터(H13) + 프리필터","mainFilter":"고성능필터(H13)","cycleText":"프리필터 3개월 · 고성능필터 6개월","price":"20,600원~","priceKind":"price","productName":"일반 덕트형 필터·전열소자 V0100HDC-B 외 7종","url":"https://www.cendori.com/shop/item.php?it_id=1760601279"},
+    {"brand":"센도리","model":"V0100HDC-BC","cmh":"100","series":"덕트형 전열/바이패스/내부순환(청정)","filterText":"고성능필터(H13) + 프리필터","mainFilter":"고성능필터(H13)","cycleText":"프리필터 3개월 · 고성능필터 6개월","price":"20,600원~","priceKind":"price","productName":"일반 덕트형 필터·전열소자 V0100HDC-B 외 7종","url":"https://www.cendori.com/shop/item.php?it_id=1760601279"},
+    {"brand":"센도리","model":"V0150HDC-B","cmh":"150","series":"덕트형 전열/바이패스","filterText":"고성능필터(H13) + 프리필터","mainFilter":"고성능필터(H13)","cycleText":"프리필터 3개월 · 고성능필터 6개월","price":"20,600원~","priceKind":"price","productName":"일반 덕트형 필터·전열소자 V0100HDC-B 외 7종","url":"https://www.cendori.com/shop/item.php?it_id=1760601279"},
+    {"brand":"센도리","model":"V0150HDC-BC","cmh":"150","series":"덕트형 전열/바이패스/내부순환(청정)","filterText":"고성능필터(H13) + 프리필터","mainFilter":"고성능필터(H13)","cycleText":"프리필터 3개월 · 고성능필터 6개월","price":"20,600원~","priceKind":"price","productName":"일반 덕트형 필터·전열소자 V0100HDC-B 외 7종","url":"https://www.cendori.com/shop/item.php?it_id=1760601279"},
+    {"brand":"센도리","model":"V0200HDC-B","cmh":"200","series":"덕트형 전열/바이패스","filterText":"고성능필터(H13) + 프리필터","mainFilter":"고성능필터(H13)","cycleText":"프리필터 3개월 · 고성능필터 6개월","price":"20,600원~","priceKind":"price","productName":"일반 덕트형 필터·전열소자 V0100HDC-B 외 7종","url":"https://www.cendori.com/shop/item.php?it_id=1760601279"},
+    {"brand":"센도리","model":"V0200HDC-BC","cmh":"200","series":"덕트형 전열/바이패스/내부순환(청정)","filterText":"고성능필터(H13) + 프리필터","mainFilter":"고성능필터(H13)","cycleText":"프리필터 3개월 · 고성능필터 6개월","price":"20,600원~","priceKind":"price","productName":"일반 덕트형 필터·전열소자 V0100HDC-B 외 7종","url":"https://www.cendori.com/shop/item.php?it_id=1760601279"},
+    {"brand":"센도리","model":"V0250HDC-B","cmh":"250","series":"덕트형 전열/바이패스","filterText":"고성능필터(H13) + 프리필터","mainFilter":"고성능필터(H13)","cycleText":"프리필터 3개월 · 고성능필터 6개월","price":"20,600원~","priceKind":"price","productName":"일반 덕트형 필터·전열소자 V0100HDC-B 외 7종","url":"https://www.cendori.com/shop/item.php?it_id=1760601279"},
+    {"brand":"센도리","model":"V0250HDC-BC","cmh":"250","series":"덕트형 전열/바이패스/내부순환(청정)","filterText":"고성능필터(H13) + 프리필터","mainFilter":"고성능필터(H13)","cycleText":"프리필터 3개월 · 고성능필터 6개월","price":"20,600원~","priceKind":"price","productName":"일반 덕트형 필터·전열소자 V0100HDC-B 외 7종","url":"https://www.cendori.com/shop/item.php?it_id=1760601279"},
+
+    {"brand":"센도리","model":"C-150CMH","cmh":"150","series":"덕트형 전열","filterText":"집진필터 + 프리필터","mainFilter":"집진필터","cycleText":"프리필터 3개월 · 집진필터 6개월","price":"20,600원~","priceKind":"price","productName":"센도리 덕트형[전열] 필터 전열소자 C-150CMH/C-250CMH/C-350CMH","url":"https://www.cendori.com/shop/item.php?it_id=1760601639"},
+    {"brand":"센도리","model":"C-250CMH","cmh":"250","series":"덕트형 전열","filterText":"집진필터 + 프리필터","mainFilter":"집진필터","cycleText":"프리필터 3개월 · 집진필터 6개월","price":"20,600원~","priceKind":"price","productName":"센도리 덕트형[전열] 필터 전열소자 C-150CMH/C-250CMH/C-350CMH","url":"https://www.cendori.com/shop/item.php?it_id=1760601639"},
+    {"brand":"센도리","model":"C-350CMH","cmh":"350","series":"덕트형 전열","filterText":"집진필터 + 프리필터","mainFilter":"집진필터","cycleText":"프리필터 3개월 · 집진필터 6개월","price":"20,600원~","priceKind":"price","productName":"센도리 덕트형[전열] 필터 전열소자 C-150CMH/C-250CMH/C-350CMH","url":"https://www.cendori.com/shop/item.php?it_id=1760601639"},
+
+    {"brand":"센도리","model":"C150S","cmh":"150","series":"덕트형 전열","filterText":"집진필터 + 프리필터","mainFilter":"집진필터","cycleText":"프리필터 3개월 · 집진필터 6개월","price":"19,100원~","priceKind":"price","productName":"센도리 덕트형[전열] 필터 전열소자 C150S/C250SC/C350SC","url":"https://www.cendori.com/shop/item.php?it_id=1760601581"},
+    {"brand":"센도리","model":"C250SC","cmh":"250","series":"덕트형 전열","filterText":"집진필터 + 프리필터","mainFilter":"집진필터","cycleText":"프리필터 3개월 · 집진필터 6개월","price":"19,100원~","priceKind":"price","productName":"센도리 덕트형[전열] 필터 전열소자 C150S/C250SC/C350SC","url":"https://www.cendori.com/shop/item.php?it_id=1760601581"},
+    {"brand":"센도리","model":"C350SC","cmh":"350","series":"덕트형 전열","filterText":"집진필터 + 프리필터","mainFilter":"집진필터","cycleText":"프리필터 3개월 · 집진필터 6개월","price":"19,100원~","priceKind":"price","productName":"센도리 덕트형[전열] 필터 전열소자 C150S/C250SC/C350SC","url":"https://www.cendori.com/shop/item.php?it_id=1760601581"},
+
+    {"brand":"센도리","model":"V0050DWMDCLHE","cmh":"50","series":"우수조달물품 덕트형 (자동먼지제거)","filterText":"항균고성능필터 + 프리필터","mainFilter":"항균고성능필터","cycleText":"프리필터 3개월 · 항균고성능필터 6개월","price":"가격문의","priceKind":"ask","productName":"우수조달물품 필터 전열소자 V0050DWMDCLHE/V0100DWMDCLHE/V0150DWMDCLHE 덕트형","url":"https://www.cendori.com/shop/item.php?it_id=1760588719"},
+    {"brand":"센도리","model":"V0100DWMDCLHE","cmh":"100","series":"우수조달물품 덕트형 (자동먼지제거)","filterText":"항균고성능필터 + 프리필터","mainFilter":"항균고성능필터","cycleText":"프리필터 3개월 · 항균고성능필터 6개월","price":"가격문의","priceKind":"ask","productName":"우수조달물품 필터 전열소자 V0050DWMDCLHE/V0100DWMDCLHE/V0150DWMDCLHE 덕트형","url":"https://www.cendori.com/shop/item.php?it_id=1760588719"},
+    {"brand":"센도리","model":"V0150DWMDCLHE","cmh":"150","series":"우수조달물품 덕트형 (자동먼지제거)","filterText":"항균고성능필터 + 프리필터","mainFilter":"항균고성능필터","cycleText":"프리필터 3개월 · 항균고성능필터 6개월","price":"가격문의","priceKind":"ask","productName":"우수조달물품 필터 전열소자 V0050DWMDCLHE/V0100DWMDCLHE/V0150DWMDCLHE 덕트형","url":"https://www.cendori.com/shop/item.php?it_id=1760588719"},
+
+    {"brand":"센도리","model":"V0150DWMDC-E","cmh":"150","series":"우수조달물품 덕트형","filterText":"집진필터 + 프리필터","mainFilter":"집진필터","cycleText":"프리필터 3개월 · 집진필터 6개월","price":"가격문의","priceKind":"ask","productName":"우수조달물품 필터 전열소자 V0150DWMDC-E/V0250DWMDC-E/V0350DWMDC-E 덕트형","url":"https://www.cendori.com/shop/list.php?ca_id=30"},
+    {"brand":"센도리","model":"V0250DWMDC-E","cmh":"250","series":"우수조달물품 덕트형","filterText":"집진필터 + 프리필터","mainFilter":"집진필터","cycleText":"프리필터 3개월 · 집진필터 6개월","price":"가격문의","priceKind":"ask","productName":"우수조달물품 필터 전열소자 V0150DWMDC-E/V0250DWMDC-E/V0350DWMDC-E 덕트형","url":"https://www.cendori.com/shop/list.php?ca_id=30"},
+    {"brand":"센도리","model":"V0350DWMDC-E","cmh":"350","series":"우수조달물품 덕트형","filterText":"집진필터 + 프리필터","mainFilter":"집진필터","cycleText":"프리필터 3개월 · 집진필터 6개월","price":"가격문의","priceKind":"ask","productName":"우수조달물품 필터 전열소자 V0150DWMDC-E/V0250DWMDC-E/V0350DWMDC-E 덕트형","url":"https://www.cendori.com/shop/list.php?ca_id=30"}
+  ],
+  "pressSites": [
+    {"id":"cs-jungheung-suncheon","name":"순천 신대지구","builder":"중흥건설","region":"전남 순천","keys":["순천","신대"],"note":"중흥건설이 건축 중인 전남 순천시 신대지구에 센도리 공기순환기 공급 발표","url":"https://www.etnews.com/20170306000299","source":"전자신문 2017-03-06"},
+    {"id":"cs-yeongmu-jeongeup","name":"정읍지구","builder":"영무건설","region":"전북 정읍","keys":["정읍"],"note":"영무건설 전북 정읍시 공기순환기 공급 발표","url":"https://www.etnews.com/20170306000299","source":"전자신문 2017-03-06"},
+    {"id":"cs-yeongmu-jincheon","name":"진천지구","builder":"영무건설","region":"충북 진천","keys":["진천"],"note":"영무건설 충북 진천군 공기순환기 공급 발표","url":"https://www.etnews.com/20170306000299","source":"전자신문 2017-03-06"},
+    {"id":"cs-hanwha-wirye","name":"성남 위례지구","builder":"한화건설","region":"경기 성남","keys":["위례","성남"],"note":"한화건설 경기 성남시 위례지구 공기순환기 공급 발표","url":"https://www.etnews.com/20170306000299","source":"전자신문 2017-03-06"}
+  ],
+  "pressNote": "기사에 실린 지역·건설사 단위 공급 소식입니다. 아파트 단지명과 모델까지는 기사에서 확인되지 않아 에어패스 납품 단지 목록에는 넣지 않았어요. 실제 기기 명판의 모델명으로 확인해 주세요."
+}
