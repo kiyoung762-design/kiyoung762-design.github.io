@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════════════════════════
    에어패스 필터찾기 + 영업 CRM
    · 앞단: 입주민·관리사무소용 아파트 검색 → 규격·호환 필터·교체주기 → 장바구니 → 주문/문의
-   · 뒷단: 관리자 PIN → 629개 단지(원장 633행) 영업 CRM (상태·전화·팩스·메모·제안 멘트)
+   · 뒷단: 관리자 PIN → 629개 단지(원장 633행) 영업 CRM (상태·전화·팩스·입주자대표 연락처·영업·회의 메모·제안 멘트)
    · 지역은 지도 없이 권역 탭 → 시·도 칩 → 세부 지역(구·군) 셀렉트로 나눈다.
    · 저장: localStorage 우선 + 구글 로그인 시 Firestore(users/<uid>/airpass_*) 동기화
    ══════════════════════════════════════════════════════════════════════════ */
@@ -30,6 +30,7 @@
     chev: '<svg class="ccard-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
     phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4h3l1.6 4-2 1.4a12 12 0 0 0 6.5 6.5l1.4-2 4 1.6v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 3.5 6.2 2 2 0 0 1 5.5 4z"/></svg>',
     fax: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V4h10v4"/><rect x="4" y="8" width="16" height="9" rx="2"/><path d="M7 14h10v6H7z"/></svg>',
+    rep: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.3"/><path d="M5.2 19.5c0-3.3 3-5.5 6.8-5.5s6.8 2.2 6.8 5.5"/></svg>',
     copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
@@ -97,7 +98,7 @@
     settings: Object.assign({}, DEFAULT_SETTINGS),
     pin: DEFAULT_PIN,
     crm: {},
-    admin: { open: false, authed: false, area: 'all', sido: '', district: '', q: '', status: 'all', spec: 'all', sort: 'qty', noPhone: false, noFax: false, edited: false, limit: 30, built: false },
+    admin: { open: false, authed: false, area: 'all', sido: '', district: '', q: '', status: 'all', spec: 'all', sort: 'qty', noPhone: false, noFax: false, noRep: false, edited: false, limit: 30, built: false },
     sheet: null, pinBuf: '', confirmReset: false, user: null, syncing: false
   };
 
@@ -123,11 +124,12 @@
   }
   function crmSave(id, patch) {
     const c = S.byId.get(id); if (!c) return null;
-    const cur = Object.assign({ status: '', phone: (c.phone || ''), fax: '', memo: '', updatedAt: 0 }, S.crm[id] || {});
+    const cur = Object.assign({ status: '', phone: (c.phone || ''), fax: '', rep: '', memo: '', updatedAt: 0 }, S.crm[id] || {});
     const next = Object.assign({}, cur, patch, { updatedAt: Date.now() });
     // 빈 문자열 정리
     next.phone = String(next.phone || '').trim();
     next.fax = String(next.fax || '').trim();
+    next.rep = String(next.rep || '').trim();
     next.memo = String(next.memo || '');
     next.status = next.status || '';
     S.crm[id] = next;
@@ -137,8 +139,14 @@
   }
   function phoneOf(c) { const r = S.crm[c.id]; return r && typeof r.phone === 'string' ? r.phone : (c.phone || ''); }
   function faxOf(c) { const r = S.crm[c.id]; return r ? (r.fax || '') : ''; }
+  function repOf(c) { const r = S.crm[c.id]; return r ? String(r.rep || '').trim() : ''; }
   function statusOf(c) { const r = S.crm[c.id]; return (r && r.status) || 'new'; }
   function memoOf(c) { const r = S.crm[c.id]; return (r && r.memo) || ''; }
+  function crmQueryMatch(c, qn) {
+    if (!qn) return false;
+    const r = S.crm[c.id]; if (!r) return false;
+    return norm(r.rep || '').indexOf(qn) >= 0 || norm(r.memo || '').indexOf(qn) >= 0;
+  }
 
   /* ── 클라우드(Firestore, 구글 로그인 시) ─────────────────────────────── */
   function cloudPutCrm(id) { if (window.PKL && PKL.user && PKL.user() && S.crm[id]) PKL.put(CLOUD.crm, id, S.crm[id]); }
@@ -162,7 +170,7 @@
   }
   function cloudBoxText() {
     const s = S.settings;
-    if (S.user) return '로그인됨 · <b>' + esc(S.user.displayName || S.user.email || '내 계정') + '</b><br>영업 상태·전화/팩스·메모·설정이 클라우드에 백업되고 다른 기기와 이어져요.';
+    if (S.user) return '로그인됨 · <b>' + esc(S.user.displayName || S.user.email || '내 계정') + '</b><br>영업 상태·전화/팩스·입주자대표 연락처·영업·회의 메모·설정이 클라우드에 백업되고 다른 기기와 이어져요.';
     return '이 기기에만 저장 중이에요.<br>구글 계정으로 로그인하면 다른 기기와 이어져요.';
   }
   function updateCloudText() {
@@ -275,7 +283,8 @@
       const c = S.byId.get(S.sheet.id); if (!c) { closeSheet(); return; }
       root.innerHTML = sheetShell('단지 상세 · 영업 관리', adminDetailBody(c), '');
       if (S.sheet.focus) {
-        const el = document.getElementById(S.sheet.focus === 'fax' ? 'dtFax' : 'dtPhone');
+        const fid = ({ phone: 'dtPhone', fax: 'dtFax', rep: 'dtRep', memo: 'dtMemo' })[S.sheet.focus] || 'dtPhone';
+        const el = document.getElementById(fid);
         if (el) { try { el.scrollIntoView({ block: 'center' }); el.focus(); } catch (e) { } }
       }
     }
@@ -947,8 +956,9 @@
       if (a.status !== 'all' && statusOf(c) !== a.status) return false;
       if (a.noPhone && phoneOf(c)) return false;
       if (a.noFax && faxOf(c)) return false;
+      if (a.noRep && repOf(c)) return false;
       if (a.edited && !S.crm[c.id]) return false;
-      return matchQuery(c, qn);
+      return matchQuery(c, qn) || crmQueryMatch(c, qn);
     });
     const cmps = {
       qty: (x, y) => y.qty - x.qty || x.nos[0] - y.nos[0],
@@ -973,9 +983,10 @@
     });
     const phones = S.items.filter((c) => phoneOf(c)).length;
     const faxes = S.items.filter((c) => faxOf(c)).length;
+    const reps = S.items.filter((c) => repOf(c)).length;
     return '<div class="ad-stat"><span>전체 실적 (시트 1~713)</span><b>' + won(l.totalCount) + '<small>개 단지</small></b><em>' + won(l.totalQty) + '대 · 일괄 집계 131,074대 포함</em></div>' +
       '<div class="ad-stat"><span>상세 CRM</span><b>' + l.detailCards + '<small>개 단지</small></b><em>' + won(l.detailQty) + '대 · 원장 ' + l.detailRows + '행(중복 ' + l.mergedCount + '쌍 합침)</em></div>' +
-      '<div class="ad-stat"><span>연락처 확보</span><b>' + phones + '<small>/ ' + l.detailCards + '</small></b><em>전화 미등록 ' + (l.detailCards - phones) + ' · 팩스 ' + faxes + '건</em></div>' +
+      '<div class="ad-stat"><span>연락처 확보</span><b>' + phones + '<small>/ ' + l.detailCards + '</small></b><em>전화 미등록 ' + (l.detailCards - phones) + ' · 팩스 ' + faxes + '건 · 입주자대표 ' + reps + '건</em></div>' +
       '<div class="ad-stat"><span>내 영업 진행</span><b>' + contract + '<small>건 계약</small></b><em>진행 ' + progress + ' · 미접촉 ' + untouched + ' · 수정 ' + edited + '</em></div>';
   }
   function adToggleHtml(key, label, on) {
@@ -986,7 +997,7 @@
     const a = S.admin;
     $('#adStats').innerHTML = adminStats();
     const l = S.meta.ledger;
-    $('#adNote').textContent = '※ NO. ' + (l.aggregateRange || '214~293') + ' 구간 ' + l.aggregateCount + '개 단지(' + won(l.aggregateQty) + '대)는 시트에 개별 명단 없이 일괄 집계로만 있습니다. 전화·팩스가 빈 단지는 [입력]을 눌러 바로 저장하세요.';
+    $('#adNote').textContent = '※ NO. ' + (l.aggregateRange || '214~293') + ' 구간 ' + l.aggregateCount + '개 단지(' + won(l.aggregateQty) + '대)는 시트에 개별 명단 없이 일괄 집계로만 있습니다. 전화·팩스·입주자대표 연락처가 빈 단지는 [입력]을 눌러 바로 저장하고, 영업·회의 메모(제안서 전달일·입대의 안건 상정 여부)도 카드에서 관리하세요.';
     $('#adTabs').innerHTML = areaTabsHtml('admin');
     $('#adSido').innerHTML = sidoChipsHtml('admin');
     const dl = a.sido ? districtList(a.sido) : [];
@@ -994,7 +1005,7 @@
       ? '<div class="filter-line"><div class="sel-wrap"><select id="adDistrict" aria-label="세부 지역"><option value="">' + esc(a.sido) + ' 전체</option>' + dl.map((d) => '<option value="' + esc(d.name) + '" ' + (a.district === d.name ? 'selected' : '') + '>' + esc(d.name) + ' (' + d.count + ')</option>').join('') + '</select></div></div>'
       : '';
     const dsel = $('#adDistrict'); if (dsel) dsel.addEventListener('change', function () { a.district = dsel.value; a.limit = 30; renderAdminParts(); });
-    $('#adToggles').innerHTML = adToggleHtml('noPhone', '전화번호 미등록', a.noPhone) + adToggleHtml('noFax', '팩스번호 미등록', a.noFax) + adToggleHtml('edited', '내가 수정한 단지만', a.edited);
+    $('#adToggles').innerHTML = adToggleHtml('noPhone', '전화번호 미등록', a.noPhone) + adToggleHtml('noFax', '팩스번호 미등록', a.noFax) + adToggleHtml('noRep', '입주자대표 미등록', a.noRep) + adToggleHtml('edited', '내가 수정한 단지만', a.edited);
 
     const list = adminList();
     const shown = list.slice(0, a.limit);
@@ -1006,8 +1017,9 @@
   }
   function adminCardHtml(c) {
     const st = STATUS_MAP[statusOf(c)] || STATUS_MAP.new;
-    const ph = phoneOf(c), fx = faxOf(c), memo = memoOf(c);
+    const ph = phoneOf(c), fx = faxOf(c), rep = repOf(c), memo = memoOf(c);
     const basePhone = c.phone || '';
+    const repTel = digits(rep).replace(/[^0-9]/g, '').length >= 9;
     return '<article class="ad-card" data-act="openDetail" data-id="' + c.id + '">' +
       '<div class="ad-card-top"><span class="ad-no">NO. ' + c.nos.join('·') + '</span>' +
         (c.merged ? '<span class="pill pill-gray">2줄 합침</span>' : '') + (c.dupName ? '<span class="pill pill-gray">동명 2건</span>' : '') +
@@ -1028,14 +1040,23 @@
             ? '<button type="button" class="ad-cbtn copy" data-act="copy" data-copy="' + esc(fx) + '" data-label="팩스번호">' + ICON.copy + '복사</button>'
             : '<button type="button" class="ad-cbtn copy" data-act="openDetail" data-id="' + c.id + '" data-focus="fax">' + ICON.edit + '입력</button>') +
         '</div>' +
+        (rep
+          ? '<div class="ad-rep"><div class="ad-rep-head"><span class="ad-clabel">' + ICON.rep + '입주대표</span><span class="ad-rep-sp"></span>' +
+              (repTel ? '<a class="ad-cbtn call" href="' + telHref(rep) + '" data-act="stop">' + ICON.phone + '전화</a>' : '') +
+              '<button type="button" class="ad-cbtn copy" data-act="copy" data-copy="' + esc(rep) + '" data-label="입주자대표 연락처">' + ICON.copy + '복사</button></div>' +
+              '<div class="ad-rep-val">' + esc(rep) + '</div></div>'
+          : '<div class="ad-crow ad-crow-rep"><span class="ad-clabel">' + ICON.rep + '입주대표</span>' +
+              '<span class="ad-cval empty-val">미등록</span>' +
+              '<button type="button" class="ad-cbtn copy" data-act="openDetail" data-id="' + c.id + '" data-focus="rep">' + ICON.edit + '입력</button></div>') +
       '</div>' +
-      (memo ? '<div class="ad-memo">' + esc(memo) + '</div>' : '') +
+      (memo ? '<div class="ad-memo"><b class="ad-memo-k">영업·회의</b>' + esc(memo) + '</div>' : '') +
       '<div class="ad-card-more"><button type="button" class="ad-card-open" data-act="openDetail" data-id="' + c.id + '">상태 · 메모 · 연락처 관리 →</button>' +
         (S.crm[c.id] ? '<span class="ad-toast-saved">수정됨</span>' : (basePhone ? '' : '')) + '</div>' +
       '</article>';
   }
   function adminDetailBody(c) {
-    const st = statusOf(c), ph = phoneOf(c), fx = faxOf(c), memo = memoOf(c);
+    const st = statusOf(c), ph = phoneOf(c), fx = faxOf(c), rep = repOf(c), memo = memoOf(c);
+    const repTel = digits(rep).replace(/[^0-9]/g, '').length >= 9;
     const phHint = ph ? (c.phone && ph === c.phone ? '시트에 있던 번호예요. 바꾸면 이 기기에 저장돼요.' : '직접 입력·수정한 번호예요.') : (c.phone ? '' : '시트에 번호가 없어요. 직접 입력해 저장하세요.');
     return '<div class="cplx-head"><div class="cplx-region">NO. ' + c.nos.join('·') + ' · ' + esc(c.region || '지역 미상') + '</div>' +
       '<div class="dt-title">' + esc(c.name) + '</div>' +
@@ -1054,17 +1075,22 @@
         '<div class="edit-flex"><input class="input" id="dtFax" type="tel" inputmode="tel" autocomplete="off" value="' + esc(fx) + '" placeholder="예: 062-675-8821">' +
         '<button type="button" class="btn btn-ghost btn-sm" data-act="copyField" data-field="dtFax">' + ICON.copy + '복사</button></div>' +
         '<div class="field-hint">' + (fx ? '저장된 팩스번호예요.' : '팩스번호가 아직 없어요. 입력해 저장하면 카드에 바로 보여요.') + '</div></div>' +
-      '<div class="edit-row"><label for="dtMemo">메모</label>' +
-        '<textarea class="textarea" id="dtMemo" placeholder="예: 3/2 통화 — 담당자 부재, 3/5 오전 재통화">' + esc(memo) + '</textarea></div>' +
+      '<div class="edit-row"><label for="dtRep">입주자대표 연락처 <span class="lbl-sub">입주자대표회의 회장·담당자</span></label>' +
+        '<div class="edit-flex"><input class="input" id="dtRep" type="text" autocomplete="off" value="' + esc(rep) + '" placeholder="예: 입주자대표회의 회장 홍길동 010-1234-5678">' +
+        '<a class="btn btn-mint btn-sm" href="' + (repTel ? telHref(rep) : '#') + '" data-act="stop" id="dtRepCall" aria-label="입주자대표에게 전화 걸기">' + ICON.phone + '전화</a>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-act="copyField" data-field="dtRep">' + ICON.copy + '복사</button></div>' +
+        '<div class="field-hint">' + (rep ? '저장된 입주자대표 연락처예요. 카드에도 바로 보여요.' : '직책·성명과 번호를 함께 적어 두면 제안서 전달·입대의 안건 상정 때 바로 연락할 수 있어요.') + '</div></div>' +
+      '<div class="edit-row"><label for="dtMemo">영업·회의 메모</label>' +
+        '<textarea class="textarea" id="dtMemo" placeholder="예: 12/22 제안서 전달 · 1월 입대의 안건 상정 여부 · 3/2 통화 담당자 부재">' + esc(memo) + '</textarea></div>' +
       '<div class="set-row" style="margin-top:12px">' +
         '<button type="button" class="btn btn-primary" data-act="saveDetail" data-id="' + c.id + '">' + ICON.check + '저장</button>' +
         '<button type="button" class="btn btn-soft" data-act="copyScript" data-id="' + c.id + '">' + ICON.copy + '제안 멘트 복사</button></div>' +
       '<p style="margin:10px 2px 0;font-size:11.5px;color:var(--ink-3);font-weight:600;line-height:1.5">저장하면 이 기기의 카드·고객 화면(같은 기기)에 바로 반영되고, 구글 로그인 시 클라우드에도 올라가요.</p>';
   }
   function saveDetail(id) {
-    const phEl = $('#dtPhone'), fxEl = $('#dtFax'), mmEl = $('#dtMemo');
-    if (!phEl || !fxEl || !mmEl) return;
-    crmSave(id, { phone: phEl.value.trim(), fax: fxEl.value.trim(), memo: mmEl.value });
+    const phEl = $('#dtPhone'), fxEl = $('#dtFax'), rpEl = $('#dtRep'), mmEl = $('#dtMemo');
+    if (!phEl || !fxEl || !rpEl || !mmEl) return;
+    crmSave(id, { phone: phEl.value.trim(), fax: fxEl.value.trim(), rep: rpEl.value.trim(), memo: mmEl.value });
     toast('저장했어요');
     renderAdminParts();
     S.sheet = { type: 'detail', id: id, saved: true };
@@ -1100,13 +1126,13 @@
         '<div class="edit-flex" style="margin-top:8px"><input class="input" id="setPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="새 PIN"><button type="button" class="btn btn-soft btn-sm" style="min-height:48px" data-act="savePin">PIN 변경</button></div>' +
       '</div>' +
       '<div class="set-block"><h5>클라우드 동기화 (Firebase)</h5>' +
-        '<div class="sb-desc">구글 계정으로 로그인하면 영업 상태·전화/팩스·메모·설정·주문서가 내 계정(giyeong-apps)에 백업되고 다른 기기와 이어져요.</div>' +
+        '<div class="sb-desc">구글 계정으로 로그인하면 영업 상태·전화/팩스·입주자대표 연락처·영업·회의 메모·설정·주문서가 내 계정(giyeong-apps)에 백업되고 다른 기기와 이어져요.</div>' +
         '<div class="cloud-box"><div class="cb-text" id="cloudText">' + cloudBoxText() + '</div><div id="pklSlot"></div></div>' +
       '</div>' +
       '<div class="set-block"><h5>백업 · 초기화</h5>' +
         '<div class="set-row"><button type="button" class="btn btn-ghost btn-sm" data-act="exportJson">' + ICON.doc + 'JSON 내보내기</button>' +
         '<label class="btn btn-ghost btn-sm" style="cursor:pointer">' + ICON.doc + 'JSON 불러오기<input type="file" id="importFile" accept=".json,application/json" hidden></label></div>' +
-        '<div class="set-row"><button type="button" class="btn btn-danger btn-sm btn-block" data-act="resetCrm">' + (S.confirmReset ? '정말 초기화할까요? 한 번 더 누르면 초기화' : 'CRM 수정값 초기화 (상태·전화·팩스·메모)') + '</button></div>' +
+        '<div class="set-row"><button type="button" class="btn btn-danger btn-sm btn-block" data-act="resetCrm">' + (S.confirmReset ? '정말 초기화할까요? 한 번 더 누르면 초기화' : 'CRM 수정값 초기화 (상태·전화·팩스·입주자대표·메모)') + '</button></div>' +
       '</div>' +
       '<div class="set-block"><div class="sb-desc">데이터 기준: (주)에어패스 아파트 환기장비 납품실적 · 2026-12-18<br>전체 713개 단지 · 466,548대 중 상세 ' + S.meta.ledger.detailCards + '개 단지 · ' + won(S.meta.ledger.detailQty) + '대 수록 (원장 ' + S.meta.ledger.detailRows + '행, 중복 ' + S.meta.ledger.mergedCount + '쌍 합침)</div></div>';
   }
@@ -1229,7 +1255,7 @@
         break;
       }
       case 'copy': if (el.dataset.copy) copyText(el.dataset.copy, (el.dataset.label || '내용') + '를 복사했어요'); break;
-      case 'copyField': { const f = document.getElementById(el.dataset.field); const v = f ? f.value.trim() : ''; if (!v) { toast('복사할 번호가 없어요'); break; } copyText(v, (el.dataset.field === 'dtFax' ? '팩스번호' : '전화번호') + '를 복사했어요'); break; }
+      case 'copyField': { const f = document.getElementById(el.dataset.field); const v = f ? f.value.trim() : ''; if (!v) { toast('복사할 내용이 없어요'); break; } const fl = el.dataset.field; copyText(v, (fl === 'dtFax' ? '팩스번호' : fl === 'dtRep' ? '입주자대표 연락처' : '전화번호') + '를 복사했어요'); break; }
       case 'openDetail': { S.sheet = { type: 'detail', id: el.dataset.id, focus: el.dataset.focus || '' }; renderSheet(); break; }
       case 'setStatus': {
         const id = el.dataset.id, st = el.dataset.st;
