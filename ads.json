@@ -1,0 +1,42 @@
+{
+  "updated": "2026-12-18",
+  "note": "영상모음 앱 광고 링크 중앙 스위치. playLive 를 true 로 바꾸면 해당 앱 광고 링크가 웹 주소 대신 playUrl(플레이 스토어)로 바뀐다.",
+  "apps": {
+    "seosikwang": {
+      "name": "서식왕",
+      "url": "https://kiyoung762-design.github.io/docuhub/",
+      "playUrl": "https://play.google.com/store/apps/details?id=com.daonsoft.seosikwang",
+      "playLive": false
+    },
+    "geupddong": {
+      "name": "급똥",
+      "url": "https://kiyoung762-design.github.io/toiletsos/",
+      "playUrl": "https://play.google.com/store/apps/details?id=com.daonsoft.geupddong",
+      "playLive": false
+    },
+    "simjangon": {
+      "name": "오늘도 심장ON",
+      "url": "https://kiyoung762-design.github.io/running-log/",
+      "playUrl": "https://play.google.com/store/apps/details?id=com.daonsoft.simjangon",
+      "playLive": false
+    },
+    "semopan": {
+      "name": "세모판",
+      "url": "https://kiyoung762-design.github.io/panrye/",
+      "playUrl": "https://play.google.com/store/apps/details?id=com.daonsoft.semopan",
+      "playLive": false
+    },
+    "gogieopso": {
+      "name": "고기없소",
+      "url": "https://kiyoung762-design.github.io/gogieopso/",
+      "playUrl": "https://play.google.com/store/apps/details?id=com.daonsoft.gogieopso",
+      "playLive": false
+    },
+    "jajaesos": {
+      "name": "자재SOS",
+      "url": "https://kiyoung762-design.github.io/jajaesos/",
+      "playUrl": "https://play.google.com/store/apps/details?id=com.daonsoft.jajaesos",
+      "playLive": false
+    }
+  }
+}
