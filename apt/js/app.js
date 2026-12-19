@@ -13,11 +13,14 @@
   var AIRPASS_BASE = 'https://kiyoung762-design.github.io/airpass/';
   var LS_SEL = 'apton_sel_v1';
   var SS_ADMIN = 'apton_admin';
-  var TABS = ['home', 'complaints', 'map', 'cars', 'polls'];
+  var TABS = ['home', 'complaints', 'map', 'cars', 'polls', 'trades'];
   var ADM_TABS = [
     ['dash', '📊 현황'], ['verify', '🪪 입주 승인'], ['complaints', '📋 민원·신고'], ['map', '🗺️ 도면 관제'], ['reno', '🔨 공사 관리'],
-    ['checks', '🔧 시설·안전'], ['notices', '📢 공지·투표'], ['cars', '🚗 방문차량'], ['settings', '🔑 초대·설정']
+    ['checks', '🔧 시설·안전'], ['trades', '📊 실거래가'], ['notices', '📢 공지·투표'], ['cars', '🚗 방문차량'], ['settings', '🔑 초대·설정']
   ];
+  var TRADE_KINDS = ['매매', '전세', '월세'];
+  var TRADE_OFFICIAL_URL = 'https://rt.molit.go.kr/';
+  var TRADE_SOURCE_NOTE = '출처: 국토교통부 실거래가 공개시스템(rt.molit.go.kr) 신고 자료 · 2026-12-19 조회 기준 · 신고 지연(최대 30일)·정정으로 실제와 다를 수 있는 참고 정보입니다.';
   var NOTICE_CATS = ['긴급', '점검', '소독', '분리수거', '일정', '일반'];
   var COMP_CATS = ['조명', '누수', '균열', '소음', '주차', '승강기', '냉난방', '공용시설', '기타'];
   var REPORT_CATS = ['🚗 무단·이중주차', '🔊 층간소음', '🚬 실내·복도 흡연', '🗑️ 쓰레기 무단투기', '⚠️ 긴급 안전·누수', '기타'];
@@ -49,6 +52,8 @@
     airpassId: '',
     myReportIds: [],
     notices: [], complaints: [], visitors: [], polls: [], votes: [], checks: [], plans: [], renovations: [],
+    /* 📊 우리 단지 실거래가 */
+    trades: [], trKind: '전체', trArea: '전체',
     /* 입주민 화면 */
     noticeCat: '전체',
     compTab: 'complaint',
@@ -353,6 +358,7 @@
     S.code = ''; S.name = ''; S.units = 0; S.address = ''; S.adminPinHash = '';
     S.dong = ''; S.ho = ''; S.unitKey = '';
     S.notices = []; S.complaints = []; S.visitors = []; S.polls = []; S.votes = []; S.checks = []; S.plans = []; S.renovations = [];
+    S.trades = []; S.trKind = '전체'; S.trArea = '전체';
     S.verifications = []; S.purgedCode = ''; S.vfFocus = ''; S.vfLookupResult = '';
     S.admin = false; S.adminTab = 'dash'; S.route = 'onboarding';
     S.mapPlan = 'builtin-site'; S.pendingPin = null; S.pollChoice = {};
@@ -783,6 +789,11 @@
           '<button type="button" class="quick" data-act="go" data-route="cars"><span aria-hidden="true">🚗</span>방문차량</button>' +
           '<button type="button" class="quick" data-act="go" data-route="polls"><span aria-hidden="true">🗳️</span>투표하기</button>' +
         '</div>' +
+        '<button type="button" class="quick-wide" data-act="go" data-route="trades" id="btnTrades">' +
+          '<span class="qw-ico" aria-hidden="true">📊</span>' +
+          '<span class="qw-txt"><b>우리 단지 실거래가</b><span>국토부 신고 매매·전세·월세 · 시세 흐름</span></span>' +
+          '<span class="qw-go">보기 →</span>' +
+        '</button>' +
       '</section>' +
 
       '<section class="sec">' +
@@ -1003,9 +1014,145 @@
         '<div class="list">' + closed.map(pollCardHtml).join('') + '</div>' : '');
   }
 
+  /* ── 입주민: 📊 우리 단지 실거래가 ────────────────────────────── */
+  function tradeAreaKey(t) { return Math.floor(Number(t.area) || 0); }
+  function tradePyeong(a) { return Math.round((Number(a) || 0) / 3.3058 * 10) / 10; }
+  function fmtArea(a) { var n = Number(a) || 0; return String(Math.round(n * 100) / 100); }
+  function manwonShort(n) {
+    n = Math.round(Number(n) || 0);
+    if (n >= 10000) { var eok = Math.floor(n / 10000), rest = n % 10000; return eok + '억' + (rest ? ' ' + rest.toLocaleString('ko-KR') + '만' : ''); }
+    return n.toLocaleString('ko-KR') + '만';
+  }
+  function manwonTxt(n) { return manwonShort(n) + '원'; }
+  function tradePriceTxt(t) {
+    if (t.kind === '월세') return manwonShort(t.price) + ' / 월 ' + manwonTxt(t.rent);
+    return manwonTxt(t.price);
+  }
+  function tradeKindCls(k) { return k === '매매' ? 'tr-k-buy' : (k === '전세' ? 'tr-k-jeon' : 'tr-k-wol'); }
+  function tradeAreaKeys() {
+    var set = {};
+    S.trades.forEach(function (t) { var k = tradeAreaKey(t); if (k > 0) set[k] = true; });
+    return Object.keys(set).map(Number).sort(function (a, b) { return a - b; });
+  }
+  function tradeKindMatches(t) { return S.trKind === '전체' || t.kind === S.trKind; }
+  function tradeAreaMatches(t) { return S.trArea === '전체' || String(tradeAreaKey(t)) === String(S.trArea); }
+  function tradesSorted(list) {
+    return list.slice().sort(function (a, b) {
+      return String(b.date || '').localeCompare(String(a.date || '')) || (Number(b.floor) || 0) - (Number(a.floor) || 0);
+    });
+  }
+  function tradeStats(list) {
+    var cutoff = addDays(todayStr(), -90), winTxt = '최근 90일';
+    var recent = list.filter(function (t) { return String(t.date || '') >= cutoff; });
+    if (!recent.length && list.length) {
+      var latest = list.map(function (t) { return String(t.date || ''); }).sort().pop();
+      cutoff = addDays(latest, -90); winTxt = '최근 거래 90일';
+      recent = list.filter(function (t) { return String(t.date || '') >= cutoff; });
+    }
+    function avgOf(kind) {
+      var a = recent.filter(function (t) { return t.kind === kind; });
+      if (!a.length) return null;
+      var sum = 0, max = 0;
+      a.forEach(function (t) { var p = Number(t.price) || 0; sum += p; if (p > max) max = p; });
+      return { n: a.length, avg: Math.round(sum / a.length), max: max };
+    }
+    var buy = avgOf('매매'), jeon = avgOf('전세'), wol = avgOf('월세');
+    var ratio = (buy && jeon && buy.avg > 0) ? Math.round(jeon.avg / buy.avg * 1000) / 10 : null;
+    return { buy: buy, jeon: jeon, wol: wol, ratio: ratio, total: recent.length, winTxt: winTxt };
+  }
+  function tradeChartHtml(list) {
+    if (!list.length) return '';
+    var latest = list.map(function (t) { return String(t.date || ''); }).sort().pop();
+    var m = /^(\d{4})-(\d{2})/.exec(latest || ''); if (!m) return '';
+    var yrs = Number(m[1]), mos = Number(m[2]), months = [];
+    for (var i = 5; i >= 0; i--) { var d = new Date(yrs, mos - 1 - i, 1); months.push(d.getFullYear() + '-' + pad2(d.getMonth() + 1)); }
+    var series = months.map(function (ym) {
+      var inM = list.filter(function (t) { return String(t.date || '').slice(0, 7) === ym; });
+      function av(k) { var x = inM.filter(function (t) { return t.kind === k; }); if (!x.length) return 0; return Math.round(x.reduce(function (s, t) { return s + (Number(t.price) || 0); }, 0) / x.length); }
+      return { ym: ym, buy: av('매매'), jeon: av('전세') };
+    });
+    var maxV = 0; series.forEach(function (s) { maxV = Math.max(maxV, s.buy, s.jeon); });
+    if (!maxV) return '';
+    var W = 360, H = 190, L = 44, R = 10, T = 18, B = 30, plotW = W - L - R, plotH = H - T - B, base = H - B;
+    function eokTxt(v) { var e = v / 10000; return (e >= 10 ? Math.round(e) : Math.round(e * 10) / 10) + '억'; }
+    var g = '';
+    for (var k = 0; k <= 2; k++) {
+      var yy = base - plotH * (k / 2);
+      g += '<line x1="' + L + '" y1="' + yy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + yy.toFixed(1) + '" stroke="#E1E7EF" stroke-width="1"/>' +
+        '<text x="' + (L - 5) + '" y="' + (yy + 3.5).toFixed(1) + '" text-anchor="end" font-size="9" font-weight="700" fill="#8A97A8">' + (k === 0 ? '0' : eokTxt(maxV * k / 2)) + '</text>';
+    }
+    var slot = plotW / series.length, barW = Math.min(16, slot * 0.26);
+    series.forEach(function (s, idx) {
+      var cx = L + slot * (idx + 0.5), lbl = Number(s.ym.slice(5)) + '월';
+      g += '<text x="' + cx.toFixed(1) + '" y="' + (base + 16) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#566579">' + lbl + '</text>';
+      var bar = function (v, x, color) {
+        if (!v) return '';
+        var h = Math.max(2, plotH * v / maxV), y = base - h;
+        return '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="' + color + '"><title>' + lbl + ' ' + eokTxt(v) + '</title></rect>';
+      };
+      g += bar(s.buy, cx - barW - 1, '#0E2A47');
+      g += bar(s.jeon, cx + 1, '#0E8F7E');
+    });
+    return '<div class="tr-chart-card" id="trChart">' +
+      '<div class="tr-chart-head"><b>📈 월별 평균 가격 흐름</b>' +
+        '<span class="tr-legend"><i class="lg-buy"></i>매매 <i class="lg-jeon"></i>전세</span></div>' +
+      '<svg class="tr-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 6개월 월별 평균 매매·전세 가격 막대그래프">' + g + '</svg>' +
+      '<p class="tr-chart-note">최근 6개월 월평균 · 거래가 없는 달은 비어 있어요 · 전세는 월세 없는 순수 전세 계약 기준</p>' +
+    '</div>';
+  }
+  function tradeRowHtml(t) {
+    return '<div class="tr-row" data-id="' + esc(t.id || '') + '">' +
+      '<span class="tr-kind ' + tradeKindCls(t.kind) + '">' + esc(t.kind) + '</span>' +
+      '<div class="tr-mid"><b>' + fmtArea(t.area) + '㎡ · ' + esc(t.floor) + '층' + (t.block ? ' · ' + esc(t.block) : '') + '</b>' +
+        '<span>' + fmtYMD(t.date) + ' · 전용 ' + tradePyeong(t.area) + '평</span></div>' +
+      '<b class="tr-price">' + tradePriceTxt(t) + '</b>' +
+    '</div>';
+  }
+  function trKpiHtml(label, value, sub, extraCls) {
+    return '<div class="tr-kpi' + (extraCls ? ' ' + extraCls : '') + '">' +
+      '<div class="tr-kpi-t">' + label + '</div>' +
+      '<div class="tr-kpi-n">' + value + '</div>' +
+      '<div class="tr-kpi-s">' + sub + '</div></div>';
+  }
+  function tradesHtml() {
+    var areaList = S.trades.filter(tradeAreaMatches);
+    var st = tradeStats(areaList);
+    var filtered = tradesSorted(areaList.filter(tradeKindMatches));
+    var scopeTxt = (S.trArea === '전체' ? '전체 평형' : '전용 ' + S.trArea + '㎡');
+    var kindChips = ['전체'].concat(TRADE_KINDS).map(function (k) {
+      return '<button type="button" class="chip' + (S.trKind === k ? ' is-on' : '') + '" data-act="tr-kind" data-k="' + k + '" aria-pressed="' + (S.trKind === k ? 'true' : 'false') + '">' + k + '</button>';
+    }).join('');
+    var areaChips = ['전체'].concat(tradeAreaKeys().map(String)).map(function (a) {
+      var on = String(S.trArea) === a;
+      return '<button type="button" class="chip' + (on ? ' is-on' : '') + '" data-act="tr-area" data-a="' + a + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + (a === '전체' ? '전체 평형' : '전용 ' + a + '㎡') + '</button>';
+    }).join('');
+    var kpis =
+      trKpiHtml('최근 매매 평균', st.buy ? manwonTxt(st.buy.avg) : '—', st.buy ? '최고 ' + manwonTxt(st.buy.max) + ' · ' + st.buy.n + '건' : '최근 거래 없음', 'tr-kpi-buy') +
+      trKpiHtml('최근 전세 평균', st.jeon ? manwonTxt(st.jeon.avg) : '—', st.jeon ? '최고 ' + manwonTxt(st.jeon.max) + ' · ' + st.jeon.n + '건' : '최근 거래 없음', 'tr-kpi-jeon') +
+      trKpiHtml('전세가율', st.ratio != null ? st.ratio + '%' : '—', '전세 평균 ÷ 매매 평균', 'tr-kpi-ratio') +
+      trKpiHtml('최근 거래 건수', st.total + '건', st.winTxt + ' · 매매 ' + (st.buy ? st.buy.n : 0) + ' · 전세 ' + (st.jeon ? st.jeon.n : 0) + ' · 월세 ' + (st.wol ? st.wol.n : 0), 'tr-kpi-cnt');
+    var shown = filtered.slice(0, 50);
+    return ctxHtml() +
+      '<div class="sec-head"><div class="sec-t"><span aria-hidden="true">📊</span><h2>우리 단지 실거래가</h2><span class="cnt" id="trTotalCnt">' + S.trades.length + '</span></div></div>' +
+      '<p class="map-help">국토교통부 실거래가 공개시스템에 <b>실제 신고된</b> 우리 단지 매매·전세·월세 거래입니다. 관리사무소가 확인해 올린 자료이며, 원본은 아래 공식 사이트에서 언제든 확인할 수 있어요.</p>' +
+      '<div class="tr-filter-lbl">거래 유형</div>' +
+      '<div class="chips chips-scroll tr-chips" id="trKindChips" role="group" aria-label="거래 유형 필터">' + kindChips + '</div>' +
+      '<div class="tr-filter-lbl">전용면적</div>' +
+      '<div class="chips chips-scroll tr-chips" id="trAreaChips" role="group" aria-label="전용면적 필터">' + areaChips + '</div>' +
+      '<div class="tr-kpi-scope" id="trKpiScope">' + scopeTxt + ' 기준 · ' + st.winTxt + ' 요약</div>' +
+      '<div class="tr-kpi-grid" id="trKpis">' + kpis + '</div>' +
+      tradeChartHtml(areaList) +
+      '<div class="sec-head"><div class="sec-t"><span aria-hidden="true">📋</span><h2>실거래 내역</h2><span class="cnt" id="trCount">' + filtered.length + '</span></div></div>' +
+      '<div class="list" id="trList">' + (shown.length ? shown.map(tradeRowHtml).join('') :
+        '<div class="empty"><b>조건에 맞는 실거래가 없어요</b><p>다른 거래 유형이나 전용면적을 골라 보세요.<br>관리사무소에서 새 실거래를 등록하면 여기에 바로 보여요.</p></div>') + '</div>' +
+      (filtered.length > shown.length ? '<p class="tr-more-note">최근 ' + shown.length + '건 표시 · 전체 ' + filtered.length + '건 (유형·면적을 고르면 더 볼 수 있어요)</p>' : '') +
+      '<div class="tr-src">🏛️ ' + TRADE_SOURCE_NOTE + '</div>' +
+      '<a class="btn btn-soft btn-block tr-official" id="trOfficialLink" href="' + TRADE_OFFICIAL_URL + '" target="_blank" rel="noopener">🏛️ 국토부 실거래가 공개시스템(rt.molit.go.kr)에서 바로 보기</a>';
+  }
+
   /* ── 입주민 화면 렌더 ─────────────────────────────────────────── */
   function tabsHtml() {
-    var tabs = [['home', '🏠', '홈'], ['complaints', '🛠️', '민원'], ['map', '🗺️', '도면'], ['cars', '🚗', '차량'], ['polls', '🗳️', '투표']];
+    var tabs = [['home', '🏠', '홈'], ['complaints', '🛠️', '민원'], ['map', '🗺️', '도면'], ['cars', '🚗', '차량'], ['polls', '🗳️', '투표'], ['trades', '📊', '실거래']];
     return tabs.map(function (t) {
       return '<button type="button" class="tab' + (S.route === t[0] ? ' is-on' : '') + '" data-act="go" data-route="' + t[0] + '">' +
         '<span class="tab-ico" aria-hidden="true">' + t[1] + '</span><span>' + t[2] + '</span></button>';
@@ -1016,6 +1163,7 @@
     if (S.route === 'myverify') return myVerifyHtml();
     if (S.route === 'onboarding' || !S.code) return onboardingHtml();
     if (S.route === 'unit' || !S.dong || !S.ho) return unitHtml();
+    if (S.route === 'trades') return tradesHtml();
     if (S.route === 'complaints') return complaintsHtml();
     if (S.route === 'map') return mapHtml();
     if (S.route === 'cars') return carsHtml();
@@ -1173,6 +1321,7 @@
         '<button type="button" class="aq" data-act="adm-notice-new"><span>＋</span>공지 작성</button>' +
         '<button type="button" class="aq" data-act="adm-poll-new"><span>＋</span>새 투표</button>' +
         '<button type="button" class="aq" data-act="adm-goto" data-tab="map"><span>🗺️</span>도면 추가</button>' +
+        '<button type="button" class="aq" data-act="adm-goto" data-tab="trades"><span>📊</span>실거래가</button>' +
         '<button type="button" class="aq" data-act="adm-goto" data-tab="settings"><span>🔑</span>초대 QR</button>' +
       '</div>' +
 
@@ -1414,6 +1563,32 @@
       }).join('') : '<div class="empty"><b>조건에 맞는 점검 항목이 없어요</b></div>') + '</div>';
   }
 
+  /* ── 관리자: 📊 실거래가 관리 ───────────────────────────────── */
+  function admTradesHtml() {
+    var arr = tradesSorted(S.trades);
+    var cntK = { '매매': 0, '전세': 0, '월세': 0 };
+    S.trades.forEach(function (t) { if (cntK[t.kind] != null) cntK[t.kind]++; });
+    return '<div class="adm-sec-head"><h3>📊 실거래가 관리</h3><span class="adm-sub">입주민 화면 「📊 우리 단지 실거래가」에 바로 반영</span></div>' +
+      '<p class="hint">국토교통부 실거래가 공개시스템(rt.molit.go.kr)에서 확인한 우리 단지 매매·전세·월세 신고 내역을 하나씩 추가하거나, CSV(또는 탭 구분)로 한 번에 여러 건을 등록할 수 있어요.</p>' +
+      '<div class="chk-sum">' +
+        '<span class="cs">전체 <b>' + S.trades.length + '</b></span>' +
+        '<span class="cs">매매 <b>' + cntK['매매'] + '</b></span>' +
+        '<span class="cs">전세 <b>' + cntK['전세'] + '</b></span>' +
+        '<span class="cs">월세 <b>' + cntK['월세'] + '</b></span>' +
+        '<button type="button" class="btn btn-sm btn-primary" data-act="adm-trade-add" id="btnTradeAdd">＋ 거래 추가</button>' +
+        '<button type="button" class="btn btn-sm btn-soft" data-act="adm-trade-csv" id="btnTradeCsv">📥 CSV 붙여넣기·업로드</button>' +
+      '</div>' +
+      '<div class="list" id="admTradeList">' + (arr.length ? arr.map(function (t) {
+        return '<div class="tr-row tr-adm" data-id="' + esc(t.id) + '">' +
+          '<span class="tr-kind ' + tradeKindCls(t.kind) + '">' + esc(t.kind) + '</span>' +
+          '<div class="tr-mid"><b>' + fmtArea(t.area) + '㎡ · ' + esc(t.floor) + '층' + (t.block ? ' · ' + esc(t.block) : '') + '</b>' +
+            '<span>' + fmtYMD(t.date) + (t.source ? ' · ' + esc(t.source) : '') + '</span></div>' +
+          '<div class="tr-adm-right"><b class="tr-price">' + tradePriceTxt(t) + '</b>' +
+            '<button type="button" class="linkbtn danger" data-act="adm-trade-delete" data-id="' + esc(t.id) + '">삭제</button></div>' +
+        '</div>';
+      }).join('') : '<div class="empty"><b>등록된 실거래가 없어요</b><p>＋ 거래 추가 또는 📥 CSV로 국토부 실거래 신고 내역을 등록해 보세요.</p></div>') + '</div>';
+  }
+
   /* ── 관리자: 공지·일정 & 투표 관리 ────────────────────────────── */
   function admNoticesHtml() {
     var sub = '<div class="seg" role="tablist">' +
@@ -1635,6 +1810,7 @@
     else if (S.adminTab === 'map') body = admMapHtml();
     else if (S.adminTab === 'reno') body = admRenoHtml();
     else if (S.adminTab === 'checks') body = admChecksHtml();
+    else if (S.adminTab === 'trades') body = admTradesHtml();
     else if (S.adminTab === 'notices') body = admNoticesHtml();
     else if (S.adminTab === 'cars') body = admCarsHtml();
     else if (S.adminTab === 'settings') body = admSettingsHtml();
@@ -1983,6 +2159,123 @@
         '</div>' +
         '<input type="hidden" id="chkEditId" value="' + esc(id || '') + '">',
       foot: '<button type="button" class="btn btn-primary btn-block" data-act="adm-check-edit-save" id="btnCheckEditSave">' + (c ? '수정 저장' : '항목 추가') + '</button>'
+    });
+  }
+
+  /* ── 실거래가 입력 도우미 + 모달 ─────────────────────────────── */
+  function normTradeDate(s) {
+    s = String(s || '').trim().replace(/[.\/]/g, '-');
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);
+    if (!m) return '';
+    return m[1] + '-' + pad2(Number(m[2])) + '-' + pad2(Number(m[3]));
+  }
+  function parseManwon(v) {
+    if (v == null) return NaN;
+    var s = String(v).replace(/,/g, '').replace(/\s+/g, '').replace(/원$/, '');
+    if (!s) return NaN;
+    var m = /^([0-9]+(?:\.[0-9]+)?)억(?:([0-9]+(?:\.[0-9]+)?)만?)?$/.exec(s);
+    if (m) return Math.round(parseFloat(m[1]) * 10000 + (m[2] ? parseFloat(m[2]) : 0));
+    m = /^([0-9]+(?:\.[0-9]+)?)만?$/.exec(s);
+    if (m) return Math.round(parseFloat(m[1]));
+    return NaN;
+  }
+  function parseTradeKind(s) {
+    s = String(s || '').trim();
+    if (/매매/.test(s)) return '매매';
+    if (/전세/.test(s)) return '전세';
+    if (/월세/.test(s)) return '월세';
+    return '';
+  }
+  function splitTradeLine(line, delim) {
+    var out = [], cur = '', q = false;
+    for (var i = 0; i < line.length; i++) {
+      var c = line.charAt(i);
+      if (c === '"') { if (q && line.charAt(i + 1) === '"') { cur += '"'; i++; } else q = !q; }
+      else if (c === delim && !q) { out.push(cur.trim()); cur = ''; }
+      else cur += c;
+    }
+    out.push(cur.trim());
+    return out;
+  }
+  /* CSV/탭 텍스트 → {docs, bad}. 형식: 유형,계약일,전용면적,층,금액(만원),월세(만원),비고(단지) */
+  function parseTradeCsv(text) {
+    var lines = String(text || '').replace(/\r/g, '').split('\n').map(function (l) { return l.trim(); })
+      .filter(function (l) { return l.length > 0 && l.charAt(0) !== '#'; });
+    if (lines.length && lines[0].charCodeAt(0) === 0xFEFF) lines[0] = lines[0].slice(1);
+    var docs = [], bad = [];
+    lines.forEach(function (line, idx) {
+      var delim = (line.indexOf('\t') >= 0 && line.indexOf('\t') > line.indexOf(',')) ? '\t' : ',';
+      var c = splitTradeLine(line, delim);
+      if (idx === 0 && /유형|종류|kind|거래/.test(c[0] || '') && /면적|area|㎡/.test(c.join(' '))) return;
+      var kind = parseTradeKind(c[0]), date = normTradeDate(c[1]);
+      var area = parseFloat(String(c[2] || '').replace(/[^0-9.]/g, ''));
+      var floor = parseInt(String(c[3] || '').replace(/[^0-9]/g, ''), 10);
+      var price = parseManwon(c[4]), rent = parseManwon(c[5]);
+      var block = String(c[6] || '').trim().slice(0, 20);
+      if (!kind) { bad.push((idx + 1) + '행 유형'); return; }
+      if (!date) { bad.push((idx + 1) + '행 날짜'); return; }
+      if (!(area > 0 && area < 400)) { bad.push((idx + 1) + '행 면적'); return; }
+      if (!(floor > 0)) { bad.push((idx + 1) + '행 층'); return; }
+      if (!(price > 0)) { bad.push((idx + 1) + '행 금액'); return; }
+      if (kind === '월세' && !(rent > 0)) { bad.push((idx + 1) + '행 월세'); return; }
+      docs.push({ kind: kind, date: date, area: Math.round(area * 100) / 100, floor: floor, price: price, rent: kind === '월세' ? rent : 0, block: block });
+    });
+    return { docs: docs, bad: bad };
+  }
+  function updateTradeCsvPreview() {
+    var el = $('trCsvPreview'), ta = $('trCsv'); if (!el || !ta) return;
+    if (!ta.value.trim()) { el.textContent = '0건 인식'; el.className = 'hint'; return; }
+    var r = parseTradeCsv(ta.value);
+    if (r.bad.length) { el.textContent = '✅ ' + r.docs.length + '건 인식 · ⚠️ ' + r.bad.length + '행 오류 (' + r.bad[0] + ')'; el.className = 'hint tr-csv-bad'; }
+    else { el.textContent = '✅ ' + r.docs.length + '건 인식 — 등록 준비 완료'; el.className = 'hint tr-csv-ok'; }
+  }
+  function openTradeAddModal() {
+    openModal({
+      title: '＋ 실거래 등록',
+      html: '<div class="lbl">거래 유형</div>' + chipGroup('trKindIn', TRADE_KINDS, '매매') +
+        '<div class="row">' +
+          '<div class="fld"><label class="lbl" for="trDate">계약일</label><input id="trDate" type="date" class="inp" value="' + todayStr() + '"></div>' +
+          '<div class="fld"><label class="lbl" for="trFloor">층</label><input id="trFloor" class="inp" inputmode="numeric" placeholder="예) 18"></div>' +
+        '</div>' +
+        '<div class="row">' +
+          '<div class="fld"><label class="lbl" for="trArea">전용면적(㎡)</label><input id="trArea" class="inp" inputmode="decimal" placeholder="예) 84.92"></div>' +
+          '<div class="fld"><label class="lbl" for="trBlock">단지 <span class="lbl-sub">(선택)</span></label><input id="trBlock" class="inp" maxlength="20" placeholder="예) 1단지"></div>' +
+        '</div>' +
+        '<label class="lbl" for="trPrice" id="trPriceLbl">거래금액(만원)</label>' +
+        '<input id="trPrice" class="inp" inputmode="numeric" placeholder="예) 57000 (= 5억 7,000만원)">' +
+        '<div id="trRentWrap" hidden><label class="lbl" for="trRent">월세(만원)</label>' +
+          '<input id="trRent" class="inp" inputmode="numeric" placeholder="예) 130 (= 월 130만원)"></div>' +
+        '<p class="hint">금액은 만원 단위 숫자로 넣어 주세요. 5억 7,000만원 → <b>57000</b> · 전세 3억 → <b>30000</b> · 월세 3,000/100 → 보증금 <b>3000</b> + 월세 <b>100</b></p>',
+      foot: '<button type="button" class="btn btn-primary btn-block" data-act="adm-trade-save" id="btnTradeSave">실거래 등록</button>',
+      onOpen: function (root) {
+        var wrap = root.querySelector('[data-chips][data-target="trKindIn"]');
+        var inp = root.querySelector('#trKindIn');
+        var sync = function () {
+          var kind = (inp || {}).value || '매매';
+          var rw = root.querySelector('#trRentWrap'), pl = root.querySelector('#trPriceLbl');
+          if (rw) rw.hidden = kind !== '월세';
+          if (pl) pl.textContent = kind === '매매' ? '거래금액(만원)' : (kind === '전세' ? '전세 보증금(만원)' : '보증금(만원)');
+        };
+        if (wrap) wrap.addEventListener('click', function (ev) { if (ev.target.closest('[data-chip]')) setTimeout(sync, 0); });
+        sync();
+      }
+    });
+  }
+  function openTradeCsvModal() {
+    var sample = '유형,계약일,전용면적,층,금액(만원),월세(만원),비고\n' +
+      '매매,2026-12-12,84.92,18,57000,,1단지\n' +
+      '전세,2026-12-14,84.92,20,27000,,1단지\n' +
+      '월세,2026-12-04,84.92,18,6000,130,1단지';
+    openModal({
+      title: '📥 실거래 CSV 붙여넣기 · 업로드',
+      html: '<p class="modal-desc">국토부 실거래 내역을 엑셀에서 복사해 붙여넣거나 CSV 파일을 올려 주세요.<br>첫 줄(제목)은 있어도 되고 없어도 됩니다.</p>' +
+        '<div class="tr-csv-head"><span class="lbl">형식</span><span class="hint">유형, 계약일, 전용면적, 층, 금액(만원), 월세(만원), 비고(선택) — 쉼표 또는 탭 구분</span></div>' +
+        '<textarea id="trCsv" class="inp inp-area tr-csv" rows="7" spellcheck="false" placeholder="' + esc(sample) + '"></textarea>' +
+        '<div class="row tr-csv-row"><label class="btn btn-sm btn-soft tr-file-btn" for="trCsvFile">📄 CSV 파일 선택</label>' +
+          '<input id="trCsvFile" type="file" accept=".csv,.txt,text/csv,text/plain" hidden>' +
+          '<span id="trCsvPreview" class="hint">0건 인식</span></div>' +
+        '<p class="hint">금액은 만원 숫자로 적거나 「5억 7,000만원」처럼 써도 됩니다. 전세는 금액=보증금, 월세는 금액=보증금 + 월세 입력.</p>',
+      foot: '<button type="button" class="btn btn-primary btn-block" data-act="adm-trade-csv-save" id="btnTradeCsvSave">CSV 일괄 등록</button>'
     });
   }
 
@@ -3000,6 +3293,56 @@
     copyText(v.issuedCode || '', '입주자 코드 ' + (v.issuedCode || '') + ' 를 복사했어요.');
   };
 
+  /* ── 입주민: 실거래가 필터 ── */
+  H['tr-kind'] = function (el) { S.trKind = el.getAttribute('data-k') || '전체'; render(); };
+  H['tr-area'] = function (el) { S.trArea = el.getAttribute('data-a') || '전체'; render(); };
+
+  /* ── 관리자: 실거래가 관리 ── */
+  H['adm-trade-add'] = function () { openTradeAddModal(); };
+  H['adm-trade-csv'] = function () { openTradeCsvModal(); };
+  H['adm-trade-save'] = function () {
+    var kind = ($('trKindIn') || {}).value || '매매';
+    var date = normTradeDate(($('trDate') || {}).value || '');
+    var area = parseFloat(String((($('trArea') || {}).value) || '').replace(/[^0-9.]/g, ''));
+    var floor = parseInt(String((($('trFloor') || {}).value) || '').replace(/[^0-9]/g, ''), 10);
+    var block = String((($('trBlock') || {}).value) || '').trim().slice(0, 20);
+    var price = parseManwon((($('trPrice') || {}).value) || '');
+    var rent = parseManwon((($('trRent') || {}).value) || '');
+    if (!date) { toast('계약일을 입력해 주세요.'); return; }
+    if (!(area > 0 && area < 400)) { toast('전용면적(㎡)을 숫자로 입력해 주세요.'); return; }
+    if (!(floor > 0)) { toast('층을 숫자로 입력해 주세요.'); return; }
+    if (!(price > 0)) { toast(kind === '매매' ? '거래금액을 만원 단위로 입력해 주세요.' : '보증금을 만원 단위로 입력해 주세요.'); return; }
+    if (kind === '월세' && !(rent > 0)) { toast('월세를 만원 단위로 입력해 주세요.'); return; }
+    var now = Date.now(); var id = uid('tr');
+    var doc = { kind: kind, date: date, area: Math.round(area * 100) / 100, floor: floor, price: Math.round(price), rent: kind === '월세' ? Math.round(rent) : 0, block: block, source: '관리사무소', createdAt: now, updatedAt: now };
+    AptCloud.setDoc(S.code, 'trades', id, doc).then(function () {
+      closeModal(); toast('실거래를 등록했어요. 입주민 화면에 바로 보입니다.');
+    }).catch(function () { toast('등록하지 못했어요. 잠시 후 다시 시도해 주세요.'); });
+  };
+  H['adm-trade-csv-save'] = function () {
+    var ta = $('trCsv'); var r = parseTradeCsv(ta ? ta.value : '');
+    if (r.bad.length) { toast('형식이 맞지 않는 행이 있어요: ' + r.bad[0]); return; }
+    if (!r.docs.length) { toast('등록할 거래가 없어요. CSV 내용을 확인해 주세요.'); return; }
+    var now = Date.now();
+    var items = r.docs.map(function (d, i) {
+      return { col: 'trades', id: uid('tr'), data: {
+        kind: d.kind, date: d.date, area: d.area, floor: d.floor, price: d.price, rent: d.rent, block: d.block,
+        source: 'CSV', createdAt: now + i, updatedAt: now + i
+      } };
+    });
+    AptCloud.setMany(S.code, items).then(function () {
+      closeModal(); toast(r.docs.length + '건의 실거래를 등록했어요.');
+    }).catch(function () { toast('일괄 등록하지 못했어요. 잠시 후 다시 시도해 주세요.'); });
+  };
+  H['adm-trade-delete'] = function (el) {
+    var id = el.getAttribute('data-id');
+    confirmModal('실거래 삭제', '이 실거래 기록을 삭제할까요?', '삭제', 'adm-trade-delete-yes', { id: id });
+  };
+  H['adm-trade-delete-yes'] = function (el) {
+    AptCloud.deleteDoc(S.code, 'trades', el.getAttribute('data-id')).then(function () { closeModal(); toast('삭제했어요.'); })
+      .catch(function () { toast('삭제하지 못했어요.'); });
+  };
+
   /* ── 이벤트 연결 ─────────────────────────────────────────────── */
   document.addEventListener('click', function (ev) {
     var chip = ev.target.closest('[data-chip]');
@@ -3048,6 +3391,7 @@
     if (id === 'vfLookupHo') { S.vfLookupHo = ev.target.value || ''; return; }
     if (id === 'setKakaoUrl') { S.kakaoUrl = ev.target.value || ''; return; }
     if (id === 'setKakaoKey') { S.kakaoKey = ev.target.value || ''; return; }
+    if (id === 'trCsv') { updateTradeCsvPreview(); return; }
     if (id === 'admCompSearch') {
       S.admCompQ = ev.target.value || '';
       var box = $('admCompList'); if (box) { box.innerHTML = admComplaintsListHtml(); restoreFocus(id, ev.target.selectionStart); }
@@ -3088,6 +3432,14 @@
         render();
         toast('서류 사진을 첨부했어요. 승인·반려 즉시 삭제됩니다.');
       }).catch(function () { toast('사진을 불러오지 못했어요. 다른 사진으로 다시 시도해 주세요.'); });
+    }
+    // 실거래 CSV 파일 올리기 → 텍스트칸으로 읽어 미리보기
+    if (ev.target && ev.target.id === 'trCsvFile' && ev.target.files && ev.target.files[0]) {
+      var csvFile = ev.target.files[0];
+      var fr = new FileReader();
+      fr.onload = function () { var ta = $('trCsv'); if (ta) { ta.value = String(fr.result || ''); updateTradeCsvPreview(); } };
+      fr.onerror = function () { toast('파일을 읽지 못했어요.'); };
+      fr.readAsText(csvFile, 'utf-8');
     }
   });
 

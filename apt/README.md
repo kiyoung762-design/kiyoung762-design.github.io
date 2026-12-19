@@ -21,6 +21,12 @@
 6. **🚗 방문차량 등록**: 차량번호·방문일·사유(손님/배달·택배/작업·시공/기타) 10초 등록, 내 차량의 예약/입차/출차 상태 실시간 확인.
 7. **🗳️ 입주민 투표**: 1세대 1표, 선택지별 실시간 막대그래프(표 수·%), 참여 세대·참여율, 마감된 투표 결과.
 8. **🔨 인테리어 공사 신고**: 공사 기간·작업 시간·공사 내용·시공 연락처·이웃 한마디 → 관리사무소 승인 후 이웃에게 게시. **🛗 승강기 부착용 안내문 인쇄/PNG 저장**(A4 안내문).
+9. **📊 우리 단지 실거래가**(하단 탭 `실거래` 또는 홈의 「우리 단지 실거래가」 카드): 국토교통부 실거래가 공개시스템에 실제 신고된 우리 단지 매매·전세·월세 거래를 보여 줍니다.
+   - **거래 유형 필터**(전체/매매/전세/월세) · **전용면적 필터**(전체 평형/39·59·74·84·109㎡ — 데이터에 있는 면적칩 자동 생성)
+   - **요약 KPI 4종** — 최근 매매 평균·최고가 / 최근 전세 평균 / 전세가율(전세 평균 ÷ 매매 평균) / 최근 거래 건수(최근 90일, 유형별 건수). KPI와 차트는 선택한 **전용면적 기준**이며 거래 유형 필터는 아래 목록에만 적용됩니다.
+   - **가격 흐름 SVG 막대그래프**(최근 6개월 월평균 매매=남색·전세=초록) · **실거래 목록**(거래일·전용면적/평·층·단지·금액, 최신순 최대 50건 + 전체 건수 안내, 월세는 `보증금 / 월 월세` 표기)
+   - **출처·기준일 안내**(국토교통부 실거래가 공개시스템 신고 자료 · 2026-12-19 조회 기준 · 신고 지연 최대 30일·정정 안내) + **「🏛️ 국토부 실거래가 공개시스템(rt.molit.go.kr)에서 바로 보기」** 공식 링크(새 창)
+   - 파일럿 단지에는 중흥3구역 제일풍경채(제일풍경채센트럴파크 1단지·2단지, 광주 북구 중흥동)의 2026년 실제 신고 거래 71건이 시드로 들어 있습니다(`js/seed.js` → `pilotTrades()`).
 
 ## 관리사무소 화면 (소장님 한눈에 보기)
 
@@ -35,6 +41,8 @@
 - **🗺️ 도면 관제**: 도면별 핀 표시, 상태 필터, 핀을 눌러 상태 변경·공식 답변. **도면·조감도 추가**(이미지 업로드 → 1000px 자동 압축 → Firestore `plans`), 도면 삭제.
 - **🔨 공사 관리**: 신청/승인/반려/완료 필터, 관리사무소 안내 메모, `승인·게시`(입주민 공사 안내에 즉시 게시), `반려`, `공사 완료`, `안내문` 인쇄·저장, 삭제.
 - **🔧 시설·안전 정기점검**: 승강기·소방·저수조(수질)·전기·기계실·지하주차장·CCTV·놀이터·외벽 8종 기본 제공. `✅ 점검완료` / `⚠️ 이상있음` + 메모 → 최근 점검일 저장, 다음 점검일 = 점검일 + 주기 자동 계산, 이력 보관. 항목 추가·수정·삭제, 점검 필요 필터·요약.
+- **📊 실거래가 관리**: 등록된 실거래 목록(유형별 건수 칩: 전체/매매/전세/월세)과 삭제, **＋ 거래 추가**(유형 칩·계약일·층·전용면적·단지(선택)·금액(만원) — 월세 선택 시 보증금+월세 입력칸 표시) 모달, **📥 CSV 붙여넣기·업로드** 모달.
+  - CSV 형식: `유형,계약일,전용면적,층,금액(만원),월세(만원),비고(단지)` — 쉼표 또는 탭 구분, 첫 줄 제목은 있어도 없어도 됨. 금액은 `57000` 같은 만원 숫자나 `5억 7,000만원` 같은 표기도 읽습니다. 잘못된 행이 있으면 미리보기에 행 번호와 오류를 표시하고 저장하지 않습니다. CSV 파일 선택(`.csv`/`.txt`) 시 내용을 읽어 미리보기로 채웁니다. 등록 즉시 입주민 화면에 실시간 반영.
 - **📢 공지·투표**: 공지 작성·수정·삭제(분류 태그 긴급/점검/소독/분리수거/일정/일반, 📌 고정). 투표 생성(선택지 2~5개·마감일), 실시간 집계·참여율, 마감/다시 열기, 삭제(투표 기록 포함).
 - **🚗 방문차량 관제**: 차량번호·동호수 검색, 전체/오늘/입차/예약/출차 필터, 입차·출차 처리, 메모, 삭제.
 - **🔑 초대·설정**: 단지 코드, 초대 링크 복사(`…/apt/?c=코드`), QR 코드·이미지 저장, 단지 정보(이름·세대수·주소) 수정, **관리자 PIN 변경**, **🪪 입주 인증 설정**(코드 발급 방식 · 관리사무소 카톡 채널 주소 · 카카오 JavaScript 키).
@@ -43,8 +51,8 @@
 
 - Firestore 경로: `apt_complexes/{단지코드}`
   - (문서) `name, units, address, adminPin(해시), createdAt, updatedAt, schema, verifyMode('개별'|'공용'), kakaoUrl, kakaoKey`
-  - `notices/{id}` · `complaints/{id}`(민원·도면핀·주민신고) · `visitors/{id}` · `polls/{id}` · `votes/{pollId}__{unitKey}` · `checks/{id}` · `plans/{id}` · `renovations/{id}` · `verifications/{id}`(입주자 코드 신청: `code, ticket, type(자가|전세·월세), method, name, dong, ho, phone, kakaoId, docLabel, photo, status(대기|승인|반려), reason, issuedCode, createdAt, decidedAt`)
-- 보안 규칙(`apt_complexes` 블록 — 2026-12-19 Firebase 콘솔 게시, `verifications`·`verifyMode/kakaoUrl/kakaoKey` 포함본): 익명 로그인(`request.auth != null`) + 6자리 단지 코드(`^[A-Z0-9]{6}$`)를 아는 기기만 읽고 씁니다. 하위 컬렉션은 정해진 9종만 허용, 단지 문서 삭제 불가. 기준본: `downloads/apt-app/firestore-rules-merged-2026-12-19b.rules`(직전 게시본 `…-2026-12-19.rules`).
+  - `notices/{id}` · `complaints/{id}`(민원·도면핀·주민신고) · `visitors/{id}` · `polls/{id}` · `votes/{pollId}__{unitKey}` · `checks/{id}` · `plans/{id}` · `renovations/{id}` · `verifications/{id}`(입주자 코드 신청: `code, ticket, type(자가|전세·월세), method, name, dong, ho, phone, kakaoId, docLabel, photo, status(대기|승인|반려), reason, issuedCode, createdAt, decidedAt`) · `trades/{id}`(실거래가: `kind(매매|전세|월세), date(YYYY-MM-DD), area(전용면적 ㎡), floor, price(만원 — 매매가/전세금/월세 보증금), rent(월세 만원, 전세·매매 0), block(단지, 선택), source, createdAt, updatedAt`)
+- 보안 규칙(`apt_complexes` 블록 — 2026-12-19 08:52 Firebase 콘솔 게시, `verifications`·`trades`·`verifyMode/kakaoUrl/kakaoKey` 포함본): 익명 로그인(`request.auth != null`) + 6자리 단지 코드(`^[A-Z0-9]{6}$`)를 아는 기기만 읽고 씁니다. 하위 컬렉션은 정해진 10종만 허용, 단지 문서 삭제 불가. 기준본: `downloads/apt-app/firestore-rules-merged-2026-12-19c.rules`(직전 게시본 `…-2026-12-19b.rules`).
 - **관리자 PIN**은 앱에서 SHA-256 해시로 대조하는 잠금 번호입니다(서버 규칙의 접근 통제가 아님). 실제 접근 경계는 ‘익명 로그인 + 단지 코드(32⁶ ≈ 10.7억)’ — 코드와 PIN은 따로 알려 주세요.
 - **익명 주민신고**는 `anonymous: true`, `unitKey: 'anon'`, `dong/ho: ''`로 저장해 관리사무소 화면에도 동·호수가 표시되지 않습니다(작성 기기의 「내 민원·신고」에만 표시).
 
@@ -52,6 +60,7 @@
 
 - `tools/verify.py` — 2-컨텍스트(관리자 데스크톱 1280×900 A · 입주민 모바일 390×844 B) E2E. 라이브는 `BASE=https://kiyoung762-design.github.io/apt/ python3 tools/verify.py`. 결과 스크린샷·`result.json` → `/workspace/downloads/apt-app/`.
 - `tools/verify_verification.py` — 🪪 입주자 코드 신청·승인 E2E(자가 신분증 → 승인·사진 삭제 → 코드로 입장 / 전세·월세 서류 → 반려 / 카톡 문구·링크 / 발급 방식 전환). 결과: `verify-verification-result.json`·스크린샷 `31~48-*.png`.
+- `tools/verify_trades.py` — 📊 실거래가 E2E(입주민 홈 바로가기·6탭 · 유형/면적 필터 · 빈 결과 · 관리자 단건 추가(월세)·CSV 붙여넣기/파일 업로드/오류 차단·삭제 → REST 확인 · 입주민 실시간 반영 · 모바일/데스크톱 넘침). 결과: `verify-trades-result.json`·스크린샷 `49~57-*.png`. 검증이 만든 거래(`tr_*`)는 뒷정리에서 지우고 파일럿 시드 71건만 남깁니다.
 - (검증 환경 메모) 이 작업환경의 Playwright용 Chromium은 시스템 라이브러리(nspr/nss/atk 등)가 빠져 있어, `/workspace/.tmp/libs`에 받아 둔 라이브러리 경로를 걸어 실행합니다:
   `LD_LIBRARY_PATH=/workspace/.tmp/libs/usr/lib/x86_64-linux-gnu PW_CHROME=/workspace/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome python3 tools/verify_verification.py`
 - `tools/cleanup_test_data.py` — 검증 도중 실패했을 때 파일럿 단지에 남은 테스트 자료 정리·점검 항목 원복.
@@ -59,6 +68,7 @@
 
 ## 메모
 
+- 실거래가 파일럿 시드 71건은 2026-12-19 기준으로 국토부 실거래가 공개시스템 신고 자료를 인용한 공개 집계(동네시세·우아아파트·단지핏·임장온·KB부동산 등)를 교차 확인해 옮겼습니다. 이 작업환경에서는 `rt.molit.go.kr` 직접 접속이 안 돼(타임아웃) 공식 사이트 링크는 앱에서 새 창으로 열립니다. 실거래 신고는 계약 후 최대 30일 지연·정정·해제될 수 있어 참고용입니다.
 - 의존성 없는 순수 HTML·CSS·JavaScript(Firebase SDK만 동적 import). 한국어 웹폰트 Noto Sans KR(없어도 동작).
 - 내장 도면은 SVG 벡터이며 라벨은 HTML로 겹쳐 그려 어느 기기에서도 한글이 똑같이 보입니다.
 - `pkl-rate.js`는 구글플레이 평점 팝업(출시 시 `PLAY_PACKAGE` 한 줄만 채움 — 지금은 비어 있어 동작하지 않음).

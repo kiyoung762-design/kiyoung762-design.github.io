@@ -1,13 +1,13 @@
 /* 단지ON 서비스 워커 — 앱 껍데기를 캐시해 오프라인에서도 열린다.
    단지 자료는 Firestore 실시간 구독으로 불러온다. */
-const CACHE = 'apton-shell-v2';
+const CACHE = 'apton-shell-v3';
 const FILES = [
   './',
   './index.html',
-  './css/app.css?v=2',
-  './js/cloud.js?v=2',
-  './js/seed.js?v=1',
-  './js/app.js?v=2',
+  './css/app.css?v=3',
+  './js/cloud.js?v=3',
+  './js/seed.js?v=2',
+  './js/app.js?v=3',
   './vendor/qrcode.js',
   './pkl-rate.js?v=1',
   './manifest.json',

@@ -11,7 +11,8 @@
              ├─ checks/{id}        시설·안전 정기점검
              ├─ plans/{id}         도면·조감도(업로드)
              ├─ renovations/{id}   인테리어·세대 공사 신고
-             └─ verifications/{id} 입주자 코드 신청(모바일 신분증·전월세 서류 + 카톡 인증)
+             ├─ verifications/{id} 입주자 코드 신청(모바일 신분증·전월세 서류 + 카톡 인증)
+             └─ trades/{id}        아파트 실거래가(매매·전세·월세 — 국토부 실거래 신고 내역)
    · 접근은 익명 로그인(auth != null) + 단지 코드(6자리, [A-Z0-9]{6}) 로 제한한다.
      (보안 규칙: Firestore → apt_complexes 블록)
    · 이 파일은 앱 화면을 모른다. 읽기·쓰기·실시간 수신만 담당한다.
@@ -33,7 +34,7 @@
   /* 단지 코드에 쓰는 글자 — 헷갈리는 0·O·1·I 를 뺀 32글자 */
   var CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   var ROOT = 'apt_complexes';
-  var COLS = ['notices', 'complaints', 'visitors', 'polls', 'votes', 'checks', 'plans', 'renovations', 'verifications'];
+  var COLS = ['notices', 'complaints', 'visitors', 'polls', 'votes', 'checks', 'plans', 'renovations', 'verifications', 'trades'];
 
   var apiP = null;
 
