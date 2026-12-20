@@ -142,6 +142,7 @@ footer b{color:var(--tx);font-weight:600}
           <img class="icon" src="./Eventmoa/icon-192.png" alt="" width="50" height="50" loading="lazy">
           <span class="name">산타박스</span>
           <span class="desc">오늘 응모할 경품, 마감 임박순</span>
+          <span class="tag" id="santaApplied" title="기영님이 지금까지 응모한 경품 이벤트 수 (자동응모 + 응모함)">내 응모 50건</span>
         </a>
         <a class="app" href="./gogieopso/">
           <img class="icon" src="./gogieopso/icon-192.png" alt="" width="50" height="50" loading="lazy">
@@ -348,6 +349,63 @@ footer b{color:var(--tx);font-weight:600}
     var run = function () { setTimeout(initTodayVisitors, 3000); };
     if (document.readyState === 'complete') run();
     else window.addEventListener('load', run, { once: true });
+  }
+  schedule();
+})();
+</script>
+
+<!-- 🎁 산타박스 '내 응모' 숫자 — 자동응모 기록(Eventmoa/applied.json)과 이 기기의 응모함(eventmoa.saved.v1, 같은 origin)을 합쳐 실시간 갱신 -->
+<script>
+(function () {
+  var EL = document.getElementById('santaApplied');
+  if (!EL) return;
+  var BASE = 50; // applied.json을 못 불러왔을 때 보여 줄 마지막 확인값
+  function localDoneIds() {
+    var ids = [];
+    try {
+      var raw = localStorage.getItem('eventmoa.saved.v1');
+      if (!raw) return ids;
+      var obj = JSON.parse(raw);
+      if (obj && typeof obj === 'object') {
+        Object.keys(obj).forEach(function (k) {
+          var v = obj[k];
+          if (v && (v.done === true || v.result === 'win')) ids.push(k);
+        });
+      }
+    } catch (e) {}
+    return ids;
+  }
+  function show(n) { EL.textContent = '내 응모 ' + Number(n).toLocaleString('ko-KR') + '건'; }
+  async function run() {
+    var ids = {};
+    localDoneIds().forEach(function (id) { ids[id] = 1; });
+    try {
+      var ctl = null, timer = null;
+      if (typeof AbortController !== 'undefined') {
+        ctl = new AbortController();
+        timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 5000);
+      }
+      var r;
+      try {
+        r = await fetch('./Eventmoa/applied.json?v=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined });
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+      if (r && r.ok) {
+        var d = await r.json();
+        if (d && Array.isArray(d.items)) {
+          d.items.forEach(function (it) { if (it && it.id) ids[it.id] = 1; });
+        }
+        show(Object.keys(ids).length);
+        return;
+      }
+    } catch (e) { /* 오프라인·차단 시 아래 기본값 유지 */ }
+    show(Math.max(BASE, Object.keys(ids).length));
+  }
+  function schedule() {
+    var go = function () { setTimeout(run, 300); };
+    if (document.readyState === 'complete') go();
+    else window.addEventListener('load', go, { once: true });
   }
   schedule();
 })();
