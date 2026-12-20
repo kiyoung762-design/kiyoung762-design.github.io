@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-18",
-  "note": "영상모음 앱 광고 링크 중앙 스위치. playLive 를 true 로 바꾸면 해당 앱 광고 링크가 웹 주소 대신 playUrl(플레이 스토어)로 바뀐다.",
+  "updated": "2026-12-20",
+  "note": "영상모음 앱 광고 링크 중앙 스위치. playLive 를 true 로 바꾸면 해당 앱 광고 링크가 웹 주소 대신 playUrl(플레이 스토어)로 바뀐다. coupang.enabled 를 false 로 바꾸면 영상모음 9개 앱의 쿠팡 파트너스 한 줄 배너가 한 번에 꺼지고, genres[앱].label·query·link 로 앱별 문구·검색어·링크를 바꿀 수 있다.",
   "apps": {
     "seosikwang": {
       "name": "서식왕",
@@ -37,6 +37,59 @@
       "url": "https://kiyoung762-design.github.io/jajaesos/",
       "playUrl": "https://play.google.com/store/apps/details?id=com.daonsoft.jajaesos",
       "playLive": false
+    }
+  },
+  "coupang": {
+    "enabled": true,
+    "partner_id": "AF1925764",
+    "disclosure": "이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
+    "link": "https://link.coupang.com/re/AFFSRP?pageKey={q}&lptag={partner_id}",
+    "genres": {
+      "danceshorts": {
+        "name": "사건파일",
+        "label": "호신용품·블랙박스",
+        "query": "호신용품"
+      },
+      "homerun-file": {
+        "name": "홈런파일",
+        "label": "야구 응원용품·스포츠 텀블러",
+        "query": "야구 응원용품"
+      },
+      "mukbang-file": {
+        "name": "먹방파일",
+        "label": "인기 밀키트·간식 세트",
+        "query": "밀키트"
+      },
+      "fun-file": {
+        "name": "꿀잼파일",
+        "label": "간식·안주·쿠션",
+        "query": "간식"
+      },
+      "travel-file": {
+        "name": "여행파일",
+        "label": "여행용 캐리어·보조배터리·압축팩",
+        "query": "여행용 캐리어"
+      },
+      "fishing-file": {
+        "name": "낚시파일",
+        "label": "낚시 장비·쿨러백·낚시의자",
+        "query": "낚시 장비"
+      },
+      "love-file": {
+        "name": "썰파일",
+        "label": "이어폰·무드등·커피",
+        "query": "이어폰"
+      },
+      "chumssem": {
+        "name": "춤쌤",
+        "label": "블루투스 스피커·요가매트·운동복",
+        "query": "블루투스 스피커"
+      },
+      "movie-file": {
+        "name": "영화파일",
+        "label": "빔프로젝터·팝콘·담요",
+        "query": "빔프로젝터"
+      }
     }
   }
 }
