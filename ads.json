@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-20",
-  "note": "영상모음 앱 광고 링크 중앙 스위치. playLive 를 true 로 바꾸면 해당 앱 광고 링크가 웹 주소 대신 playUrl(플레이 스토어)로 바뀐다. coupang.enabled 를 false 로 바꾸면 영상모음 10개 앱의 쿠팡 파트너스 한 줄 배너가 한 번에 꺼지고, genres[앱].label·query·link 로 앱별 문구·검색어·링크를 바꿀 수 있다.",
+  "note": "영상모음 앱 광고 링크 중앙 스위치. playLive 를 true 로 바꾸면 해당 앱 광고 링크가 웹 주소 대신 playUrl(플레이 스토어)로 바뀐다. coupang.enabled 를 false 로 바꾸면 영상모음 12개 앱의 쿠팡 파트너스 한 줄 배너가 한 번에 꺼지고, genres[앱].label·query·link 로 앱별 문구·검색어·링크를 바꿀 수 있다.",
   "apps": {
     "seosikwang": {
       "name": "서식왕",
@@ -99,6 +99,11 @@
         "name": "명탐정파일",
         "label": "추리소설·추리 보드게임·무드등",
         "query": "추리소설"
+      },
+      "short-toon": {
+        "name": "단편만화파일",
+        "label": "만화책·드로잉북·태블릿 거치대",
+        "query": "만화책"
       }
     }
   }
