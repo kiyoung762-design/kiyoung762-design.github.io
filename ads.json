@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-21",
-  "note": "영상모음 앱 광고 링크 중앙 스위치. playLive 를 true 로 바꾸면 해당 앱 광고 링크가 웹 주소 대신 playUrl(플레이 스토어)로 바뀐다. coupang.enabled 를 false 로 바꾸면 영상모음 14개 앱의 쿠팡 파트너스 한 줄 배너가 한 번에 꺼지고, genres[앱].label·query·link 로 앱별 문구·검색어·링크를 바꿀 수 있다.",
+  "updated": "2026-12-26",
+  "note": "영상모음 앱 광고 링크 중앙 스위치. playLive 를 true 로 바꾸면 해당 앱 광고 링크가 웹 주소 대신 playUrl(플레이 스토어)로 바뀐다. coupang.enabled 를 false 로 바꾸면 영상모음 15개 앱의 쿠팡 파트너스 한 줄 배너가 한 번에 꺼지고, genres[앱].label·query·link 로 앱별 문구·검색어·링크를 바꿀 수 있다.",
   "apps": {
     "seosikwang": {
       "name": "서식왕",
@@ -114,6 +114,11 @@
         "name": "어른의 상담실",
         "label": "활력 영양제·부부 심리 도서·아로마",
         "query": "부부 심리 도서"
+      },
+      "basketball-ssem": {
+        "name": "농구쌤",
+        "label": "농구공·농구화·농구복",
+        "query": "농구공"
       }
     }
   }
