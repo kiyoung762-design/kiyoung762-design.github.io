@@ -173,7 +173,7 @@ footer b{color:var(--tx);font-weight:600}
           <img class="icon" src="./panrye/assets/icons/icon-192.png" alt="" width="50" height="50" loading="lazy">
           <span class="name">세모판</span>
           <span class="desc">세상에 모든 판례를 한눈에</span>
-          <span class="tag" id="semopanTotal" title="세모판에 수록된 판례·헌재결정·분쟁조정·행정심판·법령해석례 총 건수 (data/meta.json 실시간)">총 109,652건</span>
+          <span class="tag" id="semopanTotal" title="세모판에 수록된 판례·헌재결정·분쟁조정·행정심판·법령해석례 총 건수 (data/meta.json 실시간)">총 124,862건</span>
         </a>
         <a class="app" href="./phone-deco/">
           <img class="icon" src="./phone-deco/assets/icon-192.png" alt="" width="50" height="50" loading="lazy">
@@ -462,7 +462,7 @@ footer b{color:var(--tx);font-weight:600}
 (function () {
   var EL = document.getElementById('semopanTotal');
   if (!EL) return;
-  var BASE = 109652; // meta.json을 못 불러왔을 때 보여 줄 마지막 확인값
+  var BASE = 124862; // meta.json을 못 불러왔을 때 보여 줄 마지막 확인값
   function show(n) { EL.textContent = '총 ' + Number(n).toLocaleString('ko-KR') + '건'; }
   async function run() {
     try {
