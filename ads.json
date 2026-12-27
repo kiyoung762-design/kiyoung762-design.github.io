@@ -1,6 +1,85 @@
 {
   "updated": "2026-12-27",
-  "note": "영상모음 앱 광고 링크 중앙 스위치. playLive 를 true 로 바꾸면 해당 앱 광고 링크가 웹 주소 대신 playUrl(플레이 스토어)로 바뀐다. coupang.enabled 를 false 로 바꾸면 영상모음 18개 앱의 쿠팡 파트너스 한 줄 배너가 한 번에 꺼지고, genres[앱].label·query·link 로 앱별 문구·검색어·링크를 바꿀 수 있다.",
+  "note": "영상모음 앱 광고 링크 중앙 스위치. playLive 를 true 로 바꾸면 해당 앱 광고 링크가 웹 주소 대신 playUrl(플레이 스토어)로 바뀐다. coupang.enabled 를 false 로 바꾸면 영상모음 18개 앱의 쿠팡 파트너스 한 줄 배너가 한 번에 꺼지고, genres[앱].label·query·link 로 앱별 문구·검색어·링크를 바꿀 수 있다. house_ads 는 영상모음 앱 목록·피드 사이에 번갈아 나오는 다온소프트 자체 앱(정예 7종) 하우스 배너 설정이다. 배열 순서대로 순환하고 enabled:false 를 넣으면 그 앱만 빠진다.",
+  "house_ads": [
+    {
+      "id": "seosikwang",
+      "name": "서식왕",
+      "tagline": "정부·은행 공식 서식 18,556종, 검색 한 번에 원본 그대로",
+      "badge": "인기 유틸",
+      "icon": "📄",
+      "cta": "열기",
+      "url": "https://kiyoung762-design.github.io/docuhub/",
+      "accent": "#f5b63f",
+      "enabled": true
+    },
+    {
+      "id": "semopan",
+      "name": "세모판",
+      "tagline": "판례·결정 124,862건을 만화와 말풍선으로 쉽게",
+      "badge": "추천 앱",
+      "icon": "⚖️",
+      "cta": "열기",
+      "url": "https://kiyoung762-design.github.io/panrye/",
+      "accent": "#5aa2ff",
+      "enabled": true
+    },
+    {
+      "id": "unmyeong",
+      "name": "운명",
+      "tagline": "4개국 사주팔자와 2027 정미년 총운, 무료로 풀어 보기",
+      "badge": "추천 앱",
+      "icon": "🔮",
+      "cta": "열기",
+      "url": "https://kiyoung762-design.github.io/saju-on/",
+      "accent": "#b68cff",
+      "enabled": true
+    },
+    {
+      "id": "lumi",
+      "name": "루미 LUMI",
+      "tagline": "100% 무료 필름·AI 카메라, 감성 사진 한 장",
+      "badge": "추천 앱",
+      "icon": "📸",
+      "cta": "열기",
+      "url": "https://kiyoung762-design.github.io/retroon/",
+      "accent": "#ff8a7a",
+      "enabled": true
+    },
+    {
+      "id": "mochi-cat-merge",
+      "name": "모찌 캣 머지",
+      "tagline": "20단계 귀여운 떡고양이를 합치는 머지 퍼즐",
+      "badge": "무료 게임",
+      "icon": "🍡",
+      "cta": "플레이",
+      "url": "https://kiyoung762-design.github.io/mochi-cat-merge/",
+      "accent": "#ff9ec4",
+      "enabled": true
+    },
+    {
+      "id": "starlight-brigade",
+      "name": "별빛 용병단",
+      "tagline": "SD 영웅 12종 합체, 머지 로그라이크 디펜스",
+      "badge": "무료 게임",
+      "icon": "⚔️",
+      "cta": "플레이",
+      "url": "https://kiyoung762-design.github.io/starlight-brigade/",
+      "accent": "#7fd8ff",
+      "enabled": true
+    },
+    {
+      "id": "spot-on",
+      "name": "스팟ON",
+      "tagline": "24스테이지 240곳, 두 그림에서 다른 곳을 찾아라",
+      "badge": "무료 게임",
+      "icon": "🔍",
+      "cta": "플레이",
+      "url": "https://kiyoung762-design.github.io/spot-on/",
+      "accent": "#4ade9a",
+      "enabled": true
+    }
+  ],
   "apps": {
     "seosikwang": {
       "name": "서식왕",
