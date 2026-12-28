@@ -326,7 +326,7 @@ main{display:block}
 /* ───────── 오프닝(스플래시): 5초 실사 여객기 부메랑 풀스크린 영상 ───────── */
 .splash{
   position:fixed; inset:0; z-index:9999; overflow:hidden;
-  background:#07254a url("assets/video/opening-poster.jpg") 50% 50% / cover no-repeat;
+  background:#07254a url("../assets/video/opening-poster.jpg") 50% 50% / cover no-repeat;
   color:#fff; text-align:center; opacity:1;
   transition:opacity .55s ease;
   -webkit-user-select:none; user-select:none; cursor:pointer; touch-action:manipulation;
