@@ -1,0 +1,53 @@
+/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 */
+const VER = 'tteonayo-v1';
+const SHELL = [
+  './', './index.html', './css/style.css', './js/app.js', './manifest.json',
+  './logo.svg', './hero-900.webp', './hero.webp',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
+  './data/deals.json', './data/hubs.json', './data/coupang.json', './privacy.html'
+];
+
+self.addEventListener('install', (ev) => {
+  ev.waitUntil(caches.open(VER).then((c) => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (ev) => {
+  ev.waitUntil(
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VER).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (ev) => {
+  const req = ev.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return; // 외부(공식 여행사·쿠팡 등)는 건드리지 않음
+
+  const isData = url.pathname.indexOf('/data/') >= 0;
+  if (isData) {
+    // 데이터는 네트워크 우선, 실패하면 캐시
+    ev.respondWith(
+      fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(VER).then((c) => c.put(req, copy)).catch(() => {});
+        return res;
+      }).catch(() => caches.match(req).then((r) => r || Response.json({ error: 'offline' }, { status: 503 })))
+    );
+    return;
+  }
+
+  // 정적 자원: 캐시 우선 → 없으면 네트워크 → 실패 시 캐시
+  ev.respondWith(
+    caches.match(req).then((hit) => {
+      if (hit) return hit;
+      return fetch(req).then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(VER).then((c) => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }).catch(() => caches.match('./index.html'));
+    })
+  );
+});
