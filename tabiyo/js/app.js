@@ -547,7 +547,7 @@
     if (cur.precipitation_probability != null) pop = Math.round(Number(cur.precipitation_probability));
     else if (dy.precipitation_probability_max && dy.precipitation_probability_max[0] != null) pop = Math.round(Number(dy.precipitation_probability_max[0]));
     var advice = outfitAdvice(t, pop == null ? 0 : pop);
-    setWeatherBar(w.e, '<b>' + esc(city.name) + '</b> <em>' + t.toFixed(1) + '°C</em> · ' + esc(w.t) + (pop != null ? ' · ' + pop + '%' : ''), outfitKey(t, pop == null ? 0 : pop));
+    setWeatherBar(w.e, '<b>' + esc(city.name) + '</b> <em>' + t.toFixed(1) + '°C</em> · ' + esc(w.t) + ((pop != null && pop >= 10) ? ' · ' + pop + '%' : ''), outfitKey(t, pop == null ? 0 : pop));
     var times = dy.time || [];
     var dows = ['日', '月', '火', '水', '木', '金', '土'];
     var days = '';
