@@ -1,0 +1,95 @@
+{
+ "meta": {
+  "verifiedAt": "2026-12-28",
+  "verifiedLabel": "Verified 2026-12-28",
+  "notice": "Car hire prices vary by dates, car class and insurance, so we link to official booking sites instead of comparing prices. Check prices and availability on each official site. RoamYO does not book rental cars and earns no agency commission."
+ },
+ "idp": {
+  "title": "International Driving Permit (IDP) — how to get one (Australia)",
+  "source": "Australian Automobile Association (AAA) — aaa.asn.au",
+  "sourceUrl": "https://www.aaa.asn.au/international-motoring/international-driving-permits/",
+  "fee": "A$55 plus postage (within Australia: express post A$11.75 or registered post A$18.00 · overseas express post A$56.90)",
+  "validity": "12 months from the date of issue (carry your current Australian driver licence photo card alongside it)",
+  "photo": "One recent passport-style photo that meets Australian Passport Office requirements (colour, plain white background)",
+  "docs": [
+   "Current physical Australian driver licence photo card — digital driver licences are not valid overseas",
+   "Recent passport-style photo that meets Australian Passport Office requirements",
+   "A$55 fee plus postage (Visa or Mastercard)",
+   "Your intended travel date (used to time delivery)"
+  ],
+  "where": [
+   "Online via AAA or your state motoring club — delivered within 3 business days for metro area orders",
+   "In person at a motoring club branch — same-day issue if you're travelling within 5 business days",
+   "NSW & ACT: NRMA · Victoria: RACV · Qld: RACQ · SA: RAA · WA: RAC WA · Tas: RACT · NT: AANT",
+   "AAA and its member clubs are the only authorised IDP distributors for Australian licence holders — beware third-party sellers"
+  ],
+  "notes": [
+   "The IDP is a 1949 UN-format booklet — a translation of your Australian licence into nine languages; there is no digital version.",
+   "You must carry your current Australian licence photo card alongside your IDP — the permit is not valid on its own.",
+   "Recognised in 98% of countries; some car hire firms and insurers may refuse a claim without one.",
+   "Valid for 12 months from the date of issue — if your licence is renewed during that time, the IDP stays valid."
+  ]
+ },
+ "hubs": [
+  {
+   "name": "AAA — International Driving Permits",
+   "desc": "Official Australian IDP guide & online application · A$55 + postage",
+   "url": "https://www.aaa.asn.au/international-motoring/international-driving-permits/",
+   "tag": "Official IDP"
+  },
+  {
+   "name": "NRMA — International Driving Permits",
+   "desc": "NSW & ACT · apply online or collect from selected Travelex stores",
+   "url": "https://www.mynrma.com.au/travel/international-driving-permits",
+   "tag": "Official IDP"
+  },
+  {
+   "name": "Discover Cars",
+   "desc": "Compare car hire worldwide in AUD",
+   "url": "https://www.discovercars.com/australia",
+   "tag": "Price compare"
+  },
+  {
+   "name": "Rentalcars.com AU",
+   "desc": "Compare car hire at Australian & overseas airports",
+   "url": "https://www.rentalcars.com/au/",
+   "tag": "Price compare"
+  },
+  {
+   "name": "Kayak Car Hire AU",
+   "desc": "Compare hire firms, rates and free cancellation",
+   "url": "https://www.kayak.com.au/cars",
+   "tag": "Price compare"
+  },
+  {
+   "name": "Expedia Car Hire AU",
+   "desc": "Car hire with free cancellation and member prices",
+   "url": "https://www.expedia.com.au/Car-Rentals",
+   "tag": "Book online"
+  },
+  {
+   "name": "Hertz AU",
+   "desc": "Official rates, loyalty benefits and airport pick-up",
+   "url": "https://www.hertz.com.au/",
+   "tag": "Official hire"
+  },
+  {
+   "name": "Avis AU",
+   "desc": "Official rates and Avis Preferred service",
+   "url": "https://www.avis.com.au/",
+   "tag": "Official hire"
+  },
+  {
+   "name": "Europcar AU",
+   "desc": "Official rates across Australia & New Zealand",
+   "url": "https://www.europcar.com.au/",
+   "tag": "Official hire"
+  },
+  {
+   "name": "Sixt AU",
+   "desc": "Car hire and premium fleet at major airports",
+   "url": "https://www.sixt.com.au/",
+   "tag": "Official hire"
+  }
+ ]
+}

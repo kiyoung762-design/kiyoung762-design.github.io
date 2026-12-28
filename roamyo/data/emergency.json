@@ -1,0 +1,1386 @@
+{
+ "meta": {
+  "verifiedAt": "2026-12-28",
+  "verifiedLabel": "Verified 2026-12-28 · DFAT / Smartraveller & official emergency listings",
+  "source": "Department of Foreign Affairs and Trade (DFAT) · Smartraveller.gov.au",
+  "sourceUrl": "https://www.smartraveller.gov.au/i-need-urgent-help",
+  "notice": "Numbers were checked on 2026-12-28. Local lines can change — in doubt, call the DFAT Consular Emergency Centre on +61 2 6261 3305 (24/7)."
+ },
+ "hotline": {
+  "name": "DFAT · Consular Emergency Centre",
+  "hours": "24/7",
+  "num": "+61 2 6261 3305",
+  "domestic": "From Australia: 1300 555 135 · from overseas: +61 2 6261 3305",
+  "desc": "Australian in trouble overseas? Lost passport, arrested or hospitalised — call the Consular Emergency Centre 24/7",
+  "cc": "AU"
+ },
+ "countries": [
+  {
+   "key": "australia",
+   "name": "Australia",
+   "cc": "AU",
+   "flag": "🇦🇺",
+   "numbers": [
+    {
+     "label": "Emergency — Police · Fire · Ambulance",
+     "num": "000",
+     "icon": "🚨",
+     "note": "Free · 24/7 · 112 also works from mobiles"
+    },
+    {
+     "label": "Emergency from a mobile phone",
+     "num": "112",
+     "icon": "📱",
+     "note": "Works even with no SIM or signal from another carrier"
+    },
+    {
+     "label": "Police Assistance Line (non-emergency)",
+     "num": "131 444",
+     "icon": "🚓",
+     "note": "Non-urgent police help"
+    },
+    {
+     "label": "SES — floods & storms",
+     "num": "132 500",
+     "icon": "🌊",
+     "note": "State Emergency Service"
+    },
+    {
+     "label": "Emergency text / relay (hearing impaired)",
+     "num": "106",
+     "icon": "💬",
+     "note": "SMS relay to 000"
+    }
+   ],
+   "embassy": {
+    "name": "DFAT — Consular Emergency Centre (Canberra)",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Australian in trouble overseas? Call the DFAT Consular Emergency Centre on +61 2 6261 3305 (24/7) or 1300 555 135 from Australia. Read the Smartraveller travel advisory before you go.",
+   "embLabel": "Australian help for travellers abroad"
+  },
+  {
+   "key": "indonesia",
+   "name": "Indonesia (Bali)",
+   "cc": "ID",
+   "flag": "🇮🇩",
+   "numbers": [
+    {
+     "label": "Emergency — all services",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police",
+     "num": "110",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "118",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "113",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "Australian Embassy Jakarta",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian Embassy Jakarta",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "Australian Consulate-General Bali",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Bali",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    }
+   ],
+   "note": "Consulate-General Bali in Denpasar covers Bali & Nusa Tenggara. 112 is Indonesia’s unified emergency line."
+  },
+  {
+   "key": "thailand",
+   "name": "Thailand",
+   "cc": "TH",
+   "flag": "🇹🇭",
+   "numbers": [
+    {
+     "label": "Police",
+     "num": "191",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "1669",
+     "icon": "🚑"
+    },
+    {
+     "label": "Tourist police",
+     "num": "1155",
+     "icon": "🧳",
+     "note": "24/7 · English support"
+    },
+    {
+     "label": "Fire",
+     "num": "199",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "Australian Embassy Bangkok",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian Embassy Bangkok",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Australian Embassy Bangkok (appointment only for consular services)."
+  },
+  {
+   "key": "japan",
+   "name": "Japan",
+   "cc": "JP",
+   "flag": "🇯🇵",
+   "numbers": [
+    {
+     "label": "Police",
+     "num": "110",
+     "icon": "🚓"
+    },
+    {
+     "label": "Fire & ambulance",
+     "num": "119",
+     "icon": "🚑"
+    },
+    {
+     "label": "Japan Visitor Hotline",
+     "num": "050-3816-2787",
+     "icon": "📞",
+     "note": "24/7 · English support"
+    }
+   ],
+   "embassy": {
+    "name": "Australian Embassy Tokyo",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian Embassy Tokyo",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "Australian Consulate-General Osaka",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Osaka",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    }
+   ],
+   "note": "Australian Consulate-General Osaka covers western Japan."
+  },
+  {
+   "key": "vietnam",
+   "name": "Vietnam",
+   "cc": "VN",
+   "flag": "🇻🇳",
+   "numbers": [
+    {
+     "label": "Police",
+     "num": "113",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "115",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "114",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "Australian Embassy Hanoi",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian Embassy Hanoi",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "Australian Consulate-General Ho Chi Minh City",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Ho Chi Minh City",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    }
+   ],
+   "note": "Australian Consulate-General Ho Chi Minh City covers southern Vietnam."
+  },
+  {
+   "key": "south-korea",
+   "name": "South Korea",
+   "cc": "KR",
+   "flag": "🇰🇷",
+   "numbers": [
+    {
+     "label": "Police",
+     "num": "112",
+     "icon": "🚓"
+    },
+    {
+     "label": "Fire & ambulance",
+     "num": "119",
+     "icon": "🚑"
+    },
+    {
+     "label": "Korea Travel Helpline",
+     "num": "1330",
+     "icon": "📞",
+     "note": "24/7 · English support"
+    }
+   ],
+   "embassy": {
+    "name": "Australian Embassy Seoul",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian Embassy Seoul",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Australian Embassy Seoul (appointment only for consular services)."
+  },
+  {
+   "key": "singapore",
+   "name": "Singapore",
+   "cc": "SG",
+   "flag": "🇸🇬",
+   "numbers": [
+    {
+     "label": "Police",
+     "num": "999",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance & fire",
+     "num": "995",
+     "icon": "🚑"
+    }
+   ],
+   "embassy": {
+    "name": "Australian High Commission Singapore",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian High Commission Singapore",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Australian High Commission Singapore (appointment only for consular services)."
+  },
+  {
+   "key": "malaysia",
+   "name": "Malaysia",
+   "cc": "MY",
+   "flag": "🇲🇾",
+   "numbers": [
+    {
+     "label": "Emergency — all services",
+     "num": "999",
+     "icon": "🚨"
+    },
+    {
+     "label": "From mobile phones",
+     "num": "112",
+     "icon": "📱"
+    }
+   ],
+   "embassy": {
+    "name": "Australian High Commission Kuala Lumpur",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian High Commission Kuala Lumpur",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Australian High Commission Kuala Lumpur (appointment only for consular services)."
+  },
+  {
+   "key": "china",
+   "name": "China",
+   "cc": "CN",
+   "flag": "🇨🇳",
+   "numbers": [
+    {
+     "label": "Police",
+     "num": "110",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "120",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "119",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "Australian Embassy Beijing",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian Embassy Beijing",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "Australian Consulate-General Shanghai",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Shanghai",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    },
+    {
+     "name": "Australian Consulate-General Guangzhou",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Guangzhou",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    },
+    {
+     "name": "Australian Consulate-General Chengdu",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Chengdu",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    },
+    {
+     "name": "Australian Consulate-General Shenyang",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Shenyang",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    }
+   ],
+   "note": "Australian consulates-general: Shanghai, Guangzhou, Chengdu, Shenyang."
+  },
+  {
+   "key": "hong-kong",
+   "name": "Hong Kong",
+   "cc": "HK",
+   "flag": "🇭🇰",
+   "numbers": [
+    {
+     "label": "Emergency — police · fire · ambulance",
+     "num": "999",
+     "icon": "🚨"
+    }
+   ],
+   "embassy": {
+    "name": "Australian Consulate-General Hong Kong",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Hong Kong",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Australian Consulate-General Hong Kong (appointment only for consular services)."
+  },
+  {
+   "key": "india",
+   "name": "India",
+   "cc": "IN",
+   "flag": "🇮🇳",
+   "numbers": [
+    {
+     "label": "Emergency — all services",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police",
+     "num": "100",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "108",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "101",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "Australian High Commission New Delhi",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian High Commission New Delhi",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "Australian Consulate-General Mumbai",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Mumbai",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    },
+    {
+     "name": "Australian Consulate-General Chennai",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Chennai",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    },
+    {
+     "name": "Australian Consulate-General Kolkata",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Kolkata",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    },
+    {
+     "name": "Australian Consulate-General Bengaluru",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Bengaluru",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    }
+   ],
+   "note": "Australian consulates-general: Mumbai, Chennai, Kolkata, Bengaluru."
+  },
+  {
+   "key": "sri-lanka",
+   "name": "Sri Lanka",
+   "cc": "LK",
+   "flag": "🇱🇰",
+   "numbers": [
+    {
+     "label": "Police",
+     "num": "119",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance (Suwa Seriya)",
+     "num": "1990",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "110",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "Australian High Commission Colombo",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian High Commission Colombo",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Australian High Commission Colombo is also accredited to the Maldives."
+  },
+  {
+   "key": "philippines",
+   "name": "Philippines",
+   "cc": "PH",
+   "flag": "🇵🇭",
+   "numbers": [
+    {
+     "label": "Emergency — all services",
+     "num": "911",
+     "icon": "🚨"
+    }
+   ],
+   "embassy": {
+    "name": "Australian Embassy Manila",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian Embassy Manila",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Australian Embassy Manila (appointment only for consular services)."
+  },
+  {
+   "key": "cambodia",
+   "name": "Cambodia",
+   "cc": "KH",
+   "flag": "🇰🇭",
+   "numbers": [
+    {
+     "label": "Police",
+     "num": "117",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "119",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "118",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "Australian Embassy Phnom Penh",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian Embassy Phnom Penh",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Australian Embassy Phnom Penh (appointment only for consular services)."
+  },
+  {
+   "key": "maldives",
+   "name": "Maldives",
+   "cc": "MV",
+   "flag": "🇲🇻",
+   "numbers": [
+    {
+     "label": "Police",
+     "num": "119",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "102",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "118",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "Australian High Commission Colombo (accredited to the Maldives)",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian High Commission Colombo (accredited to the Maldives)",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Resident Australian mission: Australian High Commission Colombo, Sri Lanka."
+  },
+  {
+   "key": "new-zealand",
+   "name": "New Zealand",
+   "cc": "NZ",
+   "flag": "🇳🇿",
+   "numbers": [
+    {
+     "label": "Emergency — police · fire · ambulance",
+     "num": "111",
+     "icon": "🚨"
+    }
+   ],
+   "embassy": {
+    "name": "Australian High Commission Wellington",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian High Commission Wellington",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "Australian Consulate-General Auckland",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Auckland",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    }
+   ],
+   "note": "Australian Consulate-General Auckland covers the North Island."
+  },
+  {
+   "key": "fiji",
+   "name": "Fiji",
+   "cc": "FJ",
+   "flag": "🇫🇯",
+   "numbers": [
+    {
+     "label": "Emergency — ambulance & fire",
+     "num": "911",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police",
+     "num": "917",
+     "icon": "🚓"
+    }
+   ],
+   "embassy": {
+    "name": "Australian High Commission Suva",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian High Commission Suva",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Australian High Commission Suva also covers Vanuatu, Nauru, Tuvalu and Kiribati."
+  },
+  {
+   "key": "usa",
+   "name": "USA",
+   "cc": "US",
+   "flag": "🇺🇸",
+   "numbers": [
+    {
+     "label": "Emergency — police · fire · ambulance",
+     "num": "911",
+     "icon": "🚨"
+    },
+    {
+     "label": "Poison Control",
+     "num": "1-800-222-1222",
+     "icon": "☎️",
+     "note": "24/7"
+    }
+   ],
+   "embassy": {
+    "name": "Australian Embassy Washington DC",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian Embassy Washington DC",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "Australian Consulate-General New York",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General New York",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    },
+    {
+     "name": "Australian Consulate-General Los Angeles",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Los Angeles",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    },
+    {
+     "name": "Australian Consulate-General San Francisco",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General San Francisco",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    },
+    {
+     "name": "Australian Consulate-General Honolulu",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Honolulu",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    }
+   ],
+   "note": "Australian consulates-general: New York, Los Angeles, San Francisco, Chicago, Houston, Honolulu, Miami, Atlanta, Seattle, Denver, Boston."
+  },
+  {
+   "key": "canada",
+   "name": "Canada",
+   "cc": "CA",
+   "flag": "🇨🇦",
+   "numbers": [
+    {
+     "label": "Emergency — police · fire · ambulance",
+     "num": "911",
+     "icon": "🚨"
+    },
+    {
+     "label": "Non-emergency police (Toronto)",
+     "num": "311",
+     "icon": "🚓"
+    }
+   ],
+   "embassy": {
+    "name": "Australian High Commission Ottawa",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian High Commission Ottawa",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "Australian Consulate-General Toronto",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Toronto",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    },
+    {
+     "name": "Australian Consulate-General Vancouver",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Vancouver",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    }
+   ],
+   "note": "Australian consulates-general: Toronto, Vancouver."
+  },
+  {
+   "key": "uk",
+   "name": "United Kingdom",
+   "cc": "GB",
+   "flag": "🇬🇧",
+   "numbers": [
+    {
+     "label": "Emergency — police · fire · ambulance",
+     "num": "999",
+     "icon": "🚨",
+     "note": "112 also works"
+    },
+    {
+     "label": "Non-emergency police",
+     "num": "101",
+     "icon": "🚓"
+    },
+    {
+     "label": "NHS 111 — urgent medical advice",
+     "num": "111",
+     "icon": "🏥",
+     "note": "Free · 24/7"
+    }
+   ],
+   "embassy": {
+    "name": "Australian High Commission London",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian High Commission London",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Australian High Commission London (appointment only for consular services)."
+  },
+  {
+   "key": "ireland",
+   "name": "Ireland",
+   "cc": "IE",
+   "flag": "🇮🇪",
+   "numbers": [
+    {
+     "label": "Emergency — police · fire · ambulance",
+     "num": "999",
+     "icon": "🚨",
+     "note": "112 also works"
+    }
+   ],
+   "embassy": {
+    "name": "Australian Embassy Dublin",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian Embassy Dublin",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Australian Embassy Dublin (appointment only for consular services)."
+  },
+  {
+   "key": "france",
+   "name": "France",
+   "cc": "FR",
+   "flag": "🇫🇷",
+   "numbers": [
+    {
+     "label": "EU emergency — all services",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police",
+     "num": "17",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance (SAMU)",
+     "num": "15",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "18",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "Australian Embassy Paris",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian Embassy Paris",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Australian Embassy Paris (appointment only for consular services)."
+  },
+  {
+   "key": "italy",
+   "name": "Italy",
+   "cc": "IT",
+   "flag": "🇮🇹",
+   "numbers": [
+    {
+     "label": "Single emergency number",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police",
+     "num": "113",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "118",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "115",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "Australian Embassy Rome",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian Embassy Rome",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "Australian Consulate-General Milan",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Milan",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    }
+   ],
+   "note": "Australian Consulate-General Milan (appointment only)."
+  },
+  {
+   "key": "spain",
+   "name": "Spain",
+   "cc": "ES",
+   "flag": "🇪🇸",
+   "numbers": [
+    {
+     "label": "Emergency — all services",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "National Police",
+     "num": "091",
+     "icon": "🚓"
+    },
+    {
+     "label": "Guardia Civil",
+     "num": "062",
+     "icon": "🚓",
+     "note": "Outside towns & on the coast"
+    },
+    {
+     "label": "Ambulance",
+     "num": "061",
+     "icon": "🚑"
+    }
+   ],
+   "embassy": {
+    "name": "Australian Embassy Madrid",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian Embassy Madrid",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "Australian Consulate-General Barcelona",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Barcelona",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    }
+   ],
+   "note": "Australian Consulate-General Barcelona (appointment only)."
+  },
+  {
+   "key": "germany",
+   "name": "Germany",
+   "cc": "DE",
+   "flag": "🇩🇪",
+   "numbers": [
+    {
+     "label": "Fire & ambulance",
+     "num": "112",
+     "icon": "🚑"
+    },
+    {
+     "label": "Police",
+     "num": "110",
+     "icon": "🚓"
+    }
+   ],
+   "embassy": {
+    "name": "Australian Embassy Berlin",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian Embassy Berlin",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "Australian Consulate-General Frankfurt",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Frankfurt",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    }
+   ],
+   "note": "Australian Consulate-General Frankfurt (appointment only)."
+  },
+  {
+   "key": "greece",
+   "name": "Greece",
+   "cc": "GR",
+   "flag": "🇬🇷",
+   "numbers": [
+    {
+     "label": "EU emergency — all services",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police",
+     "num": "100",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "166",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "199",
+     "icon": "🚒"
+    },
+    {
+     "label": "Tourist police",
+     "num": "171",
+     "icon": "🧳"
+    }
+   ],
+   "embassy": {
+    "name": "Australian Embassy Athens",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian Embassy Athens",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Australian Embassy Athens (appointment only for consular services)."
+  },
+  {
+   "key": "turkey",
+   "name": "Turkey",
+   "cc": "TR",
+   "flag": "🇹🇷",
+   "numbers": [
+    {
+     "label": "Emergency — ambulance · fire · gendarmerie",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police",
+     "num": "155",
+     "icon": "🚓"
+    },
+    {
+     "label": "Gendarmerie",
+     "num": "156",
+     "icon": "🚓",
+     "note": "Outside towns & on the coast"
+    }
+   ],
+   "embassy": {
+    "name": "Australian Embassy Ankara",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian Embassy Ankara",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "Australian Consulate-General Istanbul",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Istanbul",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    }
+   ],
+   "note": "Australian Consulate-General Istanbul (appointment only)."
+  },
+  {
+   "key": "uae",
+   "name": "United Arab Emirates",
+   "cc": "AE",
+   "flag": "🇦🇪",
+   "numbers": [
+    {
+     "label": "Police",
+     "num": "999",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "998",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "997",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "Australian Embassy Abu Dhabi",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian Embassy Abu Dhabi",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "Australian Consulate-General Dubai",
+     "lines": [
+      {
+       "label": "DFAT Consular Emergency Centre — 24/7 · Australian Consulate-General Dubai",
+       "num": "+61 2 6261 3305",
+       "hot": true,
+       "note": "From Australia: 1300 555 135"
+      }
+     ]
+    }
+   ],
+   "note": "Australian Consulate-General Dubai (appointment only)."
+  },
+  {
+   "key": "netherlands",
+   "name": "Netherlands",
+   "cc": "NL",
+   "flag": "🇳🇱",
+   "numbers": [
+    {
+     "label": "Emergency — all services",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police non-emergency",
+     "num": "0900 8844",
+     "icon": "🚓"
+    }
+   ],
+   "embassy": {
+    "name": "Australian Embassy The Hague",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian Embassy The Hague",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Australian Embassy The Hague (appointment only)."
+  },
+  {
+   "key": "switzerland",
+   "name": "Switzerland",
+   "cc": "CH",
+   "flag": "🇨🇭",
+   "numbers": [
+    {
+     "label": "Emergency — all services",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police",
+     "num": "117",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "144",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "118",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "Australian Embassy Bern",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian Embassy Bern",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Australian Embassy Bern (appointment only)."
+  },
+  {
+   "key": "portugal",
+   "name": "Portugal",
+   "cc": "PT",
+   "flag": "🇵🇹",
+   "numbers": [
+    {
+     "label": "Emergency — all services",
+     "num": "112",
+     "icon": "🚨"
+    }
+   ],
+   "embassy": {
+    "name": "Australian Embassy Lisbon",
+    "lines": [
+     {
+      "label": "DFAT Consular Emergency Centre — 24/7 · Australian Embassy Lisbon",
+      "num": "+61 2 6261 3305",
+      "hot": true,
+      "note": "From Australia: 1300 555 135"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Australian Embassy Lisbon (appointment only)."
+  }
+ ]
+}

@@ -1,0 +1,541 @@
+{
+ "meta": {
+  "title": "Illustrated City Map Guide",
+  "sub": "Pick a city, tap a pin, and get a one-line highlight plus Google Maps directions.",
+  "notice": "Illustrated maps are not to scale. The directions button opens Google Maps.",
+  "dirBase": "https://www.google.com/maps/dir/?api=1&destination="
+ },
+ "cities": [
+  {
+   "key": "sydney",
+   "name": "Sydney",
+   "country": "Australia",
+   "cc": "AU",
+   "flag": "🇦🇺",
+   "pins": [
+    {
+     "name": "Sydney Opera House",
+     "emoji": "🎭",
+     "desc": "World Heritage-listed sails on Bennelong Point · guided tours and evening harbour views.",
+     "x": 70,
+     "y": 50,
+     "lat": -33.8568,
+     "lng": 151.2153
+    },
+    {
+     "name": "Sydney Harbour Bridge",
+     "emoji": "🌉",
+     "desc": "The 'Coathanger' · walk the pedestrian path or climb to the summit for harbour views.",
+     "x": 32,
+     "y": 36,
+     "lat": -33.8523,
+     "lng": 151.2108
+    },
+    {
+     "name": "The Rocks",
+     "emoji": "🏘️",
+     "desc": "Historic laneways, weekend markets and pubs where the city began.",
+     "x": 16,
+     "y": 46,
+     "lat": -33.8599,
+     "lng": 151.2089
+    },
+    {
+     "name": "Taronga Zoo",
+     "emoji": "🦁",
+     "desc": "Harbourside zoo home to Australian wildlife · take the ferry from Circular Quay.",
+     "x": 52,
+     "y": 18,
+     "lat": -33.843,
+     "lng": 151.2414
+    },
+    {
+     "name": "Bondi Beach",
+     "emoji": "🏖️",
+     "desc": "Australia's most famous beach · do the Bondi to Coogee coastal walk.",
+     "x": 83,
+     "y": 78,
+     "lat": -33.8908,
+     "lng": 151.2743
+    },
+    {
+     "name": "Darling Harbour",
+     "emoji": "🎆",
+     "desc": "Waterfront precinct with SEA LIFE Sydney Aquarium and weekend fireworks.",
+     "x": 14,
+     "y": 68,
+     "lat": -33.8748,
+     "lng": 151.1988
+    },
+    {
+     "name": "Queen Victoria Building",
+     "emoji": "🛍️",
+     "desc": "Grand 1898 sandstone arcade · 200+ shops and the Royal Clock.",
+     "x": 50,
+     "y": 60,
+     "lat": -33.8716,
+     "lng": 151.2067
+    }
+   ]
+  },
+  {
+   "key": "bali",
+   "name": "Bali",
+   "country": "Indonesia",
+   "cc": "ID",
+   "flag": "🇮🇩",
+   "pins": [
+    {
+     "name": "Uluwatu Temple",
+     "emoji": "🛕",
+     "desc": "Clifftop sea temple on the Bukit Peninsula · sunset Kecak dance.",
+     "x": 18,
+     "y": 86,
+     "lat": -8.8291,
+     "lng": 115.0849
+    },
+    {
+     "name": "Tanah Lot",
+     "emoji": "🌊",
+     "desc": "Sea temple perched on an offshore rock · magic at sunset.",
+     "x": 8,
+     "y": 62,
+     "lat": -8.6212,
+     "lng": 115.0868
+    },
+    {
+     "name": "Seminyak Beach",
+     "emoji": "🏖️",
+     "desc": "Beach clubs, sunset cocktails and boutiques on the west coast.",
+     "x": 26,
+     "y": 78,
+     "lat": -8.6913,
+     "lng": 115.155
+    },
+    {
+     "name": "Ubud Monkey Forest",
+     "emoji": "🐒",
+     "desc": "Sacred forest sanctuary in Ubud's cultural heart · 1,200+ macaques.",
+     "x": 62,
+     "y": 60,
+     "lat": -8.5188,
+     "lng": 115.2606
+    },
+    {
+     "name": "Tegallalang Rice Terraces",
+     "emoji": "🌾",
+     "desc": "Dramatic stepped green terraces north of Ubud · best at sunrise.",
+     "x": 72,
+     "y": 50,
+     "lat": -8.4312,
+     "lng": 115.2776
+    },
+    {
+     "name": "Mount Batur",
+     "emoji": "🌋",
+     "desc": "Active volcano · pre-dawn trek to watch the sunrise over Lake Batur.",
+     "x": 84,
+     "y": 32,
+     "lat": -8.2422,
+     "lng": 115.3754
+    },
+    {
+     "name": "Nusa Penida",
+     "emoji": "🏝️",
+     "desc": "Island getaway with Kelingking's T-Rex cliff and crystal snorkelling bays.",
+     "x": 88,
+     "y": 76,
+     "lat": -8.75,
+     "lng": 115.47
+    }
+   ]
+  },
+  {
+   "key": "tokyo",
+   "name": "Tokyo",
+   "country": "Japan",
+   "cc": "JP",
+   "flag": "🇯🇵",
+   "pins": [
+    {
+     "name": "Tokyo Skytree",
+     "emoji": "🗼",
+     "desc": "2,080-ft observation tower · Tokyo unfolds below.",
+     "x": 79,
+     "y": 22,
+     "lat": 35.7101,
+     "lng": 139.8107
+    },
+    {
+     "name": "Senso-ji",
+     "emoji": "🏮",
+     "desc": "Asakusa's landmark temple · giant red lantern and Nakamise shops.",
+     "x": 65,
+     "y": 40,
+     "lat": 35.7148,
+     "lng": 139.7967
+    },
+    {
+     "name": "Tokyo Tower",
+     "emoji": "🔶",
+     "desc": "The orange steel icon · especially pretty at night.",
+     "x": 45,
+     "y": 56,
+     "lat": 35.6586,
+     "lng": 139.7454
+    },
+    {
+     "name": "Shibuya Scramble",
+     "emoji": "🚦",
+     "desc": "Thousands cross at once · neon streets and giant screens.",
+     "x": 15,
+     "y": 72,
+     "lat": 35.6595,
+     "lng": 139.7005
+    },
+    {
+     "name": "Meiji Jingu",
+     "emoji": "⛩️",
+     "desc": "Forest shrine in the city · huge torii and quiet paths.",
+     "x": 29,
+     "y": 55,
+     "lat": 35.6764,
+     "lng": 139.6993
+    },
+    {
+     "name": "Tokyo Disneyland",
+     "emoji": "🏰",
+     "desc": "Magic kingdom · parades all day long.",
+     "x": 88,
+     "y": 78,
+     "lat": 35.6329,
+     "lng": 139.8804
+    }
+   ]
+  },
+  {
+   "key": "bangkok",
+   "name": "Bangkok",
+   "country": "Thailand",
+   "cc": "TH",
+   "flag": "🇹🇭",
+   "pins": [
+    {
+     "name": "Grand Palace & Wat Phra Kaew",
+     "emoji": "👑",
+     "desc": "Thailand's grandest temple and palace with the Emerald Buddha.",
+     "x": 50,
+     "y": 44,
+     "lat": 13.75,
+     "lng": 100.4913
+    },
+    {
+     "name": "Wat Arun",
+     "emoji": "🛕",
+     "desc": "Temple of Dawn across the Chao Phraya · stunning at sunset.",
+     "x": 28,
+     "y": 52,
+     "lat": 13.7437,
+     "lng": 100.4889
+    },
+    {
+     "name": "Khao San Road",
+     "emoji": "🍻",
+     "desc": "Backpacker strip · buzzing pubs every night.",
+     "x": 40,
+     "y": 16,
+     "lat": 13.7589,
+     "lng": 100.4974
+    },
+    {
+     "name": "Chinatown (Yaowarat)",
+     "emoji": "🥟",
+     "desc": "Golden Triangle food street · shrimp, dim sum and snacks.",
+     "x": 34,
+     "y": 66,
+     "lat": 13.7399,
+     "lng": 100.51
+    },
+    {
+     "name": "ICONSIAM",
+     "emoji": "🛍️",
+     "desc": "Riverside mega-mall · fountain shows and floating market.",
+     "x": 50,
+     "y": 80,
+     "lat": 13.7264,
+     "lng": 100.51
+    },
+    {
+     "name": "Chatuchak Weekend Market",
+     "emoji": "🎪",
+     "desc": "15,000+ stalls · weekend shopping paradise.",
+     "x": 78,
+     "y": 22,
+     "lat": 13.7999,
+     "lng": 100.55
+    }
+   ]
+  },
+  {
+   "key": "honolulu",
+   "name": "Honolulu",
+   "country": "United States",
+   "cc": "US",
+   "flag": "🇺🇸",
+   "pins": [
+    {
+     "name": "Waikiki Beach",
+     "emoji": "🏖️",
+     "desc": "Calm surf, sunset catamarans and beachfront resorts.",
+     "x": 32,
+     "y": 76,
+     "lat": 21.2766,
+     "lng": -157.8275
+    },
+    {
+     "name": "Diamond Head",
+     "emoji": "🌋",
+     "desc": "Extinct craterside hike with panoramic ocean views.",
+     "x": 82,
+     "y": 48,
+     "lat": 21.2561,
+     "lng": -157.8056
+    },
+    {
+     "name": "Pearl Harbor",
+     "emoji": "⚓",
+     "desc": "USS Arizona Memorial and WWII history · book ahead.",
+     "x": 11,
+     "y": 29,
+     "lat": 21.3649,
+     "lng": -157.9502
+    },
+    {
+     "name": "Hanauma Bay",
+     "emoji": "🐠",
+     "desc": "Protected snorkeling bay · reservations required.",
+     "x": 90,
+     "y": 87,
+     "lat": 21.2688,
+     "lng": -157.6962
+    },
+    {
+     "name": "North Shore",
+     "emoji": "🏄",
+     "desc": "Winter big-wave surfing and garlic shrimp food trucks.",
+     "x": 35,
+     "y": 35,
+     "lat": 21.5928,
+     "lng": -158.1117
+    },
+    {
+     "name": "Aloha Tower",
+     "emoji": "🌺",
+     "desc": "Historic harbor landmark with sunset harbor views.",
+     "x": 12,
+     "y": 50,
+     "lat": 21.3098,
+     "lng": -157.8656
+    }
+   ]
+  },
+  {
+   "key": "london",
+   "name": "London",
+   "country": "United Kingdom",
+   "cc": "GB",
+   "flag": "🇬🇧",
+   "pins": [
+    {
+     "name": "Big Ben & Parliament",
+     "emoji": "🕰️",
+     "desc": "Elizabeth Tower's Great Bell chimes the hour beside the Thames.",
+     "x": 42,
+     "y": 40,
+     "lat": 51.4995,
+     "lng": -0.1246
+    },
+    {
+     "name": "London Eye",
+     "emoji": "🎡",
+     "desc": "135 m observation wheel on the South Bank · one rotation takes 30 minutes.",
+     "x": 25,
+     "y": 61,
+     "lat": 51.5033,
+     "lng": -0.1195
+    },
+    {
+     "name": "Tower Bridge",
+     "emoji": "🌉",
+     "desc": "Victorian bascule bridge · walk the glass floor on the high-level walkway.",
+     "x": 86,
+     "y": 50,
+     "lat": 51.5055,
+     "lng": -0.0754
+    },
+    {
+     "name": "Buckingham Palace",
+     "emoji": "👑",
+     "desc": "Royal residence · watch the Changing of the Guard (check the days).",
+     "x": 18,
+     "y": 42,
+     "lat": 51.5014,
+     "lng": -0.1419
+    },
+    {
+     "name": "British Museum",
+     "emoji": "🏛️",
+     "desc": "Free entry · the Rosetta Stone and the Parthenon Sculptures.",
+     "x": 57,
+     "y": 21,
+     "lat": 51.5194,
+     "lng": -0.127
+    },
+    {
+     "name": "St Paul's Cathedral",
+     "emoji": "⛪",
+     "desc": "Wren's domed cathedral · climb to the Whispering Gallery.",
+     "x": 68,
+     "y": 36,
+     "lat": 51.5138,
+     "lng": -0.0984
+    },
+    {
+     "name": "Hyde Park",
+     "emoji": "🌳",
+     "desc": "350 acres of parkland · Serpentine lake and Speakers' Corner.",
+     "x": 15,
+     "y": 18,
+     "lat": 51.5073,
+     "lng": -0.1657
+    }
+   ]
+  },
+  {
+   "key": "paris",
+   "name": "Paris",
+   "country": "France",
+   "cc": "FR",
+   "flag": "🇫🇷",
+   "pins": [
+    {
+     "name": "Sacré-Cœur Basilica",
+     "emoji": "⛪",
+     "desc": "White hilltop basilica in Montmartre · sweeping city views.",
+     "x": 52,
+     "y": 13,
+     "lat": 48.8867,
+     "lng": 2.3431
+    },
+    {
+     "name": "Arc de Triomphe",
+     "emoji": "🏛️",
+     "desc": "Centerpiece of the Champs-Élysées · 12 avenues radiate out.",
+     "x": 17,
+     "y": 28,
+     "lat": 48.8738,
+     "lng": 2.295
+    },
+    {
+     "name": "Eiffel Tower",
+     "emoji": "🗼",
+     "desc": "Paris's iron icon · sparkles for 5 minutes every hour after dark.",
+     "x": 19,
+     "y": 64,
+     "lat": 48.8584,
+     "lng": 2.2945
+    },
+    {
+     "name": "Musée d'Orsay",
+     "emoji": "🖼️",
+     "desc": "Impressionist treasures in a grand old railway station.",
+     "x": 44,
+     "y": 50,
+     "lat": 48.86,
+     "lng": 2.3266
+    },
+    {
+     "name": "The Louvre",
+     "emoji": "🏛️",
+     "desc": "World's largest museum · Mona Lisa and the glass pyramid.",
+     "x": 62,
+     "y": 38,
+     "lat": 48.8606,
+     "lng": 2.3376
+    },
+    {
+     "name": "Notre-Dame Cathedral",
+     "emoji": "⛪",
+     "desc": "Gothic cathedral on the Île de la Cité · rose window and towers.",
+     "x": 76,
+     "y": 74,
+     "lat": 48.853,
+     "lng": 2.3499
+    }
+   ]
+  },
+  {
+   "key": "new-york",
+   "name": "New York City",
+   "country": "United States",
+   "cc": "US",
+   "flag": "🇺🇸",
+   "pins": [
+    {
+     "name": "Statue of Liberty",
+     "emoji": "🗽",
+     "desc": "Copper icon on Liberty Island · ferry from Battery Park.",
+     "x": 15,
+     "y": 42,
+     "lat": 40.6892,
+     "lng": -74.0445
+    },
+    {
+     "name": "Empire State Building",
+     "emoji": "🏙️",
+     "desc": "102-story Art Deco icon · 86th-floor observatory views.",
+     "x": 61,
+     "y": 24,
+     "lat": 40.7484,
+     "lng": -73.9857
+    },
+    {
+     "name": "Central Park",
+     "emoji": "🌳",
+     "desc": "843 acres of walks, lakes and rowboats in Manhattan.",
+     "x": 43,
+     "y": 18,
+     "lat": 40.7829,
+     "lng": -73.9654
+    },
+    {
+     "name": "Times Square",
+     "emoji": "🎭",
+     "desc": "Neon billboards and Broadway marquees · best after dark.",
+     "x": 51,
+     "y": 63,
+     "lat": 40.758,
+     "lng": -73.9855
+    },
+    {
+     "name": "Brooklyn Bridge",
+     "emoji": "🌉",
+     "desc": "Walk the 1.3-mile span for skyline views at sunrise.",
+     "x": 36,
+     "y": 62,
+     "lat": 40.7061,
+     "lng": -73.9969
+    },
+    {
+     "name": "9/11 Memorial",
+     "emoji": "🕊️",
+     "desc": "Twin reflecting pools and museum at the World Trade Center.",
+     "x": 67,
+     "y": 83,
+     "lat": 40.7115,
+     "lng": -74.0134
+    }
+   ]
+  }
+ ]
+}

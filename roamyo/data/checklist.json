@@ -1,0 +1,110 @@
+{
+ "meta": {
+  "storageKey": "roamyo.checklist.v1",
+  "title": "Packing Checklist",
+  "sub": "Tap what you've packed. Your progress is saved on this device automatically."
+ },
+ "categories": [
+  {
+   "id": "docs",
+   "name": "Documents & Money",
+   "emoji": "📑",
+   "items": [
+    {
+     "id": "passport",
+     "name": "Passport",
+     "desc": "Valid for your whole trip — many countries ask for 6 months beyond your return date"
+    },
+    {
+     "id": "visa",
+     "name": "Visa or ETA",
+     "desc": "Check Smartraveller for entry rules — e.g. Indonesia visa on arrival, US ESTA, Canada eTA, UK ETA"
+    },
+    {
+     "id": "insurance",
+     "name": "Travel insurance",
+     "desc": "Medical, cancellations & lost bags — check what your credit card already covers"
+    },
+    {
+     "id": "idp",
+     "name": "International Driving Permit",
+     "desc": "A$55 from AAA or your motoring club — only if you'll be driving overseas"
+    },
+    {
+     "id": "ticket",
+     "name": "Tickets & booking confirmations",
+     "desc": "Save e-tickets and hotel vouchers offline"
+    },
+    {
+     "id": "card",
+     "name": "Cards & local cash",
+     "desc": "A card with no overseas transaction fees plus a backup"
+    }
+   ]
+  },
+  {
+   "id": "tech",
+   "name": "Tech & Carry-on",
+   "emoji": "🔌",
+   "items": [
+    {
+     "id": "adapter",
+     "name": "Travel adapter",
+     "desc": "Australian plug (Type I) to EU, UK, US & Asia — one universal adapter covers all"
+    },
+    {
+     "id": "powerbank",
+     "name": "Power bank",
+     "desc": "Spare battery in cabin baggage only (up to 100Wh)"
+    },
+    {
+     "id": "cable",
+     "name": "Charging cables",
+     "desc": "USB-C and Lightning, plus an Australian wall charger"
+    },
+    {
+     "id": "esim",
+     "name": "eSIM or roaming plan",
+     "desc": "Check your Australian provider's roaming charges before you fly"
+    },
+    {
+     "id": "sleep",
+     "name": "Neck pillow & eye mask",
+     "desc": "For long-haul red-eyes and layovers"
+    }
+   ]
+  },
+  {
+   "id": "life",
+   "name": "Health & Essentials",
+   "emoji": "🧴",
+   "items": [
+    {
+     "id": "meds",
+     "name": "Medications & mini first-aid",
+     "desc": "Pain relief, cold medicine, stomach relief, plasters — cabin bag only"
+    },
+    {
+     "id": "compression",
+     "name": "Compression packing cubes",
+     "desc": "Cut your luggage volume in half"
+    },
+    {
+     "id": "toiletries",
+     "name": "Toiletries",
+     "desc": "Cabin bag liquids: 100 ml containers in one clear 1-litre bag"
+    },
+    {
+     "id": "sun",
+     "name": "Sunscreen & lip balm",
+     "desc": "SPF 50+ for Bali, Thailand & Queensland — UV is high all year"
+    },
+    {
+     "id": "bottle",
+     "name": "Refillable water bottle",
+     "desc": "Empty through security, refill after"
+    }
+   ]
+  }
+ ]
+}

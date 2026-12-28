@@ -1,0 +1,176 @@
+{
+ "meta": {
+  "title": "Live Currency Converter",
+  "sub": "Live mid-market rates from a free API · for reference only (bank rates and card fees will differ)",
+  "base": "AUD",
+  "primaryApi": "https://open.er-api.com/v6/latest/AUD",
+  "fallbackApi": "https://api.frankfurter.dev/v1/latest?from=AUD",
+  "source": "exchangerate-api.com",
+  "fallbackSource": "frankfurter.dev (ECB)",
+  "cacheMinutes": 15,
+  "quick": [
+   50,
+   100,
+   500,
+   1000,
+   5000
+  ],
+  "notice": "Rates are for reference only. Actual exchange or card charges will vary with fees and spreads."
+ },
+ "currencies": [
+  {
+   "code": "AUD",
+   "name": "Australian Dollar",
+   "short": "AUD",
+   "symbol": "A$",
+   "flag": "🇦🇺",
+   "unit": "AUD",
+   "decimals": 2,
+   "default": 100,
+   "cc": "AU"
+  },
+  {
+   "code": "USD",
+   "name": "US Dollar",
+   "short": "USD",
+   "symbol": "US$",
+   "flag": "🇺🇸",
+   "unit": "USD",
+   "decimals": 2,
+   "default": 100,
+   "cc": "US"
+  },
+  {
+   "code": "NZD",
+   "name": "New Zealand Dollar",
+   "short": "NZD",
+   "symbol": "NZ$",
+   "flag": "🇳🇿",
+   "unit": "NZD",
+   "decimals": 2,
+   "default": 100,
+   "cc": "NZ"
+  },
+  {
+   "code": "JPY",
+   "name": "Japanese Yen",
+   "short": "JPY",
+   "symbol": "¥",
+   "flag": "🇯🇵",
+   "unit": "JPY",
+   "decimals": 0,
+   "default": 10000,
+   "cc": "JP"
+  },
+  {
+   "code": "EUR",
+   "name": "Euro",
+   "short": "EUR",
+   "symbol": "€",
+   "flag": "🇪🇺",
+   "unit": "EUR",
+   "decimals": 2,
+   "default": 100,
+   "cc": "EU"
+  },
+  {
+   "code": "GBP",
+   "name": "British Pound",
+   "short": "GBP",
+   "symbol": "£",
+   "flag": "🇬🇧",
+   "unit": "GBP",
+   "decimals": 2,
+   "default": 100,
+   "cc": "GB"
+  },
+  {
+   "code": "THB",
+   "name": "Thai Baht",
+   "short": "THB",
+   "symbol": "฿",
+   "flag": "🇹🇭",
+   "unit": "THB",
+   "decimals": 0,
+   "default": 1000,
+   "cc": "TH"
+  },
+  {
+   "code": "IDR",
+   "name": "Indonesian Rupiah",
+   "short": "IDR",
+   "symbol": "Rp",
+   "flag": "🇮🇩",
+   "unit": "IDR",
+   "decimals": 0,
+   "default": 1000000,
+   "cc": "ID"
+  },
+  {
+   "code": "SGD",
+   "name": "Singapore Dollar",
+   "short": "SGD",
+   "symbol": "S$",
+   "flag": "🇸🇬",
+   "unit": "SGD",
+   "decimals": 2,
+   "default": 100,
+   "cc": "SG"
+  },
+  {
+   "code": "VND",
+   "name": "Vietnamese Dong",
+   "short": "VND",
+   "symbol": "₫",
+   "flag": "🇻🇳",
+   "unit": "VND",
+   "decimals": 0,
+   "default": 1000000,
+   "cc": "VN"
+  },
+  {
+   "code": "KRW",
+   "name": "South Korean Won",
+   "short": "KRW",
+   "symbol": "₩",
+   "flag": "🇰🇷",
+   "unit": "KRW",
+   "decimals": 0,
+   "default": 100000,
+   "cc": "KR"
+  },
+  {
+   "code": "CNY",
+   "name": "Chinese Yuan",
+   "short": "CNY",
+   "symbol": "¥",
+   "flag": "🇨🇳",
+   "unit": "CNY",
+   "decimals": 2,
+   "default": 500,
+   "cc": "CN"
+  },
+  {
+   "code": "HKD",
+   "name": "Hong Kong Dollar",
+   "short": "HKD",
+   "symbol": "HK$",
+   "flag": "🇭🇰",
+   "unit": "HKD",
+   "decimals": 2,
+   "default": 500,
+   "cc": "HK"
+  },
+  {
+   "code": "AED",
+   "name": "UAE Dirham",
+   "short": "AED",
+   "symbol": "AED",
+   "flag": "🇦🇪",
+   "unit": "AED",
+   "decimals": 2,
+   "default": 300,
+   "cc": "AE"
+  }
+ ]
+}
