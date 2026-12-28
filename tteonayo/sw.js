@@ -1,11 +1,11 @@
-/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v3: 오프닝 영상·렌트카 데이터) */
-const VER = 'tteonayo-v3';
+/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v4: 여행사 확장·준비물 체크·현지 날씨) */
+const VER = 'tteonayo-v4';
 const SHELL = [
   './', './index.html', './css/style.css', './js/app.js', './manifest.json',
   './logo.svg', './hero-900.webp', './hero.webp',
   './assets/video/opening-jet.mp4', './assets/video/opening-poster.jpg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
-  './data/deals.json', './data/hubs.json', './data/coupang.json', './data/rental.json', './privacy.html'
+  './data/deals.json', './data/hubs.json', './data/coupang.json', './data/rental.json', './data/checklist.json', './privacy.html'
 ];
 
 self.addEventListener('install', (ev) => {

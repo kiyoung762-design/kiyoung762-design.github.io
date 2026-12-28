@@ -206,6 +206,19 @@
   </ol>
 </section>
 
+<!-- ─────────── 현지 날씨 (Open-Meteo 실시간 · 도시 선택) ─────────── -->
+<section class="weather" id="weather" aria-label="여행지 현지 날씨">
+  <div class="sec-head">
+    <h2><span class="h2-ico">☀️</span> 여행지 현지 날씨</h2>
+    <span class="w-src">Open-Meteo 실시간</span>
+  </div>
+  <p class="sec-sub">도시를 고르면 지금 기온 · 날씨 · 강수확률과 3일 예보, 옷차림을 바로 보여드려요. <span class="muted">※ 실시간 API · 불러오지 못하면 가짜 기온 없이 안내만 표시</span></p>
+  <div class="w-cities" id="wCities" role="group" aria-label="날씨를 볼 도시 선택"></div>
+  <div class="w-card" id="wCard" aria-live="polite">
+    <div class="w-loading">현지 날씨를 불러오는 중…</div>
+  </div>
+</section>
+
 <!-- ─────────── 최저가 비교 보드 (상단 요약) ─────────── -->
 <section class="board" id="board" aria-label="최저가 비교 보드">
   <div class="sec-head">
@@ -220,8 +233,9 @@
 <section class="coupang" id="coupang" aria-label="쿠팡 여행 준비물">
   <div class="sec-head">
     <h2><span class="h2-ico">✈️</span> 비행기·여행 준비물</h2>
-    <span class="cp-note">가격·재고는 쿠팡에서 확인</span>
+    <button type="button" class="chk-open" id="checkOpen" aria-haspopup="dialog" aria-controls="checkModal">🧳 준비물 체크 <b id="checkMini">0 / 16</b></button>
   </div>
+  <p class="cp-note-line">가격·재고는 쿠팡에서 확인</p>
   <div class="cp-scroll" id="cpScroll"></div>
   <p class="cp-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
   <p class="cp-sep">※ 위 쿠팡 준비물 섹션만 쿠팡 파트너스 활동이며, 여행상품 특가·비교 영역과는 무관합니다. (여행상품은 여행사 커미션 0원)</p>
@@ -299,7 +313,7 @@
     <p class="foot-note">모든 가격·잔여석은 변동될 수 있으며, 예약 및 결제는 각 공식 여행사에서 진행됩니다. 표시 가격은 수집 시각 기준이며 최종 금액은 공식 페이지에서 확인해 주세요.</p>
     <p class="foot-note">쿠팡 준비물 섹션의 쿠팡 링크만 쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다. (여행상품 영역과 무관)</p>
     <nav class="foot-links" aria-label="약관 및 안내">
-      <a href="privacy.html">개인정보 처리방침</a><span>·</span><a href="#board">최저가 비교</a><span>·</span><a href="#coupang">여행 준비물</a>
+      <a href="privacy.html">개인정보 처리방침</a><span>·</span><a href="#board">최저가 비교</a><span>·</span><a href="#weather">현지 날씨</a><span>·</span><a href="#coupang">여행 준비물</a>
     </nav>
     <p class="foot-copy">© 다온소프트 · 통신판매업 신고번호 2026-광주광산-1025</p>
     <p class="foot-meta" id="footMeta"></p>
@@ -342,6 +356,27 @@
       <button type="button" class="x-btn" data-close="dealModal" aria-label="닫기">✕</button>
     </div>
     <div id="dealBody"></div>
+  </div>
+</div>
+
+<!-- ─────────── 여행 준비물 체크리스트 시트 ─────────── -->
+<div class="modal" id="checkModal" hidden role="dialog" aria-modal="true" aria-labelledby="checkModalTitle">
+  <div class="modal-scrim" data-close="checkModal"></div>
+  <div class="modal-sheet check-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="checkModalTitle">🧳 여행 준비물 체크리스트</h3>
+      <button type="button" class="x-btn" data-close="checkModal" aria-label="닫기">✕</button>
+    </div>
+    <p class="sheet-sub" id="checkSub">출발 전에 챙길 것만 눌러 체크하세요. 체크 상태는 이 기기에 자동 저장됩니다.</p>
+    <div class="chk-progress">
+      <div class="chk-bar" role="progressbar" aria-label="준비물 체크 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="checkBarWrap"><span id="checkBar"></span></div>
+      <div class="chk-prog-row">
+        <b id="checkCount">0 / 16 챙겼어요!</b>
+        <button type="button" class="link-btn" id="checkReset">초기화</button>
+      </div>
+    </div>
+    <div class="chk-groups" id="checkGroups"></div>
+    <p class="chk-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. · 쿠팡 링크는 준비물 구매용이며 여행상품 영역과 무관합니다.</p>
   </div>
 </div>
 

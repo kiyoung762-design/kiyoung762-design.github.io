@@ -6,6 +6,78 @@
   var PAGE = 24;
   var LS_SAVED = 'tteonayo.saved.v1';
   var LS_RECENT = 'tteonayo.recent.v1';
+  var LS_CHECK = 'tteonayo.checklist.v1';
+  var LS_WCITY = 'tteonayo.wcity.v1';
+
+  /* ☀️ 현지 날씨 도시 (Open-Meteo · 무료 · API 키 0) */
+  var WEATHER_CITIES = [
+    { key: '오사카', name: '오사카', country: '일본', flag: '🇯🇵', lat: 34.6937, lon: 135.5023, aliases: ['오사카'] },
+    { key: '도쿄', name: '도쿄', country: '일본', flag: '🇯🇵', lat: 35.6762, lon: 139.6503, aliases: ['도쿄', '동경'] },
+    { key: '후쿠오카', name: '후쿠오카', country: '일본', flag: '🇯🇵', lat: 33.5904, lon: 130.4017, aliases: ['후쿠오카'] },
+    { key: '삿포로', name: '삿포로', country: '일본', flag: '🇯🇵', lat: 43.0618, lon: 141.3545, aliases: ['삿포로'] },
+    { key: '오키나와', name: '오키나와', country: '일본', flag: '🇯🇵', lat: 26.2124, lon: 127.6809, aliases: ['오키나와'] },
+    { key: '나고야', name: '나고야', country: '일본', flag: '🇯🇵', lat: 35.1815, lon: 136.9066, aliases: ['나고야'] },
+    { key: '다낭', name: '다낭', country: '베트남', flag: '🇻🇳', lat: 16.0544, lon: 108.2022, aliases: ['다낭'] },
+    { key: '하노이', name: '하노이', country: '베트남', flag: '🇻🇳', lat: 21.0278, lon: 105.8342, aliases: ['하노이'] },
+    { key: '호치민', name: '호치민', country: '베트남', flag: '🇻🇳', lat: 10.8231, lon: 106.6297, aliases: ['호치민'] },
+    { key: '나트랑', name: '나트랑', country: '베트남', flag: '🇻🇳', lat: 12.2388, lon: 109.1967, aliases: ['나트랑'] },
+    { key: '푸꾸옥', name: '푸꾸옥', country: '베트남', flag: '🇻🇳', lat: 10.2899, lon: 103.9840, aliases: ['푸꾸옥'] },
+    { key: '방콕', name: '방콕', country: '태국', flag: '🇹🇭', lat: 13.7563, lon: 100.5018, aliases: ['방콕', '파타야'] },
+    { key: '치앙마이', name: '치앙마이', country: '태국', flag: '🇹🇭', lat: 18.7883, lon: 98.9853, aliases: ['치앙마이'] },
+    { key: '푸껫', name: '푸껫', country: '태국', flag: '🇹🇭', lat: 7.8804, lon: 98.3923, aliases: ['푸껫', '푸켓'] },
+    { key: '세부', name: '세부', country: '필리핀', flag: '🇵🇭', lat: 10.3157, lon: 123.8854, aliases: ['세부'] },
+    { key: '보홀', name: '보홀', country: '필리핀', flag: '🇵🇭', lat: 9.6100, lon: 123.8540, aliases: ['보홀'] },
+    { key: '보라카이', name: '보라카이', country: '필리핀', flag: '🇵🇭', lat: 11.9674, lon: 121.9248, aliases: ['보라카이'] },
+    { key: '마닐라', name: '마닐라', country: '필리핀', flag: '🇵🇭', lat: 14.5995, lon: 120.9842, aliases: ['마닐라'] },
+    { key: '발리', name: '발리', country: '인도네시아', flag: '🇮🇩', lat: -8.6705, lon: 115.2126, aliases: ['발리'] },
+    { key: '싱가포르', name: '싱가포르', country: '싱가포르', flag: '🇸🇬', lat: 1.3521, lon: 103.8198, aliases: ['싱가포르'] },
+    { key: '코타키나발루', name: '코타키나발루', country: '말레이시아', flag: '🇲🇾', lat: 5.9804, lon: 116.0735, aliases: ['코타키나발루'] },
+    { key: '타이베이', name: '타이베이', country: '대만', flag: '🇹🇼', lat: 25.0330, lon: 121.5654, aliases: ['타이베이'] },
+    { key: '홍콩', name: '홍콩', country: '홍콩', flag: '🇭🇰', lat: 22.3193, lon: 114.1694, aliases: ['홍콩'] },
+    { key: '상하이', name: '상하이', country: '중국', flag: '🇨🇳', lat: 31.2304, lon: 121.4737, aliases: ['상하이'] },
+    { key: '베이징', name: '베이징', country: '중국', flag: '🇨🇳', lat: 39.9042, lon: 116.4074, aliases: ['베이징'] },
+    { key: '칭다오', name: '칭다오', country: '중국', flag: '🇨🇳', lat: 36.0671, lon: 120.3826, aliases: ['칭다오'] },
+    { key: '장가계', name: '장가계', country: '중국', flag: '🇨🇳', lat: 29.1171, lon: 110.4792, aliases: ['장가계'] },
+    { key: '파리', name: '파리', country: '프랑스', flag: '🇫🇷', lat: 48.8566, lon: 2.3522, aliases: ['파리'] },
+    { key: '로마', name: '로마', country: '이탈리아', flag: '🇮🇹', lat: 41.9028, lon: 12.4964, aliases: ['로마'] },
+    { key: '바르셀로나', name: '바르셀로나', country: '스페인', flag: '🇪🇸', lat: 41.3874, lon: 2.1686, aliases: ['바르셀로나'] },
+    { key: '런던', name: '런던', country: '영국', flag: '🇬🇧', lat: 51.5074, lon: -0.1278, aliases: ['런던'] },
+    { key: '프라하', name: '프라하', country: '체코', flag: '🇨🇿', lat: 50.0755, lon: 14.4378, aliases: ['프라하'] },
+    { key: '취리히', name: '취리히', country: '스위스', flag: '🇨🇭', lat: 47.3769, lon: 8.5417, aliases: ['취리히', '스위스'] },
+    { key: '이스탄불', name: '이스탄불', country: '튀르키예', flag: '🇹🇷', lat: 41.0082, lon: 28.9784, aliases: ['이스탄불', '튀르키예'] },
+    { key: '괌', name: '괌', country: '미국', flag: '🇬🇺', lat: 13.4443, lon: 144.7937, aliases: ['괌'] },
+    { key: '사이판', name: '사이판', country: '북마리아나', flag: '🇲🇵', lat: 15.1778, lon: 145.7509, aliases: ['사이판'] },
+    { key: '호놀룰루', name: '호놀룰루', country: '미국', flag: '🇺🇸', lat: 21.3069, lon: -157.8583, aliases: ['호놀룰루', '하와이'] },
+    { key: '뉴욕', name: '뉴욕', country: '미국', flag: '🇺🇸', lat: 40.7128, lon: -74.0060, aliases: ['뉴욕', '미동부'] },
+    { key: '로스앤젤레스', name: '로스앤젤레스', country: '미국', flag: '🇺🇸', lat: 34.0522, lon: -118.2437, aliases: ['로스앤젤레스', '미서부'] },
+    { key: '시드니', name: '시드니', country: '호주', flag: '🇦🇺', lat: -33.8688, lon: 151.2093, aliases: ['시드니', '호주'] },
+    { key: '오클랜드', name: '오클랜드', country: '뉴질랜드', flag: '🇳🇿', lat: -36.8485, lon: 174.7633, aliases: ['오클랜드', '뉴질랜드'] },
+    { key: '달랏', name: '달랏', country: '베트남', flag: '🇻🇳', lat: 11.9404, lon: 108.4583, aliases: ['달랏'] },
+    { key: '마쓰야마', name: '마쓰야마', country: '일본', flag: '🇯🇵', lat: 33.8392, lon: 132.7657, aliases: ['마쓰야마'] },
+    { key: '다카마쓰', name: '다카마쓰', country: '일본', flag: '🇯🇵', lat: 34.3428, lon: 134.0466, aliases: ['다카마쓰'] },
+    { key: '가고시마', name: '가고시마', country: '일본', flag: '🇯🇵', lat: 31.5966, lon: 130.5571, aliases: ['가고시마'] },
+    { key: '구마모토', name: '구마모토', country: '일본', flag: '🇯🇵', lat: 32.8031, lon: 130.7079, aliases: ['구마모토'] },
+    { key: '나가사키', name: '나가사키', country: '일본', flag: '🇯🇵', lat: 32.7503, lon: 129.8777, aliases: ['나가사키'] },
+    { key: '시즈오카', name: '시즈오카', country: '일본', flag: '🇯🇵', lat: 34.9756, lon: 138.3828, aliases: ['시즈오카'] },
+    { key: '히로시마', name: '히로시마', country: '일본', flag: '🇯🇵', lat: 34.3853, lon: 132.4553, aliases: ['히로시마'] },
+    { key: '하코다테', name: '하코다테', country: '일본', flag: '🇯🇵', lat: 41.7687, lon: 140.7288, aliases: ['하코다테'] },
+    { key: '마카오', name: '마카오', country: '마카오', flag: '🇲🇴', lat: 22.1987, lon: 113.5439, aliases: ['마카오'] },
+    { key: '가오슝', name: '가오슝', country: '대만', flag: '🇹🇼', lat: 22.6273, lon: 120.3014, aliases: ['가오슝'] },
+    { key: '청두', name: '청두', country: '중국', flag: '🇨🇳', lat: 30.5728, lon: 104.0668, aliases: ['청두'] },
+    { key: '멜버른', name: '멜버른', country: '호주', flag: '🇦🇺', lat: -37.8136, lon: 144.9631, aliases: ['멜버른'] },
+    { key: '골드코스트', name: '골드코스트', country: '호주', flag: '🇦🇺', lat: -28.0167, lon: 153.4000, aliases: ['골드코스트'] },
+    { key: '브리즈번', name: '브리즈번', country: '호주', flag: '🇦🇺', lat: -27.4698, lon: 153.0251, aliases: ['브리즈번'] },
+    { key: '밴쿠버', name: '밴쿠버', country: '캐나다', flag: '🇨🇦', lat: 49.2827, lon: -123.1207, aliases: ['밴쿠버', '캐나다'] },
+    { key: '울란바토르', name: '울란바토르', country: '몽골', flag: '🇲🇳', lat: 47.8864, lon: 106.9057, aliases: ['몽골', '울란바토르'] },
+    { key: '델리', name: '델리', country: '인도', flag: '🇮🇳', lat: 28.6139, lon: 77.2090, aliases: ['인도', '델리'] },
+    { key: '여수', name: '여수', country: '대한민국', flag: '🇰🇷', lat: 34.7604, lon: 127.6622, aliases: ['여수'] },
+    { key: '강릉', name: '강릉', country: '대한민국', flag: '🇰🇷', lat: 37.7519, lon: 128.8761, aliases: ['강릉'] },
+    { key: '경주', name: '경주', country: '대한민국', flag: '🇰🇷', lat: 35.8562, lon: 129.2247, aliases: ['경주'] },
+    { key: '전주', name: '전주', country: '대한민국', flag: '🇰🇷', lat: 35.8242, lon: 127.1480, aliases: ['전주'] },
+    { key: '속초', name: '속초', country: '대한민국', flag: '🇰🇷', lat: 38.2070, lon: 128.5918, aliases: ['속초'] },
+    { key: '제주', name: '제주', country: '대한민국', flag: '🇰🇷', lat: 33.4996, lon: 126.5312, aliases: ['제주'] },
+    { key: '부산', name: '부산', country: '대한민국', flag: '🇰🇷', lat: 35.1796, lon: 129.0756, aliases: ['부산'] }
+  ];
 
   var TYPE_META = {
     all: { label: '전체', emoji: '✨' },
@@ -48,10 +120,11 @@
   var HUB_REGION_LABEL = { all: '전체 · 공식 허브', japan: '일본', seasia: '동남아', china: '중화권', europe: '유럽', america: '미주·대양주', domestic: '국내', cruise: '크루즈' };
 
   var S = {
-    deals: [], byId: {}, groups: {}, hubs: [], cp: null, meta: null, rental: null,
+    deals: [], byId: {}, groups: {}, hubs: [], cp: null, meta: null, rental: null, checklist: null,
     type: 'package', region: 'all', budget: 0, sort: 'rec', q: '',
     view: 'list', shown: PAGE,
-    saved: [], recent: [], filtered: []
+    saved: [], recent: [], filtered: [],
+    checked: [], weatherCity: null, wcache: {}, wseq: 0
   };
 
   // ───────── 유틸 ─────────
@@ -117,13 +190,15 @@
       fetch('data/deals.json').then(function (r) { return r.json(); }),
       fetch('data/hubs.json').then(function (r) { return r.json(); }),
       fetch('data/coupang.json').then(function (r) { return r.json(); }),
-      fetch('data/rental.json').then(function (r) { return r.json(); }).catch(function () { return null; })
+      fetch('data/rental.json').then(function (r) { return r.json(); }).catch(function () { return null; }),
+      fetch('data/checklist.json').then(function (r) { return r.json(); }).catch(function () { return null; })
     ]).then(function (res) {
       var d = res[0];
       S.deals = d.deals || []; S.meta = d.meta || {};
       S.hubs = (res[1] && res[1].hubs) || [];
       S.cp = res[2] || null;
       S.rental = res[3] || null;
+      S.checklist = res[4] || null;
       S.deals.forEach(function (x) { S.byId[x.id] = x; });
       // 그룹 만들기 (type + dest)
       S.groups = {};
@@ -246,6 +321,218 @@
     }).join('');
   }
 
+  // ───────── 🧳 여행 준비물 체크리스트 (localStorage 저장) ─────────
+  function checklistItems() {
+    var out = [];
+    if (S.checklist && S.checklist.categories) {
+      S.checklist.categories.forEach(function (c) { (c.items || []).forEach(function (it) { out.push(it); }); });
+    }
+    return out;
+  }
+  function initChecklist() {
+    var ids = checklistItems().map(function (it) { return it.id; });
+    S.checked = loadLS(LS_CHECK, []).filter(function (id) { return ids.indexOf(id) >= 0; });
+    renderChecklist();
+    syncCheckUI();
+  }
+  function renderChecklist() {
+    var box = $('#checkGroups'); if (!box) return;
+    var cp = S.checklist; if (!cp) { box.innerHTML = '<p class="board-empty">준비물 목록을 불러오지 못했어요.</p>'; return; }
+    var sub = $('#checkSub'); if (sub && cp.meta && cp.meta.sub) sub.textContent = cp.meta.sub;
+    box.innerHTML = (cp.categories || []).map(function (c) {
+      return '<section class="chk-group" aria-label="' + esc(c.name) + '">' +
+        '<h4 class="chk-cat"><span aria-hidden="true">' + esc(c.emoji || '') + '</span> ' + esc(c.name) +
+          ' <span class="chk-cat-n" data-cat="' + esc(c.id) + '"></span></h4>' +
+        '<ul class="chk-list">' + (c.items || []).map(function (it) {
+          var on = S.checked.indexOf(it.id) >= 0;
+          return '<li class="chk-item' + (on ? ' is-on' : '') + '" data-check-item="' + esc(it.id) + '">' +
+            '<button type="button" class="chk-tap" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '" data-check="' + esc(it.id) + '">' +
+              '<span class="chk-box" aria-hidden="true">' + (on ? '✓' : '') + '</span>' +
+              '<span class="chk-txt"><b>' + esc(it.name) + '</b><small>' + esc(it.desc || '') + '</small></span>' +
+            '</button>' +
+            (it.link ? '<a class="chk-cp" href="' + esc(it.link) + '" target="_blank" rel="sponsored nofollow noopener" data-coupang="' + esc((cp.meta && cp.meta.partnerId) || 'AF1925764') + '">쿠팡 ↗</a>' : '') +
+          '</li>';
+        }).join('') + '</ul></section>';
+    }).join('');
+    syncCheckUI();
+  }
+  function syncCheckUI() {
+    var all = checklistItems();
+    var total = all.length;
+    var done = all.filter(function (it) { return S.checked.indexOf(it.id) >= 0; }).length;
+    var pct = total ? Math.round(done / total * 100) : 0;
+    var mini = $('#checkMini'); if (mini) mini.textContent = done + ' / ' + total;
+    var cc = $('#checkCount');
+    if (cc) cc.textContent = done + ' / ' + total + (total > 0 && done === total ? ' 다 챙겼어요! 🎉' : ' 챙겼어요!');
+    var bar = $('#checkBar'); if (bar) bar.style.width = pct + '%';
+    var wrap = $('#checkBarWrap'); if (wrap) wrap.setAttribute('aria-valuenow', String(pct));
+    $all('.chk-item').forEach(function (li) {
+      var id = li.getAttribute('data-check-item');
+      var on = S.checked.indexOf(id) >= 0;
+      li.classList.toggle('is-on', on);
+      var tap = $('.chk-tap', li); if (tap) tap.setAttribute('aria-checked', on ? 'true' : 'false');
+      var bx = $('.chk-box', li); if (bx) bx.textContent = on ? '✓' : '';
+    });
+    if (S.checklist && S.checklist.categories) S.checklist.categories.forEach(function (c) {
+      var el = $('[data-cat="' + c.id + '"]'); if (!el) return;
+      var its = c.items || [];
+      var n = its.filter(function (it) { return S.checked.indexOf(it.id) >= 0; }).length;
+      el.textContent = n + '/' + its.length;
+    });
+  }
+  function toggleCheck(id) {
+    var i = S.checked.indexOf(id);
+    if (i >= 0) S.checked.splice(i, 1); else S.checked.push(id);
+    saveLS(LS_CHECK, S.checked);
+    syncCheckUI();
+  }
+
+  // ───────── ☀️ 실시간 현지 날씨 (Open-Meteo · API 키 0 · 실패 시 가짜 기온 없이 안내) ─────────
+  function wmoInfo(code) {
+    code = Number(code);
+    if (code === 0) return { e: '☀️', t: '맑음' };
+    if (code === 1) return { e: '🌤️', t: '대체로 맑음' };
+    if (code === 2) return { e: '⛅', t: '구름 조금' };
+    if (code === 3) return { e: '☁️', t: '흐림' };
+    if (code === 45 || code === 48) return { e: '🌫️', t: '안개' };
+    if (code >= 51 && code <= 57) return { e: '🌦️', t: '이슬비' };
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return { e: '🌧️', t: '비' };
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { e: '🌨️', t: '눈' };
+    if (code >= 95) return { e: '⛈️', t: '뇌우' };
+    return { e: '🌡️', t: '날씨' };
+  }
+  function outfitAdvice(t, pop) {
+    var s;
+    if (t >= 28) s = '반팔·반바지에 얇은 겉옷 하나면 충분해요';
+    else if (t >= 23) s = '반팔·린넨 등 얇고 시원한 옷이 편해요';
+    else if (t >= 18) s = '얇은 긴팔이나 가디건을 챙기세요';
+    else if (t >= 12) s = '재킷·가디건 등 겉옷이 꼭 필요해요';
+    else if (t >= 5) s = '코트나 두꺼운 재킷이 필요해요';
+    else s = '패딩·목도리·장갑까지 단단히 챙기세요';
+    if (pop >= 50) s += ' · 우산을 꼭 챙기세요';
+    return s;
+  }
+  function findWeatherCity(dest) {
+    var d = String(dest || '').trim();
+    if (!d) return null;
+    var i, c;
+    for (i = 0; i < WEATHER_CITIES.length; i++) {
+      c = WEATHER_CITIES[i];
+      if (c.name === d) return c;
+      if (c.aliases && c.aliases.indexOf(d) >= 0) return c;
+      if (d.indexOf(c.name) >= 0) return c;
+    }
+    for (i = 0; i < WEATHER_CITIES.length; i++) {
+      c = WEATHER_CITIES[i];
+      if (c.aliases) for (var j = 0; j < c.aliases.length; j++) { if (d.indexOf(c.aliases[j]) >= 0) return c; }
+    }
+    return null;
+  }
+  function renderWeatherCities() {
+    var box = $('#wCities'); if (!box) return;
+    box.innerHTML = WEATHER_CITIES.map(function (c) {
+      var on = S.weatherCity === c.key;
+      return '<button type="button" class="wcity' + (on ? ' is-on' : '') + '" data-wcity="' + esc(c.key) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(c.name) + '</button>';
+    }).join('');
+  }
+  function weatherCityByKey(key) {
+    for (var i = 0; i < WEATHER_CITIES.length; i++) if (WEATHER_CITIES[i].key === key) return WEATHER_CITIES[i];
+    return null;
+  }
+  function initWeather() {
+    if (!$('#wCard')) return;
+    var saved = loadLS(LS_WCITY, null);
+    var key = (saved && weatherCityByKey(saved)) ? saved : WEATHER_CITIES[0].key;
+    selectWeatherCity(key);
+  }
+  function selectWeatherCity(key) {
+    var city = weatherCityByKey(key) || WEATHER_CITIES[0];
+    S.weatherCity = city.key;
+    saveLS(LS_WCITY, city.key);
+    renderWeatherCities();
+    var wrap = $('#wCard'); if (!wrap) return;
+    var cached = S.wcache[city.key];
+    if (cached && (Date.now() - cached.t) < 10 * 60 * 1000) { renderWeatherCard(city, cached.d); return; }
+    wrap.innerHTML = '<div class="w-loading">' + esc(city.name) + ' 현지 날씨를 불러오는 중…</div>';
+    var seq = ++S.wseq;
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + city.lat + '&longitude=' + city.lon +
+      '&current=temperature_2m,apparent_temperature,weather_code,precipitation_probability,relative_humidity_2m' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+      '&timezone=auto&forecast_days=4';
+    fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        if (seq !== S.wseq) return;
+        if (!d || !d.current || d.current.temperature_2m == null) throw new Error('no data');
+        S.wcache[city.key] = { t: Date.now(), d: d };
+        renderWeatherCard(city, d);
+      })
+      .catch(function () {
+        if (seq !== S.wseq) return;
+        wrap.innerHTML = '<div class="w-error"><p class="w-err-ico" aria-hidden="true">🌥️</p>' +
+          '<p>지금 <b>' + esc(city.name) + '</b> 현지 날씨를 불러오지 못했어요.<br>잠시 후 다시 시도해 주세요.</p>' +
+          '<button type="button" class="btn soft mini" id="wRetry">다시 불러오기</button></div>';
+        var rb = $('#wRetry');
+        if (rb) rb.addEventListener('click', function () { delete S.wcache[city.key]; selectWeatherCity(city.key); });
+      });
+  }
+  function renderWeatherCard(city, d) {
+    var wrap = $('#wCard'); if (!wrap) return;
+    var cur = d.current || {}, dy = d.daily || {};
+    var w = wmoInfo(cur.weather_code);
+    var t = Number(cur.temperature_2m);
+    var feels = cur.apparent_temperature != null ? Number(cur.apparent_temperature) : null;
+    var pop = null;
+    if (cur.precipitation_probability != null) pop = Math.round(Number(cur.precipitation_probability));
+    else if (dy.precipitation_probability_max && dy.precipitation_probability_max[0] != null) pop = Math.round(Number(dy.precipitation_probability_max[0]));
+    var advice = outfitAdvice(t, pop == null ? 0 : pop);
+    var times = dy.time || [];
+    var dows = ['일', '월', '화', '수', '목', '금', '토'];
+    var days = '';
+    for (var i = 0; i < Math.min(4, times.length); i++) {
+      var dt = new Date(times[i] + 'T00:00:00');
+      var label = i === 0 ? '오늘' : (i === 1 ? '내일' : dows[dt.getDay()] + '요일');
+      var ww = wmoInfo(dy.weather_code ? dy.weather_code[i] : 0);
+      var hi = Math.round(Number(dy.temperature_2m_max[i]));
+      var lo = Math.round(Number(dy.temperature_2m_min[i]));
+      var dp = (dy.precipitation_probability_max && dy.precipitation_probability_max[i] != null) ? Math.round(Number(dy.precipitation_probability_max[i])) : null;
+      days += '<div class="w-day' + (i === 0 ? ' is-today' : '') + '">' +
+        '<span class="wd-lbl">' + label + ' <small>' + times[i].slice(5).replace('-', '.') + '</small></span>' +
+        '<span class="wd-ico" aria-hidden="true">' + ww.e + '</span>' +
+        '<span class="wd-temp"><b>' + hi + '°</b> / ' + lo + '°</span>' +
+        '<span class="wd-pop">💧 ' + (dp == null ? '–' : dp + '%') + '</span></div>';
+    }
+    wrap.innerHTML =
+      '<div class="w-current">' +
+        '<div class="w-main">' +
+          '<span class="w-ico" aria-hidden="true">' + w.e + '</span>' +
+          '<div class="w-info">' +
+            '<div class="w-cityline">' + esc(city.name) + ' <span class="w-country">' + esc(city.country) + ' · 지금</span></div>' +
+            '<div class="w-temp">' + t.toFixed(1) + '<span>°C</span></div>' +
+            '<div class="w-cond">' + esc(w.t) + (feels != null ? ' · 체감 ' + feels.toFixed(1) + '°C' : '') + (pop != null ? ' · 강수확률 ' + pop + '%' : '') + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="w-outfit">🧥 <b>옷차림</b> ' + esc(advice) + '</div>' +
+      '</div>' +
+      '<div class="w-days">' + days + '</div>' +
+      '<p class="w-note">Open-Meteo 실시간 · ' + (cur.time ? esc(String(cur.time).replace('T', ' ')) : '') + ' 기준 · ※ 예보는 변동될 수 있어요</p>';
+  }
+  function openWeatherForDest(dest) {
+    var sec = $('#weather'); if (!sec) return;
+    var city = findWeatherCity(dest);
+    $all('.modal').forEach(function (m) { if (!m.hidden) closeModal('#' + m.id); });
+    if (city) {
+      selectWeatherCity(city.key);
+    } else {
+      if (!S.weatherCity) selectWeatherCity(WEATHER_CITIES[0].key);
+      toast('「' + (dest || '') + '」은(는) 도시별 날씨 목록에 없어요 · 아래에서 가까운 도시를 골라보세요');
+    }
+    setTimeout(function () {
+      var bar = $('#topbar');
+      var off = (bar ? bar.offsetHeight : 56) + 10;
+      window.scrollTo({ top: Math.max(0, sec.getBoundingClientRect().top + window.scrollY - off), behavior: 'smooth' });
+    }, 60);
+  }
+
   // ───────── 필터 적용 ─────────
   function matchQuery(d, q) {
     if (!q) return true;
@@ -307,7 +594,8 @@
         '<span class="ttype">' + esc(TYPE_META[d.type] ? TYPE_META[d.type].emoji + ' ' + typeTag(d) : typeTag(d)) + '</span>' +
       '</div>' +
       '<div class="cbody">' +
-        '<div class="src-row"><span class="src">' + esc(d.source) + '</span>' + (d.country && d.type !== 'cruise' ? '<span class="typetag">' + esc(d.country) + '</span>' : '') + '</div>' +
+        '<div class="src-row"><span class="src">' + esc(d.source) + '</span>' + (d.country && d.type !== 'cruise' ? '<span class="typetag">' + esc(d.country) + '</span>' : '') +
+          '<button type="button" class="wchip" data-act="weather" data-dest="' + esc(d.dest) + '" aria-label="' + esc(d.dest) + ' 현지 날씨 보기">☀️ 날씨</button></div>' +
         '<h3 class="ctitle">' + esc(d.title) + '</h3>' +
         '<div class="prow"><span class="price">' + num(d.price) + '<span class="won">원</span></span><span class="pnote">' + esc(d.priceNote || '') + '</span></div>' +
         '<p class="cmeta">' + esc(d.meta || '') + '</p>' +
@@ -505,6 +793,7 @@
           '<button type="button" class="btn soft" data-save="' + esc(d.id) + '">' + (saved ? '♥ 비교함에서 빼기' : '♡ 비교함에 담기') + '</button>' +
           groupBtn +
         '</div>' +
+        '<button type="button" class="btn ghost wfull" data-act="weather" data-dest="' + esc(d.dest) + '">☀️ ' + esc(d.dest) + ' 현지 날씨 보기</button>' +
         '<a class="btn primary" style="height:48px;margin-top:8px" href="' + esc(d.url) + '" target="_blank" rel="noopener nofollow" data-act="official" data-id="' + esc(d.id) + '">공식 페이지 바로가기 ↗</a>' +
         '<p class="sheet-foot">예약·결제는 각 공식 여행사에서 진행됩니다. 떠나YO는 여행사가 아니며 여행사 커미션을 받지 않습니다.</p>' +
       '</div>';
@@ -688,6 +977,8 @@
     });
     // 그리드 (이벤트 위임)
     $('#grid').addEventListener('click', function (e) {
+      var wb = e.target.closest('[data-act="weather"]');
+      if (wb) { e.preventDefault(); e.stopPropagation(); openWeatherForDest(wb.getAttribute('data-dest')); return; }
       var heart = e.target.closest('[data-act="save"]');
       if (heart) { e.stopPropagation(); toggleSave(heart.closest('.card').getAttribute('data-id')); return; }
       var grp = e.target.closest('[data-act="group"]');
@@ -738,7 +1029,27 @@
         return;
       }
       var off = e.target.closest('[data-act="official"]');
-      if (off) { var id1 = off.getAttribute('data-id'); if (id1) pushRecent(id1); }
+      if (off) { var id1 = off.getAttribute('data-id'); if (id1) pushRecent(id1); return; }
+      var wbtn = e.target.closest('[data-act="weather"]');
+      if (wbtn) { e.preventDefault(); openWeatherForDest(wbtn.getAttribute('data-dest')); return; }
+    });
+    // ☀️ 현지 날씨 도시 선택
+    var wc = $('#wCities');
+    if (wc) wc.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-wcity]'); if (!b) return;
+      selectWeatherCity(b.getAttribute('data-wcity'));
+    });
+    // 🧳 준비물 체크리스트
+    var co = $('#checkOpen');
+    if (co) co.addEventListener('click', function () { renderChecklist(); openModal('#checkModal'); });
+    var cg = $('#checkGroups');
+    if (cg) cg.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-check]'); if (!b) return;
+      toggleCheck(b.getAttribute('data-check'));
+    });
+    var cr = $('#checkReset');
+    if (cr) cr.addEventListener('click', function () {
+      S.checked = []; saveLS(LS_CHECK, S.checked); syncCheckUI(); toast('준비물 체크를 초기화했어요');
     });
     $('#cmpOpen').addEventListener('click', function () { renderCmpModal(); openModal('#cmpModal'); });
     $('#floatCmp').addEventListener('click', function () { renderCmpModal(); openModal('#cmpModal'); });
@@ -757,6 +1068,7 @@
       var ft = $('#footMeta');
       if (ft && S.meta) ft.textContent = '수집 ' + (S.meta.collectedLabel || '') + ' 기준 · 실측 확인 특가 ' + num(S.deals.length) + '건 · 공식 특가 허브 ' + num(S.hubs.length) + '곳 · 유형별: ' + Object.keys(S.meta.summary.byType).map(function (k) { return (OLD_TYPE_LABEL[k] || k) + ' ' + S.meta.summary.byType[k]; }).join(' / ') + ' · ※ 수집 시각 기준 변동 가능';
       renderChips(); renderBoard(); renderCoupang(); renderRental(); renderCompareView(); applyFilters(); syncSavedUI(); syncTypeView();
+      initChecklist(); initWeather();
       if (S.saved.length) { renderCmpModal(); }
       // PWA
       if ('serviceWorker' in navigator) {
