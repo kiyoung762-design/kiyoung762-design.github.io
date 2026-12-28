@@ -1,0 +1,232 @@
+{
+ "meta": {
+  "title": "Live-Währungsrechner",
+  "sub": "Kostenlose Wechselkurs-API · Live-Kurse als Richtwert (Bankkurse und Kartenentgelte können abweichen)",
+  "base": "EUR",
+  "primaryApi": "https://open.er-api.com/v6/latest/EUR",
+  "fallbackApi": "https://api.frankfurter.dev/v1/latest?from=EUR",
+  "source": "exchangerate-api.com",
+  "fallbackSource": "frankfurter.dev (EZB)",
+  "cacheMinutes": 15,
+  "quick": [
+   10,
+   50,
+   100,
+   500,
+   1000
+  ],
+  "notice": "Die Kurse dienen nur als Orientierung. Beim Umtausch oder bei Kartenzahlung können je nach Gebühren und Spread abweichende Beträge entstehen."
+ },
+ "currencies": [
+  {
+   "code": "USD",
+   "name": "US-Dollar",
+   "short": "US-Dollar",
+   "symbol": "$",
+   "flag": "🇺🇸",
+   "unit": "US-Dollar",
+   "decimals": 2,
+   "default": 100,
+   "cc": "US"
+  },
+  {
+   "code": "GBP",
+   "name": "Britisches Pfund",
+   "short": "Pfund",
+   "symbol": "£",
+   "flag": "🇬🇧",
+   "unit": "Pfund",
+   "decimals": 2,
+   "default": 100,
+   "cc": "GB"
+  },
+  {
+   "code": "CHF",
+   "name": "Schweizer Franken",
+   "short": "Franken",
+   "symbol": "CHF",
+   "flag": "🇨🇭",
+   "unit": "Franken",
+   "decimals": 2,
+   "default": 100,
+   "cc": "CH"
+  },
+  {
+   "code": "JPY",
+   "name": "Japanischer Yen",
+   "short": "Yen",
+   "symbol": "¥",
+   "flag": "🇯🇵",
+   "unit": "Yen",
+   "decimals": 0,
+   "default": 10000,
+   "cc": "JP",
+   "quick": [
+    1000,
+    5000,
+    10000,
+    50000,
+    100000
+   ]
+  },
+  {
+   "code": "TRY",
+   "name": "Türkische Lira",
+   "short": "Lira",
+   "symbol": "₺",
+   "flag": "🇹🇷",
+   "unit": "Lira",
+   "decimals": 2,
+   "default": 1000,
+   "cc": "TR",
+   "quick": [
+    100,
+    500,
+    1000,
+    5000,
+    10000
+   ]
+  },
+  {
+   "code": "THB",
+   "name": "Thailändischer Baht",
+   "short": "Baht",
+   "symbol": "฿",
+   "flag": "🇹🇭",
+   "unit": "Baht",
+   "decimals": 0,
+   "default": 1000,
+   "cc": "TH",
+   "quick": [
+    500,
+    1000,
+    5000,
+    10000,
+    20000
+   ]
+  },
+  {
+   "code": "VND",
+   "name": "Vietnamesischer Dong",
+   "short": "Dong",
+   "symbol": "₫",
+   "flag": "🇻🇳",
+   "unit": "Dong",
+   "decimals": 0,
+   "default": 500000,
+   "cc": "VN",
+   "quick": [
+    100000,
+    500000,
+    1000000,
+    2000000,
+    5000000
+   ]
+  },
+  {
+   "code": "IDR",
+   "name": "Indonesischer Rupiah",
+   "short": "Rupiah",
+   "symbol": "Rp",
+   "flag": "🇮🇩",
+   "unit": "Rupiah",
+   "decimals": 0,
+   "default": 500000,
+   "cc": "ID",
+   "quick": [
+    100000,
+    500000,
+    1000000,
+    2000000,
+    5000000
+   ]
+  },
+  {
+   "code": "AUD",
+   "name": "Australischer Dollar",
+   "short": "AUD",
+   "symbol": "A$",
+   "flag": "🇦🇺",
+   "unit": "AUD",
+   "decimals": 2,
+   "default": 100,
+   "cc": "AU"
+  },
+  {
+   "code": "CAD",
+   "name": "Kanadischer Dollar",
+   "short": "CAD",
+   "symbol": "C$",
+   "flag": "🇨🇦",
+   "unit": "CAD",
+   "decimals": 2,
+   "default": 100,
+   "cc": "CA"
+  },
+  {
+   "code": "SGD",
+   "name": "Singapur-Dollar",
+   "short": "SGD",
+   "symbol": "S$",
+   "flag": "🇸🇬",
+   "unit": "SGD",
+   "decimals": 2,
+   "default": 100,
+   "cc": "SG"
+  },
+  {
+   "code": "AED",
+   "name": "VAE-Dirham",
+   "short": "Dirham",
+   "symbol": "د.إ",
+   "flag": "🇦🇪",
+   "unit": "Dirham",
+   "decimals": 2,
+   "default": 500,
+   "cc": "AE",
+   "quick": [
+    100,
+    500,
+    1000,
+    2000,
+    5000
+   ]
+  },
+  {
+   "code": "INR",
+   "name": "Indische Rupie",
+   "short": "Rupie",
+   "symbol": "₹",
+   "flag": "🇮🇳",
+   "unit": "Rupie",
+   "decimals": 0,
+   "default": 5000,
+   "cc": "IN",
+   "quick": [
+    500,
+    1000,
+    5000,
+    10000,
+    20000
+   ]
+  },
+  {
+   "code": "PHP",
+   "name": "Philippinischer Peso",
+   "short": "Peso",
+   "symbol": "₱",
+   "flag": "🇵🇭",
+   "unit": "Peso",
+   "decimals": 0,
+   "default": 1000,
+   "cc": "PH",
+   "quick": [
+    500,
+    1000,
+    5000,
+    10000,
+    20000
+   ]
+  }
+ ]
+}

@@ -1,0 +1,530 @@
+{
+ "meta": {
+  "verifiedAt": "2026-12-28",
+  "verifiedLabel": "Stand 28.12.2026 – EU-Notruf 112, Auswärtiges Amt (+49 30 5000-2000) und Botschaftstelefonnummern (diplo.de / konsulate.de)",
+  "source": "Auswärtiges Amt · EU-Notruf 112",
+  "sourceUrl": "https://www.auswaertiges-amt.de/de/service/konsularinfo",
+  "notice": "Nummern Stand 28.12.2026. Notrufnummern können sich ändern – im Notfall hilft in der EU immer die 112. Das Auswärtige Amt ist unter +49 30 5000-2000 rund um die Uhr erreichbar."
+ },
+ "hotline": {
+  "name": "Auswärtiges Amt · Bürgerservice",
+  "hours": "24 h Notfallservice",
+  "num": "+49-30-5000-2000",
+  "domestic": "Aus Deutschland: 030 5000-2000",
+  "desc": "Notfall im Ausland: Pass verloren, Unfall oder Krise – das Auswärtige Amt hilft rund um die Uhr.",
+  "cc": "DE"
+ },
+ "countries": [
+  {
+   "key": "spanien",
+   "name": "Spanien",
+   "cc": "ES",
+   "flag": "🇪🇸",
+   "numbers": [
+    {
+     "label": "Notruf (EU)",
+     "num": "112",
+     "icon": "🆘"
+    },
+    {
+     "label": "Polizei",
+     "num": "091",
+     "icon": "🚓"
+    },
+    {
+     "label": "Guardia Civil",
+     "num": "062",
+     "icon": "🚔"
+    }
+   ],
+   "embassy": {
+    "name": "Deutsche Botschaft Madrid",
+    "lines": [
+     {
+      "label": "Telefon",
+      "num": "+34-91-557-90-00"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Calle de Fortuny 8, 28010 Madrid · madrid.diplo.de"
+  },
+  {
+   "key": "italien",
+   "name": "Italien",
+   "cc": "IT",
+   "flag": "🇮🇹",
+   "numbers": [
+    {
+     "label": "Notruf (EU)",
+     "num": "112",
+     "icon": "🆘"
+    },
+    {
+     "label": "Polizei",
+     "num": "113",
+     "icon": "🚓"
+    },
+    {
+     "label": "Feuerwehr",
+     "num": "115",
+     "icon": "🚒"
+    },
+    {
+     "label": "Rettungsdienst",
+     "num": "118",
+     "icon": "🚑"
+    }
+   ],
+   "embassy": {
+    "name": "Deutsche Botschaft Rom",
+    "lines": [
+     {
+      "label": "Telefon",
+      "num": "+39-06-49-21-31"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Via San Martino della Battaglia 4, 00185 Rom · rom.diplo.de"
+  },
+  {
+   "key": "griechenland",
+   "name": "Griechenland",
+   "cc": "GR",
+   "flag": "🇬🇷",
+   "numbers": [
+    {
+     "label": "Notruf (EU)",
+     "num": "112",
+     "icon": "🆘"
+    },
+    {
+     "label": "Polizei",
+     "num": "100",
+     "icon": "🚓"
+    },
+    {
+     "label": "Feuerwehr",
+     "num": "199",
+     "icon": "🚒"
+    },
+    {
+     "label": "Rettungsdienst",
+     "num": "166",
+     "icon": "🚑"
+    }
+   ],
+   "embassy": {
+    "name": "Deutsche Botschaft Athen",
+    "lines": [
+     {
+      "label": "Telefon",
+      "num": "+30-210-728-51-11"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Karaoli & Dimitriou 3, 106 75 Athen · athen.diplo.de"
+  },
+  {
+   "key": "tuerkei",
+   "name": "Türkei",
+   "cc": "TR",
+   "flag": "🇹🇷",
+   "numbers": [
+    {
+     "label": "Notruf",
+     "num": "112",
+     "icon": "🆘"
+    },
+    {
+     "label": "Polizei",
+     "num": "155",
+     "icon": "🚓"
+    },
+    {
+     "label": "Feuerwehr",
+     "num": "110",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "Deutsche Botschaft Ankara",
+    "lines": [
+     {
+      "label": "Telefon",
+      "num": "+90-312-455-51-00"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Atatürk Bulvarı 114, 06680 Ankara · ankara.diplo.de"
+  },
+  {
+   "key": "aegypten",
+   "name": "Ägypten",
+   "cc": "EG",
+   "flag": "🇪🇬",
+   "numbers": [
+    {
+     "label": "Polizei",
+     "num": "122",
+     "icon": "🚓"
+    },
+    {
+     "label": "Rettungsdienst",
+     "num": "123",
+     "icon": "🚑"
+    },
+    {
+     "label": "Feuerwehr",
+     "num": "180",
+     "icon": "🚒"
+    },
+    {
+     "label": "Touristenpolizei",
+     "num": "126",
+     "icon": "🧭"
+    }
+   ],
+   "embassy": {
+    "name": "Deutsche Botschaft Kairo",
+    "lines": [
+     {
+      "label": "Telefon",
+      "num": "+20-2-2728-2000"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "2, Sharia Berlin, Kairo-Zamalek · kairo.diplo.de"
+  },
+  {
+   "key": "frankreich",
+   "name": "Frankreich",
+   "cc": "FR",
+   "flag": "🇫🇷",
+   "numbers": [
+    {
+     "label": "Notruf (EU)",
+     "num": "112",
+     "icon": "🆘"
+    },
+    {
+     "label": "Polizei",
+     "num": "17",
+     "icon": "🚓"
+    },
+    {
+     "label": "Feuerwehr",
+     "num": "18",
+     "icon": "🚒"
+    },
+    {
+     "label": "SAMU (Rettung)",
+     "num": "15",
+     "icon": "🚑"
+    }
+   ],
+   "embassy": {
+    "name": "Deutsche Botschaft Paris",
+    "lines": [
+     {
+      "label": "Telefon",
+      "num": "+33-1-53-83-45-00"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "13-15 Avenue Franklin D. Roosevelt, 75008 Paris · paris.diplo.de"
+  },
+  {
+   "key": "kroatien",
+   "name": "Kroatien",
+   "cc": "HR",
+   "flag": "🇭🇷",
+   "numbers": [
+    {
+     "label": "Notruf (EU)",
+     "num": "112",
+     "icon": "🆘"
+    },
+    {
+     "label": "Polizei",
+     "num": "192",
+     "icon": "🚓"
+    },
+    {
+     "label": "Feuerwehr",
+     "num": "193",
+     "icon": "🚒"
+    },
+    {
+     "label": "Rettungsdienst",
+     "num": "194",
+     "icon": "🚑"
+    }
+   ],
+   "embassy": {
+    "name": "Deutsche Botschaft Zagreb",
+    "lines": [
+     {
+      "label": "Telefon",
+      "num": "+385-1-630-01-00"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Ulica grada Vukovara 64, 10000 Zagreb · zagreb.diplo.de"
+  },
+  {
+   "key": "oesterreich",
+   "name": "Österreich",
+   "cc": "AT",
+   "flag": "🇦🇹",
+   "numbers": [
+    {
+     "label": "Euronenotruf",
+     "num": "112",
+     "icon": "🆘"
+    },
+    {
+     "label": "Polizei",
+     "num": "133",
+     "icon": "🚓"
+    },
+    {
+     "label": "Rettungsdienst",
+     "num": "144",
+     "icon": "🚑"
+    },
+    {
+     "label": "Feuerwehr",
+     "num": "122",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "Deutsche Botschaft Wien",
+    "lines": [
+     {
+      "label": "Telefon",
+      "num": "+43-1-711-54-0"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Gauermanngasse 2-4, 1010 Wien · wien.diplo.de"
+  },
+  {
+   "key": "portugal",
+   "name": "Portugal",
+   "cc": "PT",
+   "flag": "🇵🇹",
+   "numbers": [
+    {
+     "label": "Notruf (EU)",
+     "num": "112",
+     "icon": "🆘"
+    }
+   ],
+   "embassy": {
+    "name": "Deutsche Botschaft Lissabon",
+    "lines": [
+     {
+      "label": "Telefon",
+      "num": "+351-21-881-02-10"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Campo dos Mártires da Pátria 38, 1169-043 Lissabon · lissabon.diplo.de"
+  },
+  {
+   "key": "niederlande",
+   "name": "Niederlande",
+   "cc": "NL",
+   "flag": "🇳🇱",
+   "numbers": [
+    {
+     "label": "Notruf (EU)",
+     "num": "112",
+     "icon": "🆘"
+    },
+    {
+     "label": "Polizei (kein Notfall)",
+     "num": "0900-8844",
+     "icon": "🚓"
+    }
+   ],
+   "embassy": {
+    "name": "Deutsche Botschaft Den Haag",
+    "lines": [
+     {
+      "label": "Telefon",
+      "num": "+31-70-342-06-00"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Groot Hertoginnelaan 18-20, 2517 EG Den Haag · denhaag.diplo.de"
+  },
+  {
+   "key": "schweiz",
+   "name": "Schweiz",
+   "cc": "CH",
+   "flag": "🇨🇭",
+   "numbers": [
+    {
+     "label": "Polizei / Notruf",
+     "num": "112",
+     "icon": "🆘"
+    },
+    {
+     "label": "Polizei",
+     "num": "117",
+     "icon": "🚓"
+    },
+    {
+     "label": "Rettungsdienst",
+     "num": "144",
+     "icon": "🚑"
+    },
+    {
+     "label": "Feuerwehr",
+     "num": "118",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "Deutsche Botschaft Bern",
+    "lines": [
+     {
+      "label": "Telefon",
+      "num": "+41-31-359-41-11"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Willadingweg 83, 3006 Bern · bern.diplo.de"
+  },
+  {
+   "key": "daenemark",
+   "name": "Dänemark",
+   "cc": "DK",
+   "flag": "🇩🇰",
+   "numbers": [
+    {
+     "label": "Notruf (EU)",
+     "num": "112",
+     "icon": "🆘"
+    },
+    {
+     "label": "Polizei (kein Notfall)",
+     "num": "114",
+     "icon": "🚓"
+    }
+   ],
+   "embassy": {
+    "name": "Deutsche Botschaft Kopenhagen",
+    "lines": [
+     {
+      "label": "Telefon",
+      "num": "+45-35-45-99-00"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Stockholmsgade 57, 2100 Kopenhagen · kopenhagen.diplo.de"
+  },
+  {
+   "key": "usa",
+   "name": "USA",
+   "cc": "US",
+   "flag": "🇺🇸",
+   "numbers": [
+    {
+     "label": "Notruf (Polizei/Feuerwehr/Rettung)",
+     "num": "911",
+     "icon": "🆘"
+    }
+   ],
+   "embassy": {
+    "name": "Deutsche Botschaft Washington",
+    "lines": [
+     {
+      "label": "Telefon",
+      "num": "+1-202-298-4000"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "4645 Reservoir Road NW, Washington, D.C. 20007 · usa.diplo.de"
+  },
+  {
+   "key": "thailand",
+   "name": "Thailand",
+   "cc": "TH",
+   "flag": "🇹🇭",
+   "numbers": [
+    {
+     "label": "Polizei",
+     "num": "191",
+     "icon": "🚓"
+    },
+    {
+     "label": "Rettungsdienst",
+     "num": "1669",
+     "icon": "🚑"
+    },
+    {
+     "label": "Touristenpolizei",
+     "num": "1155",
+     "icon": "🧭"
+    }
+   ],
+   "embassy": {
+    "name": "Deutsche Botschaft Bangkok",
+    "lines": [
+     {
+      "label": "Telefon",
+      "num": "+66-2-287-9000"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "9 South Sathorn Road, Bangkok 10120 · bangkok.diplo.de"
+  },
+  {
+   "key": "grossbritannien",
+   "name": "Großbritannien",
+   "cc": "GB",
+   "flag": "🇬🇧",
+   "numbers": [
+    {
+     "label": "Notruf",
+     "num": "999",
+     "icon": "🆘",
+     "note": "alternativ 112"
+    },
+    {
+     "label": "Polizei (kein Notfall)",
+     "num": "101",
+     "icon": "🚓"
+    }
+   ],
+   "embassy": {
+    "name": "Deutsche Botschaft London",
+    "lines": [
+     {
+      "label": "Telefon",
+      "num": "+44-20-7824-1300"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "23 Belgrave Square, London SW1X 8PZ · london.diplo.de"
+  }
+ ]
+}

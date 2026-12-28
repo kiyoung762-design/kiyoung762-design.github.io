@@ -1,0 +1,514 @@
+{
+ "meta": {
+  "title": "Illustrierte Bildkarte",
+  "sub": "Stadt wählen und auf einen Pin tippen – dann erscheinen eine kurze Beschreibung und die Route in Google Maps.",
+  "notice": "Die illustrierte Karte ist nicht maßstabsgetreu. Der Routen-Button öffnet Google Maps.",
+  "dirBase": "https://www.google.com/maps/dir/?api=1&destination="
+ },
+ "cities": [
+  {
+   "key": "osaka",
+   "name": "Osaka",
+   "country": "Japan",
+   "cc": "JP",
+   "flag": "🇯🇵",
+   "pins": [
+    {
+     "name": "Burg Osaka",
+     "emoji": "🏯",
+     "desc": "Goldverzierte Burg von Toyotomi Hideyoshi · schöner Spaziergang am Wassergraben.",
+     "x": 80,
+     "y": 26,
+     "lat": 34.6873,
+     "lng": 135.5259
+    },
+    {
+     "name": "Dotonbori",
+     "emoji": "🍢",
+     "desc": "Leuchtreklamen wie das Glico-Schild und Streetfood-Gassen · Takoyaki und Okonomiyaki!",
+     "x": 57,
+     "y": 52,
+     "lat": 34.6687,
+     "lng": 135.5013
+    },
+    {
+     "name": "Universal Studios Japan",
+     "emoji": "🎢",
+     "desc": "Themenpark mit Harry-Potter- und Nintendo-Welt · ein ganzer Tag Spaß.",
+     "x": 12,
+     "y": 20,
+     "lat": 34.6654,
+     "lng": 135.4323
+    },
+    {
+     "name": "Kuromon-Markt",
+     "emoji": "🐟",
+     "desc": "Die Küche Osakas · Thunfisch, Seeigel und Obst direkt vom Stand.",
+     "x": 61,
+     "y": 68,
+     "lat": 34.6654,
+     "lng": 135.5063
+    },
+    {
+     "name": "Shinsekai · Tsutenkaku",
+     "emoji": "🗼",
+     "desc": "Retro-Straße mit Taisho-Romantik · Geburtsort der Kushikatsu.",
+     "x": 31,
+     "y": 76,
+     "lat": 34.6525,
+     "lng": 135.5063
+    },
+    {
+     "name": "Umeda Sky Building",
+     "emoji": "🌃",
+     "desc": "173 m hoher Himmelsgarten mit Aussicht · direkt am Bahnhof Osaka.",
+     "x": 40,
+     "y": 13,
+     "lat": 34.7055,
+     "lng": 135.4897
+    }
+   ]
+  },
+  {
+   "key": "tokyo",
+   "name": "Tokio",
+   "country": "Japan",
+   "cc": "JP",
+   "flag": "🇯🇵",
+   "pins": [
+    {
+     "name": "Tokyo Skytree",
+     "emoji": "🗼",
+     "desc": "634 m hoher Fernsehturm · Tokio auf einen Blick.",
+     "x": 79,
+     "y": 22,
+     "lat": 35.7101,
+     "lng": 139.8107
+    },
+    {
+     "name": "Senso-ji",
+     "emoji": "🏮",
+     "desc": "Tempel in Asakusa · große rote Laterne und Einkaufsstraße Nakamise.",
+     "x": 65,
+     "y": 40,
+     "lat": 35.7148,
+     "lng": 139.7967
+    },
+    {
+     "name": "Tokyo Tower",
+     "emoji": "🔶",
+     "desc": "Das orangefarbene Wahrzeichen der Stadt · besonders schön bei Nacht.",
+     "x": 45,
+     "y": 56,
+     "lat": 35.6586,
+     "lng": 139.7454
+    },
+    {
+     "name": "Shibuya Crossing",
+     "emoji": "🚦",
+     "desc": "Tausende Fußgänger auf einmal · Herz der Neonstadt.",
+     "x": 15,
+     "y": 72,
+     "lat": 35.6595,
+     "lng": 139.7005
+    },
+    {
+     "name": "Meiji-Schrein",
+     "emoji": "⛩️",
+     "desc": "Dichter Wald mitten in der Stadt · großes Torii und ruhiger Weg.",
+     "x": 29,
+     "y": 55,
+     "lat": 35.6764,
+     "lng": 139.6993
+    },
+    {
+     "name": "Tokyo Disneyland",
+     "emoji": "🏰",
+     "desc": "Reich der Träume · Paraden von morgens bis abends.",
+     "x": 88,
+     "y": 78,
+     "lat": 35.6329,
+     "lng": 139.8804
+    }
+   ]
+  },
+  {
+   "key": "fukuoka",
+   "name": "Fukuoka",
+   "country": "Japan",
+   "cc": "JP",
+   "flag": "🇯🇵",
+   "pins": [
+    {
+     "name": "Fukuoka Tower",
+     "emoji": "🗼",
+     "desc": "234 m hoher Turm am Meer · populärer Blick auf den Momochi-Strand.",
+     "x": 11,
+     "y": 54,
+     "lat": 33.5934,
+     "lng": 130.3515
+    },
+    {
+     "name": "Ohori-Park",
+     "emoji": "🌳",
+     "desc": "Großer See und Spazierwege · ruhige Oase in der Stadt.",
+     "x": 31,
+     "y": 30,
+     "lat": 33.586,
+     "lng": 130.376
+    },
+    {
+     "name": "Nakasu Yatai",
+     "emoji": "🍜",
+     "desc": "Imbissstände am Fluss · Ramen, Gyoza und Oden.",
+     "x": 50,
+     "y": 50,
+     "lat": 33.5916,
+     "lng": 130.4021
+    },
+    {
+     "name": "Canal City Hakata",
+     "emoji": "🛍️",
+     "desc": "Einkaufszentrum mit Kanal und Fontänenshow · Ramen-Stadion.",
+     "x": 60,
+     "y": 64,
+     "lat": 33.5898,
+     "lng": 130.4115
+    },
+    {
+     "name": "Bahnhof Hakata",
+     "emoji": "🚉",
+     "desc": "Tor nach Fukuoka · Mitbringsel wie Mentaiko und Ramen gibt es hier.",
+     "x": 72,
+     "y": 42,
+     "lat": 33.5902,
+     "lng": 130.4207
+    },
+    {
+     "name": "Dazaifu Tenmangu",
+     "emoji": "⛩️",
+     "desc": "Schrein für den Gott der Gelehrsamkeit · Pflaumenblüten und rote Tore.",
+     "x": 86,
+     "y": 80,
+     "lat": 33.5215,
+     "lng": 130.5348
+    }
+   ]
+  },
+  {
+   "key": "danang",
+   "name": "Da Nang",
+   "country": "Vietnam",
+   "cc": "VN",
+   "flag": "🇻🇳",
+   "pins": [
+    {
+     "name": "My Khe Strand",
+     "emoji": "🏖️",
+     "desc": "Weißer Sand und türkises Meer · nur 10 Minuten vom Zentrum.",
+     "x": 73,
+     "y": 30,
+     "lat": 16.0544,
+     "lng": 108.2475
+    },
+    {
+     "name": "Han-Markt",
+     "emoji": "🛍️",
+     "desc": "Lokaler Markt von Da Nang · Reispapier, Obst und Souvenirs.",
+     "x": 43,
+     "y": 34,
+     "lat": 16.0678,
+     "lng": 108.224
+    },
+    {
+     "name": "Drachenbrücke",
+     "emoji": "🐉",
+     "desc": "Goldene Drachenbrücke über den Han-Fluss · am Wochenende mit Feuer und Wasser.",
+     "x": 53,
+     "y": 54,
+     "lat": 16.0616,
+     "lng": 108.2274
+    },
+    {
+     "name": "Ba Na Hills · Golden Bridge",
+     "emoji": "🌉",
+     "desc": "Goldene Brücke auf riesigen Händen · mit der Seilbahn hinauf.",
+     "x": 15,
+     "y": 64,
+     "lat": 15.995,
+     "lng": 107.996
+    },
+    {
+     "name": "Son-Tra-Halbinsel",
+     "emoji": "🛕",
+     "desc": "67 m hohe weiße Guanyin-Statue · Blick auf die Stadt und das Meer.",
+     "x": 86,
+     "y": 13,
+     "lat": 16.1,
+     "lng": 108.278
+    },
+    {
+     "name": "Altstadt Hoi An",
+     "emoji": "🏮",
+     "desc": "Verträumte Altstadt voller Laternen · etwa 30 Minuten mit dem Auto.",
+     "x": 82,
+     "y": 80,
+     "lat": 15.8801,
+     "lng": 108.3276
+    }
+   ]
+  },
+  {
+   "key": "bangkok",
+   "name": "Bangkok",
+   "country": "Thailand",
+   "cc": "TH",
+   "flag": "🇹🇭",
+   "pins": [
+    {
+     "name": "Großer Palast · Wat Phra Kaeo",
+     "emoji": "👑",
+     "desc": "Thailands wichtigster Tempel mit dem Smaragd-Buddha und der Königsresidenz.",
+     "x": 50,
+     "y": 44,
+     "lat": 13.75,
+     "lng": 100.4913
+    },
+    {
+     "name": "Wat Arun",
+     "emoji": "🛕",
+     "desc": "Temple of Dawn am Chao-Phraya-Fluss · traumhafter Sonnenuntergang.",
+     "x": 28,
+     "y": 52,
+     "lat": 13.7437,
+     "lng": 100.4889
+    },
+    {
+     "name": "Khao San Road",
+     "emoji": "🍻",
+     "desc": "Die Straße der Backpacker · abends lebhafte Pubs.",
+     "x": 40,
+     "y": 16,
+     "lat": 13.7589,
+     "lng": 100.4974
+    },
+    {
+     "name": "Chinatown (Yaowarat)",
+     "emoji": "🥟",
+     "desc": "Streetfood im Goldenen Dreieck · Garnelen, Dim Sum und Snacks.",
+     "x": 34,
+     "y": 66,
+     "lat": 13.7399,
+     "lng": 100.51
+    },
+    {
+     "name": "ICONSIAM",
+     "emoji": "🛍️",
+     "desc": "Riesiges Einkaufszentrum am Fluss · Außenfontänen und schwimmender Markt.",
+     "x": 50,
+     "y": 80,
+     "lat": 13.7264,
+     "lng": 100.51
+    },
+    {
+     "name": "Chatuchak-Wochenendmarkt",
+     "emoji": "🎪",
+     "desc": "Über 15.000 Stände · Shopping-Paradies nur am Wochenende.",
+     "x": 78,
+     "y": 22,
+     "lat": 13.7999,
+     "lng": 100.55
+    }
+   ]
+  },
+  {
+   "key": "taipei",
+   "name": "Taipeh",
+   "country": "Taiwan",
+   "cc": "TW",
+   "flag": "🇹🇼",
+   "pins": [
+    {
+     "name": "Taipei 101",
+     "emoji": "🏙️",
+     "desc": "508 m hohes Wahrzeichen Taiwans · Aussichtsetage mit Blick über die Stadt.",
+     "x": 76,
+     "y": 36,
+     "lat": 25.0339,
+     "lng": 121.5645
+    },
+    {
+     "name": "Ximending",
+     "emoji": "🛍️",
+     "desc": "Rotes Achteck-Gebäude und junge Einkaufsstraße · Streetfood und Straßenmusik.",
+     "x": 22,
+     "y": 42,
+     "lat": 25.0421,
+     "lng": 121.507
+    },
+    {
+     "name": "Longshan-Tempel",
+     "emoji": "🏮",
+     "desc": "1738 gegründeter Tempel · prächtige Dächer.",
+     "x": 17,
+     "y": 64,
+     "lat": 25.0366,
+     "lng": 121.4997
+    },
+    {
+     "name": "Chiang-Kai-shek-Gedächtnishalle",
+     "emoji": "🏛️",
+     "desc": "Gewaltiges weißes Gebäude mit blauem Dach · Wachwechsel zur vollen Stunde.",
+     "x": 52,
+     "y": 52,
+     "lat": 25.036,
+     "lng": 121.52
+    },
+    {
+     "name": "Shilin-Nachtmarkt",
+     "emoji": "🍢",
+     "desc": "Taipehs größter Nachtmarkt · Pfefferbrötchen, Bubble Tea und Spieße.",
+     "x": 46,
+     "y": 14,
+     "lat": 25.0879,
+     "lng": 121.5244
+    },
+    {
+     "name": "Maokong-Gondel",
+     "emoji": "🚡",
+     "desc": "Dorf über den Teeterrassen · mit der Gondel hinauf in die Teeberge.",
+     "x": 82,
+     "y": 80,
+     "lat": 24.9682,
+     "lng": 121.591
+    }
+   ]
+  },
+  {
+   "key": "paris",
+   "name": "Paris",
+   "country": "Frankreich",
+   "cc": "FR",
+   "flag": "🇫🇷",
+   "pins": [
+    {
+     "name": "Sacré-Cœur",
+     "emoji": "⛪",
+     "desc": "Weiße Basilika auf dem Montmartre · Blick über ganz Paris.",
+     "x": 52,
+     "y": 13,
+     "lat": 48.8867,
+     "lng": 2.3431
+    },
+    {
+     "name": "Arc de Triomphe",
+     "emoji": "🏛️",
+     "desc": "Mittelpunkt der Champs-Élysées · Stern mit zwölf Straßen.",
+     "x": 17,
+     "y": 28,
+     "lat": 48.8738,
+     "lng": 2.295
+    },
+    {
+     "name": "Eiffelturm",
+     "emoji": "🗼",
+     "desc": "Das Wahrzeichen von Paris · blinkt nach Sonnenuntergang alle 5 Minuten.",
+     "x": 19,
+     "y": 64,
+     "lat": 48.8584,
+     "lng": 2.2945
+    },
+    {
+     "name": "Musée d’Orsay",
+     "emoji": "🖼️",
+     "desc": "Impressionisten im alten Bahnhof · Monet und Renoir.",
+     "x": 44,
+     "y": 50,
+     "lat": 48.86,
+     "lng": 2.3266
+    },
+    {
+     "name": "Louvre",
+     "emoji": "🏛️",
+     "desc": "Das größte Museum der Welt mit der Mona Lisa · Glaspyramide.",
+     "x": 62,
+     "y": 38,
+     "lat": 48.8606,
+     "lng": 2.3376
+    },
+    {
+     "name": "Notre-Dame",
+     "emoji": "⛪",
+     "desc": "Gotische Kathedrale auf der Île de la Cité · Rosenfenster und zwei Türme.",
+     "x": 76,
+     "y": 74,
+     "lat": 48.853,
+     "lng": 2.3499
+    }
+   ]
+  },
+  {
+   "key": "jeju",
+   "name": "Jeju",
+   "country": "Südkorea",
+   "cc": "KR",
+   "flag": "🇰🇷",
+   "pins": [
+    {
+     "name": "Hyeopjae-Strand",
+     "emoji": "🏖️",
+     "desc": "Türkises Meer mit Blick auf die Insel Biyangdo · Hallim-Park ganz nah.",
+     "x": 12,
+     "y": 44,
+     "lat": 33.3941,
+     "lng": 126.2397
+    },
+    {
+     "name": "Yongduam",
+     "emoji": "🐉",
+     "desc": "Drachenkopf-Felsen an der Küste von Jeju-Stadt · windiger Spazierweg.",
+     "x": 41,
+     "y": 18,
+     "lat": 33.5156,
+     "lng": 126.5116
+    },
+    {
+     "name": "Hallasan-Nationalpark",
+     "emoji": "⛰️",
+     "desc": "Mit 1.947 m der höchste Berg Südkoreas · Kratersee und vier Jahreszeiten.",
+     "x": 45,
+     "y": 56,
+     "lat": 33.3617,
+     "lng": 126.5292
+    },
+    {
+     "name": "Saryeoni-Waldweg",
+     "emoji": "🌲",
+     "desc": "Zypressenwald · ein Waldspaziergang zum Durchatmen.",
+     "x": 60,
+     "y": 42,
+     "lat": 33.4,
+     "lng": 126.65
+    },
+    {
+     "name": "Manjanggul-Höhle",
+     "emoji": "🕳️",
+     "desc": "Natürliches Lava-Tunnel · kühle Unterwelt.",
+     "x": 74,
+     "y": 26,
+     "lat": 33.5282,
+     "lng": 126.7723
+    },
+    {
+     "name": "Seongsan Ilchulbong",
+     "emoji": "🌅",
+     "desc": "Krater über dem Meer · Jejus Sonnenaufgangsplatz Nummer 1.",
+     "x": 86,
+     "y": 74,
+     "lat": 33.4589,
+     "lng": 126.9424
+    }
+   ]
+  }
+ ]
+}

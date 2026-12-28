@@ -1,0 +1,128 @@
+{
+ "meta": {
+  "partnerId": null,
+  "disclosure": "",
+  "storageKey": "reiseyo.checklist.v1",
+  "title": "Packliste für die Reise",
+  "sub": "Tippe nur an, was du vor der Abreise einpacken willst. Dein Stand wird automatisch auf diesem Gerät gespeichert."
+ },
+ "categories": [
+  {
+   "id": "docs",
+   "name": "Dokumente & Zahlung",
+   "emoji": "📑",
+   "items": [
+    {
+     "id": "passport",
+     "name": "Reisepass / Personalausweis",
+     "desc": "Noch mindestens 6 Monate gültig?",
+     "link": null
+    },
+    {
+     "id": "visa",
+     "name": "Visum & Einreise",
+     "desc": "ETA, ESTA, eTA usw. vorab prüfen",
+     "link": null
+    },
+    {
+     "id": "idp",
+     "name": "Internationaler Führerschein",
+     "desc": "Für Fahrten außerhalb der EU mitnehmen",
+     "link": null
+    },
+    {
+     "id": "ticket",
+     "name": "Tickets & Voucher",
+     "desc": "E-Ticket und Hotelvoucher offline speichern",
+     "link": null
+    },
+    {
+     "id": "card",
+     "name": "Karten fürs Ausland",
+     "desc": "Debit-/Kreditkarte mit Auslandseinsatz",
+     "link": null
+    },
+    {
+     "id": "cash",
+     "name": "Bargeld",
+     "desc": "Etwas Landeswährung + Notreserve",
+     "link": null
+    }
+   ]
+  },
+  {
+   "id": "tech",
+   "name": "Technik & Handgepäck",
+   "emoji": "🔌",
+   "items": [
+    {
+     "id": "adapter",
+     "name": "Reiseadapter",
+     "desc": "Steckdosen-Adapter für das Reiseland",
+     "link": null
+    },
+    {
+     "id": "powerbank",
+     "name": "Powerbank",
+     "desc": "Im Handgepäck bis 100 Wh erlaubt",
+     "link": null
+    },
+    {
+     "id": "cable",
+     "name": "Ladekabel",
+     "desc": "USB-C & Lightning in einem Kabel",
+     "link": null
+    },
+    {
+     "id": "neck",
+     "name": "Nackenkissen",
+     "desc": "Für bequeme Langstreckenflüge",
+     "link": null
+    },
+    {
+     "id": "eye",
+     "name": "Schlafmaske",
+     "desc": "Für erholsamen Schlaf im Flieger",
+     "link": null
+    },
+    {
+     "id": "esim",
+     "name": "eSIM & Roaming",
+     "desc": "Vor der Abreise einrichten und aktivieren",
+     "link": null
+    }
+   ]
+  },
+  {
+   "id": "life",
+   "name": "Alltag & Gesundheit",
+   "emoji": "🧴",
+   "items": [
+    {
+     "id": "meds",
+     "name": "Reiseapotheke",
+     "desc": "Schmerzmittel, Magenmittel, Pflaster",
+     "link": null
+    },
+    {
+     "id": "compression",
+     "name": "Packbeutel",
+     "desc": "Halbiert das Volumen der Kleidung",
+     "link": null
+    },
+    {
+     "id": "toiletries",
+     "name": "Kulturbeutel",
+     "desc": "Zahnbürste, Zahnpasta, Reiniger (max. 100 ml)",
+     "link": null
+    },
+    {
+     "id": "sun",
+     "name": "Sonnencreme & Schirm",
+     "desc": "Schutz gegen Sonne und plötzlichen Regen",
+     "link": null
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ReiseYO — Echte Reiseangebote vergleichen | 0 € Provision</title>
+<meta name="description" content="ReiseYO ist kein Reisebüro. Echte, auf den offiziellen Seiten geprüfte Preise für Flüge, Hotels, Pauschalreisen, Kreuzfahrten und Touren – Anbieter für Anbieter verglichen und direkt zur offiziellen Buchungsseite verlinkt. 0 € Provision.">
+<meta name="theme-color" content="#0a4b8f">
+<link rel="canonical" href="https://kiyoung762-design.github.io/reiseyo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ReiseYO">
+<meta property="og:title" content="ReiseYO — Echte Reiseangebote auf einen Blick vergleichen">
+<meta property="og:description" content="Flüge, Hotels, Pauschalreisen, Kreuzfahrten und Touren – nach Anbieter verglichen. 0 € Provision, nur geprüfte Preise. Buchung direkt beim Anbieter.">
+<meta property="og:url" content="https://kiyoung762-design.github.io/reiseyo/">
+<meta property="og:image" content="https://kiyoung762-design.github.io/reiseyo/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ReiseYO — Echte Reiseangebote vergleichen">
+<meta name="twitter:description" content="0 € Provision · nur geprüfte Preise · direkt zur offiziellen Anbieterseite">
+<meta name="twitter:image" content="https://kiyoung762-design.github.io/reiseyo/og.jpg">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>/* Den 5-Sekunden-Jet-Intro in dieser Sitzung nicht erneut abspielen (?opening=1 zeigt ihn wieder) */try{var _seen=sessionStorage.getItem('reiseyo_opening_v1')==='1';var _force=/(^|[?&])opening=1/.test(location.search);if(_seen&&!_force)document.documentElement.className+=' splash-skip';}catch(e){}</script>
+<link rel="preload" as="image" href="hero.webp" imagesrcset="hero-900.webp 900w, hero.webp 1600w" imagesizes="100vw">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- ═══ Intro: 5 Sekunden Vollbild-Jet-Boomerang ═══ -->
+<div id="splash" class="splash" role="status" aria-label="ReiseYO — 0 € Provision · weltweite Reiseangebote vergleichen">
+  <video id="splashVideo" class="splash-video" autoplay muted playsinline preload="auto" poster="assets/video/opening-poster.jpg" disablepictureinpicture aria-hidden="true" tabindex="-1">
+    <source src="assets/video/opening-jet.mp4" type="video/mp4">
+  </video>
+  <div class="splash-vshade" aria-hidden="true"></div>
+  <div class="splash-vtitle" aria-hidden="true">
+    <div class="splash-emblem"><img src="logo.svg" alt=""></div>
+    <p class="splash-name">Reise<span class="yo">YO</span></p>
+    <i class="splash-rule"></i>
+    <p class="splash-count"><strong>0 € Provision</strong> · weltweite Reiseangebote vergleichen</p>
+    <p class="splash-tag">Pauschalreise · Flug · Hotel · Kreuzfahrt · Mietwagen · Touren auf einen Blick</p>
+  </div>
+  <button type="button" class="splash-skip" id="splashSkip" aria-label="Intro überspringen">Überspringen <span aria-hidden="true">›</span></button>
+</div>
+<script>/* Intro: 5-Sekunden-Jet-Boomerang — einmal pro Sitzung, schließt bei Tippen oder „Überspringen“ in 0,2 s (?opening=1 zum Wiederholen, prefers-reduced-motion wird respektiert, bei Videofehler Poster + Titel als Fallback) */
+(function(){
+  var el=document.getElementById('splash'); if(!el) return;
+  var root=document.documentElement;
+  if(root.classList.contains('splash-skip')){ el.remove(); return; }
+  try{ sessionStorage.setItem('reiseyo_opening_v1','1'); }catch(e){}
+  root.classList.add('splash-lock');
+
+  var reduced=false; try{ reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  var v=document.getElementById('splashVideo');
+  var timers=[], done=false, closed=false, fellBack=false;
+
+  function fireClosed(tap){ if(closed) return; closed=true; try{ window.dispatchEvent(new CustomEvent('reiseyo:splash-closed',{detail:{tap:!!tap}})); }catch(e){} }
+  function clearTimers(){ timers.forEach(clearTimeout); timers=[]; }
+  function remove(){
+    if(done) return; done=true; clearTimers();
+    window.removeEventListener('keydown', onKey);
+    try{ if(v) v.pause(); }catch(e){}
+    if(el.parentNode) el.remove();
+    root.classList.remove('splash-lock');
+  }
+  function close(byTap){
+    if(done) return; clearTimers();
+    fireClosed(byTap);
+    el.classList.add('out');
+    timers=[setTimeout(remove, 200)];
+  }
+  function onKey(e){ if(e.key==='Escape'||e.key===' '||e.key==='Enter') close(true); }
+  function showTitle(){ el.classList.add('show-title'); }
+  function leaveWhenEnded(){ if(done) return; clearTimers(); el.classList.add('is-leaving'); fireClosed(false); timers=[setTimeout(remove, 600)]; }
+  /* Wenn das Video nicht startet (Fehler, Autoplay blockiert): Poster + Titel als sicherer Abschluss */
+  function fallback(){
+    if(fellBack||done) return; fellBack=true; clearTimers();
+    el.classList.add('is-fallback');
+    try{ if(v) v.pause(); }catch(e){}
+    timers.push(setTimeout(showTitle, 300));
+    timers.push(setTimeout(leaveWhenEnded, 2600));
+  }
+
+  el.addEventListener('click', function(e){
+    if(e.target && e.target.closest && e.target.closest('#splashSkip')) return;
+    close(true);
+  });
+  var skip=document.getElementById('splashSkip');
+  if(skip) skip.addEventListener('click', function(e){ e.stopPropagation(); close(true); });
+  window.addEventListener('keydown', onKey);
+
+  if(reduced){
+    /* Reduzierte Bewegung: kein Video, nur Poster + Titel als Standbild */
+    if(v){ try{ v.pause(); v.removeAttribute('autoplay'); }catch(e){} }
+    el.classList.add('is-reduced','is-fallback');
+    showTitle();
+    timers=[setTimeout(leaveWhenEnded, 1800)];
+    return;
+  }
+  if(!v){ fallback(); return; }
+  v.addEventListener('playing', function(){
+    clearTimers();
+    el.classList.add('is-playing');
+    /* Titel blendet in der zweiten Hälfte (2,4 s) ein · Schließen auch ohne ended */
+    timers.push(setTimeout(showTitle, 2400));
+    timers.push(setTimeout(leaveWhenEnded, 5600));
+  });
+  v.addEventListener('ended', leaveWhenEnded);
+  v.addEventListener('error', fallback);
+  try{
+    v.preload='auto'; v.muted=true; v.currentTime=0;
+    var p=v.play(); if(p && p.catch) p.catch(function(){ fallback(); });
+  }catch(e){ fallback(); }
+  /* Falls die Wiedergabe nach 1,8 s nicht startet: Poster-Fallback */
+  timers.push(setTimeout(function(){ if(!el.classList.contains('is-playing')) fallback(); }, 1800));
+})();
+</script>
+<a class="skip" href="#toolbar">Zum Inhalt springen</a>
+
+<!-- ─────────── Kopfleiste (sticky) ─────────── -->
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="./" aria-label="ReiseYO Startseite">
+      <img src="logo.svg" width="32" height="32" alt="">
+      <span class="brand-word">Reise<span class="yo">YO</span></span>
+    </a>
+    <div class="searchbox" role="search" aria-label="Reiseziel, Stadt oder Angebot suchen">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 1 1-4.7 13.3l-3.3 3.3-1.4-1.4 3.3-3.3A7.5 7.5 0 0 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z" fill="currentColor"/></svg>
+      <label class="sr-only" for="q">Reiseziel, Stadt oder Angebot suchen</label>
+      <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Reiseziel, Stadt oder Angebot suchen">
+      <button id="qGo" class="search-go" type="button" aria-label="Suchen">Suchen</button>
+    </div>
+    <button id="cmpOpen" class="cmp-open" type="button" aria-label="Vergleich öffnen">
+      <span class="cmp-ico" aria-hidden="true">⚖️</span><span class="cmp-txt">Vergleich</span><span id="cmpCount" class="cmp-count">0</span>
+    </button>
+  </div>
+</header>
+
+<main>
+<!-- ─────────── Hero ─────────── -->
+<section class="hero" id="hero" aria-label="ReiseYO Titelbild">
+  <div class="hero-media">
+    <img class="hero-img" src="hero.webp" srcset="hero-900.webp 900w, hero.webp 1600w" sizes="100vw" alt="Küstenort mit Smaragdmeer und goldenem Sonnenuntergang" fetchpriority="high" decoding="async">
+    <div class="hero-scrim" aria-hidden="true"></div>
+  </div>
+
+  <!-- Flugzeug-Animation (dekorativ · blockiert keine Klicks) -->
+  <svg class="hero-flight" viewBox="0 0 1440 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="trailGrad" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" stop-color="#ffd36a" stop-opacity="0"/>
+        <stop offset=".22" stop-color="#ffd36a" stop-opacity=".9"/>
+        <stop offset=".68" stop-color="#ff9d5c" stop-opacity=".95"/>
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="trailGlow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="4" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <radialGradient id="sparkGrad"><stop offset="0" stop-color="#fff8dc"/><stop offset=".55" stop-color="#ffd166" stop-opacity=".8"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient>
+    </defs>
+    <!-- Boomerang-Flugbahn (5-s-Loop): unten links → großer Bogen hinauf → oben rechts → Kurve → zurück -->
+    <path class="fly-base" pathLength="1000" d="M 486 290 C 560 284, 655 236, 748 170 C 815 122, 880 82, 925 92 C 960 100, 966 150, 938 190 C 880 252, 720 280, 560 292 C 530 295, 505 294, 486 290 Z"/>
+    <path class="fly-glow" pathLength="1000" d="M 486 290 C 560 284, 655 236, 748 170 C 815 122, 880 82, 925 92 C 960 100, 966 150, 938 190 C 880 252, 720 280, 560 292 C 530 295, 505 294, 486 290 Z"/>
+    <path class="fly-path" pathLength="1000" d="M 486 290 C 560 284, 655 236, 748 170 C 815 122, 880 82, 925 92 C 960 100, 966 150, 938 190 C 880 252, 720 280, 560 292 C 530 295, 505 294, 486 290 Z"/>
+    <!-- Funkeln -->
+    <circle class="spark s1" cx="520" cy="288" r="5" fill="url(#sparkGrad)"/>
+    <circle class="spark s2" cx="640" cy="246" r="4" fill="url(#sparkGrad)"/>
+    <circle class="spark s3" cx="760" cy="164" r="6" fill="url(#sparkGrad)"/>
+    <circle class="spark s4" cx="860" cy="104" r="4" fill="url(#sparkGrad)"/>
+    <circle class="spark s5" cx="956" cy="132" r="5" fill="url(#sparkGrad)"/>
+    <circle class="spark s6" cx="700" cy="268" r="3" fill="url(#sparkGrad)"/>
+    <!-- Papierflieger (folgt der Boomerang-Kurve alle 5 Sekunden) -->
+    <g class="plane">
+      <path d="M-18 -12 L18 0 L-18 12 L-11 0 Z" fill="#ffffff"/>
+      <path d="M-18 -12 L-11 0 L-18 12 L-14 0 Z" fill="#d8f1ff"/>
+      <path d="M18 0 L-11 0 L-18 -12 Z" fill="#ffffff" opacity=".92"/>
+    </g>
+  </svg>
+
+  <div class="hero-content">
+    <div class="hero-brand">
+      <img class="hero-logo" src="logo.svg" width="56" height="56" alt="">
+      <span class="hero-word">Reise<span class="yo">YO</span></span>
+    </div>
+    <h1 class="hero-title">Auf zur Reise – mit <em>ReiseYO</em>.</h1>
+    <p class="hero-sub">Flüge · Hotels · Pauschalreisen · Kreuzfahrt · Touren – nur echte, auf den offiziellen Seiten geprüfte Preise, Anbieter für Anbieter verglichen.</p>
+    <div class="hero-badges">
+      <span class="hb gold">🏆 0 € Provision · ehrlicher Preisvergleich ohne Werbung</span>
+      <span class="hb">Geprüfte Angebote <b id="heroCount">–</b></span>
+      <span class="hb">Offizielle Deal-Hubs <b id="heroHubs">–</b></span>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────── Auf einen Blick: 3-Schritte-Guide ─────────── -->
+<section class="guide" aria-label="So funktioniert ReiseYO">
+  <p class="guide-line"><b>ReiseYO ist kein Reisebüro</b> · Wir bekommen keine Provision von Anbietern, und Buchung sowie Zahlung laufen direkt beim jeweiligen Anbieter.</p>
+  <ol class="steps">
+    <li><span class="st-n">1</span><span>Region &amp; Art</span></li>
+    <li class="arr" aria-hidden="true">→</li>
+    <li><span class="st-n">2</span><span>Preise vergleichen</span></li>
+    <li class="arr" aria-hidden="true">→</li>
+    <li><span class="st-n">3</span><span>Offizielle Seite</span></li>
+  </ol>
+</section>
+
+<!-- ─────────── ☀️ Reisewetter — schmale Ein-Zeilen-Leiste (Tipp → Reisewetter-Modal) ─────────── -->
+<section class="weather" id="weather" aria-label="Reisewetter am Zielort">
+  <button type="button" class="w-bar" id="wBar" aria-haspopup="dialog" aria-controls="weatherModal">
+    <span class="w-sum" id="wSum" aria-live="polite"><span class="w-sum-ico" aria-hidden="true">☀️</span><span class="w-sum-main">Reisewetter wird geladen…</span></span>
+    <span class="w-more" id="wMore">Wetter der Ziele <span aria-hidden="true">▾</span></span>
+  </button>
+</section>
+
+<!-- ─────────── ✈️ Reise-Tools — schmale Ein-Zeilen-Chip-Leiste (Tipp → Modal) ─────────── -->
+<section class="tools" id="tools" aria-label="Nützliche Reise-Tools">
+  <div class="tool-bar" role="group" aria-label="Währung, Notrufnummern, Bildkarte">
+    <button type="button" class="t-chip t-fx" id="fxOpen" aria-haspopup="dialog" aria-controls="fxModal"><span class="t-ico" aria-hidden="true">💱</span><span class="t-lbl">Währung</span></button>
+    <button type="button" class="t-chip t-em" id="emOpen" aria-haspopup="dialog" aria-controls="emModal"><span class="t-ico" aria-hidden="true">🆘</span><span class="t-lbl">Notruf</span></button>
+    <button type="button" class="t-chip t-map" id="mapOpen" aria-haspopup="dialog" aria-controls="mapModal"><span class="t-ico" aria-hidden="true">🗺️</span><span class="t-lbl">Bildkarte</span></button>
+  </div>
+</section>
+
+<!-- ─────────── Preisvergleich-Board (Übersicht) ─────────── -->
+<section class="board" id="board" aria-label="Preisvergleich-Übersicht">
+  <div class="sec-head">
+    <h2 id="boardTitle"><span class="h2-ico">🧳</span> Preisvergleich Pauschal</h2>
+    <button type="button" class="link-btn" id="openCompare">Alle Vergleiche →</button>
+  </div>
+  <p class="sec-sub">Nur echte, geprüfte Preise für dasselbe Reiseziel und dieselbe Art – der günstigste Anbieter bekommt das <b>Bestpreis</b>-Abzeichen. <span class="muted">※ Preise können sich seit Erfassung ändern</span></p>
+  <div class="board-scroll" id="boardScroll" aria-label="Beliebte Preisvergleich-Gruppen"></div>
+</section>
+
+<!-- ─────────── 🧳 Packliste (ersetzt den früheren Shop-Bereich) ─────────── -->
+<section class="packsec" id="packsec" aria-label="Packliste für die Reise">
+  <div class="sec-head">
+    <h2><span class="h2-ico">🧳</span> Packliste</h2>
+    <button type="button" class="chk-open" id="checkOpen" aria-haspopup="dialog" aria-controls="checkModal">🧳 Packliste öffnen <b id="checkMini">0 / 16</b></button>
+  </div>
+  <p class="cp-note-line">16 Dinge, die vor der Abreise in den Koffer gehören · dein Stand wird nur auf diesem Gerät gespeichert</p>
+  <p class="cp-sep">Keine Verkaufslinks, keine Werbung – reine Merkhilfe für deine Reisevorbereitung.</p>
+</section>
+
+<!-- ─────────── Ansicht wechseln + Sortierung ─────────── -->
+<section class="toolbar" id="toolbar">
+  <div class="seg" role="tablist" aria-label="Ansicht">
+    <button type="button" class="seg-btn is-on" role="tab" aria-selected="true" data-view="list">🔥 Angebote</button>
+    <button type="button" class="seg-btn" role="tab" aria-selected="false" data-view="compare">🏆 Bestpreis-Vergleich</button>
+  </div>
+  <div class="sortwrap">
+    <label for="sort" class="sr-only">Sortierung</label>
+    <select id="sort">
+      <option value="rec">Empfohlen · bald ablaufend</option>
+      <option value="price">Günstigster Preis</option>
+      <option value="new">Neueste zuerst</option>
+    </select>
+  </div>
+</section>
+
+<!-- ─────────── Filter-Chips (Listenansicht) ─────────── -->
+<section class="filters" id="filters" aria-label="Filter">
+  <div class="chip-row" id="typeChips" role="group" aria-label="Art"></div>
+  <div class="chip-row" id="regionChips" role="group" aria-label="Region"></div>
+  <div class="chip-row" id="budgetChips" role="group" aria-label="Budget"></div>
+</section>
+
+<!-- ─────────── Listenansicht ─────────── -->
+<section class="listview" id="listView">
+  <section class="recent" id="recentWrap" hidden aria-label="Zuletzt angesehen">
+    <div class="sec-head sm"><h2>👀 Zuletzt angesehen</h2><button type="button" class="link-btn" id="recentClear">Löschen</button></div>
+    <div class="recent-scroll" id="recentScroll"></div>
+  </section>
+
+  <div class="sec-head">
+    <h2 id="listTitle">Alle Angebote</h2>
+    <span id="resultCount" class="count"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>
+    <p class="empty-ico">🧳</p>
+    <p id="emptyMsg">Für diese Auswahl gibt es keine Angebote.</p>
+    <div class="empty-others" id="emptyOthers"></div>
+    <button type="button" class="btn soft" id="resetFilters">Filter zurücksetzen</button>
+  </div>
+  <div class="more-wrap"><button type="button" class="btn more" id="moreBtn" hidden>Mehr anzeigen</button></div>
+  <div id="sentinel" aria-hidden="true"></div>
+</section>
+
+<!-- ─────────── Mietwagen: Internationaler Führerschein + offizielle Buchungshubs ─────────── -->
+<section class="rentalview" id="rentalView" hidden aria-label="Mietwagen · Internationaler Führerschein"></section>
+
+<!-- ─────────── Alle Bestpreis-Vergleiche ─────────── -->
+<section class="compareview" id="compareView" hidden aria-label="Alle Bestpreis-Vergleiche">
+  <div class="sec-head"><h2 id="cmpTitle">🏆 Bestpreis-Vergleich <span id="cmpGroupCount" class="count"></span></h2></div>
+  <p class="sec-sub">Geprüfte Preise für dasselbe Reiseziel und dieselbe Art, sortiert nach dem günstigsten Preis. <b>🏆 Bestpreis</b> ist der niedrigste tatsächlich geprüfte Preis der Gruppe. <span class="muted">※ Preise können sich seit Erfassung ändern</span></p>
+  <div class="cg-list" id="cgList"></div>
+
+  <details class="hubs" id="hubsBox">
+    <summary><span>Offizielle Deal-Hubs <b id="hubCount">–</b></span><span class="hub-sum-note">Preis auf der offiziellen Seite prüfen</span></summary>
+    <p class="hub-note">Offizielle Anbieterseiten, deren Preis nicht eindeutig prüfbar war, stehen hier getrennt – außerhalb des Preisvergleichs.</p>
+    <div class="hub-groups" id="hubGroups"></div>
+  </details>
+</section>
+</main>
+
+<!-- ─────────── Footer ─────────── -->
+<footer class="footer">
+  <div class="foot-in">
+    <div class="foot-brand">
+      <img src="logo.svg" width="40" height="40" alt=""><span class="brand-word big">Reise<span class="yo">YO</span></span>
+    </div>
+    <p class="foot-trust"><b>ReiseYO ist kein Reisebüro.</b> Wir erhalten keine Provision und keine Vermittlungsgebühr von Anbietern und vergleichen öffentlich einsehbare Preise. Buchung und Zahlung erfolgen direkt beim jeweiligen Anbieter.</p>
+    <p class="foot-note">Alle Preise und Verfügbarkeiten können sich ändern. Der angezeigte Preis entspricht dem Stand zum Erfassungszeitpunkt – der endgültige Betrag steht auf der offiziellen Seite des Anbieters.</p>
+    <p class="foot-note">ReiseYO enthält keine Affiliate- oder Partnerlinks und keine Werbeanzeigen. Wir verdienen an keiner Buchung mit.</p>
+    <nav class="foot-links" aria-label="Rechtliches & Infos">
+      <a href="privacy.html">Datenschutz</a><span>·</span><a href="#board">Preisvergleich</a><span>·</span><a href="#weather">Reisewetter</a><span>·</span><a href="#packsec">Packliste</a>
+    </nav>
+    <p class="foot-copy">© ReiseYO · Ein Projekt von DaonSoft</p>
+    <p class="foot-meta" id="footMeta"></p>
+  </div>
+</footer>
+
+<!-- ─────────── Vergleichsbox (Seite-an-Seite-Drawer) ─────────── -->
+<div class="modal" id="cmpModal" hidden role="dialog" aria-modal="true" aria-labelledby="cmpModalTitle">
+  <div class="modal-scrim" data-close="cmpModal"></div>
+  <div class="modal-sheet cmp-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="cmpModalTitle">⚖️ Vergleich <span id="cmpTitleCount"></span></h3>
+      <button type="button" class="x-btn" data-close="cmpModal" aria-label="Schließen">✕</button>
+    </div>
+    <p class="sheet-sub">Bis zu 4 Angebote nebeneinander vergleichen – Preis, Quelle und Art. <span class="muted">※ Preise können sich seit Erfassung ändern</span></p>
+    <div class="cmp-cols" id="cmpCols"></div>
+    <div class="sheet-foot" id="cmpFoot"></div>
+  </div>
+</div>
+
+<!-- ─────────── Gruppen-Vergleich (N Angebote für dasselbe Ziel) ─────────── -->
+<div class="modal" id="grpModal" hidden role="dialog" aria-modal="true" aria-labelledby="grpModalTitle">
+  <div class="modal-scrim" data-close="grpModal"></div>
+  <div class="modal-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="grpModalTitle">Bestpreis-Vergleich</h3>
+      <button type="button" class="x-btn" data-close="grpModal" aria-label="Schließen">✕</button>
+    </div>
+    <p class="sheet-sub" id="grpModalSub"></p>
+    <div class="grp-rows" id="grpRows"></div>
+  </div>
+</div>
+
+<!-- ─────────── Angebotsdetails ─────────── -->
+<div class="modal" id="dealModal" hidden role="dialog" aria-modal="true" aria-labelledby="dealModalTitle">
+  <div class="modal-scrim" data-close="dealModal"></div>
+  <div class="modal-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="dealModalTitle">Angebotsdetails</h3>
+      <button type="button" class="x-btn" data-close="dealModal" aria-label="Schließen">✕</button>
+    </div>
+    <div id="dealBody"></div>
+  </div>
+</div>
+
+<!-- ─────────── Packliste ─────────── -->
+<div class="modal" id="checkModal" hidden role="dialog" aria-modal="true" aria-labelledby="checkModalTitle">
+  <div class="modal-scrim" data-close="checkModal"></div>
+  <div class="modal-sheet check-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="checkModalTitle">🧳 Packliste für die Reise</h3>
+      <button type="button" class="x-btn" data-close="checkModal" aria-label="Schließen">✕</button>
+    </div>
+    <p class="sheet-sub" id="checkSub">Tippe nur an, was du vor der Abreise einpacken willst. Dein Stand wird automatisch auf diesem Gerät gespeichert.</p>
+    <div class="chk-progress">
+      <div class="chk-bar" role="progressbar" aria-label="Fortschritt der Packliste" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="checkBarWrap"><span id="checkBar"></span></div>
+      <div class="chk-prog-row">
+        <b id="checkCount">0 / 16 eingepackt!</b>
+        <button type="button" class="link-btn" id="checkReset">Zurücksetzen</button>
+      </div>
+    </div>
+    <div class="chk-groups" id="checkGroups"></div>
+  </div>
+</div>
+
+<!-- ─────────── ☀️ Reisewetter ─────────── -->
+<div class="modal" id="weatherModal" hidden role="dialog" aria-modal="true" aria-labelledby="weatherModalTitle">
+  <div class="modal-scrim" data-close="weatherModal"></div>
+  <div class="modal-sheet w-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="weatherModalTitle">☀️ Reisewetter</h3>
+      <button type="button" class="x-btn" data-close="weatherModal" aria-label="Schließen">✕</button>
+    </div>
+    <div class="w-card" id="wCard" aria-live="polite">
+      <div class="w-loading">Reisewetter wird geladen…</div>
+    </div>
+    <div class="w-regions" id="wRegions" role="tablist" aria-label="Region wählen"></div>
+    <div class="w-cities" id="wCities" role="group" aria-label="Stadt wählen"></div>
+  </div>
+</div>
+
+<!-- ─────────── 💱 Live-Währungsrechner ─────────── -->
+<div class="modal" id="fxModal" hidden role="dialog" aria-modal="true" aria-labelledby="fxModalTitle">
+  <div class="modal-scrim" data-close="fxModal"></div>
+  <div class="modal-sheet fx-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="fxModalTitle">💱 Live-Währungsrechner</h3>
+      <button type="button" class="x-btn" data-close="fxModal" aria-label="Schließen">✕</button>
+    </div>
+    <p class="sheet-sub" id="fxSub">Kostenlose Wechselkurs-API · Live-Kurse als Richtwert</p>
+    <div class="fx-cur" id="fxCur" role="group" aria-label="Währung wählen"></div>
+    <div class="fx-card" id="fxCard">
+      <div class="fx-loading">Live-Kurse werden geladen…</div>
+    </div>
+    <p class="fx-note" id="fxNote"></p>
+  </div>
+</div>
+
+<!-- ─────────── 🆘 Notrufnummern im Ausland · Auswärtiges Amt ─────────── -->
+<div class="modal" id="emModal" hidden role="dialog" aria-modal="true" aria-labelledby="emModalTitle">
+  <div class="modal-scrim" data-close="emModal"></div>
+  <div class="modal-sheet em-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="emModalTitle">🆘 Notruf & Botschaft</h3>
+      <button type="button" class="x-btn" data-close="emModal" aria-label="Schließen">✕</button>
+    </div>
+    <p class="sheet-sub">Land wählen – dann rufst du Polizei, Rettung oder die Deutsche Botschaft mit einem Tipp an.</p>
+    <a class="em-hot" id="emHot" href="tel:+493050002000"></a>
+    <div class="em-tabs" id="emTabs" role="tablist" aria-label="Land wählen"></div>
+    <div class="em-body" id="emBody"></div>
+    <p class="em-note" id="emNote"></p>
+  </div>
+</div>
+
+<!-- ─────────── 🗺️ Illustrierte Bildkarte ─────────── -->
+<div class="modal" id="mapModal" hidden role="dialog" aria-modal="true" aria-labelledby="mapModalTitle">
+  <div class="modal-scrim" data-close="mapModal"></div>
+  <div class="modal-sheet map-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="mapModalTitle">🗺️ Illustrierte Bildkarte</h3>
+      <button type="button" class="x-btn" data-close="mapModal" aria-label="Schließen">✕</button>
+    </div>
+    <p class="sheet-sub" id="mapSub">Stadt wählen und auf einen Pin tippen – dann erscheinen eine kurze Beschreibung und die Route in Google Maps.</p>
+    <div class="map-tabs" id="mapTabs" role="tablist" aria-label="Stadt wählen"></div>
+    <div class="map-stage" id="mapStage">
+      <div class="map-art" id="mapArt" aria-hidden="true"></div>
+      <div class="map-pins" id="mapPins"></div>
+    </div>
+    <div class="map-card" id="mapCard"></div>
+    <p class="map-note" id="mapNote"></p>
+  </div>
+</div>
+
+<!-- ─────────── Schwebender Vergleich-Button ─────────── -->
+<button type="button" class="float-cmp" id="floatCmp" hidden>⚖️ Vergleich <b id="floatCount">0</b> · nebeneinander</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="search-toast" id="searchToast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<noscript><p style="padding:24px;text-align:center">Bitte aktiviere JavaScript, um ReiseYO zu nutzen.</p></noscript>
+<script src="js/map-art.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>

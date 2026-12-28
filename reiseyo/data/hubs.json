@@ -1,0 +1,458 @@
+{
+ "meta": {
+  "verifiedAt": "2026-12-28T13:20:00+01:00",
+  "count": 45
+ },
+ "hubs": [
+  {
+   "id": "check24-reisen",
+   "name": "CHECK24 Reisen",
+   "region": "all",
+   "note": "Deutschlands großes Reise-Preisvergleichsportal",
+   "url": "https://www.check24.de/reise/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "urlaubsguru",
+   "name": "Urlaubsguru",
+   "region": "all",
+   "note": "Pauschalreisen-Deals und Frühbucher-Aktionen",
+   "url": "https://www.urlaubsguru.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "urlaubspiraten",
+   "name": "Urlaubspiraten",
+   "region": "all",
+   "note": "Reise-Deals aus Flug, Hotel und Pauschalreise",
+   "url": "https://www.urlaubspiraten.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "travelzoo-de",
+   "name": "Travelzoo DE",
+   "region": "all",
+   "note": "Handgeprüfte Reise- und Freizeit-Deals",
+   "url": "https://www.travelzoo.com/de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "travel-dealz",
+   "name": "Travel-Dealz",
+   "region": "all",
+   "note": "Deutsches Deal-Portal für Flüge, Hotels und Kreuzfahrten",
+   "url": "https://travel-dealz.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "sonnenklar",
+   "name": "Sonnenklar.TV",
+   "region": "all",
+   "note": "Reiseangebote aus dem TV-Shopping",
+   "url": "https://www.sonnenklar.tv/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "holidaycheck",
+   "name": "HolidayCheck",
+   "region": "all",
+   "note": "Hotelbewertungen und Pauschalangebote",
+   "url": "https://www.holidaycheck.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "adac-reisen",
+   "name": "ADAC Reisen",
+   "region": "all",
+   "note": "Reisen und Pauschalangebote vom ADAC",
+   "url": "https://www.adac.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "reise-de",
+   "name": "reise.de",
+   "region": "all",
+   "note": "Reiseportal mit Preisvergleich und Ratgebern",
+   "url": "https://www.reise.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "opodo",
+   "name": "Opodo DE",
+   "region": "all",
+   "note": "Flüge, Hotels und Packages im Vergleich",
+   "url": "https://www.opodo.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "tui",
+   "name": "TUI Deutschland",
+   "region": "pauschal",
+   "note": "Pauschalreisen, Last Minute und Flüge",
+   "url": "https://www.tui.com/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "lidl-reisen",
+   "name": "Lidl Reisen",
+   "region": "pauschal",
+   "note": "Günstige Pauschalreisen und Kurzurlaube",
+   "url": "https://www.lidl-reisen.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "weg-de",
+   "name": "weg.de",
+   "region": "pauschal",
+   "note": "Reiseangebote deutscher Veranstalter",
+   "url": "https://www.weg.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "lastminute-de",
+   "name": "lastminute.de",
+   "region": "pauschal",
+   "note": "Last-Minute-Reisen und Restplätze",
+   "url": "https://www.lastminute.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "expedia-de",
+   "name": "Expedia DE",
+   "region": "pauschal",
+   "note": "Flüge, Hotels, Packages und Mietwagen",
+   "url": "https://www.expedia.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "condor",
+   "name": "Condor",
+   "region": "flug",
+   "note": "Ferienflieger ab deutschen Flughäfen",
+   "url": "https://www.condor.com/de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "eurowings",
+   "name": "Eurowings",
+   "region": "flug",
+   "note": "Flüge ab Deutschland, Österreich und Schweiz",
+   "url": "https://www.eurowings.com/de.html",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "lufthansa",
+   "name": "Lufthansa",
+   "region": "flug",
+   "note": "Lufthansa Flüge weltweit ab Deutschland",
+   "url": "https://www.lufthansa.com/de/de/homepage",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "ryanair",
+   "name": "Ryanair",
+   "region": "flug",
+   "note": "Billigflüge ab deutschen Regionalflughäfen",
+   "url": "https://www.ryanair.com/de/de",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "skyscanner-de",
+   "name": "Skyscanner DE",
+   "region": "flug",
+   "note": "Flugpreisvergleich über alle Airlines",
+   "url": "https://www.skyscanner.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "kayak-de",
+   "name": "KAYAK DE",
+   "region": "flug",
+   "note": "Flüge, Hotels und Mietwagen vergleichen",
+   "url": "https://www.kayak.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "fluege-de",
+   "name": "Fluege.de",
+   "region": "flug",
+   "note": "Flugsuche mit vielen Tarifen",
+   "url": "https://www.fluege.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "checkfelix",
+   "name": "checkfelix",
+   "region": "flug",
+   "note": "Flugpreisvergleich aus Österreich",
+   "url": "https://www.checkfelix.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "travelcircus",
+   "name": "Travelcircus",
+   "region": "hotel",
+   "note": "Wellness- und Kurzurlaubs-Deals in Deutschland und Europa",
+   "url": "https://www.travelcircus.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "booking",
+   "name": "Booking.com",
+   "region": "hotel",
+   "note": "Hotels, Apartments und Ferienhäuser weltweit",
+   "url": "https://www.booking.com/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "aida",
+   "name": "AIDA Cruises",
+   "region": "cruise",
+   "note": "Kreuzfahrten mit AIDA ab deutschen Häfen",
+   "url": "https://www.aida.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "meinschiff",
+   "name": "Mein Schiff",
+   "region": "cruise",
+   "note": "Kreuzfahrten der TUI Group",
+   "url": "https://www.meinschiff.com/de",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "e-hoi",
+   "name": "e-hoi Kreuzfahrten",
+   "region": "cruise",
+   "note": "Kreuzfahrt-Vergleich und Buchung",
+   "url": "https://www.e-hoi.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "seascanner",
+   "name": "Seascanner",
+   "region": "cruise",
+   "note": "Kreuzfahrten vergleichen und Preise melden lassen",
+   "url": "https://www.seascanner.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "kreuzfahrten-de",
+   "name": "kreuzfahrten.de",
+   "region": "cruise",
+   "note": "Kreuzfahrten-Angebote deutscher Reedereien",
+   "url": "https://www.kreuzfahrten.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "sixt",
+   "name": "Sixt",
+   "region": "mietwagen",
+   "note": "Autovermietung an Flughäfen und Städten weltweit",
+   "url": "https://www.sixt.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "europcar",
+   "name": "Europcar",
+   "region": "mietwagen",
+   "note": "Mietwagen in Deutschland und Europa",
+   "url": "https://www.europcar.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "check24-mietwagen",
+   "name": "CHECK24 Mietwagen",
+   "region": "mietwagen",
+   "note": "Mietwagen-Preisvergleich weltweit",
+   "url": "https://www.check24.de/mietwagen/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "adac-mietwagen",
+   "name": "ADAC Autovermietung",
+   "region": "mietwagen",
+   "note": "Mietwagen mit ADAC-Konditionen",
+   "url": "https://www.adac.de/mietwagen/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "billiger-mietwagen",
+   "name": "Billiger-Mietwagen",
+   "region": "mietwagen",
+   "note": "Mietwagen- und Wohnmobil-Vergleich",
+   "url": "https://www.billiger-mietwagen.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "rentalcars",
+   "name": "Rentalcars.com",
+   "region": "mietwagen",
+   "note": "Mietwagen-Vergleich weltweit",
+   "url": "https://www.rentalcars.com/de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "sunnycars",
+   "name": "Sunny Cars",
+   "region": "mietwagen",
+   "note": "Mietwagen mit Vollkasko ohne Selbstbeteiligung",
+   "url": "https://www.sunnycars.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "avis",
+   "name": "Avis",
+   "region": "mietwagen",
+   "note": "Autovermietung in Deutschland und Europa",
+   "url": "https://www.avis.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "hertz",
+   "name": "Hertz",
+   "region": "mietwagen",
+   "note": "Mietwagen weltweit",
+   "url": "https://www.hertz.de/de/de",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "getyourguide",
+   "name": "GetYourGuide",
+   "region": "tour",
+   "note": "Touren, Tickets und Aktivitäten weltweit",
+   "url": "https://www.getyourguide.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "tiqets",
+   "name": "Tiqets",
+   "region": "tour",
+   "note": "Museums- und Attraktionstickets",
+   "url": "https://www.tiqets.com/de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "mydays",
+   "name": "mydays",
+   "region": "tour",
+   "note": "Erlebnisgeschenke und Kurzurlaube",
+   "url": "https://www.mydays.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "jochen-schweizer",
+   "name": "Jochen Schweizer",
+   "region": "tour",
+   "note": "Erlebnisse, Adrenalin und Geschenkideen",
+   "url": "https://www.jochen-schweizer.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "flixbus",
+   "name": "FlixBus",
+   "region": "tour",
+   "note": "Fernbusse und Zugverbindungen in Europa",
+   "url": "https://www.flixbus.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  },
+  {
+   "id": "bahn",
+   "name": "Deutsche Bahn",
+   "region": "tour",
+   "note": "Bahnverbindungen und Sparpreise in Deutschland",
+   "url": "https://www.bahn.de/",
+   "kind": "official",
+   "verifiedAt": "2026-12-28T13:20:00+01:00",
+   "price": "Preis auf der offiziellen Seite"
+  }
+ ]
+}

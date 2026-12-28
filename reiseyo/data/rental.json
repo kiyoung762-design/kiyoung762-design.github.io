@@ -1,0 +1,92 @@
+{
+ "meta": {
+  "verifiedAt": "2026-12-28",
+  "verifiedLabel": "Stand: 28.12.2026",
+  "notice": "Mietwagenpreise hängen von Datum, Fahrzeugklasse und Versicherung ab. Deshalb geht es hier direkt zu den offiziellen Buchungsseiten. Preise und Verfügbarkeit stehen auf der jeweiligen Anbieterseite. ReiseYO vermittelt keine Mietwagen und erhält keine Provision."
+ },
+ "idp": {
+  "title": "Internationalen Führerschein beantragen (auf einen Blick)",
+  "source": "Führerscheinstelle / Bürgeramt · BayernPortal, service.berlin.de, Stadt Hannover (Stand 2026)",
+  "sourceUrl": "https://www.bayernportal.de/dokumente/leistung/5888591642",
+  "fee": "ca. 15 €",
+  "validity": "3 Jahre (Wiener Abkommen 1968) · 1 Jahr (Pariser Abkommen 1926)",
+  "photo": "1 aktuelles biometrisches Passfoto (35 × 45 mm, ohne Kopfbedeckung)",
+  "docs": [
+   "Gültiger Personalausweis oder Reisepass",
+   "Gültiger EU-Kartenführerschein (Papierführerschein vorher umtauschen)",
+   "1 aktuelles biometrisches Passfoto (35 × 45 mm)",
+   "Termin bei der örtlichen Führerscheinstelle bzw. im Bürgeramt"
+  ],
+  "where": [
+   "Örtliche Führerscheinstelle (Landratsamt / Stadt) oder Bürgeramt von Hauptwohnsitz",
+   "In der Regel wird der Internationale Führerschein direkt vor Ort gedruckt und sofort ausgehändigt",
+   "Antrag kann bei vorhandenem Kartenführerschein auch mit Vollmacht gestellt werden"
+  ],
+  "notes": [
+   "In der EU, in Island, Liechtenstein und Norwegen brauchst du keinen Internationalen Führerschein – dein EU-Kartenführerschein genügt.",
+   "Der Internationale Führerschein gilt nur zusammen mit dem nationalen Führerschein.",
+   "Für Ägypten, Argentinien, Chile, Indien, Libanon, Mexiko, Sri Lanka und Syrien gibt es nur die 1-Jahres-Ausführung – vorab bei der Führerscheinstelle fragen.",
+   "Ob dein Reiseland ein Abkommen unterzeichnet hat, findest du beim Auswärtigen Amt oder bei der Botschaft des Landes.",
+   "Der Internationale Führerschein ersetzt keine Fahrerlaubnis und macht keine Führerscheinklassen neu."
+  ],
+  "formTitle": "Internationalen Führerschein: Infos beim BayernPortal",
+  "formUrl": "https://www.bayernportal.de/dokumente/leistung/5888591642",
+  "formNote": "Offizielle Leistungsbeschreibung mit Voraussetzungen, Unterlagen und Gebühren"
+ },
+ "hubs": [
+  {
+   "name": "Sixt",
+   "desc": "Deutsche Autovermietung · Flughäfen und Städte weltweit",
+   "url": "https://www.sixt.de/",
+   "tag": "Autovermietung"
+  },
+  {
+   "name": "Europcar",
+   "desc": "Mietwagen in Deutschland und Europa · Stationssuche",
+   "url": "https://www.europcar.de/",
+   "tag": "Autovermietung"
+  },
+  {
+   "name": "CHECK24 Mietwagen",
+   "desc": "Preisvergleich von Mietwagen weltweit",
+   "url": "https://www.check24.de/mietwagen/",
+   "tag": "Preisvergleich"
+  },
+  {
+   "name": "ADAC Autovermietung",
+   "desc": "Mietwagen mit ADAC-Konditionen · deutschlandweit",
+   "url": "https://www.adac.de/mietwagen/",
+   "tag": "ADAC"
+  },
+  {
+   "name": "Billiger-Mietwagen",
+   "desc": "Vergleich von Mietwagen und Wohnmobilen",
+   "url": "https://www.billiger-mietwagen.de/",
+   "tag": "Preisvergleich"
+  },
+  {
+   "name": "Rentalcars.com",
+   "desc": "Mietwagen-Vergleich an Flughäfen und Städten weltweit",
+   "url": "https://www.rentalcars.com/de/",
+   "tag": "Preisvergleich"
+  },
+  {
+   "name": "Sunny Cars",
+   "desc": "Mietwagen mit Vollkasko ohne Selbstbeteiligung",
+   "url": "https://www.sunnycars.de/",
+   "tag": "Spezialist"
+  },
+  {
+   "name": "Avis",
+   "desc": "Autovermietung mit Filialen in Deutschland und Europa",
+   "url": "https://www.avis.de/",
+   "tag": "Autovermietung"
+  },
+  {
+   "name": "Hertz",
+   "desc": "Mietwagen weltweit · Buchung auf hertz.de",
+   "url": "https://www.hertz.de/",
+   "tag": "Autovermietung"
+  }
+ ]
+}
