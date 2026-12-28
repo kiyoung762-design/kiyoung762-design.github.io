@@ -206,17 +206,12 @@
   </ol>
 </section>
 
-<!-- ─────────── 현지 날씨 (Open-Meteo 실시간 · 도시 선택) ─────────── -->
+<!-- ─────────── ☀️ 현지 날씨 — 초슬림 1줄 바 (탭 → 나라별 현지 날씨 모달) ─────────── -->
 <section class="weather" id="weather" aria-label="여행지 현지 날씨">
-  <div class="sec-head">
-    <h2><span class="h2-ico">☀️</span> 여행지 현지 날씨</h2>
-    <span class="w-src">Open-Meteo 실시간</span>
-  </div>
-  <p class="sec-sub">도시를 고르면 지금 기온 · 날씨 · 강수확률과 3일 예보, 옷차림을 바로 보여드려요. <span class="muted">※ 실시간 API · 불러오지 못하면 가짜 기온 없이 안내만 표시</span></p>
-  <div class="w-cities" id="wCities" role="group" aria-label="날씨를 볼 도시 선택"></div>
-  <div class="w-card" id="wCard" aria-live="polite">
-    <div class="w-loading">현지 날씨를 불러오는 중…</div>
-  </div>
+  <button type="button" class="w-bar" id="wBar" aria-haspopup="dialog" aria-controls="weatherModal">
+    <span class="w-sum" id="wSum" aria-live="polite"><span class="w-sum-ico" aria-hidden="true">☀️</span><span class="w-sum-main">현지 날씨 불러오는 중…</span></span>
+    <span class="w-more" id="wMore">나라별 날씨 보기 <span aria-hidden="true">▾</span></span>
+  </button>
 </section>
 
 <!-- ─────────── 최저가 비교 보드 (상단 요약) ─────────── -->
@@ -377,6 +372,22 @@
     </div>
     <div class="chk-groups" id="checkGroups"></div>
     <p class="chk-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. · 쿠팡 링크는 준비물 구매용이며 여행상품 영역과 무관합니다.</p>
+  </div>
+</div>
+
+<!-- ─────────── ☀️ 나라별 현지 날씨 시트 ─────────── -->
+<div class="modal" id="weatherModal" hidden role="dialog" aria-modal="true" aria-labelledby="weatherModalTitle">
+  <div class="modal-scrim" data-close="weatherModal"></div>
+  <div class="modal-sheet w-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="weatherModalTitle">☀️ 나라별 현지 날씨</h3>
+      <button type="button" class="x-btn" data-close="weatherModal" aria-label="닫기">✕</button>
+    </div>
+    <div class="w-card" id="wCard" aria-live="polite">
+      <div class="w-loading">현지 날씨를 불러오는 중…</div>
+    </div>
+    <div class="w-regions" id="wRegions" role="tablist" aria-label="나라·권역 선택"></div>
+    <div class="w-cities" id="wCities" role="group" aria-label="도시 선택"></div>
   </div>
 </div>
 

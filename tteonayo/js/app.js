@@ -79,6 +79,18 @@
     { key: '부산', name: '부산', country: '대한민국', flag: '🇰🇷', lat: 35.1796, lon: 129.0756, aliases: ['부산'] }
   ];
 
+  /* ☀️ 나라·권역 탭 (66개 도시를 권역별로 한눈에) */
+  var WEATHER_REGIONS = [
+    { key: 'all', label: '전체', emoji: '🌏', countries: null },
+    { key: 'jp', label: '일본', emoji: '🗾', countries: ['일본'] },
+    { key: 'sea', label: '동남아', emoji: '🌴', countries: ['베트남', '태국', '필리핀', '인도네시아', '싱가포르', '말레이시아'] },
+    { key: 'cn', label: '중화권', emoji: '🏮', countries: ['중국', '대만', '홍콩', '마카오'] },
+    { key: 'eu', label: '유럽', emoji: '🏰', countries: ['프랑스', '이탈리아', '스페인', '영국', '체코', '스위스', '튀르키예'] },
+    { key: 'am', label: '미주·대양주', emoji: '🗽', countries: ['미국', '캐나다', '호주', '뉴질랜드', '북마리아나'] },
+    { key: 'kr', label: '국내', emoji: '🏠', countries: ['대한민국'] },
+    { key: 'etc', label: '기타', emoji: '🧭', countries: ['몽골', '인도'] }
+  ];
+
   var TYPE_META = {
     all: { label: '전체', emoji: '✨' },
     package: { label: '여행상품', emoji: '🧳' },
@@ -124,7 +136,7 @@
     type: 'package', region: 'all', budget: 0, sort: 'rec', q: '',
     view: 'list', shown: PAGE,
     saved: [], recent: [], filtered: [],
-    checked: [], weatherCity: null, wcache: {}, wseq: 0
+    checked: [], weatherCity: null, wcache: {}, wseq: 0, wRegion: 'all', wErr: false
   };
 
   // ───────── 유틸 ─────────
@@ -428,9 +440,32 @@
     }
     return null;
   }
+  function weatherRegionOf(city) {
+    for (var i = 1; i < WEATHER_REGIONS.length; i++) {
+      if (WEATHER_REGIONS[i].countries.indexOf(city.country) >= 0) return WEATHER_REGIONS[i].key;
+    }
+    return 'all';
+  }
+  function weatherRegionByKey(key) {
+    for (var i = 0; i < WEATHER_REGIONS.length; i++) if (WEATHER_REGIONS[i].key === key) return WEATHER_REGIONS[i];
+    return WEATHER_REGIONS[0];
+  }
+  function weatherCitiesIn(key) {
+    if (key === 'all') return WEATHER_CITIES;
+    var r = weatherRegionByKey(key);
+    return WEATHER_CITIES.filter(function (c) { return r.countries.indexOf(c.country) >= 0; });
+  }
+  function renderWeatherRegions() {
+    var box = $('#wRegions'); if (!box) return;
+    box.innerHTML = WEATHER_REGIONS.map(function (r) {
+      var on = S.wRegion === r.key;
+      return '<button type="button" class="wreg' + (on ? ' is-on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-wreg="' + r.key + '">' +
+        r.emoji + ' ' + esc(r.label) + ' <small>' + weatherCitiesIn(r.key).length + '</small></button>';
+    }).join('');
+  }
   function renderWeatherCities() {
     var box = $('#wCities'); if (!box) return;
-    box.innerHTML = WEATHER_CITIES.map(function (c) {
+    box.innerHTML = weatherCitiesIn(S.wRegion).map(function (c) {
       var on = S.weatherCity === c.key;
       return '<button type="button" class="wcity' + (on ? ' is-on' : '') + '" data-wcity="' + esc(c.key) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(c.name) + '</button>';
     }).join('');
@@ -439,20 +474,36 @@
     for (var i = 0; i < WEATHER_CITIES.length; i++) if (WEATHER_CITIES[i].key === key) return WEATHER_CITIES[i];
     return null;
   }
+  function outfitKey(t, pop) {
+    var k = t >= 23 ? '반팔' : t >= 18 ? '가디건' : t >= 12 ? '재킷' : t >= 5 ? '코트' : '패딩';
+    if (pop >= 50) k += '·우산';
+    return k;
+  }
+  var W_MORE_DEFAULT = '나라별 날씨 보기 <span aria-hidden="true">▾</span>';
+  function setWeatherBar(ico, mainHtml, fit, moreHtml) {
+    var sum = $('#wSum'), more = $('#wMore');
+    if (sum) sum.innerHTML = '<span class="w-sum-ico" aria-hidden="true">' + ico + '</span><span class="w-sum-main">' + mainHtml + '</span>' +
+      (fit ? '<span class="w-sum-fit">' + esc(fit) + '</span>' : '');
+    if (more) more.innerHTML = moreHtml || W_MORE_DEFAULT;
+  }
   function initWeather() {
-    if (!$('#wCard')) return;
+    if (!$('#wBar') || !$('#wCard')) return;
     var saved = loadLS(LS_WCITY, null);
     var key = (saved && weatherCityByKey(saved)) ? saved : WEATHER_CITIES[0].key;
+    S.wRegion = weatherRegionOf(weatherCityByKey(key) || WEATHER_CITIES[0]);
     selectWeatherCity(key);
   }
   function selectWeatherCity(key) {
     var city = weatherCityByKey(key) || WEATHER_CITIES[0];
     S.weatherCity = city.key;
+    S.wErr = false;
     saveLS(LS_WCITY, city.key);
+    renderWeatherRegions();
     renderWeatherCities();
     var wrap = $('#wCard'); if (!wrap) return;
     var cached = S.wcache[city.key];
     if (cached && (Date.now() - cached.t) < 10 * 60 * 1000) { renderWeatherCard(city, cached.d); return; }
+    setWeatherBar('⏳', esc(city.name) + ' 날씨 불러오는 중…');
     wrap.innerHTML = '<div class="w-loading">' + esc(city.name) + ' 현지 날씨를 불러오는 중…</div>';
     var seq = ++S.wseq;
     var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + city.lat + '&longitude=' + city.lon +
@@ -468,8 +519,10 @@
       })
       .catch(function () {
         if (seq !== S.wseq) return;
+        S.wErr = true;
+        setWeatherBar('🌥️', '날씨를 불러오지 못했어요', '', '다시 시도 <span aria-hidden="true">↻</span>');
         wrap.innerHTML = '<div class="w-error"><p class="w-err-ico" aria-hidden="true">🌥️</p>' +
-          '<p>지금 <b>' + esc(city.name) + '</b> 현지 날씨를 불러오지 못했어요.<br>잠시 후 다시 시도해 주세요.</p>' +
+          '<p><b>' + esc(city.name) + '</b> 현지 날씨를 불러오지 못했어요.</p>' +
           '<button type="button" class="btn soft mini" id="wRetry">다시 불러오기</button></div>';
         var rb = $('#wRetry');
         if (rb) rb.addEventListener('click', function () { delete S.wcache[city.key]; selectWeatherCity(city.key); });
@@ -485,6 +538,7 @@
     if (cur.precipitation_probability != null) pop = Math.round(Number(cur.precipitation_probability));
     else if (dy.precipitation_probability_max && dy.precipitation_probability_max[0] != null) pop = Math.round(Number(dy.precipitation_probability_max[0]));
     var advice = outfitAdvice(t, pop == null ? 0 : pop);
+    setWeatherBar(w.e, '<b>' + esc(city.name) + '</b> <em>' + t.toFixed(1) + '°C</em> · ' + esc(w.t) + (pop != null ? ' · ' + pop + '%' : ''), outfitKey(t, pop == null ? 0 : pop));
     var times = dy.time || [];
     var dows = ['일', '월', '화', '수', '목', '금', '토'];
     var days = '';
@@ -514,23 +568,30 @@
         '<div class="w-outfit">🧥 <b>옷차림</b> ' + esc(advice) + '</div>' +
       '</div>' +
       '<div class="w-days">' + days + '</div>' +
-      '<p class="w-note">Open-Meteo 실시간 · ' + (cur.time ? esc(String(cur.time).replace('T', ' ')) : '') + ' 기준 · ※ 예보는 변동될 수 있어요</p>';
+      '<p class="w-note">Open-Meteo 실시간 · ' + (cur.time ? esc(String(cur.time).replace('T', ' ')) : '') + ' 기준</p>';
+  }
+  function openWeatherModal() {
+    var city = weatherCityByKey(S.weatherCity) || WEATHER_CITIES[0];
+    S.wRegion = weatherRegionOf(city);
+    renderWeatherRegions();
+    renderWeatherCities();
+    openModal('#weatherModal');
   }
   function openWeatherForDest(dest) {
-    var sec = $('#weather'); if (!sec) return;
     var city = findWeatherCity(dest);
     $all('.modal').forEach(function (m) { if (!m.hidden) closeModal('#' + m.id); });
     if (city) {
+      S.wRegion = weatherRegionOf(city);
       selectWeatherCity(city.key);
+      openModal('#weatherModal');
     } else {
       if (!S.weatherCity) selectWeatherCity(WEATHER_CITIES[0].key);
-      toast('「' + (dest || '') + '」은(는) 도시별 날씨 목록에 없어요 · 아래에서 가까운 도시를 골라보세요');
+      S.wRegion = 'all';
+      renderWeatherRegions();
+      renderWeatherCities();
+      openModal('#weatherModal');
+      toast('「' + (dest || '') + '」은(는) 날씨 목록에 없어요 · 가까운 도시를 골라보세요');
     }
-    setTimeout(function () {
-      var bar = $('#topbar');
-      var off = (bar ? bar.offsetHeight : 56) + 10;
-      window.scrollTo({ top: Math.max(0, sec.getBoundingClientRect().top + window.scrollY - off), behavior: 'smooth' });
-    }, 60);
   }
 
   // ───────── 필터 적용 ─────────
@@ -1033,7 +1094,20 @@
       var wbtn = e.target.closest('[data-act="weather"]');
       if (wbtn) { e.preventDefault(); openWeatherForDest(wbtn.getAttribute('data-dest')); return; }
     });
-    // ☀️ 현지 날씨 도시 선택
+    // ☀️ 현지 날씨 — 1줄 바(탭 → 나라별 모달) · 권역 탭 · 도시 선택
+    var wbar = $('#wBar');
+    if (wbar) wbar.addEventListener('click', function () {
+      if (S.wErr) { delete S.wcache[S.weatherCity]; selectWeatherCity(S.weatherCity || WEATHER_CITIES[0].key); return; }
+      openWeatherModal();
+    });
+    var wreg = $('#wRegions');
+    if (wreg) wreg.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-wreg]'); if (!b) return;
+      S.wRegion = b.getAttribute('data-wreg');
+      renderWeatherRegions();
+      renderWeatherCities();
+      var cl = $('#wCities'); if (cl) cl.scrollTop = 0;
+    });
     var wc = $('#wCities');
     if (wc) wc.addEventListener('click', function (e) {
       var b = e.target.closest('[data-wcity]'); if (!b) return;

@@ -1,5 +1,5 @@
-/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v4: 여행사 확장·준비물 체크·현지 날씨) */
-const VER = 'tteonayo-v4';
+/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v5: 현지 날씨 초슬림 1줄 바 + 나라별 날씨 모달) */
+const VER = 'tteonayo-v5';
 const SHELL = [
   './', './index.html', './css/style.css', './js/app.js', './manifest.json',
   './logo.svg', './hero-900.webp', './hero.webp',
