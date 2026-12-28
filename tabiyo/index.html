@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>たびYO — 世界の最安値ツアー比較 | 手数料0円</title>
+<meta name="description" content="たびYOは旅行会社ではありません。ツアー・航空券・ホテル・クルーズ・体験を公式ページで確認した実際の価格だけを集めて、旅行会社別の最安値を一目で比較し公式予約ページへご案内します。旅行会社手数料0円。">
+<meta name="theme-color" content="#0a4b8f">
+<link rel="canonical" href="https://kiyoung762-design.github.io/tabiyo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="たびYO">
+<meta property="og:title" content="たびYO — 世界の最安値ツアーを一目で比較">
+<meta property="og:description" content="ツアー・航空券・ホテル・クルーズ・体験を旅行会社別に比較。旅行会社手数料0円、実測確認価格のみ。予約は各公式サイトで。">
+<meta property="og:url" content="https://kiyoung762-design.github.io/tabiyo/">
+<meta property="og:image" content="https://kiyoung762-design.github.io/tabiyo/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="たびYO — 世界の最安値ツアー比較">
+<meta name="twitter:description" content="旅行会社手数料0円 · 実測確認の特価のみ · 公式ページへ直行">
+<meta name="twitter:image" content="https://kiyoung762-design.github.io/tabiyo/og.jpg">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>/* オープニング（5秒の旅客機ブーメラン映像）を既に見たセッションでは、ちらつきなしでスキップする */try{var _seen=sessionStorage.getItem('tabiyo_opening_v1')==='1';var _force=/(^|[?&])opening=1/.test(location.search);if(_seen&&!_force)document.documentElement.className+=' splash-skip';}catch(e){}</script>
+<link rel="preload" as="image" href="hero.webp" imagesrcset="hero-900.webp 900w, hero.webp 1600w" imagesizes="100vw">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- ═══ オープニング: 5秒の実写旅客機ブーメラン全画面映像 ═══ -->
+<div id="splash" class="splash" role="status" aria-label="たびYO — 旅行会社手数料0円 · 世界の最安値比較">
+  <video id="splashVideo" class="splash-video" autoplay muted playsinline preload="auto" poster="assets/video/opening-poster.jpg" disablepictureinpicture aria-hidden="true" tabindex="-1">
+    <source src="assets/video/opening-jet.mp4" type="video/mp4">
+  </video>
+  <div class="splash-vshade" aria-hidden="true"></div>
+  <div class="splash-vtitle" aria-hidden="true">
+    <div class="splash-emblem"><img src="logo.svg" alt=""></div>
+    <p class="splash-name">たび<span class="yo">YO</span></p>
+    <i class="splash-rule"></i>
+    <p class="splash-count"><strong>手数料0円</strong> · 世界の最安値ツアー比較</p>
+    <p class="splash-tag">ツアー · 航空券 · ホテル · クルーズ · レンタカー · 体験をひと目で</p>
+  </div>
+  <button type="button" class="splash-skip" id="splashSkip" aria-label="オープニングをスキップ">スキップ <span aria-hidden="true">›</span></button>
+</div>
+<script>/* オープニング: 5秒の実写旅客機ブーメラン映像 — セッション1回、タップまたは「スキップ」で0.2秒で閉じる（?opening=1 で再視聴、prefers-reduced-motion を尊重、映像エラー時はポスター＋タイトルにフォールバック） */
+(function(){
+  var el=document.getElementById('splash'); if(!el) return;
+  var root=document.documentElement;
+  if(root.classList.contains('splash-skip')){ el.remove(); return; }
+  try{ sessionStorage.setItem('tabiyo_opening_v1','1'); }catch(e){}
+  root.classList.add('splash-lock');
+
+  var reduced=false; try{ reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  var v=document.getElementById('splashVideo');
+  var timers=[], done=false, closed=false, fellBack=false;
+
+  function fireClosed(tap){ if(closed) return; closed=true; try{ window.dispatchEvent(new CustomEvent('tabiyo:splash-closed',{detail:{tap:!!tap}})); }catch(e){} }
+  function clearTimers(){ timers.forEach(clearTimeout); timers=[]; }
+  function remove(){
+    if(done) return; done=true; clearTimers();
+    window.removeEventListener('keydown', onKey);
+    try{ if(v) v.pause(); }catch(e){}
+    if(el.parentNode) el.remove();
+    root.classList.remove('splash-lock');
+  }
+  function close(byTap){
+    if(done) return; clearTimers();
+    fireClosed(byTap);
+    el.classList.add('out');
+    timers=[setTimeout(remove, 200)];
+  }
+  function onKey(e){ if(e.key==='Escape'||e.key===' '||e.key==='Enter') close(true); }
+  function showTitle(){ el.classList.add('show-title'); }
+  function leaveWhenEnded(){ if(done) return; clearTimers(); el.classList.add('is-leaving'); fireClosed(false); timers=[setTimeout(remove, 600)]; }
+  /* 映像が出ない場合（エラー・自動再生ブロック）はポスターとタイトルで安全に締める */
+  function fallback(){
+    if(fellBack||done) return; fellBack=true; clearTimers();
+    el.classList.add('is-fallback');
+    try{ if(v) v.pause(); }catch(e){}
+    timers.push(setTimeout(showTitle, 300));
+    timers.push(setTimeout(leaveWhenEnded, 2600));
+  }
+
+  el.addEventListener('click', function(e){
+    if(e.target && e.target.closest && e.target.closest('#splashSkip')) return;
+    close(true);
+  });
+  var skip=document.getElementById('splashSkip');
+  if(skip) skip.addEventListener('click', function(e){ e.stopPropagation(); close(true); });
+  window.addEventListener('keydown', onKey);
+
+  if(reduced){
+    /* モーション軽減設定: 映像は再生せず、ポスター＋タイトルの静止画面を少しだけ見せる */
+    if(v){ try{ v.pause(); v.removeAttribute('autoplay'); }catch(e){} }
+    el.classList.add('is-reduced','is-fallback');
+    showTitle();
+    timers=[setTimeout(leaveWhenEnded, 1800)];
+    return;
+  }
+  if(!v){ fallback(); return; }
+  v.addEventListener('playing', function(){
+    clearTimers();
+    el.classList.add('is-playing');
+    /* 5秒映像の後半（2.4秒）でタイトルをフェードイン · ended が来なくても安全に閉じる */
+    timers.push(setTimeout(showTitle, 2400));
+    timers.push(setTimeout(leaveWhenEnded, 5600));
+  });
+  v.addEventListener('ended', leaveWhenEnded);
+  v.addEventListener('error', fallback);
+  try{
+    v.preload='auto'; v.muted=true; v.currentTime=0;
+    var p=v.play(); if(p && p.catch) p.catch(function(){ fallback(); });
+  }catch(e){ fallback(); }
+  /* 1.8秒以内に再生が始まらなければポスターフォールバック */
+  timers.push(setTimeout(function(){ if(!el.classList.contains('is-playing')) fallback(); }, 1800));
+})();
+</script>
+<a class="skip" href="#toolbar">本文へスキップ</a>
+
+<!-- ─────────── トップバー（スティッキー） ─────────── -->
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="./" aria-label="たびYO ホームへ">
+      <img src="logo.svg" width="32" height="32" alt="">
+      <span class="brand-word">たび<span class="yo">YO</span></span>
+    </a>
+    <div class="searchbox" role="search" aria-label="旅先・都市・商品を検索">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 1 1-4.7 13.3l-3.3 3.3-1.4-1.4 3.3-3.3A7.5 7.5 0 0 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z" fill="currentColor"/></svg>
+      <label class="sr-only" for="q">旅先・都市・商品を検索</label>
+      <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="旅先・都市・商品">
+      <button id="qGo" class="search-go" type="button" aria-label="検索">検索</button>
+    </div>
+    <button id="cmpOpen" class="cmp-open" type="button" aria-label="比較リストを開く">
+      <span class="cmp-ico" aria-hidden="true">⚖️</span><span class="cmp-txt">比較</span><span id="cmpCount" class="cmp-count">0</span>
+    </button>
+  </div>
+</header>
+
+<main>
+<!-- ─────────── ヒーロー見出し ─────────── -->
+<section class="hero" id="hero" aria-label="たびYO 見出し">
+  <div class="hero-media">
+    <img class="hero-img" src="hero.webp" srcset="hero-900.webp 900w, hero.webp 1600w" sizes="100vw" alt="エメラルドの海と黄金の夕日に染まる海岸の村" fetchpriority="high" decoding="async">
+    <div class="hero-scrim" aria-hidden="true"></div>
+  </div>
+
+  <!-- 飛行機アニメーション（装飾 · クリックを妨げない） -->
+  <svg class="hero-flight" viewBox="0 0 1440 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="trailGrad" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" stop-color="#ffd36a" stop-opacity="0"/>
+        <stop offset=".22" stop-color="#ffd36a" stop-opacity=".9"/>
+        <stop offset=".68" stop-color="#ff9d5c" stop-opacity=".95"/>
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="trailGlow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="4" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <radialGradient id="sparkGrad"><stop offset="0" stop-color="#fff8dc"/><stop offset=".55" stop-color="#ffd166" stop-opacity=".8"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient>
+    </defs>
+    <path class="fly-base" pathLength="1000" d="M 486 290 C 560 284, 655 236, 748 170 C 815 122, 880 82, 925 92 C 960 100, 966 150, 938 190 C 880 252, 720 280, 560 292 C 530 295, 505 294, 486 290 Z"/>
+    <path class="fly-glow" pathLength="1000" d="M 486 290 C 560 284, 655 236, 748 170 C 815 122, 880 82, 925 92 C 960 100, 966 150, 938 190 C 880 252, 720 280, 560 292 C 530 295, 505 294, 486 290 Z"/>
+    <path class="fly-path" pathLength="1000" d="M 486 290 C 560 284, 655 236, 748 170 C 815 122, 880 82, 925 92 C 960 100, 966 150, 938 190 C 880 252, 720 280, 560 292 C 530 295, 505 294, 486 290 Z"/>
+    <circle class="spark s1" cx="520" cy="288" r="5" fill="url(#sparkGrad)"/>
+    <circle class="spark s2" cx="640" cy="246" r="4" fill="url(#sparkGrad)"/>
+    <circle class="spark s3" cx="760" cy="164" r="6" fill="url(#sparkGrad)"/>
+    <circle class="spark s4" cx="860" cy="104" r="4" fill="url(#sparkGrad)"/>
+    <circle class="spark s5" cx="956" cy="132" r="5" fill="url(#sparkGrad)"/>
+    <circle class="spark s6" cx="700" cy="268" r="3" fill="url(#sparkGrad)"/>
+    <g class="plane">
+      <path d="M-18 -12 L18 0 L-18 12 L-11 0 Z" fill="#ffffff"/>
+      <path d="M-18 -12 L-11 0 L-18 12 L-14 0 Z" fill="#d8f1ff"/>
+      <path d="M18 0 L-11 0 L-18 -12 Z" fill="#ffffff" opacity=".92"/>
+    </g>
+  </svg>
+
+  <div class="hero-content">
+    <div class="hero-brand">
+      <img class="hero-logo" src="logo.svg" width="56" height="56" alt="">
+      <span class="hero-word">たび<span class="yo">YO</span></span>
+    </div>
+    <h1 class="hero-title">旅するなら、<em>たびYO</em>。</h1>
+    <p class="hero-sub">ツアー · 航空券 · ホテル · クルーズ · 体験まで — 公式ページで確認した実際の価格だけを集めて、旅行会社別の最安値を比較します。</p>
+    <div class="hero-badges">
+      <span class="hb gold">🏆 旅行会社手数料0円 · 広告なしの最安値比較</span>
+      <span class="hb">実測確認の特価 <b id="heroCount">–</b>件</span>
+      <span class="hb">公式特価ハブ <b id="heroHubs">–</b>か所</span>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────── 初めての人にもひと目で: 3ステップガイド ─────────── -->
+<section class="guide" aria-label="たびYO ご利用ガイド">
+  <p class="guide-line"><b>たびYOは旅行会社ではありません</b> · 旅行会社から手数料・コミッションは受け取らず、予約・お支払いは各公式サイトで行われます。</p>
+  <ol class="steps">
+    <li><span class="st-n">1</span><span>地域・タイプを選択</span></li>
+    <li class="arr" aria-hidden="true">→</li>
+    <li><span class="st-n">2</span><span>旅行会社の価格を比較</span></li>
+    <li class="arr" aria-hidden="true">→</li>
+    <li><span class="st-n">3</span><span>公式サイトへ</span></li>
+  </ol>
+</section>
+
+<!-- ─────────── ☀️ 現地の天気 — 超スリム1行バー（タップ → 世界の天気モーダル） ─────────── -->
+<section class="weather" id="weather" aria-label="旅先の現地天気">
+  <button type="button" class="w-bar" id="wBar" aria-haspopup="dialog" aria-controls="weatherModal">
+    <span class="w-sum" id="wSum" aria-live="polite"><span class="w-sum-ico" aria-hidden="true">☀️</span><span class="w-sum-main">現地の天気を読み込み中…</span></span>
+    <span class="w-more" id="wMore">世界の天気を見る <span aria-hidden="true">▾</span></span>
+  </button>
+</section>
+
+<!-- ─────────── ✈️ 旅の必須ツール — スリム1行チップバー（タップで別ウィンドウモーダル） ─────────── -->
+<section class="tools" id="tools" aria-label="旅の必須ツール">
+  <div class="tool-bar" role="group" aria-label="為替・緊急連絡・イラストマップ">
+    <button type="button" class="t-chip t-fx" id="fxOpen" aria-haspopup="dialog" aria-controls="fxModal"><span class="t-ico" aria-hidden="true">💱</span><span class="t-lbl">為替</span></button>
+    <button type="button" class="t-chip t-em" id="emOpen" aria-haspopup="dialog" aria-controls="emModal"><span class="t-ico" aria-hidden="true">🆘</span><span class="t-lbl">緊急連絡</span></button>
+    <button type="button" class="t-chip t-map" id="mapOpen" aria-haspopup="dialog" aria-controls="mapModal"><span class="t-ico" aria-hidden="true">🗺️</span><span class="t-lbl">イラスト地図</span></button>
+  </div>
+</section>
+
+<!-- ─────────── 最安値比較ボード（上部サマリー） ─────────── -->
+<section class="board" id="board" aria-label="最安値比較ボード">
+  <div class="sec-head">
+    <h2 id="boardTitle"><span class="h2-ico">🧳</span> ツアー 最安値比較</h2>
+    <button type="button" class="link-btn" id="openCompare">比較をすべて見る →</button>
+  </div>
+  <p class="sec-sub">同じ旅先・同じタイプの実測確認価格だけを集め、いちばん安いところに <b>最安値</b> バッジをつけています。 <span class="muted">※取得時点の価格です・変動します</span></p>
+  <div class="board-scroll" id="boardScroll" aria-label="人気の最安値比較グループ"></div>
+</section>
+
+<!-- ─────────── 🧳 持ち物チェック（クーポンなし・完全無料） ─────────── -->
+<section class="checkstrip" id="checkstrip" aria-label="持ち物チェックリスト">
+  <div class="sec-head">
+    <h2><span class="h2-ico">🧳</span> 持ち物チェックリスト</h2>
+    <button type="button" class="chk-open" id="checkOpen" aria-haspopup="dialog" aria-controls="checkModal">🧳 持ち物チェック <b id="checkMini">0 / 16</b></button>
+  </div>
+  <p class="cp-note-line">出発前に必要なものをチェック。状態はこの端末だけに保存されます。</p>
+</section>
+
+<!-- ─────────── 表示切替 + 並び替え ─────────── -->
+<section class="toolbar" id="toolbar">
+  <div class="seg" role="tablist" aria-label="表示方法">
+    <button type="button" class="seg-btn is-on" role="tab" aria-selected="true" data-view="list">🔥 特価一覧</button>
+    <button type="button" class="seg-btn" role="tab" aria-selected="false" data-view="compare">🏆 最安値比較</button>
+  </div>
+  <div class="sortwrap">
+    <label for="sort" class="sr-only">並び替え</label>
+    <select id="sort">
+      <option value="rec">おすすめ・締切間近</option>
+      <option value="price">価格が安い順</option>
+      <option value="new">新着順</option>
+    </select>
+  </div>
+</section>
+
+<!-- ─────────── フィルターチップ（一覧ビュー） ─────────── -->
+<section class="filters" id="filters" aria-label="フィルター">
+  <div class="chip-row" id="typeChips" role="group" aria-label="タイプ"></div>
+  <div class="chip-row" id="regionChips" role="group" aria-label="地域"></div>
+  <div class="chip-row" id="budgetChips" role="group" aria-label="予算"></div>
+</section>
+
+<!-- ─────────── 一覧ビュー ─────────── -->
+<section class="listview" id="listView">
+  <section class="recent" id="recentWrap" hidden aria-label="最近見た特価">
+    <div class="sec-head sm"><h2>👀 最近見た特価</h2><button type="button" class="link-btn" id="recentClear">消す</button></div>
+    <div class="recent-scroll" id="recentScroll"></div>
+  </section>
+
+  <div class="sec-head">
+    <h2 id="listTitle">特価一覧</h2>
+    <span id="resultCount" class="count"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>
+    <p class="empty-ico">🧳</p>
+    <p id="emptyMsg">条件に合う特価が見つかりません。</p>
+    <div class="empty-others" id="emptyOthers"></div>
+    <button type="button" class="btn soft" id="resetFilters">フィルターをリセット</button>
+  </div>
+  <div class="more-wrap"><button type="button" class="btn more" id="moreBtn" hidden>もっと見る</button></div>
+  <div id="sentinel" aria-hidden="true"></div>
+</section>
+
+<!-- ───────── レンタカー: 国外運転免許証の取得方法 + 公式予約ハブ ───────── -->
+<section class="rentalview" id="rentalView" hidden aria-label="レンタカー · 国外運転免許証の取得方法"></section>
+
+<!-- ─────────── 最安値比較 全体ビュー ─────────── -->
+<section class="compareview" id="compareView" hidden aria-label="最安値比較 全体">
+  <div class="sec-head"><h2 id="cmpTitle">🏆 最安値比較 <span id="cmpGroupCount" class="count"></span></h2></div>
+  <p class="sec-sub">同じ旅先・同じタイプの実測価格を安い順に整理しました。 <b>🏆 最安値</b> はグループの中でいちばん安い実測確認価格です。 <span class="muted">※取得時点の価格です・変動します</span></p>
+  <div class="cg-list" id="cgList"></div>
+
+  <details class="hubs" id="hubsBox">
+    <summary><span>公式特価ハブ <b id="hubCount">–</b>か所</span><span class="hub-sum-note">価格は公式ページで確認</span></summary>
+    <p class="hub-note">価格が明確に確認できない公式特価ページは比較に含めず、下に分けて掲載しています。（実測価格の比較とは分離）</p>
+    <div class="hub-groups" id="hubGroups"></div>
+  </details>
+</section>
+</main>
+
+<!-- ─────────── フッター ─────────── -->
+<footer class="footer">
+  <div class="foot-in">
+    <div class="foot-brand">
+      <img src="logo.svg" width="40" height="40" alt=""><span class="brand-word big">たび<span class="yo">YO</span></span>
+    </div>
+    <p class="foot-trust"><b>たびYOは旅行会社ではありません。</b> 旅行会社からいかなる手数料・コミッションも受け取らず、公開された価格情報をもとに比較・ご案内しています。予約およびお支払いは各公式サイトで行われます。</p>
+    <p class="foot-note">すべての価格・空席は変動します。表示価格は取得時点のもので、最終金額は公式ページでご確認ください。</p>
+    <nav class="foot-links" aria-label="ご利用案内">
+      <a href="privacy.html">プライバシーポリシー</a><span>·</span><a href="#board">最安値比較</a><span>·</span><a href="#weather">現地の天気</a><span>·</span><a href="#checkstrip">持ち物チェック</a>
+    </nav>
+    <p class="foot-copy">© ダオンソフト</p>
+    <p class="foot-meta" id="footMeta"></p>
+  </div>
+</footer>
+
+<!-- ─────────── 比較リスト（並べて比較ドロワー） ─────────── -->
+<div class="modal" id="cmpModal" hidden role="dialog" aria-modal="true" aria-labelledby="cmpModalTitle">
+  <div class="modal-scrim" data-close="cmpModal"></div>
+  <div class="modal-sheet cmp-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="cmpModalTitle">⚖️ 比較リスト <span id="cmpTitleCount"></span></h3>
+      <button type="button" class="x-btn" data-close="cmpModal" aria-label="閉じる">✕</button>
+    </div>
+    <p class="sheet-sub">最大4件まで入れて、価格・出典・タイプを並べて比較できます。 <span class="muted">※取得時点の価格です</span></p>
+    <div class="cmp-cols" id="cmpCols"></div>
+    <div class="sheet-foot" id="cmpFoot"></div>
+  </div>
+</div>
+
+<!-- ─────────── グループ比較シート（同じ旅先 N件比較） ─────────── -->
+<div class="modal" id="grpModal" hidden role="dialog" aria-modal="true" aria-labelledby="grpModalTitle">
+  <div class="modal-scrim" data-close="grpModal"></div>
+  <div class="modal-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="grpModalTitle">最安値比較</h3>
+      <button type="button" class="x-btn" data-close="grpModal" aria-label="閉じる">✕</button>
+    </div>
+    <p class="sheet-sub" id="grpModalSub"></p>
+    <div class="grp-rows" id="grpRows"></div>
+  </div>
+</div>
+
+<!-- ─────────── 特価の詳細シート ─────────── -->
+<div class="modal" id="dealModal" hidden role="dialog" aria-modal="true" aria-labelledby="dealModalTitle">
+  <div class="modal-scrim" data-close="dealModal"></div>
+  <div class="modal-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="dealModalTitle">特価の詳細</h3>
+      <button type="button" class="x-btn" data-close="dealModal" aria-label="閉じる">✕</button>
+    </div>
+    <div id="dealBody"></div>
+  </div>
+</div>
+
+<!-- ─────────── 旅行持ち物チェックリストシート ─────────── -->
+<div class="modal" id="checkModal" hidden role="dialog" aria-modal="true" aria-labelledby="checkModalTitle">
+  <div class="modal-scrim" data-close="checkModal"></div>
+  <div class="modal-sheet check-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="checkModalTitle">🧳 旅行持ち物チェックリスト</h3>
+      <button type="button" class="x-btn" data-close="checkModal" aria-label="閉じる">✕</button>
+    </div>
+    <p class="sheet-sub" id="checkSub">出発前に必要なものをタップしてチェック。チェック状態はこの端末に自動保存されます。</p>
+    <div class="chk-progress">
+      <div class="chk-bar" role="progressbar" aria-label="持ち物チェックの進捗" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="checkBarWrap"><span id="checkBar"></span></div>
+      <div class="chk-prog-row">
+        <b id="checkCount">0 / 16 準備OK！</b>
+        <button type="button" class="link-btn" id="checkReset">リセット</button>
+      </div>
+    </div>
+    <div class="chk-groups" id="checkGroups"></div>
+  </div>
+</div>
+
+<!-- ─────────── ☀️ 世界の天気シート ─────────── -->
+<div class="modal" id="weatherModal" hidden role="dialog" aria-modal="true" aria-labelledby="weatherModalTitle">
+  <div class="modal-scrim" data-close="weatherModal"></div>
+  <div class="modal-sheet w-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="weatherModalTitle">☀️ 世界の天気</h3>
+      <button type="button" class="x-btn" data-close="weatherModal" aria-label="閉じる">✕</button>
+    </div>
+    <div class="w-card" id="wCard" aria-live="polite">
+      <div class="w-loading">現地の天気を読み込み中…</div>
+    </div>
+    <div class="w-regions" id="wRegions" role="tablist" aria-label="国・地域を選択"></div>
+    <div class="w-cities" id="wCities" role="group" aria-label="都市を選択"></div>
+  </div>
+</div>
+
+<!-- ─────────── 💱 リアルタイム為替計算機シート ─────────── -->
+<div class="modal" id="fxModal" hidden role="dialog" aria-modal="true" aria-labelledby="fxModalTitle">
+  <div class="modal-scrim" data-close="fxModal"></div>
+  <div class="modal-sheet fx-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="fxModalTitle">💱 リアルタイム為替計算機</h3>
+      <button type="button" class="x-btn" data-close="fxModal" aria-label="閉じる">✕</button>
+    </div>
+    <p class="sheet-sub" id="fxSub">無料為替APIのリアルタイムレート · 参考用</p>
+    <div class="fx-cur" id="fxCur" role="group" aria-label="通貨を選択"></div>
+    <div class="fx-card" id="fxCard">
+      <div class="fx-loading">リアルタイム為替を読み込み中…</div>
+    </div>
+    <p class="fx-note" id="fxNote"></p>
+  </div>
+</div>
+
+<!-- ─────────── 🆘 海外緊急連絡先・在外公館シート ─────────── -->
+<div class="modal" id="emModal" hidden role="dialog" aria-modal="true" aria-labelledby="emModalTitle">
+  <div class="modal-scrim" data-close="emModal"></div>
+  <div class="modal-sheet em-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="emModalTitle">🆘 海外緊急連絡先・在外公館</h3>
+      <button type="button" class="x-btn" data-close="emModal" aria-label="閉じる">✕</button>
+    </div>
+    <p class="sheet-sub">国を選ぶと、現地の警察・救急・在外公館へワンタップで電話できます。</p>
+    <a class="em-hot" id="emHot" href="tel:+81335803311"></a>
+    <div class="em-tabs" id="emTabs" role="tablist" aria-label="国を選択"></div>
+    <div class="em-body" id="emBody"></div>
+    <p class="em-note" id="emNote"></p>
+  </div>
+</div>
+
+<!-- ─────────── 🗺️ 旅先イラストマップシート ─────────── -->
+<div class="modal" id="mapModal" hidden role="dialog" aria-modal="true" aria-labelledby="mapModalTitle">
+  <div class="modal-scrim" data-close="mapModal"></div>
+  <div class="modal-sheet map-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="mapModalTitle">🗺️ 旅先イラストマップ</h3>
+      <button type="button" class="x-btn" data-close="mapModal" aria-label="閉じる">✕</button>
+    </div>
+    <p class="sheet-sub" id="mapSub">都市を選んでピンを押すと、名所のひとこと紹介とGoogleマップの経路案内が開きます。</p>
+    <div class="map-tabs" id="mapTabs" role="tablist" aria-label="都市を選択"></div>
+    <div class="map-stage" id="mapStage">
+      <div class="map-art" id="mapArt" aria-hidden="true"></div>
+      <div class="map-pins" id="mapPins"></div>
+    </div>
+    <div class="map-card" id="mapCard"></div>
+    <p class="map-note" id="mapNote"></p>
+  </div>
+</div>
+
+<!-- ─────────── フローティング比較リストボタン ─────────── -->
+<button type="button" class="float-cmp" id="floatCmp" hidden>⚖️ 比較リスト <b id="floatCount">0</b> · 並べて比較</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="search-toast" id="searchToast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<noscript><p style="padding:24px;text-align:center">たびYOを見るにはJavaScriptを有効にしてください。</p></noscript>
+<script src="js/map-art.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>

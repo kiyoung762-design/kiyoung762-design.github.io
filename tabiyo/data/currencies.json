@@ -1,0 +1,176 @@
+{
+ "meta": {
+  "title": "リアルタイム為替計算機",
+  "sub": "無料為替APIのリアルタイムレート · 参考用（銀行の公示レート・カード手数料により異なります）",
+  "base": "JPY",
+  "primaryApi": "https://open.er-api.com/v6/latest/JPY",
+  "fallbackApi": "https://api.frankfurter.dev/v1/latest?from=JPY",
+  "source": "exchangerate-api.com",
+  "fallbackSource": "frankfurter.dev (ECB)",
+  "cacheMinutes": 15,
+  "quick": [
+   1000,
+   5000,
+   10000,
+   50000,
+   100000
+  ],
+  "notice": "為替レートは参考値です。実際の両替・カード決済額は手数料やスプレッドにより異なります。"
+ },
+ "currencies": [
+  {
+   "code": "JPY",
+   "name": "日本円",
+   "short": "円",
+   "symbol": "¥",
+   "flag": "🇯🇵",
+   "unit": "円",
+   "decimals": 0,
+   "default": 10000,
+   "cc": "JP"
+  },
+  {
+   "code": "USD",
+   "name": "米ドル",
+   "short": "ドル",
+   "symbol": "$",
+   "flag": "🇺🇸",
+   "unit": "ドル",
+   "decimals": 2,
+   "default": 100,
+   "cc": "US"
+  },
+  {
+   "code": "EUR",
+   "name": "ユーロ",
+   "short": "ユーロ",
+   "symbol": "€",
+   "flag": "🇪🇺",
+   "unit": "ユーロ",
+   "decimals": 2,
+   "default": 100,
+   "cc": "EU"
+  },
+  {
+   "code": "KRW",
+   "name": "韓国ウォン",
+   "short": "ウォン",
+   "symbol": "₩",
+   "flag": "🇰🇷",
+   "unit": "ウォン",
+   "decimals": 0,
+   "default": 10000,
+   "cc": "KR"
+  },
+  {
+   "code": "TWD",
+   "name": "台湾ドル",
+   "short": "台湾ドル",
+   "symbol": "NT$",
+   "flag": "🇹🇼",
+   "unit": "ドル",
+   "decimals": 0,
+   "default": 1000,
+   "cc": "TW"
+  },
+  {
+   "code": "THB",
+   "name": "タイバーツ",
+   "short": "バーツ",
+   "symbol": "฿",
+   "flag": "🇹🇭",
+   "unit": "バーツ",
+   "decimals": 0,
+   "default": 1000,
+   "cc": "TH"
+  },
+  {
+   "code": "VND",
+   "name": "ベトナムドン",
+   "short": "ドン",
+   "symbol": "₫",
+   "flag": "🇻🇳",
+   "unit": "ドン",
+   "decimals": 0,
+   "default": 100000,
+   "cc": "VN"
+  },
+  {
+   "code": "PHP",
+   "name": "フィリピンペソ",
+   "short": "ペソ",
+   "symbol": "₱",
+   "flag": "🇵🇭",
+   "unit": "ペソ",
+   "decimals": 0,
+   "default": 1000,
+   "cc": "PH"
+  },
+  {
+   "code": "SGD",
+   "name": "シンガポールドル",
+   "short": "SGD",
+   "symbol": "S$",
+   "flag": "🇸🇬",
+   "unit": "ドル",
+   "decimals": 2,
+   "default": 100,
+   "cc": "SG"
+  },
+  {
+   "code": "IDR",
+   "name": "インドネシアルピア",
+   "short": "ルピア",
+   "symbol": "Rp",
+   "flag": "🇮🇩",
+   "unit": "ルピア",
+   "decimals": 0,
+   "default": 100000,
+   "cc": "ID"
+  },
+  {
+   "code": "AUD",
+   "name": "オーストラリアドル",
+   "short": "豪ドル",
+   "symbol": "A$",
+   "flag": "🇦🇺",
+   "unit": "ドル",
+   "decimals": 2,
+   "default": 100,
+   "cc": "AU"
+  },
+  {
+   "code": "GBP",
+   "name": "英ポンド",
+   "short": "ポンド",
+   "symbol": "£",
+   "flag": "🇬🇧",
+   "unit": "ポンド",
+   "decimals": 2,
+   "default": 100,
+   "cc": "GB"
+  },
+  {
+   "code": "CNY",
+   "name": "中国元",
+   "short": "元",
+   "symbol": "¥",
+   "flag": "🇨🇳",
+   "unit": "元",
+   "decimals": 0,
+   "default": 1000,
+   "cc": "CN"
+  },
+  {
+   "code": "HKD",
+   "name": "香港ドル",
+   "short": "香港ドル",
+   "symbol": "HK$",
+   "flag": "🇭🇰",
+   "unit": "ドル",
+   "decimals": 0,
+   "default": 1000,
+   "cc": "HK"
+  }
+ ]
+}

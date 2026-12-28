@@ -1,0 +1,659 @@
+{
+ "meta": {
+  "verifiedAt": "2026-12-28",
+  "count": 65,
+  "notice": "掲載中の公式特約店・予約サイトへの直行リンクです。価格・空席は各公式ページでご確認ください。"
+ },
+ "hubs": [
+  {
+   "id": "jtb-kaigai",
+   "name": "JTB 海外ツアー",
+   "region": "all",
+   "note": "JTB公式 · 海外ツアー検索",
+   "url": "https://www.jtb.co.jp/kaigai/",
+   "kind": "jtb",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "jtb-kaigai-sale",
+   "name": "JTB 海外ツアーセール",
+   "region": "all",
+   "note": "JTB公式 · お得な海外ツアー特集",
+   "url": "https://www.jtb.co.jp/kaigai/theme/sale/",
+   "kind": "jtb",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "his-kaigai",
+   "name": "HIS 海外ツアー",
+   "region": "all",
+   "note": "HIS公式 · 海外ツアー検索",
+   "url": "https://www.his-j.com/kaigai/",
+   "kind": "his",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "his-tour",
+   "name": "HIS 海外ツアー検索",
+   "region": "all",
+   "note": "HIS公式 · ツアー検索ページ",
+   "url": "https://www.his-j.com/kaigai/tour/Default_sp.aspx",
+   "kind": "his",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "rakuten-travel",
+   "name": "楽天トラベル",
+   "region": "all",
+   "note": "宿・ホテル・航空券・ツアー",
+   "url": "https://travel.rakuten.co.jp/",
+   "kind": "rakuten",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "rakuten-kaigai",
+   "name": "楽天トラベル 海外",
+   "region": "all",
+   "note": "海外ホテル・海外ツアー",
+   "url": "https://travel.rakuten.co.jp/kaigai/",
+   "kind": "rakuten",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "jalan",
+   "name": "じゃらんnet",
+   "region": "all",
+   "note": "宿・ホテル・国内ツアー",
+   "url": "https://www.jalan.net/",
+   "kind": "jalan",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "nta",
+   "name": "日本旅行",
+   "region": "all",
+   "note": "日本旅行公式 · 国内・海外ツアー",
+   "url": "https://www.nta.co.jp/",
+   "kind": "nta",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "club-t",
+   "name": "クラブツーリズム",
+   "region": "all",
+   "note": "国内・海外ツアー・クルーズ",
+   "url": "https://www.club-t.com/",
+   "kind": "clubt",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "knt",
+   "name": "近畿日本ツーリスト",
+   "region": "all",
+   "note": "近畿日本ツーリスト公式",
+   "url": "https://www.knt.co.jp/",
+   "kind": "knt",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "yomiuri-travel",
+   "name": "読売旅行",
+   "region": "all",
+   "note": "読売旅行公式 · 国内・海外ツアー",
+   "url": "https://www.yomiuri-travel.com/",
+   "kind": "yomiuri",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "mwt",
+   "name": "名鉄観光",
+   "region": "all",
+   "note": "名鉄観光公式 · ツアー・クルーズ",
+   "url": "https://www.mwt.co.jp/",
+   "kind": "mwt",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "hankyu-travel",
+   "name": "阪急交通社",
+   "region": "all",
+   "note": "阪急交通社公式 · ツアー検索（動的サイト）",
+   "url": "https://www.hankyu-travel.com/",
+   "kind": "hankyu",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "trip-com",
+   "name": "トリップドットコム",
+   "region": "all",
+   "note": "海外ホテル・航空券・現地ツアー",
+   "url": "https://jp.trip.com/",
+   "kind": "trip",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "agoda",
+   "name": "Agoda",
+   "region": "all",
+   "note": "海外ホテル最安値検索",
+   "url": "https://www.agoda.com/ja-jp/",
+   "kind": "agoda",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "booking",
+   "name": "Booking.com",
+   "region": "all",
+   "note": "海外ホテル予約",
+   "url": "https://www.booking.com/index.ja.html",
+   "kind": "booking",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "expedia",
+   "name": "エクスペディア",
+   "region": "all",
+   "note": "航空券・ホテル・ツアー",
+   "url": "https://www.expedia.co.jp/",
+   "kind": "expedia",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "skyticket",
+   "name": "スカイチケット",
+   "region": "all",
+   "note": "国内・海外航空券の格安検索",
+   "url": "https://www.skyticket.jp/",
+   "kind": "skyticket",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "airtrip",
+   "name": "エアトリ",
+   "region": "all",
+   "note": "航空券・海外ツアー検索",
+   "url": "https://www.airtrip.jp/",
+   "kind": "airtrip",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "travelko",
+   "name": "トラベルコ",
+   "region": "all",
+   "note": "航空券・ツアー価格比較",
+   "url": "https://www.travelko.jp/",
+   "kind": "travelko",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "veltra",
+   "name": "ベルトラ",
+   "region": "all",
+   "note": "海外・国内の現地体験ツアー予約",
+   "url": "https://www.veltra.com/jp/",
+   "kind": "veltra",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "asoview",
+   "name": "アソビュー！",
+   "region": "all",
+   "note": "レジャー・体験予約",
+   "url": "https://www.asoview.com/",
+   "kind": "asoview",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "activityjapan",
+   "name": "アクティビティジャパン",
+   "region": "all",
+   "note": "日本全国の体験・アクティビティ予約",
+   "url": "https://activityjapan.com/",
+   "kind": "activityjapan",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "klook",
+   "name": "Klook",
+   "region": "all",
+   "note": "現地ツアー・交通・体験",
+   "url": "https://www.klook.com/ja/",
+   "kind": "klook",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "kkday",
+   "name": "KKday",
+   "region": "all",
+   "note": "現地ツアー・体験予約",
+   "url": "https://www.kkday.com/ja",
+   "kind": "kkday",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "jtb-kokunai",
+   "name": "JTB 国内ツアー",
+   "region": "domestic",
+   "note": "JTB公式 · 国内ツアー検索",
+   "url": "https://www.jtb.co.jp/kokunai/",
+   "kind": "jtb",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "jtb-kokunai-hotel",
+   "name": "JTB 国内ホテル",
+   "region": "domestic",
+   "note": "JTB公式 · 国内ホテル・旅館予約",
+   "url": "https://www.jtb.co.jp/kokunai-hotel/",
+   "kind": "jtb",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "jtb-kokunai-air",
+   "name": "JTB 国内航空券",
+   "region": "domestic",
+   "note": "JTB公式 · 航空券＋宿泊プラン",
+   "url": "https://www.jtb.co.jp/kokunai_air/",
+   "kind": "jtb",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "rakuten-rank",
+   "name": "楽天トラベル 宿ランキング",
+   "region": "domestic",
+   "note": "都道府県別の人気ホテル・旅館",
+   "url": "https://travel.rakuten.co.jp/ranking/",
+   "kind": "rakuten",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "rakuten-package-rank",
+   "name": "楽天トラベル 国内ツアー人気",
+   "region": "domestic",
+   "note": "国内ツアー売れ筋ランキング",
+   "url": "https://travel.rakuten.co.jp/ranking/sales/package/",
+   "kind": "rakuten",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "jalan-dp",
+   "name": "じゃらんパック",
+   "region": "domestic",
+   "note": "新幹線・航空券＋宿の国内ツアー",
+   "url": "https://www.jalan.net/dp/",
+   "kind": "jalan",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "jalan-activity",
+   "name": "じゃらん遊び・体験",
+   "region": "domestic",
+   "note": "全国の体験・レジャー予約",
+   "url": "https://www.jalan.net/activity/",
+   "kind": "jalan",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "knt-kokunaidp",
+   "name": "近畿日本ツーリスト 国内",
+   "region": "domestic",
+   "note": "国内ツアー・宿泊予約",
+   "url": "https://www.knt.co.jp/kokunaidp/",
+   "kind": "knt",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "rurubu",
+   "name": "るるぶトラベル",
+   "region": "domestic",
+   "note": "国内ホテル・ツアー予約",
+   "url": "https://rurubu.travel/",
+   "kind": "rurubu",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "ikyu",
+   "name": "一休.com",
+   "region": "domestic",
+   "note": "高級ホテル・旅館予約（動的サイト）",
+   "url": "https://www.ikyu.com/",
+   "kind": "ikyu",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "jtb-asia",
+   "name": "JTB アジアツアー",
+   "region": "asia",
+   "note": "JTB公式 · アジア方面ツアー",
+   "url": "https://www.jtb.co.jp/kaigai/area/asia/",
+   "kind": "jtb",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "his-asia",
+   "name": "HIS アジアツアー",
+   "region": "asia",
+   "note": "HIS公式 · アジア方面ツアー",
+   "url": "https://www.his-j.com/kaigai/asia/",
+   "kind": "his",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "his-korea",
+   "name": "HIS 韓国ツアー",
+   "region": "asia",
+   "note": "HIS公式 · 韓国ツアー",
+   "url": "https://www.his-j.com/kaigai/asia/korea/",
+   "kind": "his",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "jtb-europe",
+   "name": "JTB ヨーロッパツアー",
+   "region": "europe",
+   "note": "JTB公式 · ヨーロッパ方面ツアー",
+   "url": "https://www.jtb.co.jp/kaigai/area/europe/",
+   "kind": "jtb",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "his-italy",
+   "name": "HIS イタリアツアー",
+   "region": "europe",
+   "note": "HIS公式 · イタリアツアー",
+   "url": "https://www.his-j.com/kaigai/europe/italy/",
+   "kind": "his",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "jtb-hawaii",
+   "name": "JTB ハワイツアー",
+   "region": "hawaii",
+   "note": "JTB公式 · ハワイツアー",
+   "url": "https://www.jtb.co.jp/kaigai/area/hawaii/",
+   "kind": "jtb",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "jtb-guam",
+   "name": "JTB グアムツアー",
+   "region": "hawaii",
+   "note": "JTB公式 · グアムツアー",
+   "url": "https://www.jtb.co.jp/kaigai/area/guam/",
+   "kind": "jtb",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "his-hawaii",
+   "name": "HIS ハワイツアー",
+   "region": "hawaii",
+   "note": "HIS公式 · ハワイツアー",
+   "url": "https://www.his-j.com/kaigai/hawaii/",
+   "kind": "his",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "his-guam",
+   "name": "HIS グアムツアー",
+   "region": "hawaii",
+   "note": "HIS公式 · グアムツアー",
+   "url": "https://www.his-j.com/kaigai/guam-saipan/guam/",
+   "kind": "his",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "jtb-america",
+   "name": "JTB アメリカツアー",
+   "region": "america",
+   "note": "JTB公式 · アメリカ方面ツアー",
+   "url": "https://www.jtb.co.jp/kaigai/area/america/",
+   "kind": "jtb",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "his-america",
+   "name": "HIS アメリカツアー",
+   "region": "america",
+   "note": "HIS公式 · 北米ツアー",
+   "url": "https://www.his-j.com/kaigai/north-america/america/",
+   "kind": "his",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "jtb-oceania",
+   "name": "JTB オセアニアツアー",
+   "region": "oceania",
+   "note": "JTB公式 · オセアニア方面ツアー",
+   "url": "https://www.jtb.co.jp/kaigai/area/oceania/",
+   "kind": "jtb",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "his-australia",
+   "name": "HIS オーストラリアツアー",
+   "region": "oceania",
+   "note": "HIS公式 · オーストラリアツアー",
+   "url": "https://www.his-j.com/kaigai/oceania/australia/",
+   "kind": "his",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "jtb-mideast",
+   "name": "JTB 中東・アフリカツアー",
+   "region": "mideast",
+   "note": "JTB公式 · 中東・アフリカ方面",
+   "url": "https://www.jtb.co.jp/kaigai/area/middle-east/",
+   "kind": "jtb",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "his-turkey",
+   "name": "HIS トルコツアー",
+   "region": "mideast",
+   "note": "HIS公式 · トルコツアー",
+   "url": "https://www.his-j.com/kaigai/middle-east/turkey/",
+   "kind": "his",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "his-cruise",
+   "name": "HISクルーズ",
+   "region": "cruise",
+   "note": "三井オーシャンなど国内発着クルーズ",
+   "url": "https://domestic-cruise.his-j.com/cruise/search/",
+   "kind": "his",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "mwt-cruise",
+   "name": "名鉄観光 クルーズ紀行",
+   "region": "cruise",
+   "note": "2027年出発クルーズツアー特集",
+   "url": "https://www.mwt.co.jp/cruise/",
+   "kind": "mwt",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "jtb-cruise",
+   "name": "JTB クルーズ",
+   "region": "cruise",
+   "note": "豪華客船の旅・日本発着クルーズ",
+   "url": "https://www.jtb.co.jp/cruise/",
+   "kind": "jtb",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "cruiseplanet",
+   "name": "クルーズプラネット",
+   "region": "cruise",
+   "note": "日本最大級のクルーズ予約サイト",
+   "url": "https://www.cruiseplanet.co.jp/",
+   "kind": "cruiseplanet",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "mitsui-ocean",
+   "name": "MITSUI OCEAN CRUISES",
+   "region": "cruise",
+   "note": "三井オーシャンクルーズ公式 · 日程・料金",
+   "url": "https://www.mitsuioceancruises.com/tour/",
+   "kind": "mitsui",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "peaceboat",
+   "name": "ピースボート",
+   "region": "cruise",
+   "note": "地球一周の船旅",
+   "url": "https://pbcruise.com/",
+   "kind": "peaceboat",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "jtb-ovs-air",
+   "name": "JTB 海外航空券",
+   "region": "all",
+   "note": "JTB公式 · 国際線航空券検索",
+   "url": "https://www.jtb.co.jp/ovs_air/",
+   "kind": "jtb",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "his-air",
+   "name": "HIS 海外航空券",
+   "region": "all",
+   "note": "HIS公式 · 格安航空券検索",
+   "url": "https://www.his-j.com/kaigai/air/",
+   "kind": "his",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "peach",
+   "name": "Peach Aviation",
+   "region": "all",
+   "note": "Peach公式サイト · 国内線・国際線",
+   "url": "https://www.flypeach.com/jp/ja-jp",
+   "kind": "peach",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "jetstar",
+   "name": "ジェットスター",
+   "region": "all",
+   "note": "ジェットスター公式サイト",
+   "url": "https://www.jetstar.com/jp/ja/home",
+   "kind": "jetstar",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "skymark",
+   "name": "スカイマーク",
+   "region": "all",
+   "note": "スカイマーク公式サイト",
+   "url": "https://www.skymark.co.jp/ja/",
+   "kind": "skymark",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "airdo",
+   "name": "AIRDO",
+   "region": "all",
+   "note": "AIRDO公式サイト · 北海道発着",
+   "url": "https://www.airdo.jp/",
+   "kind": "airdo",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "solaseed",
+   "name": "ソラシドエア",
+   "region": "all",
+   "note": "ソラシドエア公式サイト",
+   "url": "https://www.solaseedair.jp/",
+   "kind": "solaseed",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "starflyer",
+   "name": "スターフライヤー",
+   "region": "all",
+   "note": "スターフライヤー公式サイト",
+   "url": "https://www.starflyer.jp/",
+   "kind": "starflyer",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  },
+  {
+   "id": "spring-japan",
+   "name": "SPRING JAPAN",
+   "region": "all",
+   "note": "春秋航空日本公式サイト",
+   "url": "https://jp.ch.com/",
+   "kind": "spring",
+   "verifiedAt": "2026-12-28",
+   "price": "公式ページで確認"
+  }
+ ]
+}
