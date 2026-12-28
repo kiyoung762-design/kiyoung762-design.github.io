@@ -1,0 +1,110 @@
+{
+ "meta": {
+  "storageKey": "departyo.checklist.v1",
+  "title": "Packing Checklist",
+  "sub": "Tap what you've packed. Your progress is saved on this device automatically."
+ },
+ "categories": [
+  {
+   "id": "docs",
+   "name": "Documents & Money",
+   "emoji": "📑",
+   "items": [
+    {
+     "id": "passport",
+     "name": "Passport",
+     "desc": "Check it is valid for 6+ months after your return date"
+    },
+    {
+     "id": "visa",
+     "name": "Visa or travel authorization",
+     "desc": "ESTA, eTA, ETA and destination entry rules"
+    },
+    {
+     "id": "idp",
+     "name": "International Driving Permit",
+     "desc": "Pair it with your U.S. driver's license"
+    },
+    {
+     "id": "ticket",
+     "name": "Tickets & booking confirmations",
+     "desc": "Save e-tickets and hotel vouchers offline"
+    },
+    {
+     "id": "card",
+     "name": "Credit & debit cards",
+     "desc": "Bring a no-foreign-fee card and a backup"
+    },
+    {
+     "id": "cash",
+     "name": "Cash & local currency",
+     "desc": "Small bills for taxis, tips and markets"
+    }
+   ]
+  },
+  {
+   "id": "tech",
+   "name": "Tech & Carry-on",
+   "emoji": "🔌",
+   "items": [
+    {
+     "id": "adapter",
+     "name": "Universal travel adapter",
+     "desc": "One plug for UK, EU, Asia & Australia"
+    },
+    {
+     "id": "powerbank",
+     "name": "Power bank",
+     "desc": "Spare battery in carry-on only (up to 100Wh)"
+    },
+    {
+     "id": "cable",
+     "name": "Charging cables",
+     "desc": "USB-C and Lightning, plus a wall charger"
+    },
+    {
+     "id": "esim",
+     "name": "eSIM or roaming plan",
+     "desc": "Set up data before you leave home"
+    },
+    {
+     "id": "sleep",
+     "name": "Neck pillow & eye mask",
+     "desc": "For long-haul red-eyes and layovers"
+    }
+   ]
+  },
+  {
+   "id": "life",
+   "name": "Health & Essentials",
+   "emoji": "🧴",
+   "items": [
+    {
+     "id": "meds",
+     "name": "Medications & mini first-aid",
+     "desc": "Pain relief, cold medicine, stomach relief, bandages"
+    },
+    {
+     "id": "compression",
+     "name": "Compression packing cubes",
+     "desc": "Cut your luggage volume in half"
+    },
+    {
+     "id": "toiletries",
+     "name": "Toiletries",
+     "desc": "Toothbrush, toothpaste, cleanser (carry-on ≤ 3.4 oz)"
+    },
+    {
+     "id": "sun",
+     "name": "Sunscreen & lip balm",
+     "desc": "SPF 30+ for beach days and high altitudes"
+    },
+    {
+     "id": "bottle",
+     "name": "Refillable water bottle",
+     "desc": "Empty through security, refill after"
+    }
+   ]
+  }
+ ]
+}

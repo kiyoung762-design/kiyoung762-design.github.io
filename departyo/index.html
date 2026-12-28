@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DepartYO — Compare Real Travel Deals Worldwide | $0 Agency Commission</title>
+<meta name="description" content="DepartYO is NOT a travel agency. Real verified prices for flights, hotels, packages, cruises, cars and tours — compared side by side and linked direct to official booking sites. $0 agency commission.">
+<meta name="theme-color" content="#0a4b8f">
+<link rel="canonical" href="https://kiyoung762-design.github.io/departyo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DepartYO">
+<meta property="og:title" content="DepartYO — Compare real travel deals worldwide">
+<meta property="og:description" content="Real verified prices only — flights, hotels, packages, cruises and tours compared side by side. $0 agency commission. Book direct on official sites.">
+<meta property="og:url" content="https://kiyoung762-design.github.io/departyo/">
+<meta property="og:image" content="https://kiyoung762-design.github.io/departyo/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DepartYO — Compare real travel deals worldwide">
+<meta name="twitter:description" content="$0 agency commission · Real verified prices only · Direct to official booking sites">
+<meta name="twitter:image" content="https://kiyoung762-design.github.io/departyo/og.jpg">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>/* Skip the 5-second jet intro without a flash once it has been seen in this session (?opening=1 replays it) */try{var _seen=sessionStorage.getItem('departyo_opening_v1')==='1';var _force=/(^|[?&])opening=1/.test(location.search);if(_seen&&!_force)document.documentElement.className+=' splash-skip';}catch(e){}</script>
+<link rel="preload" as="image" href="hero.webp" imagesrcset="hero-900.webp 900w, hero.webp 1600w" imagesizes="100vw">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- ═══ Opening: 5-second full-screen jet boomerang video ═══ -->
+<div id="splash" class="splash" role="status" aria-label="DepartYO — $0 agency commission · Compare worldwide travel deals">
+  <video id="splashVideo" class="splash-video" autoplay muted playsinline preload="auto" poster="assets/video/opening-poster.jpg" disablepictureinpicture aria-hidden="true" tabindex="-1">
+    <source src="assets/video/opening-jet.mp4" type="video/mp4">
+  </video>
+  <div class="splash-vshade" aria-hidden="true"></div>
+  <div class="splash-vtitle" aria-hidden="true">
+    <div class="splash-emblem"><img src="logo.svg" alt=""></div>
+    <p class="splash-name">Depart<span class="yo">YO</span></p>
+    <i class="splash-rule"></i>
+    <p class="splash-count"><strong>$0 Commission</strong> · Compare Worldwide Travel Deals</p>
+    <p class="splash-tag">Packages · Flights · Hotels · Cruises · Cars · Tours in one place</p>
+  </div>
+  <button type="button" class="splash-skip" id="splashSkip" aria-label="Skip intro">Skip <span aria-hidden="true">›</span></button>
+</div>
+<script>/* Opening: 5-second jet boomerang video — once per session, tap or Skip closes it in 0.2s (?opening=1 replays, honors prefers-reduced-motion, falls back to poster + title on video error) */
+(function(){
+  var el=document.getElementById('splash'); if(!el) return;
+  var root=document.documentElement;
+  if(root.classList.contains('splash-skip')){ el.remove(); return; }
+  try{ sessionStorage.setItem('departyo_opening_v1','1'); }catch(e){}
+  root.classList.add('splash-lock');
+
+  var reduced=false; try{ reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  var v=document.getElementById('splashVideo');
+  var timers=[], done=false, closed=false, fellBack=false;
+
+  function fireClosed(tap){ if(closed) return; closed=true; try{ window.dispatchEvent(new CustomEvent('departyo:splash-closed',{detail:{tap:!!tap}})); }catch(e){} }
+  function clearTimers(){ timers.forEach(clearTimeout); timers=[]; }
+  function remove(){
+    if(done) return; done=true; clearTimers();
+    window.removeEventListener('keydown', onKey);
+    try{ if(v) v.pause(); }catch(e){}
+    if(el.parentNode) el.remove();
+    root.classList.remove('splash-lock');
+  }
+  function close(byTap){
+    if(done) return; clearTimers();
+    fireClosed(byTap);
+    el.classList.add('out');
+    timers=[setTimeout(remove, 200)];
+  }
+  function onKey(e){ if(e.key==='Escape'||e.key===' '||e.key==='Enter') close(true); }
+  function showTitle(){ el.classList.add('show-title'); }
+  function leaveWhenEnded(){ if(done) return; clearTimers(); el.classList.add('is-leaving'); fireClosed(false); timers=[setTimeout(remove, 600)]; }
+  /* If the video cannot play (error or autoplay blocked), finish safely with the poster and title */
+  function fallback(){
+    if(fellBack||done) return; fellBack=true; clearTimers();
+    el.classList.add('is-fallback');
+    try{ if(v) v.pause(); }catch(e){}
+    timers.push(setTimeout(showTitle, 300));
+    timers.push(setTimeout(leaveWhenEnded, 2600));
+  }
+
+  el.addEventListener('click', function(e){
+    if(e.target && e.target.closest && e.target.closest('#splashSkip')) return;
+    close(true);
+  });
+  var skip=document.getElementById('splashSkip');
+  if(skip) skip.addEventListener('click', function(e){ e.stopPropagation(); close(true); });
+  window.addEventListener('keydown', onKey);
+
+  if(reduced){
+    /* Reduced motion: do not play the video — show the poster and title still for a moment */
+    if(v){ try{ v.pause(); v.removeAttribute('autoplay'); }catch(e){} }
+    el.classList.add('is-reduced','is-fallback');
+    showTitle();
+    timers=[setTimeout(leaveWhenEnded, 1800)];
+    return;
+  }
+  if(!v){ fallback(); return; }
+  v.addEventListener('playing', function(){
+    clearTimers();
+    el.classList.add('is-playing');
+    /* Title fades in at 2.4s; close safely at 5.6s even if 'ended' never fires */
+    timers.push(setTimeout(showTitle, 2400));
+    timers.push(setTimeout(leaveWhenEnded, 5600));
+  });
+  v.addEventListener('ended', leaveWhenEnded);
+  v.addEventListener('error', fallback);
+  try{
+    v.preload='auto'; v.muted=true; v.currentTime=0;
+    var p=v.play(); if(p && p.catch) p.catch(function(){ fallback(); });
+  }catch(e){ fallback(); }
+  /* If playback has not started within 1.8s, fall back to the poster */
+  timers.push(setTimeout(function(){ if(!el.classList.contains('is-playing')) fallback(); }, 1800));
+})();
+</script>
+<a class="skip" href="#toolbar">Skip to content</a>
+
+<!-- ─────────── Sticky top bar ─────────── -->
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="./" aria-label="DepartYO home">
+      <img src="logo.svg" width="32" height="32" alt="">
+      <span class="brand-word">Depart<span class="yo">YO</span></span>
+    </a>
+    <div class="searchbox" role="search" aria-label="Search destinations, cities and deals">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 1 1-4.7 13.3l-3.3 3.3-1.4-1.4 3.3-3.3A7.5 7.5 0 0 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z" fill="currentColor"/></svg>
+      <label class="sr-only" for="q">Search destinations, cities and deals</label>
+      <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Search destinations, cities, deals">
+      <button id="qGo" class="search-go" type="button" aria-label="Search">Go</button>
+    </div>
+    <button id="cmpOpen" class="cmp-open" type="button" aria-label="Open compare bag">
+      <span class="cmp-ico" aria-hidden="true">⚖️</span><span class="cmp-txt">Compare</span><span id="cmpCount" class="cmp-count">0</span>
+    </button>
+  </div>
+</header>
+
+<main>
+<!-- ─────────── Hero cover ─────────── -->
+<section class="hero" id="hero" aria-label="DepartYO cover">
+  <div class="hero-media">
+    <img class="hero-img" src="hero.webp" srcset="hero-900.webp 900w, hero.webp 1600w" sizes="100vw" alt="Emerald sea and a golden sunset over a coastal town" fetchpriority="high" decoding="async">
+    <div class="hero-scrim" aria-hidden="true"></div>
+  </div>
+
+  <!-- Paper plane flight animation (decorative · never blocks clicks) -->
+  <svg class="hero-flight" viewBox="0 0 1440 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="trailGrad" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" stop-color="#ffd36a" stop-opacity="0"/>
+        <stop offset=".22" stop-color="#ffd36a" stop-opacity=".9"/>
+        <stop offset=".68" stop-color="#ff9d5c" stop-opacity=".95"/>
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="trailGlow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="4" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <radialGradient id="sparkGrad"><stop offset="0" stop-color="#fff8dc"/><stop offset=".55" stop-color="#ffd166" stop-opacity=".8"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient>
+    </defs>
+    <path class="fly-base" pathLength="1000" d="M 486 290 C 560 284, 655 236, 748 170 C 815 122, 880 82, 925 92 C 960 100, 966 150, 938 190 C 880 252, 720 280, 560 292 C 530 295, 505 294, 486 290 Z"/>
+    <path class="fly-glow" pathLength="1000" d="M 486 290 C 560 284, 655 236, 748 170 C 815 122, 880 82, 925 92 C 960 100, 966 150, 938 190 C 880 252, 720 280, 560 292 C 530 295, 505 294, 486 290 Z"/>
+    <path class="fly-path" pathLength="1000" d="M 486 290 C 560 284, 655 236, 748 170 C 815 122, 880 82, 925 92 C 960 100, 966 150, 938 190 C 880 252, 720 280, 560 292 C 530 295, 505 294, 486 290 Z"/>
+    <circle class="spark s1" cx="520" cy="288" r="5" fill="url(#sparkGrad)"/>
+    <circle class="spark s2" cx="640" cy="246" r="4" fill="url(#sparkGrad)"/>
+    <circle class="spark s3" cx="760" cy="164" r="6" fill="url(#sparkGrad)"/>
+    <circle class="spark s4" cx="860" cy="104" r="4" fill="url(#sparkGrad)"/>
+    <circle class="spark s5" cx="956" cy="132" r="5" fill="url(#sparkGrad)"/>
+    <circle class="spark s6" cx="700" cy="268" r="3" fill="url(#sparkGrad)"/>
+    <g class="plane">
+      <path d="M-18 -12 L18 0 L-18 12 L-11 0 Z" fill="#ffffff"/>
+      <path d="M-18 -12 L-11 0 L-18 12 L-14 0 Z" fill="#d8f1ff"/>
+      <path d="M18 0 L-11 0 L-18 -12 Z" fill="#ffffff" opacity=".92"/>
+    </g>
+  </svg>
+
+  <div class="hero-content">
+    <div class="hero-brand">
+      <img class="hero-logo" src="logo.svg" width="56" height="56" alt="">
+      <span class="hero-word">Depart<span class="yo">YO</span></span>
+    </div>
+    <h1 class="hero-title">When it's time to go, <em>DepartYO</em>.</h1>
+    <p class="hero-sub">Flights, hotels, packages, cruises and tours — real verified prices only, compared side by side and linked direct to official booking sites.</p>
+    <div class="hero-badges">
+      <span class="hb gold">🏆 $0 agency commission · No ads, just real price comparisons</span>
+      <span class="hb">Verified deals <b id="heroCount">–</b></span>
+      <span class="hb">Official deal hubs <b id="heroHubs">–</b></span>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────── 3-step guide for first-time visitors ─────────── -->
+<section class="guide" aria-label="How DepartYO works">
+  <p class="guide-line"><b>DepartYO is NOT a travel agency</b> · We earn $0 agency commission — booking and payment happen on each official site.</p>
+  <ol class="steps">
+    <li><span class="st-n">1</span><span>Pick type</span></li>
+    <li class="arr" aria-hidden="true">→</li>
+    <li><span class="st-n">2</span><span>Compare prices</span></li>
+    <li class="arr" aria-hidden="true">→</li>
+    <li><span class="st-n">3</span><span>Visit official site</span></li>
+  </ol>
+</section>
+
+<!-- ─────────── ☀️ World weather — slim 1-line bar (tap → World Weather modal) ─────────── -->
+<section class="weather" id="weather" aria-label="Local weather by destination">
+  <button type="button" class="w-bar" id="wBar" aria-haspopup="dialog" aria-controls="weatherModal">
+    <span class="w-sum" id="wSum" aria-live="polite"><span class="w-sum-ico" aria-hidden="true">☀️</span><span class="w-sum-main">Loading local weather…</span></span>
+    <span class="w-more" id="wMore">World weather <span aria-hidden="true">▾</span></span>
+  </button>
+</section>
+
+<!-- ─────────── ✈️ Travel tools — slim 1-line chip bar (opens modal windows) ─────────── -->
+<section class="tools" id="tools" aria-label="Travel tools">
+  <div class="tool-bar" role="group" aria-label="Currency, emergency numbers, illustrated map">
+    <button type="button" class="t-chip t-fx" id="fxOpen" aria-haspopup="dialog" aria-controls="fxModal"><span class="t-ico" aria-hidden="true">💱</span><span class="t-lbl">Currency</span></button>
+    <button type="button" class="t-chip t-em" id="emOpen" aria-haspopup="dialog" aria-controls="emModal"><span class="t-ico" aria-hidden="true">🆘</span><span class="t-lbl">Emergency</span></button>
+    <button type="button" class="t-chip t-map" id="mapOpen" aria-haspopup="dialog" aria-controls="mapModal"><span class="t-ico" aria-hidden="true">🗺️</span><span class="t-lbl">Map Guide</span></button>
+  </div>
+</section>
+
+<!-- ─────────── Lowest-price board (top summary) ─────────── -->
+<section class="board" id="board" aria-label="Lowest price comparison board">
+  <div class="sec-head">
+    <h2 id="boardTitle"><span class="h2-ico">🧳</span> Package price comparison</h2>
+    <button type="button" class="link-btn" id="openCompare">See all →</button>
+  </div>
+  <p class="sec-sub">Only real verified prices for the same destination and type — the cheapest gets the <b>Lowest price</b> badge. <span class="muted">※ Prices can change after collection</span></p>
+  <div class="board-scroll" id="boardScroll" aria-label="Popular lowest price groups"></div>
+</section>
+
+<!-- ─────────── 🧳 Packing checklist (16 items, saved on this device) ─────────── -->
+<section class="coupang" id="packing" aria-label="Packing checklist">
+  <div class="sec-head">
+    <h2><span class="h2-ico">🧳</span> Packing Checklist</h2>
+    <button type="button" class="chk-open" id="checkOpen" aria-haspopup="dialog" aria-controls="checkModal">🧳 Checklist <b id="checkMini">0 / 16</b></button>
+  </div>
+  <p class="cp-note-line">16 travel essentials · saved on this device · no account needed</p>
+  <div class="chk-peek" id="chkPeek" aria-hidden="true">
+    <span class="pk-chip">📑 Documents &amp; Money <b>6</b></span>
+    <span class="pk-chip">🔌 Tech &amp; Carry-on <b>5</b></span>
+    <span class="pk-chip">🧴 Health &amp; Essentials <b>5</b></span>
+  </div>
+</section>
+
+<!-- ─────────── View toggle + sort ─────────── -->
+<section class="toolbar" id="toolbar">
+  <div class="seg" role="tablist" aria-label="View mode">
+    <button type="button" class="seg-btn is-on" role="tab" aria-selected="true" data-view="list">🔥 Deals</button>
+    <button type="button" class="seg-btn" role="tab" aria-selected="false" data-view="compare">🏆 Price compare</button>
+  </div>
+  <div class="sortwrap">
+    <label for="sort" class="sr-only">Sort</label>
+    <select id="sort">
+      <option value="rec">Recommended</option>
+      <option value="price">Lowest price first</option>
+      <option value="new">Newest collected</option>
+    </select>
+  </div>
+</section>
+
+<!-- ─────────── Filter chips (list view) ─────────── -->
+<section class="filters" id="filters" aria-label="Filters">
+  <div class="chip-row" id="typeChips" role="group" aria-label="Type"></div>
+  <div class="chip-row" id="regionChips" role="group" aria-label="Region"></div>
+  <div class="chip-row" id="budgetChips" role="group" aria-label="Budget"></div>
+</section>
+
+<!-- ─────────── List view ─────────── -->
+<section class="listview" id="listView">
+  <section class="recent" id="recentWrap" hidden aria-label="Recently viewed deals">
+    <div class="sec-head sm"><h2>👀 Recently viewed</h2><button type="button" class="link-btn" id="recentClear">Clear</button></div>
+    <div class="recent-scroll" id="recentScroll"></div>
+  </section>
+
+  <div class="sec-head">
+    <h2 id="listTitle">All deals</h2>
+    <span id="resultCount" class="count"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>
+    <p class="empty-ico">🧳</p>
+    <p id="emptyMsg">No deals match those filters.</p>
+    <div class="empty-others" id="emptyOthers"></div>
+    <button type="button" class="btn soft" id="resetFilters">Reset filters</button>
+  </div>
+  <div class="more-wrap"><button type="button" class="btn more" id="moreBtn" hidden>Load more</button></div>
+  <div id="sentinel" aria-hidden="true"></div>
+</section>
+
+<!-- ─────────── Cars: International Driving Permit + official rental hubs ─────────── -->
+<section class="rentalview" id="rentalView" hidden aria-label="Car rental · International Driving Permit"></section>
+
+<!-- ─────────── Full price comparison ─────────── -->
+<section class="compareview" id="compareView" hidden aria-label="Full price comparison">
+  <div class="sec-head"><h2 id="cmpTitle">🏆 Price comparison <span id="cmpGroupCount" class="count"></span></h2></div>
+  <p class="sec-sub">Verified prices for the same destination and type, sorted lowest first. <b>🏆 Lowest price</b> is the cheapest verified price in the group. <span class="muted">※ Prices can change after collection</span></p>
+  <div class="cg-list" id="cgList"></div>
+
+  <details class="hubs" id="hubsBox">
+    <summary><span>Official deal hubs <b id="hubCount">–</b></span><span class="hub-sum-note">Prices on official pages</span></summary>
+    <p class="hub-note">Official deal pages where the exact price is not published are kept separate from the measured-price comparisons.</p>
+    <div class="hub-groups" id="hubGroups"></div>
+  </details>
+</section>
+</main>
+
+<!-- ─────────── Footer ─────────── -->
+<footer class="footer">
+  <div class="foot-in">
+    <div class="foot-brand">
+      <img src="logo.svg" width="40" height="40" alt=""><span class="brand-word big">Depart<span class="yo">YO</span></span>
+    </div>
+    <p class="foot-trust"><b>DepartYO is NOT a travel agency.</b> We earn $0 agency commission and never charge booking fees. Prices come from public deal pages and official sites; booking and payment happen on the official site.</p>
+    <p class="foot-note">All prices and availability can change. Displayed prices are from the collection time — confirm the final price on the official page before booking.</p>
+    <nav class="foot-links" aria-label="Policies and info">
+      <a href="privacy.html">Privacy Policy</a><span>·</span><a href="#board">Price compare</a><span>·</span><a href="#weather">World weather</a><span>·</span><a href="#packing">Packing checklist</a>
+    </nav>
+    <p class="foot-copy">© 2026 DepartYO · A Daonsoft app</p>
+    <p class="foot-meta" id="footMeta"></p>
+  </div>
+</footer>
+
+<!-- ─────────── Compare bag (side-by-side drawer) ─────────── -->
+<div class="modal" id="cmpModal" hidden role="dialog" aria-modal="true" aria-labelledby="cmpModalTitle">
+  <div class="modal-scrim" data-close="cmpModal"></div>
+  <div class="modal-sheet cmp-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="cmpModalTitle">⚖️ Compare bag <span id="cmpTitleCount"></span></h3>
+      <button type="button" class="x-btn" data-close="cmpModal" aria-label="Close">✕</button>
+    </div>
+    <p class="sheet-sub">Add up to 4 deals to compare price, source and type side by side. <span class="muted">※ Prices can change after collection</span></p>
+    <div class="cmp-cols" id="cmpCols"></div>
+    <div class="sheet-foot" id="cmpFoot"></div>
+  </div>
+</div>
+
+<!-- ─────────── Group comparison sheet (N deals for one destination) ─────────── -->
+<div class="modal" id="grpModal" hidden role="dialog" aria-modal="true" aria-labelledby="grpModalTitle">
+  <div class="modal-scrim" data-close="grpModal"></div>
+  <div class="modal-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="grpModalTitle">Lowest price comparison</h3>
+      <button type="button" class="x-btn" data-close="grpModal" aria-label="Close">✕</button>
+    </div>
+    <p class="sheet-sub" id="grpModalSub"></p>
+    <div class="grp-rows" id="grpRows"></div>
+  </div>
+</div>
+
+<!-- ─────────── Deal detail sheet ─────────── -->
+<div class="modal" id="dealModal" hidden role="dialog" aria-modal="true" aria-labelledby="dealModalTitle">
+  <div class="modal-scrim" data-close="dealModal"></div>
+  <div class="modal-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="dealModalTitle">Deal details</h3>
+      <button type="button" class="x-btn" data-close="dealModal" aria-label="Close">✕</button>
+    </div>
+    <div id="dealBody"></div>
+  </div>
+</div>
+
+<!-- ─────────── Packing checklist sheet ─────────── -->
+<div class="modal" id="checkModal" hidden role="dialog" aria-modal="true" aria-labelledby="checkModalTitle">
+  <div class="modal-scrim" data-close="checkModal"></div>
+  <div class="modal-sheet check-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="checkModalTitle">🧳 Packing Checklist</h3>
+      <button type="button" class="x-btn" data-close="checkModal" aria-label="Close">✕</button>
+    </div>
+    <p class="sheet-sub" id="checkSub">Tap what you've packed. Your progress is saved on this device automatically.</p>
+    <div class="chk-progress">
+      <div class="chk-bar" role="progressbar" aria-label="Packing checklist progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="checkBarWrap"><span id="checkBar"></span></div>
+      <div class="chk-prog-row">
+        <b id="checkCount">0 / 16 packed</b>
+        <button type="button" class="link-btn" id="checkReset">Reset</button>
+      </div>
+    </div>
+    <div class="chk-groups" id="checkGroups"></div>
+  </div>
+</div>
+
+<!-- ─────────── ☀️ World Weather sheet ─────────── -->
+<div class="modal" id="weatherModal" hidden role="dialog" aria-modal="true" aria-labelledby="weatherModalTitle">
+  <div class="modal-scrim" data-close="weatherModal"></div>
+  <div class="modal-sheet w-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="weatherModalTitle">☀️ World Weather</h3>
+      <div class="sheet-tools">
+        <button type="button" class="w-unit-btn" id="wUnit" aria-label="Switch temperature unit">°F</button>
+        <button type="button" class="x-btn" data-close="weatherModal" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="w-card" id="wCard" aria-live="polite">
+      <div class="w-loading">Loading local weather…</div>
+    </div>
+    <div class="w-regions" id="wRegions" role="tablist" aria-label="Choose region"></div>
+    <div class="w-cities" id="wCities" role="group" aria-label="Choose city"></div>
+  </div>
+</div>
+
+<!-- ─────────── 💱 Live Currency Converter sheet ─────────── -->
+<div class="modal" id="fxModal" hidden role="dialog" aria-modal="true" aria-labelledby="fxModalTitle">
+  <div class="modal-scrim" data-close="fxModal"></div>
+  <div class="modal-sheet fx-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="fxModalTitle">💱 Live Currency Converter</h3>
+      <button type="button" class="x-btn" data-close="fxModal" aria-label="Close">✕</button>
+    </div>
+    <p class="sheet-sub" id="fxSub">Live rates from a free currency API · for reference only</p>
+    <div class="fx-cur" id="fxCur" role="group" aria-label="Choose currency"></div>
+    <div class="fx-card" id="fxCard">
+      <div class="fx-loading">Loading live exchange rates…</div>
+    </div>
+    <p class="fx-note" id="fxNote"></p>
+  </div>
+</div>
+
+<!-- ─────────── 🆘 Emergency Numbers · U.S. Abroad sheet ─────────── -->
+<div class="modal" id="emModal" hidden role="dialog" aria-modal="true" aria-labelledby="emModalTitle">
+  <div class="modal-scrim" data-close="emModal"></div>
+  <div class="modal-sheet em-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="emModalTitle">🆘 Emergency Numbers · U.S. Abroad</h3>
+      <button type="button" class="x-btn" data-close="emModal" aria-label="Close">✕</button>
+    </div>
+    <p class="sheet-sub">Pick a country to call local police, ambulance or the nearest U.S. embassy with one tap.</p>
+    <a class="em-hot" id="emHot" href="tel:+12025014444"></a>
+    <div class="em-tabs" id="emTabs" role="tablist" aria-label="Choose country"></div>
+    <div class="em-body" id="emBody"></div>
+    <p class="em-note" id="emNote"></p>
+  </div>
+</div>
+
+<!-- ─────────── 🗺️ Illustrated City Map Guide sheet ─────────── -->
+<div class="modal" id="mapModal" hidden role="dialog" aria-modal="true" aria-labelledby="mapModalTitle">
+  <div class="modal-scrim" data-close="mapModal"></div>
+  <div class="modal-sheet map-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="mapModalTitle">🗺️ Illustrated City Map Guide</h3>
+      <button type="button" class="x-btn" data-close="mapModal" aria-label="Close">✕</button>
+    </div>
+    <p class="sheet-sub" id="mapSub">Pick a city, tap a pin, and get a one-line highlight plus Google Maps directions.</p>
+    <div class="map-tabs" id="mapTabs" role="tablist" aria-label="Choose city"></div>
+    <div class="map-stage" id="mapStage">
+      <div class="map-art" id="mapArt" aria-hidden="true"></div>
+      <div class="map-pins" id="mapPins"></div>
+    </div>
+    <div class="map-card" id="mapCard"></div>
+    <p class="map-note" id="mapNote"></p>
+  </div>
+</div>
+
+<!-- ─────────── Floating compare bag button ─────────── -->
+<button type="button" class="float-cmp" id="floatCmp" hidden>⚖️ Compare <b id="floatCount">0</b> · side by side</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="search-toast" id="searchToast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<noscript><p style="padding:24px;text-align:center">Please turn on JavaScript to use DepartYO.</p></noscript>
+<script src="js/map-art.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+{
+ "meta": {
+  "title": "Live Currency Converter",
+  "sub": "Live mid-market rates from a free API · for reference only (bank rates and card fees will differ)",
+  "base": "USD",
+  "primaryApi": "https://open.er-api.com/v6/latest/USD",
+  "fallbackApi": "https://api.frankfurter.dev/v1/latest?from=USD",
+  "source": "exchangerate-api.com",
+  "fallbackSource": "frankfurter.dev (ECB)",
+  "cacheMinutes": 15,
+  "quick": [
+   10,
+   50,
+   100,
+   500,
+   1000
+  ],
+  "notice": "Rates are for reference only. Actual exchange or card charges will vary with fees and spreads."
+ },
+ "currencies": [
+  {
+   "code": "USD",
+   "name": "US Dollar",
+   "short": "USD",
+   "symbol": "$",
+   "flag": "🇺🇸",
+   "unit": "USD",
+   "decimals": 2,
+   "default": 100,
+   "cc": "US"
+  },
+  {
+   "code": "EUR",
+   "name": "Euro",
+   "short": "EUR",
+   "symbol": "€",
+   "flag": "🇪🇺",
+   "unit": "EUR",
+   "decimals": 2,
+   "default": 100,
+   "cc": "EU"
+  },
+  {
+   "code": "GBP",
+   "name": "British Pound",
+   "short": "GBP",
+   "symbol": "£",
+   "flag": "🇬🇧",
+   "unit": "GBP",
+   "decimals": 2,
+   "default": 100,
+   "cc": "GB"
+  },
+  {
+   "code": "JPY",
+   "name": "Japanese Yen",
+   "short": "JPY",
+   "symbol": "¥",
+   "flag": "🇯🇵",
+   "unit": "JPY",
+   "decimals": 0,
+   "default": 10000,
+   "cc": "JP"
+  },
+  {
+   "code": "CAD",
+   "name": "Canadian Dollar",
+   "short": "CAD",
+   "symbol": "C$",
+   "flag": "🇨🇦",
+   "unit": "CAD",
+   "decimals": 2,
+   "default": 100,
+   "cc": "CA"
+  },
+  {
+   "code": "MXN",
+   "name": "Mexican Peso",
+   "short": "MXN",
+   "symbol": "MX$",
+   "flag": "🇲🇽",
+   "unit": "MXN",
+   "decimals": 0,
+   "default": 1000,
+   "cc": "MX"
+  },
+  {
+   "code": "AUD",
+   "name": "Australian Dollar",
+   "short": "AUD",
+   "symbol": "A$",
+   "flag": "🇦🇺",
+   "unit": "AUD",
+   "decimals": 2,
+   "default": 100,
+   "cc": "AU"
+  },
+  {
+   "code": "NZD",
+   "name": "New Zealand Dollar",
+   "short": "NZD",
+   "symbol": "NZ$",
+   "flag": "🇳🇿",
+   "unit": "NZD",
+   "decimals": 2,
+   "default": 100,
+   "cc": "NZ"
+  },
+  {
+   "code": "CHF",
+   "name": "Swiss Franc",
+   "short": "CHF",
+   "symbol": "CHF",
+   "flag": "🇨🇭",
+   "unit": "CHF",
+   "decimals": 2,
+   "default": 100,
+   "cc": "CH"
+  },
+  {
+   "code": "CNY",
+   "name": "Chinese Yuan",
+   "short": "CNY",
+   "symbol": "¥",
+   "flag": "🇨🇳",
+   "unit": "CNY",
+   "decimals": 2,
+   "default": 1000,
+   "cc": "CN"
+  },
+  {
+   "code": "THB",
+   "name": "Thai Baht",
+   "short": "THB",
+   "symbol": "฿",
+   "flag": "🇹🇭",
+   "unit": "THB",
+   "decimals": 0,
+   "default": 1000,
+   "cc": "TH"
+  },
+  {
+   "code": "KRW",
+   "name": "South Korean Won",
+   "short": "KRW",
+   "symbol": "₩",
+   "flag": "🇰🇷",
+   "unit": "KRW",
+   "decimals": 0,
+   "default": 100000,
+   "cc": "KR"
+  },
+  {
+   "code": "INR",
+   "name": "Indian Rupee",
+   "short": "INR",
+   "symbol": "₹",
+   "flag": "🇮🇳",
+   "unit": "INR",
+   "decimals": 0,
+   "default": 1000,
+   "cc": "IN"
+  },
+  {
+   "code": "BRL",
+   "name": "Brazilian Real",
+   "short": "BRL",
+   "symbol": "R$",
+   "flag": "🇧🇷",
+   "unit": "BRL",
+   "decimals": 2,
+   "default": 100,
+   "cc": "BR"
+  }
+ ]
+}

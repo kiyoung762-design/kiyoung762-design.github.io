@@ -1,0 +1,84 @@
+{
+ "meta": {
+  "verifiedAt": "2026-12-28",
+  "verifiedLabel": "Verified 2026-12-28",
+  "notice": "Rental prices vary by dates, car class and insurance, so we link to official booking sites instead of comparing prices. Check prices and availability on each official site. DepartYO does not book rental cars and earns no agency commission."
+ },
+ "idp": {
+  "title": "International Driving Permit (IDP) — how to get one",
+  "source": "AAA — American Automobile Association (aaa.com)",
+  "sourceUrl": "https://www.aaa.com/vacation/idpf.html",
+  "fee": "$20 (+ shipping if by mail)",
+  "validity": "1 year from date of issue",
+  "photo": "One passport-style photo (2×2 in) taken within the last 6 months",
+  "docs": [
+   "Valid U.S. driver's license",
+   "Passport-style photo (2×2 in, taken within 6 months) — AAA requires two photos on its mail-in application",
+   "Completed IDP application form (download from AAA)",
+   "Payment: $20 permit fee, plus shipping if applying by mail"
+  ],
+  "where": [
+   "AAA branch offices — walk-in service at most offices",
+   "AAA by mail — allow 2–3 weeks before departure",
+   "AATA (American Automobile Touring Alliance) — the other authorized U.S. issuer (aata.org)",
+   "Auto club (CAA) offices in Canada"
+  ],
+  "notes": [
+   "An IDP is only valid together with your valid U.S. driver's license — always carry both.",
+   "Many countries expect an IDP (Italy, Japan, Spain, Greece, Thailand and more). Check your destination's rules before you fly.",
+   "Only AAA and AATA are authorized to issue IDPs in the U.S. — online 'International Driving Licenses' are not valid.",
+   "Some countries (for example Japan) require an IDP issued under the 1949 Geneva Convention — confirm with the local embassy.",
+   "Apply at least 2–4 weeks before departure if you are mailing your application."
+  ]
+ },
+ "hubs": [
+  {
+   "name": "AAA — International Driving Permit",
+   "desc": "Official U.S. IDP issuer · apply online or at a branch",
+   "url": "https://www.aaa.com/vacation/idpf.html",
+   "tag": "Official IDP"
+  },
+  {
+   "name": "Rentalcars.com",
+   "desc": "Compare car rentals at airports and cities worldwide",
+   "url": "https://www.rentalcars.com/",
+   "tag": "Price compare"
+  },
+  {
+   "name": "Kayak Cars",
+   "desc": "Compare rental agencies, rates and free cancellation",
+   "url": "https://www.kayak.com/cars",
+   "tag": "Price compare"
+  },
+  {
+   "name": "Expedia Car Rentals",
+   "desc": "Rental cars, SUVs and vans with free cancellation",
+   "url": "https://www.expedia.com/Car-Rentals",
+   "tag": "Book online"
+  },
+  {
+   "name": "Hertz",
+   "desc": "Official rates, loyalty benefits and airport pick-up",
+   "url": "https://www.hertz.com/",
+   "tag": "Official rental"
+  },
+  {
+   "name": "Avis",
+   "desc": "Official rates and Avis Preferred service",
+   "url": "https://www.avis.com/",
+   "tag": "Official rental"
+  },
+  {
+   "name": "Budget",
+   "desc": "Official rates and unlimited-mileage deals",
+   "url": "https://www.budget.com/",
+   "tag": "Official rental"
+  },
+  {
+   "name": "National Car Rental",
+   "desc": "Emerald Club and airport pick-up",
+   "url": "https://www.nationalcar.com/",
+   "tag": "Official rental"
+  }
+ ]
+}

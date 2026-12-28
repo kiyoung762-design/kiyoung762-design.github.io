@@ -1,0 +1,985 @@
+{
+ "meta": {
+  "verifiedAt": "2026-12-28",
+  "verifiedLabel": "Verified 2026-12-28 · U.S. Dept. of State & official emergency listings",
+  "source": "U.S. Department of State",
+  "sourceUrl": "https://travel.state.gov/content/travel/en/international-travel/emergencies.html",
+  "notice": "Numbers were checked on 2026-12-28. Local lines can change — in doubt, call the U.S. State Department at +1-202-501-4444 (24/7)."
+ },
+ "hotline": {
+  "name": "U.S. Dept. of State · Overseas Citizens Services",
+  "hours": "24/7",
+  "num": "+1-202-501-4444",
+  "domestic": "From the U.S. & Canada: 1-888-407-4747",
+  "desc": "Lost passport, arrest or emergency abroad? Call the State Department · enroll in STEP before you go",
+  "cc": "US"
+ },
+ "countries": [
+  {
+   "key": "usa",
+   "name": "United States",
+   "cc": "US",
+   "flag": "🇺🇸",
+   "numbers": [
+    {
+     "label": "Emergency — Police · Fire · Ambulance",
+     "num": "911",
+     "icon": "🚨"
+    },
+    {
+     "label": "Suicide & Crisis Lifeline",
+     "num": "988",
+     "icon": "💬",
+     "note": "Call or text · 24/7"
+    },
+    {
+     "label": "Poison Control",
+     "num": "1-800-222-1222",
+     "icon": "☎️",
+     "note": "24/7"
+    }
+   ],
+   "embassy": {
+    "name": "U.S. Dept. of State — Overseas Citizens Services",
+    "lines": [
+     {
+      "label": "Overseas, 24/7",
+      "num": "+1-202-501-4444",
+      "hot": true
+     },
+     {
+      "label": "From the U.S. & Canada",
+      "num": "1-888-407-4747"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "Heading abroad? Enroll in STEP (Smart Traveler Enrollment Program) at step.state.gov before you go."
+  },
+  {
+   "key": "canada",
+   "name": "Canada",
+   "cc": "CA",
+   "flag": "🇨🇦",
+   "numbers": [
+    {
+     "label": "Emergency — Police · Fire · Ambulance",
+     "num": "911",
+     "icon": "🚨"
+    },
+    {
+     "label": "Non-emergency police (Toronto)",
+     "num": "311",
+     "icon": "🚓"
+    }
+   ],
+   "embassy": {
+    "name": "U.S. Embassy Ottawa",
+    "lines": [
+     {
+      "label": "Main line (24/7)",
+      "num": "+1-613-688-5335",
+      "hot": true
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "U.S. Consulate General Toronto",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+1-416-595-1700"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Vancouver",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+1-604-685-4311"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Calgary",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+1-403-266-8962"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Montreal",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+1-514-398-9695"
+      }
+     ]
+    }
+   ],
+   "note": ""
+  },
+  {
+   "key": "mexico",
+   "name": "Mexico",
+   "cc": "MX",
+   "flag": "🇲🇽",
+   "numbers": [
+    {
+     "label": "Emergency — Police · Fire · Ambulance",
+     "num": "911",
+     "icon": "🚨"
+    },
+    {
+     "label": "Green Angels roadside help (Ángeles Verdes)",
+     "num": "078",
+     "icon": "🛟",
+     "note": "Highway breakdown assistance"
+    }
+   ],
+   "embassy": {
+    "name": "U.S. Embassy Mexico City",
+    "lines": [
+     {
+      "label": "Main line / after hours",
+      "num": "+52-55-2579-2000",
+      "hot": true
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "U.S. Consulate General Guadalajara",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+52-33-3268-2100"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Monterrey",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+52-81-8047-3100"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Tijuana",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+52-664-977-2000"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Ciudad Juárez",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+52-656-227-3000"
+      }
+     ]
+    }
+   ],
+   "note": ""
+  },
+  {
+   "key": "uk",
+   "name": "United Kingdom",
+   "cc": "GB",
+   "flag": "🇬🇧",
+   "numbers": [
+    {
+     "label": "Emergency — Police · Fire · Ambulance",
+     "num": "999",
+     "icon": "🚨"
+    },
+    {
+     "label": "Non-emergency police",
+     "num": "101",
+     "icon": "🚓",
+     "note": "Calls cost 15p"
+    }
+   ],
+   "embassy": {
+    "name": "U.S. Embassy London",
+    "lines": [
+     {
+      "label": "Main line (24/7)",
+      "num": "+44-20-7499-9000",
+      "hot": true
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "U.S. Consulate General Edinburgh",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+44-131-556-4900"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Belfast",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+44-28-9068-2233"
+      }
+     ]
+    }
+   ],
+   "note": ""
+  },
+  {
+   "key": "france",
+   "name": "France",
+   "cc": "FR",
+   "flag": "🇫🇷",
+   "numbers": [
+    {
+     "label": "EU emergency (all services)",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police",
+     "num": "17",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance (SAMU)",
+     "num": "15",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "18",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "U.S. Embassy Paris",
+    "lines": [
+     {
+      "label": "Main line (24/7)",
+      "num": "+33-1-43-12-22-22",
+      "hot": true
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "U.S. Consulate General Marseille",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+33-4-91-54-92-00"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Strasbourg",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+33-1-43-12-22-22"
+      }
+     ]
+    }
+   ],
+   "note": ""
+  },
+  {
+   "key": "italy",
+   "name": "Italy",
+   "cc": "IT",
+   "flag": "🇮🇹",
+   "numbers": [
+    {
+     "label": "Single emergency number",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police",
+     "num": "113",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "118",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "115",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "U.S. Embassy Rome",
+    "lines": [
+     {
+      "label": "Main line (24/7)",
+      "num": "+39-06-46741",
+      "hot": true
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "U.S. Consulate General Milan",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+39-02-290-351"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Florence",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+39-055-266-951"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Naples",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+39-081-583-8111"
+      }
+     ]
+    }
+   ],
+   "note": ""
+  },
+  {
+   "key": "spain",
+   "name": "Spain",
+   "cc": "ES",
+   "flag": "🇪🇸",
+   "numbers": [
+    {
+     "label": "Emergency — all services",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police",
+     "num": "091",
+     "icon": "🚓"
+    }
+   ],
+   "embassy": {
+    "name": "U.S. Embassy Madrid",
+    "lines": [
+     {
+      "label": "Main line",
+      "num": "+34-91-587-2200"
+     },
+     {
+      "label": "After-hours emergency",
+      "num": "+34-91-587-2200",
+      "hot": true
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "U.S. Consulate General Barcelona",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+34-93-280-2227"
+      }
+     ]
+    }
+   ],
+   "note": ""
+  },
+  {
+   "key": "germany",
+   "name": "Germany",
+   "cc": "DE",
+   "flag": "🇩🇪",
+   "numbers": [
+    {
+     "label": "Fire & ambulance",
+     "num": "112",
+     "icon": "🚑"
+    },
+    {
+     "label": "Police",
+     "num": "110",
+     "icon": "🚓"
+    }
+   ],
+   "embassy": {
+    "name": "U.S. Embassy Berlin",
+    "lines": [
+     {
+      "label": "Main line",
+      "num": "+49-30-8305-0"
+     },
+     {
+      "label": "After-hours emergency",
+      "num": "+49-30-8305-0",
+      "hot": true
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "U.S. Consulate General Frankfurt",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+49-69-7535-0"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Munich",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+49-89-2888-0"
+      }
+     ]
+    }
+   ],
+   "note": ""
+  },
+  {
+   "key": "greece",
+   "name": "Greece",
+   "cc": "GR",
+   "flag": "🇬🇷",
+   "numbers": [
+    {
+     "label": "EU emergency (all services)",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police",
+     "num": "100",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "166",
+     "icon": "🚑"
+    },
+    {
+     "label": "Tourist police",
+     "num": "171",
+     "icon": "🧳"
+    }
+   ],
+   "embassy": {
+    "name": "U.S. Embassy Athens",
+    "lines": [
+     {
+      "label": "Main line (24/7)",
+      "num": "+30-210-721-2951",
+      "hot": true
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "U.S. Consulate General Thessaloniki",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+30-2310-242-905"
+      }
+     ]
+    }
+   ],
+   "note": ""
+  },
+  {
+   "key": "japan",
+   "name": "Japan",
+   "cc": "JP",
+   "flag": "🇯🇵",
+   "numbers": [
+    {
+     "label": "Police",
+     "num": "110",
+     "icon": "🚓"
+    },
+    {
+     "label": "Fire & ambulance",
+     "num": "119",
+     "icon": "🚑"
+    },
+    {
+     "label": "Japan Visitor Hotline",
+     "num": "050-3816-2787",
+     "icon": "📞",
+     "note": "24/7 · English support"
+    }
+   ],
+   "embassy": {
+    "name": "U.S. Embassy Tokyo",
+    "lines": [
+     {
+      "label": "Main line (24/7)",
+      "num": "+81-3-3224-5000",
+      "hot": true
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "U.S. Consulate General Osaka-Kobe",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+81-6-6315-5900"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Sapporo",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+81-11-641-1115"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Fukuoka",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+81-92-582-3001"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Naha",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+81-98-862-8621"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Nagoya",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+81-52-581-4501"
+      }
+     ]
+    }
+   ],
+   "note": ""
+  },
+  {
+   "key": "korea",
+   "name": "South Korea",
+   "cc": "KR",
+   "flag": "🇰🇷",
+   "numbers": [
+    {
+     "label": "Police",
+     "num": "112",
+     "icon": "🚓"
+    },
+    {
+     "label": "Fire & ambulance",
+     "num": "119",
+     "icon": "🚑"
+    },
+    {
+     "label": "Korea Travel Helpline",
+     "num": "1330",
+     "icon": "📞",
+     "note": "24/7 · English support"
+    }
+   ],
+   "embassy": {
+    "name": "U.S. Embassy Seoul",
+    "lines": [
+     {
+      "label": "Main line (24/7)",
+      "num": "+82-2-397-4114",
+      "hot": true
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "U.S. Consulate Busan",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+82-51-863-0731"
+      }
+     ]
+    }
+   ],
+   "note": ""
+  },
+  {
+   "key": "china",
+   "name": "China",
+   "cc": "CN",
+   "flag": "🇨🇳",
+   "numbers": [
+    {
+     "label": "Police",
+     "num": "110",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "120",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "119",
+     "icon": "🚒"
+    },
+    {
+     "label": "Traffic accident",
+     "num": "122",
+     "icon": "🚗"
+    }
+   ],
+   "embassy": {
+    "name": "U.S. Embassy Beijing",
+    "lines": [
+     {
+      "label": "Main line",
+      "num": "+86-10-8531-3000"
+     },
+     {
+      "label": "After-hours emergency",
+      "num": "+86-10-8531-4000",
+      "hot": true
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "U.S. Consulate General Shanghai",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+86-21-8011-2200"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Guangzhou",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+86-20-3814-5000"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Shenyang",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+86-24-2322-1198"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Chengdu",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+86-28-8558-3992"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Wuhan",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+86-27-8555-7791"
+      }
+     ]
+    }
+   ],
+   "note": ""
+  },
+  {
+   "key": "thailand",
+   "name": "Thailand",
+   "cc": "TH",
+   "flag": "🇹🇭",
+   "numbers": [
+    {
+     "label": "Police",
+     "num": "191",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "1669",
+     "icon": "🚑"
+    },
+    {
+     "label": "Tourist police",
+     "num": "1155",
+     "icon": "🧳",
+     "note": "24/7 · English support"
+    },
+    {
+     "label": "Fire",
+     "num": "199",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "U.S. Embassy Bangkok",
+    "lines": [
+     {
+      "label": "Main line (24/7)",
+      "num": "+66-2-205-4000",
+      "hot": true
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "U.S. Consulate General Chiang Mai",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+66-53-107-777"
+      }
+     ]
+    }
+   ],
+   "note": ""
+  },
+  {
+   "key": "australia",
+   "name": "Australia",
+   "cc": "AU",
+   "flag": "🇦🇺",
+   "numbers": [
+    {
+     "label": "Emergency — Police · Fire · Ambulance",
+     "num": "000",
+     "icon": "🚨"
+    },
+    {
+     "label": "From mobile phones",
+     "num": "112",
+     "icon": "📱"
+    }
+   ],
+   "embassy": {
+    "name": "U.S. Embassy Canberra",
+    "lines": [
+     {
+      "label": "Main line (24/7)",
+      "num": "+61-2-6214-5600",
+      "hot": true
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "U.S. Consulate General Sydney",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+61-2-9373-9200"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Melbourne",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+61-3-9526-5900"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Perth",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+61-8-9202-1224"
+      }
+     ]
+    }
+   ],
+   "note": ""
+  },
+  {
+   "key": "brazil",
+   "name": "Brazil",
+   "cc": "BR",
+   "flag": "🇧🇷",
+   "numbers": [
+    {
+     "label": "Police (Polícia Militar)",
+     "num": "190",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance (SAMU)",
+     "num": "192",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "193",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "U.S. Embassy Brasília",
+    "lines": [
+     {
+      "label": "Main line",
+      "num": "+55-61-3312-7000"
+     },
+     {
+      "label": "After-hours emergency",
+      "num": "+55-61-3312-7000",
+      "hot": true
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "U.S. Consulate General Rio de Janeiro",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+55-21-3823-2000"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General São Paulo",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+55-11-3250-5000"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Recife",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+55-81-3416-3050"
+      }
+     ]
+    }
+   ],
+   "note": ""
+  },
+  {
+   "key": "india",
+   "name": "India",
+   "cc": "IN",
+   "flag": "🇮🇳",
+   "numbers": [
+    {
+     "label": "Single emergency number",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police",
+     "num": "100",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "102",
+     "icon": "🚑"
+    }
+   ],
+   "embassy": {
+    "name": "U.S. Embassy New Delhi",
+    "lines": [
+     {
+      "label": "Main line (24/7)",
+      "num": "+91-11-2419-8000",
+      "hot": true
+     }
+    ]
+   },
+   "offices": [
+    {
+     "name": "U.S. Consulate General Mumbai",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+91-22-2672-4000"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Chennai",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+91-44-2857-4000"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Kolkata",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+91-33-3984-2400"
+      }
+     ]
+    },
+    {
+     "name": "U.S. Consulate General Hyderabad",
+     "lines": [
+      {
+       "label": "Main line",
+       "num": "+91-40-4033-8300"
+      }
+     ]
+    }
+   ],
+   "note": ""
+  }
+ ]
+}
