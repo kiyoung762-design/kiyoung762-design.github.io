@@ -1,0 +1,870 @@
+{
+ "meta": {
+  "verifiedAt": "2026-12-28",
+  "verifiedLabel": "Verified 2026-12-28 · GOV.UK / FCDO & official emergency listings",
+  "source": "Foreign, Commonwealth & Development Office (GOV.UK)",
+  "sourceUrl": "https://www.gov.uk/guidance/consular-assistance-how-the-foreign-commonwealth-development-office-provides-support",
+  "notice": "Numbers were checked on 2026-12-28. Local lines can change — in doubt, call the FCDO on +44 20 7008 5000 (24/7)."
+ },
+ "hotline": {
+  "name": "FCDO · Consular Contact Centre",
+  "hours": "24/7",
+  "num": "+44 20 7008 5000",
+  "domestic": "From the UK: 020 7008 5000 · select “Consular services for British nationals”",
+  "desc": "British national in trouble abroad? Lost passport, arrested or hospitalised — call the FCDO 24/7",
+  "cc": "GB"
+ },
+ "countries": [
+  {
+   "key": "uk",
+   "name": "United Kingdom",
+   "cc": "GB",
+   "flag": "🇬🇧",
+   "numbers": [
+    {
+     "label": "Emergency — Police · Fire · Ambulance",
+     "num": "999",
+     "icon": "🚨",
+     "note": "Free · 24/7 · 112 also works"
+    },
+    {
+     "label": "Non-emergency police",
+     "num": "101",
+     "icon": "🚓",
+     "note": "Calls cost 15p"
+    },
+    {
+     "label": "NHS 111 — urgent medical advice",
+     "num": "111",
+     "icon": "🏥",
+     "note": "Free · 24/7"
+    }
+   ],
+   "embassy": {
+    "name": "FCDO — Foreign, Commonwealth & Development Office",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British national in trouble abroad? Call the FCDO on +44 20 7008 5000 (24/7) or apply for an emergency travel document on GOV.UK.",
+   "embLabel": "UK help for British nationals abroad"
+  },
+  {
+   "key": "ireland",
+   "name": "Ireland",
+   "cc": "IE",
+   "flag": "🇮🇪",
+   "numbers": [
+    {
+     "label": "Emergency — Police · Fire · Ambulance",
+     "num": "999",
+     "icon": "🚨",
+     "note": "112 also works"
+    },
+    {
+     "label": "Non-emergency police (Gardaí)",
+     "num": "112",
+     "icon": "🚓"
+    }
+   ],
+   "embassy": {
+    "name": "British Embassy Dublin",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British Embassy Dublin",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British Embassy Dublin (appointment only) · GOV.UK: /world/ireland"
+  },
+  {
+   "key": "france",
+   "name": "France",
+   "cc": "FR",
+   "flag": "🇫🇷",
+   "numbers": [
+    {
+     "label": "EU emergency — all services",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police",
+     "num": "17",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance (SAMU)",
+     "num": "15",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "18",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "British Embassy Paris",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British Embassy Paris",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British consulates: Bordeaux, Marseille, Lyon (appointment only)."
+  },
+  {
+   "key": "spain",
+   "name": "Spain",
+   "cc": "ES",
+   "flag": "🇪🇸",
+   "numbers": [
+    {
+     "label": "Emergency — all services",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "National Police",
+     "num": "091",
+     "icon": "🚓"
+    },
+    {
+     "label": "Guardia Civil",
+     "num": "062",
+     "icon": "🚓",
+     "note": "Outside towns & on the coast"
+    }
+   ],
+   "embassy": {
+    "name": "British Embassy Madrid",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British Embassy Madrid",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British consulates: Barcelona, Alicante, Málaga, Palma, Tenerife, Ibiza, Las Palmas (appointment only)."
+  },
+  {
+   "key": "italy",
+   "name": "Italy",
+   "cc": "IT",
+   "flag": "🇮🇹",
+   "numbers": [
+    {
+     "label": "Single emergency number",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police",
+     "num": "113",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "118",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "115",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "British Embassy Rome",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British Embassy Rome",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British consulates: Milan, Florence, Naples (appointment only)."
+  },
+  {
+   "key": "greece",
+   "name": "Greece",
+   "cc": "GR",
+   "flag": "🇬🇷",
+   "numbers": [
+    {
+     "label": "EU emergency — all services",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police",
+     "num": "100",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "166",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "199",
+     "icon": "🚒"
+    },
+    {
+     "label": "Tourist police",
+     "num": "171",
+     "icon": "🧳"
+    }
+   ],
+   "embassy": {
+    "name": "British Embassy Athens",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British Embassy Athens",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British consulate: Thessaloniki · British Vice-Consulate: Crete."
+  },
+  {
+   "key": "portugal",
+   "name": "Portugal",
+   "cc": "PT",
+   "flag": "🇵🇹",
+   "numbers": [
+    {
+     "label": "Emergency — all services",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Tourism police (Lisbon)",
+     "num": "218 161 214",
+     "icon": "🧳"
+    }
+   ],
+   "embassy": {
+    "name": "British Embassy Lisbon",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British Embassy Lisbon",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British consulates: Portimão (Algarve) · Funchal (Madeira) · Ponta Delgada (Azores) — appointment only."
+  },
+  {
+   "key": "germany",
+   "name": "Germany",
+   "cc": "DE",
+   "flag": "🇩🇪",
+   "numbers": [
+    {
+     "label": "Fire & ambulance",
+     "num": "112",
+     "icon": "🚑"
+    },
+    {
+     "label": "Police",
+     "num": "110",
+     "icon": "🚓"
+    }
+   ],
+   "embassy": {
+    "name": "British Embassy Berlin",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British Embassy Berlin",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British consulates-general: Munich, Düsseldorf (appointment only)."
+  },
+  {
+   "key": "netherlands",
+   "name": "Netherlands",
+   "cc": "NL",
+   "flag": "🇳🇱",
+   "numbers": [
+    {
+     "label": "Emergency — all services",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police non-emergency",
+     "num": "0900 8844",
+     "icon": "🚓"
+    }
+   ],
+   "embassy": {
+    "name": "British Embassy The Hague",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British Embassy The Hague",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British Embassy The Hague (appointment only)."
+  },
+  {
+   "key": "switzerland",
+   "name": "Switzerland",
+   "cc": "CH",
+   "flag": "🇨🇭",
+   "numbers": [
+    {
+     "label": "Emergency — all services",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police",
+     "num": "117",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "144",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "118",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "British Embassy Bern",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British Embassy Bern",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British Embassy Bern (appointment only)."
+  },
+  {
+   "key": "austria",
+   "name": "Austria",
+   "cc": "AT",
+   "flag": "🇦🇹",
+   "numbers": [
+    {
+     "label": "Emergency — all services",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police",
+     "num": "133",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "144",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "122",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "British Embassy Vienna",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British Embassy Vienna",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British Embassy Vienna (appointment only)."
+  },
+  {
+   "key": "turkey",
+   "name": "Turkey",
+   "cc": "TR",
+   "flag": "🇹🇷",
+   "numbers": [
+    {
+     "label": "Emergency — ambulance · fire · gendarmerie",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police",
+     "num": "155",
+     "icon": "🚓"
+    },
+    {
+     "label": "Gendarmerie",
+     "num": "156",
+     "icon": "🚓",
+     "note": "Outside towns & on the coast"
+    }
+   ],
+   "embassy": {
+    "name": "British Embassy Ankara",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British Embassy Ankara",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British consulates-general: Istanbul, İzmir, Antalya (appointment only)."
+  },
+  {
+   "key": "cyprus",
+   "name": "Cyprus",
+   "cc": "CY",
+   "flag": "🇨🇾",
+   "numbers": [
+    {
+     "label": "Emergency — all services",
+     "num": "112",
+     "icon": "🚨"
+    },
+    {
+     "label": "Police",
+     "num": "199",
+     "icon": "🚓"
+    }
+   ],
+   "embassy": {
+    "name": "British High Commission Nicosia",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British High Commission Nicosia",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British High Commission Nicosia (appointment only)."
+  },
+  {
+   "key": "usa",
+   "name": "USA",
+   "cc": "US",
+   "flag": "🇺🇸",
+   "numbers": [
+    {
+     "label": "Emergency — Police · Fire · Ambulance",
+     "num": "911",
+     "icon": "🚨"
+    },
+    {
+     "label": "Poison Control",
+     "num": "1-800-222-1222",
+     "icon": "☎️",
+     "note": "24/7"
+    }
+   ],
+   "embassy": {
+    "name": "British Embassy Washington",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British Embassy Washington",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British consulates-general: New York, Los Angeles, Chicago, Boston, Atlanta, Miami, Houston, San Francisco, Denver, Seattle (appointment only)."
+  },
+  {
+   "key": "canada",
+   "name": "Canada",
+   "cc": "CA",
+   "flag": "🇨🇦",
+   "numbers": [
+    {
+     "label": "Emergency — Police · Fire · Ambulance",
+     "num": "911",
+     "icon": "🚨"
+    },
+    {
+     "label": "Non-emergency police (Toronto)",
+     "num": "311",
+     "icon": "🚓"
+    }
+   ],
+   "embassy": {
+    "name": "British High Commission Ottawa",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British High Commission Ottawa",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British consulates-general: Toronto, Vancouver, Montreal, Calgary (appointment only)."
+  },
+  {
+   "key": "uae",
+   "name": "United Arab Emirates",
+   "cc": "AE",
+   "flag": "🇦🇪",
+   "numbers": [
+    {
+     "label": "Police",
+     "num": "999",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "998",
+     "icon": "🚑"
+    },
+    {
+     "label": "Fire",
+     "num": "997",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "British Embassy Abu Dhabi",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British Embassy Abu Dhabi",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British Consulate-General Dubai (appointment only)."
+  },
+  {
+   "key": "thailand",
+   "name": "Thailand",
+   "cc": "TH",
+   "flag": "🇹🇭",
+   "numbers": [
+    {
+     "label": "Police",
+     "num": "191",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "1669",
+     "icon": "🚑"
+    },
+    {
+     "label": "Tourist police",
+     "num": "1155",
+     "icon": "🧳",
+     "note": "24/7 · English support"
+    },
+    {
+     "label": "Fire",
+     "num": "199",
+     "icon": "🚒"
+    }
+   ],
+   "embassy": {
+    "name": "British Embassy Bangkok",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British Embassy Bangkok",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British Embassy Bangkok (appointment only)."
+  },
+  {
+   "key": "japan",
+   "name": "Japan",
+   "cc": "JP",
+   "flag": "🇯🇵",
+   "numbers": [
+    {
+     "label": "Police",
+     "num": "110",
+     "icon": "🚓"
+    },
+    {
+     "label": "Fire & ambulance",
+     "num": "119",
+     "icon": "🚑"
+    },
+    {
+     "label": "Japan Visitor Hotline",
+     "num": "050-3816-2787",
+     "icon": "📞",
+     "note": "24/7 · English support"
+    }
+   ],
+   "embassy": {
+    "name": "British Embassy Tokyo",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British Embassy Tokyo",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British Consulate-General Osaka (appointment only)."
+  },
+  {
+   "key": "korea",
+   "name": "South Korea",
+   "cc": "KR",
+   "flag": "🇰🇷",
+   "numbers": [
+    {
+     "label": "Police",
+     "num": "112",
+     "icon": "🚓"
+    },
+    {
+     "label": "Fire & ambulance",
+     "num": "119",
+     "icon": "🚑"
+    },
+    {
+     "label": "Korea Travel Helpline",
+     "num": "1330",
+     "icon": "📞",
+     "note": "24/7 · English support"
+    }
+   ],
+   "embassy": {
+    "name": "British Embassy Seoul",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British Embassy Seoul",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British Embassy Seoul (appointment only)."
+  },
+  {
+   "key": "australia",
+   "name": "Australia",
+   "cc": "AU",
+   "flag": "🇦🇺",
+   "numbers": [
+    {
+     "label": "Emergency — Police · Fire · Ambulance",
+     "num": "000",
+     "icon": "🚨"
+    },
+    {
+     "label": "From mobile phones",
+     "num": "112",
+     "icon": "📱"
+    }
+   ],
+   "embassy": {
+    "name": "British High Commission Canberra",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British High Commission Canberra",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British consulates-general: Sydney, Melbourne, Perth, Brisbane (appointment only)."
+  },
+  {
+   "key": "singapore",
+   "name": "Singapore",
+   "cc": "SG",
+   "flag": "🇸🇬",
+   "numbers": [
+    {
+     "label": "Police",
+     "num": "999",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance & fire",
+     "num": "995",
+     "icon": "🚑"
+    }
+   ],
+   "embassy": {
+    "name": "British High Commission Singapore",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British High Commission Singapore",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British High Commission Singapore (appointment only)."
+  },
+  {
+   "key": "hong-kong",
+   "name": "Hong Kong",
+   "cc": "HK",
+   "flag": "🇭🇰",
+   "numbers": [
+    {
+     "label": "Emergency — Police · Fire · Ambulance",
+     "num": "999",
+     "icon": "🚨"
+    }
+   ],
+   "embassy": {
+    "name": "British Consulate-General Hong Kong",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British Consulate-General Hong Kong",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British Consulate-General Hong Kong (appointment only)."
+  },
+  {
+   "key": "south-africa",
+   "name": "South Africa",
+   "cc": "ZA",
+   "flag": "🇿🇦",
+   "numbers": [
+    {
+     "label": "Police",
+     "num": "10111",
+     "icon": "🚓"
+    },
+    {
+     "label": "Ambulance",
+     "num": "10177",
+     "icon": "🚑"
+    },
+    {
+     "label": "From mobile phones",
+     "num": "112",
+     "icon": "📱"
+    }
+   ],
+   "embassy": {
+    "name": "British High Commission Pretoria",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British High Commission Pretoria",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British consulates-general: Cape Town, Johannesburg (appointment only)."
+  },
+  {
+   "key": "mexico",
+   "name": "Mexico",
+   "cc": "MX",
+   "flag": "🇲🇽",
+   "numbers": [
+    {
+     "label": "Emergency — Police · Fire · Ambulance",
+     "num": "911",
+     "icon": "🚨"
+    },
+    {
+     "label": "Tourist assistance (Green Angels)",
+     "num": "078",
+     "icon": "🛟",
+     "note": "Highway breakdown help"
+    }
+   ],
+   "embassy": {
+    "name": "British Embassy Mexico City",
+    "lines": [
+     {
+      "label": "FCDO consular contact centre — 24/7 · British Embassy Mexico City",
+      "num": "+44 20 7008 5000",
+      "hot": true,
+      "note": "Select “Consular services for British nationals”"
+     }
+    ]
+   },
+   "offices": [],
+   "note": "British consulate: Cancún (appointment only)."
+  }
+ ]
+}

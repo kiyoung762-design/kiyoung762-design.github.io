@@ -1,0 +1,95 @@
+{
+ "meta": {
+  "verifiedAt": "2026-12-28",
+  "verifiedLabel": "Verified 2026-12-28",
+  "notice": "Car hire prices vary by dates, car class and insurance, so we link to official booking sites instead of comparing prices. Check prices and availability on each official site. GoYO UK does not book rental cars and earns no agency commission."
+ },
+ "idp": {
+  "title": "International Driving Permit (IDP) — how to get one (UK)",
+  "source": "GOV.UK — Driving abroad: get an IDP (gov.uk)",
+  "sourceUrl": "https://www.gov.uk/driving-abroad/get-an-idp",
+  "fee": "£5.50 (in person at a participating PayPoint shop)",
+  "validity": "1926 / 1949 permit: 12 months · 1968 permit: 3 years or until your licence expires",
+  "photo": "One passport-standard photo (recent, colour, light background)",
+  "docs": [
+   "Full valid GB or Northern Ireland driving licence (photocard — or a paper licence plus your passport)",
+   "Passport-standard photograph (recent, colour, plain light background)",
+   "£5.50 fee (cash or card)",
+   "Original valid passport as proof of ID if you present an older paper licence"
+  ],
+  "where": [
+   "Participating PayPoint stores across the UK — check the PayPoint store locator before you go",
+   "Apply in person at the counter — there is no online or postal application",
+   "GOV.UK: check first which IDP you need (1926, 1949 or 1968) for your destination",
+   "Note: Post Office branches stopped selling IDPs on 31 March 2024 — permits bought before then stay valid until they expire"
+  ],
+  "notes": [
+   "You must live in Great Britain or Northern Ireland, be 18 or over and hold a full UK driving licence.",
+   "Apply no more than 3 months before you travel — permits cannot be backdated.",
+   "Carry both your UK driving licence and your IDP when driving abroad.",
+   "An IDP is recommended or required in over 140 countries (e.g. Turkey, Mexico, Canada, Australia) — check GOV.UK before you fly."
+  ]
+ },
+ "hubs": [
+  {
+   "name": "PayPoint — International Driving Permits",
+   "desc": "Official UK IDP issuer since April 2024 · £5.50 in store",
+   "url": "https://www.paypoint.com/instore-services/international-driving-permits",
+   "tag": "Official IDP"
+  },
+  {
+   "name": "GOV.UK — Get an IDP",
+   "desc": "Check if you need an IDP and which type (1926, 1949 or 1968)",
+   "url": "https://www.gov.uk/driving-abroad/get-an-idp",
+   "tag": "Official guide"
+  },
+  {
+   "name": "Rentalcars.com UK",
+   "desc": "Compare car hire at UK and overseas airports",
+   "url": "https://www.rentalcars.com/en-gb/",
+   "tag": "Price compare"
+  },
+  {
+   "name": "Kayak Car Hire",
+   "desc": "Compare hire firms, rates and free cancellation",
+   "url": "https://www.kayak.co.uk/cars",
+   "tag": "Price compare"
+  },
+  {
+   "name": "Expedia Car Hire",
+   "desc": "Car hire with free cancellation and member prices",
+   "url": "https://www.expedia.co.uk/Car-Rentals",
+   "tag": "Book online"
+  },
+  {
+   "name": "Hertz UK",
+   "desc": "Official rates, loyalty benefits and airport pick-up",
+   "url": "https://www.hertz.co.uk/",
+   "tag": "Official hire"
+  },
+  {
+   "name": "Avis UK",
+   "desc": "Official rates and Avis Preferred service",
+   "url": "https://www.avis.co.uk/",
+   "tag": "Official hire"
+  },
+  {
+   "name": "Europcar UK",
+   "desc": "Official rates across the UK and Europe",
+   "url": "https://www.europcar.co.uk/",
+   "tag": "Official hire"
+  },
+  {
+   "name": "Enterprise UK",
+   "desc": "Neighbourhood and airport branches nationwide",
+   "url": "https://www.enterprise.co.uk/",
+   "tag": "Official hire"
+  },
+  {
+   "name": "Sixt UK",
+   "desc": "Car hire and premium fleet at major airports",
+   "url": "https://www.sixt.co.uk/",
+   "tag": "Official hire"
+  }
+ ]
+}

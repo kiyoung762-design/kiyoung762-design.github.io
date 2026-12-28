@@ -1,0 +1,110 @@
+{
+ "meta": {
+  "storageKey": "goyouk.checklist.v1",
+  "title": "Packing Checklist",
+  "sub": "Tap what you've packed. Your progress is saved on this device automatically."
+ },
+ "categories": [
+  {
+   "id": "docs",
+   "name": "Documents & Money",
+   "emoji": "📑",
+   "items": [
+    {
+     "id": "passport",
+     "name": "Passport",
+     "desc": "Check it is valid for your whole trip and your return date"
+    },
+    {
+     "id": "visa",
+     "name": "ETA or visa",
+     "desc": "Check entry rules — e.g. US ESTA, Canada eTA, EU ETIAS"
+    },
+    {
+     "id": "insurance",
+     "name": "GHIC & travel insurance",
+     "desc": "GHIC for state healthcare in the EU; insurance for everything else"
+    },
+    {
+     "id": "idp",
+     "name": "International Driving Permit",
+     "desc": "£5.50 at a participating PayPoint shop — bring your UK licence"
+    },
+    {
+     "id": "ticket",
+     "name": "Tickets & booking confirmations",
+     "desc": "Save e-tickets and hotel vouchers offline"
+    },
+    {
+     "id": "card",
+     "name": "Cards & local cash",
+     "desc": "A card with no overseas fees plus a backup"
+    }
+   ]
+  },
+  {
+   "id": "tech",
+   "name": "Tech & Carry-on",
+   "emoji": "🔌",
+   "items": [
+    {
+     "id": "adapter",
+     "name": "Travel adapter",
+     "desc": "UK plug to EU, US, Asia & Australia — one universal adapter covers all"
+    },
+    {
+     "id": "powerbank",
+     "name": "Power bank",
+     "desc": "Spare battery in cabin baggage only (up to 100Wh)"
+    },
+    {
+     "id": "cable",
+     "name": "Charging cables",
+     "desc": "USB-C and Lightning, plus a UK wall charger"
+    },
+    {
+     "id": "esim",
+     "name": "eSIM or roaming plan",
+     "desc": "Check your UK provider's roaming charges before you fly"
+    },
+    {
+     "id": "sleep",
+     "name": "Neck pillow & eye mask",
+     "desc": "For long-haul red-eyes and layovers"
+    }
+   ]
+  },
+  {
+   "id": "life",
+   "name": "Health & Essentials",
+   "emoji": "🧴",
+   "items": [
+    {
+     "id": "meds",
+     "name": "Medications & mini first-aid",
+     "desc": "Pain relief, cold medicine, stomach relief, plasters — cabin bag only"
+    },
+    {
+     "id": "compression",
+     "name": "Compression packing cubes",
+     "desc": "Cut your luggage volume in half"
+    },
+    {
+     "id": "toiletries",
+     "name": "Toiletries",
+     "desc": "Cabin bag liquids: 100 ml containers in one clear 1-litre bag"
+    },
+    {
+     "id": "sun",
+     "name": "Sunscreen & lip balm",
+     "desc": "SPF 30+ for beach days and high altitudes"
+    },
+    {
+     "id": "bottle",
+     "name": "Refillable water bottle",
+     "desc": "Empty through security, refill after"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,532 @@
+{
+ "meta": {
+  "title": "Illustrated City Map Guide",
+  "sub": "Pick a city, tap a pin, and get a one-line highlight plus Google Maps directions.",
+  "notice": "Illustrated maps are not to scale. The directions button opens Google Maps.",
+  "dirBase": "https://www.google.com/maps/dir/?api=1&destination="
+ },
+ "cities": [
+  {
+   "key": "london",
+   "name": "London",
+   "country": "United Kingdom",
+   "cc": "GB",
+   "flag": "🇬🇧",
+   "pins": [
+    {
+     "name": "Big Ben & Parliament",
+     "emoji": "🕰️",
+     "desc": "Elizabeth Tower's Great Bell chimes the hour beside the Thames.",
+     "x": 42,
+     "y": 40,
+     "lat": 51.4995,
+     "lng": -0.1246
+    },
+    {
+     "name": "London Eye",
+     "emoji": "🎡",
+     "desc": "135 m observation wheel on the South Bank · one rotation takes 30 minutes.",
+     "x": 25,
+     "y": 61,
+     "lat": 51.5033,
+     "lng": -0.1195
+    },
+    {
+     "name": "Tower Bridge",
+     "emoji": "🌉",
+     "desc": "Victorian bascule bridge · walk the glass floor on the high-level walkway.",
+     "x": 86,
+     "y": 50,
+     "lat": 51.5055,
+     "lng": -0.0754
+    },
+    {
+     "name": "Buckingham Palace",
+     "emoji": "👑",
+     "desc": "Royal residence · watch the Changing of the Guard (check the days).",
+     "x": 18,
+     "y": 42,
+     "lat": 51.5014,
+     "lng": -0.1419
+    },
+    {
+     "name": "British Museum",
+     "emoji": "🏛️",
+     "desc": "Free entry · the Rosetta Stone and the Parthenon Sculptures.",
+     "x": 57,
+     "y": 21,
+     "lat": 51.5194,
+     "lng": -0.127
+    },
+    {
+     "name": "St Paul's Cathedral",
+     "emoji": "⛪",
+     "desc": "Wren's domed cathedral · climb to the Whispering Gallery.",
+     "x": 68,
+     "y": 36,
+     "lat": 51.5138,
+     "lng": -0.0984
+    },
+    {
+     "name": "Hyde Park",
+     "emoji": "🌳",
+     "desc": "350 acres of parkland · Serpentine lake and Speakers' Corner.",
+     "x": 15,
+     "y": 18,
+     "lat": 51.5073,
+     "lng": -0.1657
+    }
+   ]
+  },
+  {
+   "key": "dubai",
+   "name": "Dubai",
+   "country": "United Arab Emirates",
+   "cc": "AE",
+   "flag": "🇦🇪",
+   "pins": [
+    {
+     "name": "Burj Khalifa",
+     "emoji": "🏙️",
+     "desc": "The world's tallest building (828 m) · At the Top observatory on floor 124.",
+     "x": 50,
+     "y": 32,
+     "lat": 25.1972,
+     "lng": 55.2744
+    },
+    {
+     "name": "Dubai Mall & Fountain",
+     "emoji": "⛲",
+     "desc": "1,200 shops, an ice rink and a fountain show every evening.",
+     "x": 58,
+     "y": 66,
+     "lat": 25.1985,
+     "lng": 55.2796
+    },
+    {
+     "name": "Burj Al Arab",
+     "emoji": "⛵",
+     "desc": "The sail-shaped icon · afternoon tea or a photo from Jumeirah beach.",
+     "x": 20,
+     "y": 50,
+     "lat": 25.1412,
+     "lng": 55.1852
+    },
+    {
+     "name": "Palm Jumeirah",
+     "emoji": "🌴",
+     "desc": "Man-made palm island · beach clubs and Aquaventure waterpark.",
+     "x": 11,
+     "y": 82,
+     "lat": 25.1124,
+     "lng": 55.139
+    },
+    {
+     "name": "Dubai Marina",
+     "emoji": "🛥️",
+     "desc": "Skyscraper waterfront, yachts and the JBR beach promenade.",
+     "x": 34,
+     "y": 62,
+     "lat": 25.0805,
+     "lng": 55.1403
+    },
+    {
+     "name": "Old Dubai & Gold Souk",
+     "emoji": "🪙",
+     "desc": "Abra boat across Dubai Creek · spice and gold souks in Deira.",
+     "x": 79,
+     "y": 62,
+     "lat": 25.2717,
+     "lng": 55.2971
+    },
+    {
+     "name": "Desert Safari",
+     "emoji": "🐪",
+     "desc": "Dune bashing, camels and a BBQ camp under the stars.",
+     "x": 90,
+     "y": 80,
+     "lat": 24.95,
+     "lng": 55.45
+    }
+   ]
+  },
+  {
+   "key": "paris",
+   "name": "Paris",
+   "country": "France",
+   "cc": "FR",
+   "flag": "🇫🇷",
+   "pins": [
+    {
+     "name": "Sacré-Cœur Basilica",
+     "emoji": "⛪",
+     "desc": "White hilltop basilica in Montmartre · sweeping city views.",
+     "x": 52,
+     "y": 13,
+     "lat": 48.8867,
+     "lng": 2.3431
+    },
+    {
+     "name": "Arc de Triomphe",
+     "emoji": "🏛️",
+     "desc": "Centerpiece of the Champs-Élysées · 12 avenues radiate out.",
+     "x": 17,
+     "y": 28,
+     "lat": 48.8738,
+     "lng": 2.295
+    },
+    {
+     "name": "Eiffel Tower",
+     "emoji": "🗼",
+     "desc": "Paris's iron icon · sparkles for 5 minutes every hour after dark.",
+     "x": 19,
+     "y": 64,
+     "lat": 48.8584,
+     "lng": 2.2945
+    },
+    {
+     "name": "Musée d'Orsay",
+     "emoji": "🖼️",
+     "desc": "Impressionist treasures in a grand old railway station.",
+     "x": 44,
+     "y": 50,
+     "lat": 48.86,
+     "lng": 2.3266
+    },
+    {
+     "name": "The Louvre",
+     "emoji": "🏛️",
+     "desc": "World's largest museum · Mona Lisa and the glass pyramid.",
+     "x": 62,
+     "y": 38,
+     "lat": 48.8606,
+     "lng": 2.3376
+    },
+    {
+     "name": "Notre-Dame Cathedral",
+     "emoji": "⛪",
+     "desc": "Gothic cathedral on the Île de la Cité · rose window and towers.",
+     "x": 76,
+     "y": 74,
+     "lat": 48.853,
+     "lng": 2.3499
+    }
+   ]
+  },
+  {
+   "key": "new-york",
+   "name": "New York City",
+   "country": "United States",
+   "cc": "US",
+   "flag": "🇺🇸",
+   "pins": [
+    {
+     "name": "Statue of Liberty",
+     "emoji": "🗽",
+     "desc": "Copper icon on Liberty Island · ferry from Battery Park.",
+     "x": 15,
+     "y": 42,
+     "lat": 40.6892,
+     "lng": -74.0445
+    },
+    {
+     "name": "Empire State Building",
+     "emoji": "🏙️",
+     "desc": "102-story Art Deco icon · 86th-floor observatory views.",
+     "x": 61,
+     "y": 24,
+     "lat": 40.7484,
+     "lng": -73.9857
+    },
+    {
+     "name": "Central Park",
+     "emoji": "🌳",
+     "desc": "843 acres of walks, lakes and rowboats in Manhattan.",
+     "x": 43,
+     "y": 18,
+     "lat": 40.7829,
+     "lng": -73.9654
+    },
+    {
+     "name": "Times Square",
+     "emoji": "🎭",
+     "desc": "Neon billboards and Broadway marquees · best after dark.",
+     "x": 51,
+     "y": 63,
+     "lat": 40.758,
+     "lng": -73.9855
+    },
+    {
+     "name": "Brooklyn Bridge",
+     "emoji": "🌉",
+     "desc": "Walk the 1.3-mile span for skyline views at sunrise.",
+     "x": 36,
+     "y": 62,
+     "lat": 40.7061,
+     "lng": -73.9969
+    },
+    {
+     "name": "9/11 Memorial",
+     "emoji": "🕊️",
+     "desc": "Twin reflecting pools and museum at the World Trade Center.",
+     "x": 67,
+     "y": 83,
+     "lat": 40.7115,
+     "lng": -74.0134
+    }
+   ]
+  },
+  {
+   "key": "tokyo",
+   "name": "Tokyo",
+   "country": "Japan",
+   "cc": "JP",
+   "flag": "🇯🇵",
+   "pins": [
+    {
+     "name": "Tokyo Skytree",
+     "emoji": "🗼",
+     "desc": "2,080-ft observation tower · Tokyo unfolds below.",
+     "x": 79,
+     "y": 22,
+     "lat": 35.7101,
+     "lng": 139.8107
+    },
+    {
+     "name": "Senso-ji",
+     "emoji": "🏮",
+     "desc": "Asakusa's landmark temple · giant red lantern and Nakamise shops.",
+     "x": 65,
+     "y": 40,
+     "lat": 35.7148,
+     "lng": 139.7967
+    },
+    {
+     "name": "Tokyo Tower",
+     "emoji": "🔶",
+     "desc": "The orange steel icon · especially pretty at night.",
+     "x": 45,
+     "y": 56,
+     "lat": 35.6586,
+     "lng": 139.7454
+    },
+    {
+     "name": "Shibuya Scramble",
+     "emoji": "🚦",
+     "desc": "Thousands cross at once · neon streets and giant screens.",
+     "x": 15,
+     "y": 72,
+     "lat": 35.6595,
+     "lng": 139.7005
+    },
+    {
+     "name": "Meiji Jingu",
+     "emoji": "⛩️",
+     "desc": "Forest shrine in the city · huge torii and quiet paths.",
+     "x": 29,
+     "y": 55,
+     "lat": 35.6764,
+     "lng": 139.6993
+    },
+    {
+     "name": "Tokyo Disneyland",
+     "emoji": "🏰",
+     "desc": "Magic kingdom · parades all day long.",
+     "x": 88,
+     "y": 78,
+     "lat": 35.6329,
+     "lng": 139.8804
+    }
+   ]
+  },
+  {
+   "key": "bangkok",
+   "name": "Bangkok",
+   "country": "Thailand",
+   "cc": "TH",
+   "flag": "🇹🇭",
+   "pins": [
+    {
+     "name": "Grand Palace & Wat Phra Kaew",
+     "emoji": "👑",
+     "desc": "Thailand's grandest temple and palace with the Emerald Buddha.",
+     "x": 50,
+     "y": 44,
+     "lat": 13.75,
+     "lng": 100.4913
+    },
+    {
+     "name": "Wat Arun",
+     "emoji": "🛕",
+     "desc": "Temple of Dawn across the Chao Phraya · stunning at sunset.",
+     "x": 28,
+     "y": 52,
+     "lat": 13.7437,
+     "lng": 100.4889
+    },
+    {
+     "name": "Khao San Road",
+     "emoji": "🍻",
+     "desc": "Backpacker strip · buzzing pubs every night.",
+     "x": 40,
+     "y": 16,
+     "lat": 13.7589,
+     "lng": 100.4974
+    },
+    {
+     "name": "Chinatown (Yaowarat)",
+     "emoji": "🥟",
+     "desc": "Golden Triangle food street · shrimp, dim sum and snacks.",
+     "x": 34,
+     "y": 66,
+     "lat": 13.7399,
+     "lng": 100.51
+    },
+    {
+     "name": "ICONSIAM",
+     "emoji": "🛍️",
+     "desc": "Riverside mega-mall · fountain shows and floating market.",
+     "x": 50,
+     "y": 80,
+     "lat": 13.7264,
+     "lng": 100.51
+    },
+    {
+     "name": "Chatuchak Weekend Market",
+     "emoji": "🎪",
+     "desc": "15,000+ stalls · weekend shopping paradise.",
+     "x": 78,
+     "y": 22,
+     "lat": 13.7999,
+     "lng": 100.55
+    }
+   ]
+  },
+  {
+   "key": "osaka",
+   "name": "Osaka",
+   "country": "Japan",
+   "cc": "JP",
+   "flag": "🇯🇵",
+   "pins": [
+    {
+     "name": "Osaka Castle",
+     "emoji": "🏯",
+     "desc": "Gold-trimmed castle built by Toyotomi Hideyoshi · lovely moat walks.",
+     "x": 80,
+     "y": 26,
+     "lat": 34.6873,
+     "lng": 135.5259
+    },
+    {
+     "name": "Dotonbori",
+     "emoji": "🍢",
+     "desc": "Glico sign and food alleys · takoyaki and okonomiyaki.",
+     "x": 57,
+     "y": 52,
+     "lat": 34.6687,
+     "lng": 135.5013
+    },
+    {
+     "name": "Universal Studios Japan",
+     "emoji": "🎢",
+     "desc": "Harry Potter and Nintendo worlds · a full fun day out.",
+     "x": 12,
+     "y": 20,
+     "lat": 34.6654,
+     "lng": 135.4323
+    },
+    {
+     "name": "Kuromon Market",
+     "emoji": "🐟",
+     "desc": "Osaka's kitchen · tuna, sea urchin and fruit tastings.",
+     "x": 61,
+     "y": 68,
+     "lat": 34.6654,
+     "lng": 135.5063
+    },
+    {
+     "name": "Shinsekai & Tsutenkaku",
+     "emoji": "🗼",
+     "desc": "Retro Taisho-era streets · home of kushikatsu.",
+     "x": 31,
+     "y": 76,
+     "lat": 34.6525,
+     "lng": 135.5063
+    },
+    {
+     "name": "Umeda Sky Building",
+     "emoji": "🌃",
+     "desc": "173m floating garden observatory · right by Osaka Station.",
+     "x": 40,
+     "y": 13,
+     "lat": 34.7055,
+     "lng": 135.4897
+    }
+   ]
+  },
+  {
+   "key": "las-vegas",
+   "name": "Las Vegas",
+   "country": "United States",
+   "cc": "US",
+   "flag": "🇺🇸",
+   "pins": [
+    {
+     "name": "Bellagio Fountains",
+     "emoji": "⛲",
+     "desc": "Choreographed water show every 15–30 minutes after 3pm.",
+     "x": 49,
+     "y": 57,
+     "lat": 36.1126,
+     "lng": -115.1746
+    },
+    {
+     "name": "The Strip",
+     "emoji": "🎰",
+     "desc": "4 miles of resorts, shows and casinos · ride the Deuce.",
+     "x": 62,
+     "y": 76,
+     "lat": 36.1147,
+     "lng": -115.1728
+    },
+    {
+     "name": "High Roller",
+     "emoji": "🎡",
+     "desc": "550-ft observation wheel · glows at night.",
+     "x": 68,
+     "y": 43,
+     "lat": 36.1175,
+     "lng": -115.1686
+    },
+    {
+     "name": "Fremont Street",
+     "emoji": "🪩",
+     "desc": "Old Vegas neon canopy, live music and zipline.",
+     "x": 88,
+     "y": 14,
+     "lat": 36.1692,
+     "lng": -115.1403
+    },
+    {
+     "name": "Welcome Sign",
+     "emoji": "📸",
+     "desc": "The classic welcome sign south of the Strip.",
+     "x": 20,
+     "y": 87,
+     "lat": 36.0819,
+     "lng": -115.1728
+    },
+    {
+     "name": "Red Rock Canyon",
+     "emoji": "🏜️",
+     "desc": "Scenic loop drive and red sandstone, 20 minutes from the Strip.",
+     "x": 10,
+     "y": 35,
+     "lat": 36.1359,
+     "lng": -115.4203
+    }
+   ]
+  }
+ ]
+}
