@@ -315,3 +315,9 @@ main{display:block}
 .doc h2{font-size:17px;font-weight:900;margin:22px 0 6px}
 .doc p,.doc li{font-size:14px;color:var(--ink2);line-height:1.65}
 .doc .back{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-weight:900;color:var(--ocean2)}
+
+/* ───────── 검색 완료 토스트 (오션 블루 + 화이트) ───────── */
+.search-go{flex:none;height:30px;padding:0 11px;border:0;border-radius:999px;background:linear-gradient(135deg,#0e6fd0,#0a4b8f);color:#fff;font-size:12px;font-weight:800;letter-spacing:-.02em;line-height:1;box-shadow:0 3px 10px rgba(10,75,143,.25);transition:transform .12s}
+.search-go:active{transform:scale(.95)}
+.search-toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));z-index:95;width:max-content;max-width:calc(100vw - 28px);padding:11px 18px;border-radius:16px;background:linear-gradient(135deg,#0e6fd0,#0a4b8f 72%);color:#fff;font-size:13px;font-weight:800;letter-spacing:-.01em;line-height:1.45;text-align:center;word-break:keep-all;overflow-wrap:anywhere;box-shadow:0 12px 30px rgba(8,50,110,.38),inset 0 0 0 1px rgba(255,255,255,.18);opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,10px);transition:opacity .28s ease,transform .28s ease,visibility .28s}
+.search-toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}

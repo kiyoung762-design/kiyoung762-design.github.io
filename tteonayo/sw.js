@@ -1,5 +1,5 @@
 /* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 */
-const VER = 'tteonayo-v1';
+const VER = 'tteonayo-v2';
 const SHELL = [
   './', './index.html', './css/style.css', './js/app.js', './manifest.json',
   './logo.svg', './hero-900.webp', './hero.webp',

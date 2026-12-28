@@ -90,6 +90,21 @@
     clearTimeout(toast._t);
     toast._t = setTimeout(function () { t.hidden = true; }, 1900);
   }
+  /* 검색 완료 토스트 — 엔터·찾기 버튼으로 명시적으로 검색했을 때만 잠깐 띄운다 */
+  var searchToastTimer = null;
+  var searchTmr = null;
+  function showSearchToast(q, n) {
+    var t = $('#searchToast');
+    if (!t) return;
+    t.textContent = n > 0
+      ? '✅ 「' + q + '」 검색되었습니다 (' + n.toLocaleString('ko-KR') + '건)'
+      : '「' + q + '」 검색 결과가 없습니다';
+    t.classList.remove('on');
+    void t.offsetWidth;
+    t.classList.add('on');
+    clearTimeout(searchToastTimer);
+    searchToastTimer = setTimeout(function () { t.classList.remove('on'); }, 2500);
+  }
 
   // ───────── 데이터 로드 ─────────
   function loadData() {
@@ -478,6 +493,27 @@
     if (!isList) renderCompareView();
   }
 
+  /* 엔터·찾기 버튼으로 명시적으로 검색했을 때 — 결과 갱신 → 완료 토스트 → 모바일 키보드 닫고 결과 상단으로 */
+  function runSearchNow() {
+    var input = $('#q');
+    var q = input.value.trim();
+    clearTimeout(searchTmr);
+    S.q = q;
+    if (S.view !== 'list') setView('list');
+    applyFilters();
+    if (!q) { input.focus(); return; }
+    showSearchToast(q, S.filtered.length);
+    input.blur();
+    setTimeout(function () {
+      var head = $('#listTitle');
+      if (!head) return;
+      var bar = $('#topbar');
+      var off = (bar ? bar.offsetHeight : 56) + 10;
+      var anchor = head.parentNode;
+      window.scrollTo({ top: Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - off), behavior: 'smooth' });
+    }, 80);
+  }
+
   // ───────── 이벤트 ─────────
   function bind() {
     // 칩
@@ -497,17 +533,21 @@
       S.type = 'all'; S.region = 'all'; S.budget = 0; S.q = ''; $('#q').value = '';
       renderChips(); applyFilters();
     });
-    // 검색 (디바운스)
-    var tmr;
+    // 검색 (디바운스 — 실시간 타이핑에는 토스트 없이 목록만 갱신)
     $('#q').addEventListener('input', function (e) {
-      clearTimeout(tmr);
+      clearTimeout(searchTmr);
       var v = e.target.value;
-      tmr = setTimeout(function () {
+      searchTmr = setTimeout(function () {
         S.q = v;
         if (S.view !== 'list') setView('list');
         applyFilters();
       }, 160);
     });
+    // 검색 완료 알림 (엔터·찾기 버튼으로 명시적으로 검색했을 때만)
+    $('#q').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); runSearchNow(); }
+    });
+    $('#qGo').addEventListener('click', runSearchNow);
     // 정렬
     $('#sort').addEventListener('change', function (e) { S.sort = e.target.value; applyFilters(); });
     // 보기 전환
