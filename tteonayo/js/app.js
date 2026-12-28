@@ -19,9 +19,9 @@
     { key: 'all', label: '전체', emoji: '' },
     { key: 'japan', label: '일본', emoji: '🗼' },
     { key: 'seasia', label: '동남아', emoji: '🌴' },
-    { key: 'china', label: '중화권', emoji: '🏮' },
     { key: 'europe', label: '유럽', emoji: '🏰' },
     { key: 'america', label: '미주·대양주', emoji: '🗽' },
+    { key: 'china', label: '중화권', emoji: '🏮' },
     { key: 'domestic', label: '국내', emoji: '🏡' }
   ];
   var BUDGETS = [
@@ -254,7 +254,9 @@
     if (S.budget) label += ' · ' + man(S.budget) + ' 이하';
     if (S.q.trim()) label += ' · "' + S.q.trim() + '"';
     $('#listTitle').textContent = label + ' 특가';
-    $('#resultCount').textContent = num(list.length) + '건';
+    var cm = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec((S.meta && S.meta.collectedLabel) || '');
+    var cs = cm ? cm[2] + '.' + cm[3] + ' ' + cm[4] + ':' + cm[5] : '';
+    $('#resultCount').textContent = num(list.length) + '건' + (cs ? ' · ' + cs + ' 수집 기준' : '');
     $('#moreBtn').hidden = list.length <= S.shown;
     renderRecent();
   }
