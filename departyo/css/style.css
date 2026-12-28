@@ -118,17 +118,7 @@ main{display:block}
 .bcard .bs{font-size:11.5px;font-weight:900;color:#0b8a5c}
 
 /* ───────── Packing checklist ───────── */
-.coupang{margin-top:20px;padding:14px 0 4px;background:linear-gradient(180deg,#fff8f1,#fff 70%);border-top:1px solid #fde7d3;border-bottom:1px solid #fde7d3}
-.cp-note{font-size:11.5px;font-weight:800;color:#b4531f;background:#fff1e2;border:1px solid #ffd9b8;border-radius:999px;padding:4px 9px}
-.cp-scroll{display:flex;gap:9px;overflow-x:auto;padding:2px 14px 6px;scrollbar-width:none;scroll-snap-type:x proximity}
-.cp-scroll::-webkit-scrollbar{display:none}
-.cp-item{flex:0 0 auto;width:132px;background:#fff;border:1.5px solid #ffe2c9;border-radius:16px;padding:11px 11px 10px;box-shadow:var(--shadow-s);display:flex;flex-direction:column;gap:3px;scroll-snap-align:start}
-.cp-item .cp-ico{font-size:22px;line-height:1}
-.cp-item .cp-name{font-size:13px;font-weight:900;letter-spacing:-.02em}
-.cp-item .cp-desc{font-size:11px;color:var(--muted);font-weight:600;min-height:2.4em;line-height:1.2}
-.cp-item .cp-go{margin-top:5px;display:block;text-align:center;font-size:12px;font-weight:900;padding:7px 6px;border-radius:10px;background:linear-gradient(90deg,#ffb703,#ff6a4d);color:#2a1408}
-.cp-disclosure{max-width:1180px;margin:4px auto 0;padding:0 14px;font-size:11.5px;color:#8a5a2c;font-weight:700}
-.cp-sep{max-width:1180px;margin:2px auto 10px;padding:0 14px;font-size:11px;color:#9aa9ba}
+.packing{margin-top:20px;padding:14px 0 4px;background:linear-gradient(180deg,#fff8f1,#fff 70%);border-top:1px solid #fde7d3;border-bottom:1px solid #fde7d3}
 
 /* ───────── Toolbar · filters ───────── */
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:1180px;margin:18px auto 0;padding:0 14px}
@@ -512,7 +502,7 @@ html.splash-skip #splash{display:none}
 .wfull{width:100%;height:44px;margin-top:2px}
 
 /* ───────── 🧳 Packing checklist ───────── */
-.cp-note-line{margin:0 auto 2px;max-width:1180px;padding:0 14px;font-size:11.5px;font-weight:800;color:#b4531f}
+.pk-note{margin:0 auto 2px;max-width:1180px;padding:0 14px;font-size:11.5px;font-weight:800;color:#b4531f}
 .chk-open{flex:none;display:inline-flex;align-items:center;gap:4px;border:0;border-radius:999px;height:36px;padding:0 12px;font-size:12.5px;font-weight:900;color:#2a1408;background:linear-gradient(90deg,#ffe08a,#ffb703);box-shadow:0 4px 12px rgba(255,160,40,.32);white-space:nowrap}
 .chk-open b{font-weight:900;color:#7a3b00}
 .check-sheet{max-height:90vh}
@@ -534,8 +524,6 @@ html.splash-skip #splash{display:none}
 .chk-txt b{font-size:13.5px;font-weight:900;color:var(--ink);letter-spacing:-.02em}
 .chk-item.is-on .chk-txt b{color:#0b6b5c}
 .chk-txt small{font-size:11px;font-weight:600;color:var(--muted);line-height:1.3}
-.chk-cp{flex:none;font-size:11.5px;font-weight:900;color:#2a1408;background:linear-gradient(90deg,#ffd166,#ff8a4d);border-radius:9px;padding:7px 9px;white-space:nowrap}
-.chk-disclosure{margin:12px 0 0;font-size:11px;color:#8a5a2c;font-weight:700;line-height:1.45}
 
 /* ───────── ✈️ Travel tools — slim 1-line chip bar ───────── */
 .tools{max-width:1180px;margin:8px auto 0;padding:0 14px}
