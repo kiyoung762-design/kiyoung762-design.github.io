@@ -204,7 +204,7 @@
     var where = (d.where || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
     var notes = (d.notes || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
     box.innerHTML =
-      '<div class="sec-head"><h2><span class="h2-ico">🚗</span> 렌트카</h2><span class="count">' + esc((r.meta && r.meta.verifiedLabel) || '') + ' 확인</span></div>' +
+      '<div class="sec-head"><h2><span class="h2-ico">🚗</span> 렌트카</h2><span class="count">' + esc((r.meta && r.meta.verifiedLabel) || '') + '</span></div>' +
       '<p class="sec-sub">여행지에서 자동차가 필요할 때 — 국제운전면허증 발급 방법과 공식 렌트카 예약처를 한 곳에 모았습니다. <span class="muted">※ 요금은 각 공식 사이트에서 확인</span></p>' +
       '<article class="idp-card">' +
         '<div class="idp-top"><span class="idp-ico" aria-hidden="true">🪪</span><div><h3 class="idp-title">' + esc(d.title || '국제운전면허증 발급 방법') + '</h3><p class="idp-src">' + esc(d.source || '') + ' 기준</p></div></div>' +
