@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>전국유소년농구대회 — 전국 유소년 농구대회 일정·접수 알림·전력분석</title>
+<meta name="description" content="전국 유소년 농구대회 일정과 접수 기간을 한곳에. 대한농구협회·한국중고농구연맹·KBL·전국 클럽대회 공식 공개 정보만 모은 대회 캘린더, 🔔 접수 알림 찜과 달력(.ics) 저장, 공식 입상 기록 기반 팀 전력분석, 농구용품 추천까지.">
+<meta name="theme-color" content="#0b1220">
+<link rel="canonical" href="https://kiyoung762-design.github.io/courton/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="전국유소년농구대회">
+<meta property="og:title" content="전국유소년농구대회 — 유소년 농구대회 일정·접수 알림">
+<meta property="og:description" content="전국 유소년 농구대회 일정·접수 기간·공식 링크·팀 전력분석을 한곳에. 공식 공개 자료로 확인한 대회만 수록.">
+<meta property="og:url" content="https://kiyoung762-design.github.io/courton/">
+<meta property="og:image" content="https://kiyoung762-design.github.io/courton/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="전국유소년농구대회 — 유소년 농구대회 일정·접수 알림">
+<meta name="twitter:description" content="대회 일정·접수 알림·팀 전력분석·농구용품을 한곳에">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="전국유소년농구대회">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="./" aria-label="전국유소년농구대회 홈">
+      <img src="logo.svg" width="34" height="34" alt="">
+      <span class="brand-word">전국유소년농구대회</span>
+    </a>
+    <div class="top-actions">
+      <button type="button" class="pill-btn" id="openChecklist" aria-haspopup="dialog">🎒 준비물</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ══════════════ 1. 대회 ══════════════ -->
+  <section class="view" id="view-tournaments" aria-label="대회 일정">
+    <div class="hero">
+      <span class="hero-kicker">전국 유소년 농구 대회 캘린더</span>
+      <h1>전국유소년농구대회</h1>
+      <p class="hero-sub">초등·중등·고등·클럽·3x3 대회 일정과 접수 기간을 한곳에.<br>공식 협회·연맹·주최 측 공개 자료로 확인한 대회만 담았습니다.</p>
+      <div class="stats" id="heroStats">
+        <span class="stat hot"><b id="statOpen">–</b>접수중</span>
+        <span class="stat"><b id="statSoon">–</b>예정</span>
+        <span class="stat"><b id="statTotal">–</b>수록 대회</span>
+        <span class="stat"><b id="statHubs">–</b>공식 허브</span>
+      </div>
+    </div>
+
+    <form class="searchbar" id="searchForm" role="search" autocomplete="off">
+      <span class="ico" aria-hidden="true">🔍</span>
+      <input type="search" id="searchInput" placeholder="대회명 · 지역 · 체육관 검색" aria-label="대회 검색" enterkeyhint="search">
+      <button type="submit">검색</button>
+    </form>
+
+    <div class="filters">
+      <div class="chip-row" id="regionChips" aria-label="지역 필터"></div>
+      <div class="chip-row" id="divChips" aria-label="종별 필터"></div>
+      <div class="chip-row" id="statusChips" aria-label="상태 필터"></div>
+      <div class="row-sep"></div>
+      <div class="chip-row" id="viewTools">
+        <button type="button" class="chip" id="favChip" aria-pressed="false">🔔 내 알림 <span class="n" id="favCount">0</span></button>
+        <button type="button" class="ics-btn" id="icsTop">📅 찜한 대회 달력(.ics) 저장</button>
+      </div>
+    </div>
+
+    <div class="list-head">
+      <span class="list-count" id="listCount">대회를 불러오는 중…</span>
+    </div>
+
+    <div class="cards" id="cards" aria-live="polite"></div>
+
+    <section class="cp-section" aria-labelledby="cpStripTitle">
+      <div class="sec-head">
+        <span class="em" aria-hidden="true">🛒</span>
+        <h2 id="cpStripTitle">농구용품 추천</h2>
+        <a class="more" href="#shop" data-goto="shop">전체 보기 →</a>
+      </div>
+      <div class="cp-strip" id="cpStrip"></div>
+      <p class="cp-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 가격·재고는 쿠팡에서 확인하세요.</p>
+    </section>
+
+    <div class="disclaimer">
+      <b>안내</b> · 모든 대회 정보는 대한민국농구협회(KBA)·한국중고농구연맹(KSSBF)·KBL·주최 측 공고와 공개 보도에서 확인한 내용만 수록했습니다(2026-12-28 기준, 출처 링크 HTTP 200 확인). 일정·장소·접수 기간은 주최 측 사정으로 바뀔 수 있으니 <b>신청 전 반드시 공식 공지</b>를 확인하세요. 가짜 대회·추정 일정은 넣지 않습니다.
+    </div>
+
+    <footer class="site-foot">
+      <div>© 2026 다온소프트 · <b>전국유소년농구대회</b></div>
+      <div class="f-links">
+        <a href="privacy.html">개인정보 처리방침</a><span>·</span><a href="https://www.koreabasketball.or.kr/main/" target="_blank" rel="noopener noreferrer">대한민국농구협회</a><span>·</span><a href="https://kiyoung762-design.github.io/basketball-ssem/" target="_blank" rel="noopener noreferrer">농구쌤</a>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ══════════════ 2. 팀 전력분석 ══════════════ -->
+  <section class="view" id="view-power" aria-label="팀 전력분석" hidden>
+    <div class="view-head">
+      <h1>📊 팀 전력분석</h1>
+      <p>2026 시즌 공개 기록으로 확인한 강호 팀 + 우리 팀·상대 팀을 직접 입력해 비교하는 레이더 보드. 승률·선수 개인 기록 같은 추정 데이터는 넣지 않습니다.</p>
+    </div>
+
+    <section class="panel" aria-labelledby="strongTeamsTitle">
+      <h2 id="strongTeamsTitle">🏆 공식 입상 기록 강호 팀</h2>
+      <p class="p-note" id="powerNote">협회·연맹 공식 기록과 언론 보도에서 확인된 우승·준우승만 집계했습니다. 팀을 누르면 입상 내역과 출처가 열립니다.</p>
+      <div class="chip-row group-chips" id="groupChips" aria-label="종별 필터"></div>
+      <ol class="team-list" id="teamList"></ol>
+      <button type="button" class="power-toggle" id="teamMoreBtn">더 보기 ▾</button>
+    </section>
+
+    <section class="panel" aria-labelledby="boardTitle">
+      <h2 id="boardTitle">🎯 내 팀 vs 상대 팀 전력분석 보드</h2>
+      <p class="p-note">5개 항목을 1~10점으로 정하면 아래 정오각형 레이더 차트로 두 팀을 나란히 비교합니다. 입력값은 이 기기(localStorage)에만 자동 저장됩니다.</p>
+      <div class="board-grid">
+        <div class="board-side a">
+          <label for="teamA">🟠 내 팀</label>
+          <input type="text" id="teamA" maxlength="20" placeholder="예: 성북 삼성" autocomplete="off">
+        </div>
+        <div class="board-side b">
+          <label for="teamB">🔵 상대 팀</label>
+          <input type="text" id="teamB" maxlength="20" placeholder="예: 아산 우리은행" autocomplete="off">
+        </div>
+      </div>
+      <div class="sliders" id="sliders"></div>
+      <div class="radar-wrap">
+        <svg id="radar" viewBox="0 0 340 300" role="img" aria-label="내 팀과 상대 팀 전력 레이더 차트"></svg>
+        <div class="radar-legend">
+          <span class="la" id="legA">🟠 내 팀</span>
+          <span class="lb" id="legB">🔵 상대 팀</span>
+        </div>
+      </div>
+      <div class="board-total" id="boardTotal"></div>
+      <div class="board-foot">
+        <button type="button" class="btn btn-ghost" id="boardReset">보드 초기화</button>
+      </div>
+    </section>
+  </section>
+
+  <!-- ══════════════ 3. 농구용품 ══════════════ -->
+  <section class="view" id="view-shop" aria-label="농구용품 추천" hidden>
+    <div class="view-head">
+      <h1>🛒 농구용품 추천</h1>
+      <p>대회 준비에 필요한 농구화·농구공·보호대·물통·아이스팩 등만 모았습니다. 쿠팡에서 가격과 재고를 확인하세요.</p>
+    </div>
+    <p class="disclaimer" style="margin-top:0">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    <div class="shop-grid" id="shopGrid"></div>
+    <div class="disclaimer">
+      가격·옵션·재고는 쿠팡에서 실시간으로 확인하세요. 본 앱은 쿠팡의 판매자·가격을 보증하지 않으며, 쿠팡 링크는 구매 시 일정액의 수수료를 받는 쿠팡 파트너스 링크(AF1925764)입니다.
+    </div>
+    <footer class="site-foot"><div>© 2026 다온소프트 · <b>전국유소년농구대회</b></div></footer>
+  </section>
+
+  <!-- ══════════════ 4. 공식 협회 허브 ══════════════ -->
+  <section class="view" id="view-hubs" aria-label="공식 협회 허브" hidden>
+    <div class="view-head">
+      <h1>🏛 공식 협회·대회 허브</h1>
+      <p>대회 공지·접수·결과를 직접 확인할 수 있는 공식 홈페이지와 대회 일정·기록 사이트 바로가기입니다.</p>
+    </div>
+    <div id="hubsRoot"></div>
+    <div id="promoHub"></div>
+    <div class="disclaimer">
+      모든 바로가기는 2026-12-28 기준 HTTP 200 응답을 확인한 주소만 실었습니다. 한국초등농구연맹 공식 홈페이지는 현재 접속되지 않아 링크하지 않았고, 초등 대회 정보는 대한민국농구협회 일정·공지와 훕스테이션 초등부 전적에서 확인하실 수 있습니다.
+    </div>
+    <footer class="site-foot"><div>© 2026 다온소프트 · <b>전국유소년농구대회</b></div></footer>
+  </section>
+
+</main>
+
+<nav class="bottom-nav" aria-label="메뉴">
+  <div class="bn-in">
+    <button type="button" class="bn-item on" data-view="tournaments"><span class="i" aria-hidden="true">🏀</span>대회</button>
+    <button type="button" class="bn-item" data-view="power"><span class="i" aria-hidden="true">📊</span>전력분석</button>
+    <button type="button" class="bn-item" data-view="shop"><span class="i" aria-hidden="true">🛒</span>농구용품</button>
+    <button type="button" class="bn-item" data-view="hubs"><span class="i" aria-hidden="true">🏛</span>협회허브</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 대회 준비물 체크리스트 모달 -->
+<div class="modal" id="checklistModal" hidden role="dialog" aria-modal="true" aria-labelledby="ckTitle">
+  <div class="modal-back" id="ckBack"></div>
+  <div class="modal-sheet">
+    <div class="sheet-head">
+      <h2 id="ckTitle">🎒 대회 준비물 체크리스트</h2>
+      <button type="button" class="sheet-close" id="ckClose" aria-label="닫기">✕</button>
+    </div>
+    <p class="sheet-sub">출전 전에 챙길 것만 눌러 체크하세요. 체크 상태는 이 기기에 자동 저장됩니다.</p>
+    <div class="ck-progress"><div class="ck-bar"><i id="ckBar"></i></div><span class="ck-count" id="ckCount">0 / 0</span></div>
+    <ul class="ck-list" id="ckList"></ul>
+    <div class="ck-actions">
+      <button type="button" class="btn btn-ghost" id="ckReset">체크 초기화</button>
+      <button type="button" class="btn btn-ghost" id="ckDone">확인</button>
+    </div>
+    <p class="cp-disc" id="ckDisclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+  </div>
+</div>
+
+<script src="js/app.js" defer></script>
+</body>
+</html>
