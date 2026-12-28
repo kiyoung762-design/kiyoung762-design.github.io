@@ -9,12 +9,16 @@
 
   var TYPE_META = {
     all: { label: '전체', emoji: '✨' },
-    flight: { label: '항공특가', emoji: '✈️' },
-    hotel: { label: '숙소', emoji: '🏨' },
-    package: { label: '패키지·땡처리', emoji: '🧳' },
+    package: { label: '여행상품', emoji: '🧳' },
+    flight: { label: '항공권', emoji: '✈️' },
+    hotel: { label: '숙박권', emoji: '🏨' },
     cruise: { label: '크루즈', emoji: '🚢' },
-    tour: { label: '투어·티켓', emoji: '🎫' }
+    rental: { label: '렌트카', emoji: '🚗' },
+    tour: { label: '체험·투어', emoji: '🎫' }
   };
+  /* 카테고리 탭 6개 — 기본 활성은 「여행상품」(체험·투어는 별도 탭) */
+  var TYPE_TABS = ['package', 'flight', 'hotel', 'cruise', 'rental', 'tour'];
+  var OLD_TYPE_LABEL = { '패키지·땡처리': '여행상품', '항공특가': '항공권', '숙소': '숙박권', '투어·티켓': '체험·투어', '크루즈': '크루즈' };
   var REGIONS = [
     { key: 'all', label: '전체', emoji: '' },
     { key: 'japan', label: '일본', emoji: '🗼' },
@@ -44,8 +48,8 @@
   var HUB_REGION_LABEL = { all: '전체 · 공식 허브', japan: '일본', seasia: '동남아', china: '중화권', europe: '유럽', america: '미주·대양주', domestic: '국내', cruise: '크루즈' };
 
   var S = {
-    deals: [], byId: {}, groups: {}, hubs: [], cp: null, meta: null,
-    type: 'all', region: 'all', budget: 0, sort: 'rec', q: '',
+    deals: [], byId: {}, groups: {}, hubs: [], cp: null, meta: null, rental: null,
+    type: 'package', region: 'all', budget: 0, sort: 'rec', q: '',
     view: 'list', shown: PAGE,
     saved: [], recent: [], filtered: []
   };
@@ -93,12 +97,13 @@
   /* 검색 완료 토스트 — 엔터·찾기 버튼으로 명시적으로 검색했을 때만 잠깐 띄운다 */
   var searchToastTimer = null;
   var searchTmr = null;
-  function showSearchToast(q, n) {
+  function showSearchToast(q, n, alt) {
     var t = $('#searchToast');
     if (!t) return;
-    t.textContent = n > 0
-      ? '✅ 「' + q + '」 검색되었습니다 (' + n.toLocaleString('ko-KR') + '건)'
-      : '「' + q + '」 검색 결과가 없습니다';
+    t.textContent = alt ? alt
+      : (n > 0
+        ? '✅ 「' + q + '」 검색되었습니다 (' + n.toLocaleString('ko-KR') + '건)'
+        : '「' + q + '」 검색 결과가 없습니다');
     t.classList.remove('on');
     void t.offsetWidth;
     t.classList.add('on');
@@ -111,12 +116,14 @@
     return Promise.all([
       fetch('data/deals.json').then(function (r) { return r.json(); }),
       fetch('data/hubs.json').then(function (r) { return r.json(); }),
-      fetch('data/coupang.json').then(function (r) { return r.json(); })
+      fetch('data/coupang.json').then(function (r) { return r.json(); }),
+      fetch('data/rental.json').then(function (r) { return r.json(); }).catch(function () { return null; })
     ]).then(function (res) {
       var d = res[0];
       S.deals = d.deals || []; S.meta = d.meta || {};
       S.hubs = (res[1] && res[1].hubs) || [];
       S.cp = res[2] || null;
+      S.rental = res[3] || null;
       S.deals.forEach(function (x) { S.byId[x.id] = x; });
       // 그룹 만들기 (type + dest)
       S.groups = {};
@@ -135,9 +142,9 @@
   // ───────── 필터 칩 ─────────
   function renderChips() {
     var t = $('#typeChips');
-    t.innerHTML = ['all', 'flight', 'hotel', 'package', 'cruise', 'tour'].map(function (k) {
+    t.innerHTML = TYPE_TABS.map(function (k) {
       var m = TYPE_META[k];
-      return '<button type="button" class="chip' + (S.type === k ? ' is-on' : '') + '" data-type="' + k + '">' +
+      return '<button type="button" class="chip' + (S.type === k ? ' is-on' : '') + '" data-type="' + k + '" aria-pressed="' + (S.type === k ? 'true' : 'false') + '">' +
         (m.emoji ? '<span aria-hidden="true">' + m.emoji + '</span>' : '') + m.label + '</button>';
     }).join('');
     var r = $('#regionChips');
@@ -166,14 +173,12 @@
   var TYPE_ORDER = { package: 0, hotel: 1, flight: 2, tour: 3, cruise: 4 };
 
   function renderBoard() {
-    var gl = groupList();
-    var byType = {};
-    gl.forEach(function (g) { (byType[g.type] = byType[g.type] || []).push(g); });
-    var pick = [];
-    [['package', 4], ['flight', 4], ['hotel', 4], ['tour', 3], ['cruise', 2]].forEach(function (p) {
-      var arr = (byType[p[0]] || []).slice().sort(function (a, b) { return a.lo - b.lo; }).slice(0, p[1]);
-      pick = pick.concat(arr);
-    });
+    var tm = TYPE_META[S.type] || TYPE_META.package;
+    var titleEl = $('#boardTitle');
+    if (titleEl) titleEl.innerHTML = '<span class="h2-ico">' + tm.emoji + '</span> ' + tm.label + ' 최저가 비교';
+    var gl = groupList().filter(function (g) { return S.type === 'all' || g.type === S.type; });
+    gl.sort(function (a, b) { return (b.saving - a.saving) || (a.lo - b.lo); });
+    var pick = gl.slice(0, 8);
     var box = $('#boardScroll');
     box.innerHTML = pick.map(function (g) {
       var first = g.arr[0];
@@ -184,8 +189,48 @@
         '<span class="bm">' + g.arr.length + '곳 비교</span>' +
         '<span class="bs">최대 ' + man(g.saving) + ' 절약</span>' +
         '</button>';
-    }).join('');
+    }).join('') || '<p class="board-empty">' + esc(tm.label) + ' 최저가 비교 그룹을 아직 준비 중이에요.</p>';
     $('#cmpGroupCount').textContent = gl.length + '개 그룹';
+  }
+
+  // ───────── 렌트카 (국제운전면허증 발급 방법 + 공식 예약 허브) ─────────
+  function renderRental() {
+    var box = $('#rentalView'); if (!box) return;
+    var r = S.rental;
+    if (!r) { box.innerHTML = '<p class="board-empty">렌트카 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>'; return; }
+    var d = r.idp || {};
+    var hubs = r.hubs || [];
+    var docs = (d.docs || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+    var where = (d.where || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+    var notes = (d.notes || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+    box.innerHTML =
+      '<div class="sec-head"><h2><span class="h2-ico">🚗</span> 렌트카</h2><span class="count">' + esc((r.meta && r.meta.verifiedLabel) || '') + ' 확인</span></div>' +
+      '<p class="sec-sub">여행지에서 자동차가 필요할 때 — 국제운전면허증 발급 방법과 공식 렌트카 예약처를 한 곳에 모았습니다. <span class="muted">※ 요금은 각 공식 사이트에서 확인</span></p>' +
+      '<article class="idp-card">' +
+        '<div class="idp-top"><span class="idp-ico" aria-hidden="true">🪪</span><div><h3 class="idp-title">' + esc(d.title || '국제운전면허증 발급 방법') + '</h3><p class="idp-src">' + esc(d.source || '') + ' 기준</p></div></div>' +
+        '<div class="idp-facts">' +
+          '<div class="idp-fact"><span>수수료</span><b>' + esc(d.fee || '') + '</b></div>' +
+          '<div class="idp-fact"><span>유효기간</span><b>' + esc(d.validity || '') + '</b></div>' +
+          '<div class="idp-fact wide"><span>사진</span><b>' + esc(d.photo || '') + '</b></div>' +
+        '</div>' +
+        '<div class="idp-block"><h4>📋 준비물</h4><ul class="idp-list">' + docs + '</ul></div>' +
+        '<div class="idp-block"><h4>📍 발급처</h4><ul class="idp-list">' + where + '</ul></div>' +
+        '<div class="idp-block warn"><h4>⚠️ 꼭 확인하세요</h4><ul class="idp-list">' + notes + '</ul></div>' +
+        '<div class="idp-actions">' +
+          '<a class="btn primary" href="' + esc(d.sourceUrl) + '" target="_blank" rel="noopener nofollow">공식 안내 보기 (safedriving.or.kr) ↗</a>' +
+          '<a class="btn gold" href="' + esc(d.formUrl) + '" target="_blank" rel="noopener">📝 ' + esc(d.formTitle || '서식왕에서 신청서 찾기') + ' ↗</a>' +
+        '</div>' +
+        '<p class="idp-formnote">' + esc(d.formNote || '') + '</p>' +
+      '</article>' +
+      '<div class="sec-head rental-head"><h2><span class="h2-ico">🔎</span> 렌트카 공식 예약처</h2><span class="count">' + hubs.length + '곳</span></div>' +
+      '<div class="rental-hubs">' + hubs.map(function (h) {
+        return '<a class="rental-hub" href="' + esc(h.url) + '" target="_blank" rel="noopener nofollow">' +
+          '<span class="rh-top"><b class="rh-name">' + esc(h.name) + '</b><span class="rh-tag">' + esc(h.tag || '') + '</span></span>' +
+          '<span class="rh-desc">' + esc(h.desc || '') + '</span>' +
+          '<span class="rh-go">공식 페이지 확인 ↗</span>' +
+        '</a>';
+      }).join('') + '</div>' +
+      '<p class="rental-note">' + esc((r.meta && r.meta.notice) || '') + '</p>';
   }
 
   // ───────── 쿠팡 준비물 ─────────
@@ -202,18 +247,36 @@
   }
 
   // ───────── 필터 적용 ─────────
+  function matchQuery(d, q) {
+    if (!q) return true;
+    var hay = (d.title + ' ' + d.dest + ' ' + d.country + ' ' + d.source + ' ' + d.type + ' ' +
+      (TYPE_META[d.type] ? TYPE_META[d.type].label : '') + ' ' + (d.meta || '') + ' ' + (d.priceNote || '')).toLowerCase();
+    var parts = q.split(/\s+/);
+    for (var i = 0; i < parts.length; i++) { if (parts[i] && hay.indexOf(parts[i]) < 0) return false; }
+    return true;
+  }
+  /* 현재 탭에서 0건일 때 — 다른 카테고리에 몇 건 있는지 (검색어 기준 · 지역/예산 필터 반영) */
+  function otherTypeCounts() {
+    var q = S.q.trim().toLowerCase();
+    if (!q) return [];
+    var cnt = {};
+    S.deals.forEach(function (d) {
+      if (d.type === S.type) return;
+      if (S.region !== 'all' && d.region !== S.region) return;
+      if (S.budget && d.price > S.budget) return;
+      if (!matchQuery(d, q)) return;
+      cnt[d.type] = (cnt[d.type] || 0) + 1;
+    });
+    return TYPE_TABS.filter(function (k) { return cnt[k]; }).map(function (k) { return { type: k, n: cnt[k] }; });
+  }
+
   function applyFilters() {
     var q = S.q.trim().toLowerCase();
     var list = S.deals.filter(function (d) {
       if (S.type !== 'all' && d.type !== S.type) return false;
       if (S.region !== 'all' && d.region !== S.region) return false;
       if (S.budget && d.price > S.budget) return false;
-      if (q) {
-        var hay = (d.title + ' ' + d.dest + ' ' + d.country + ' ' + d.source + ' ' + d.type + ' ' + (d.meta || '') + ' ' + (d.priceNote || '')).toLowerCase();
-        var parts = q.split(/\s+/);
-        for (var i = 0; i < parts.length; i++) { if (parts[i] && hay.indexOf(parts[i]) < 0) return false; }
-      }
-      return true;
+      return matchQuery(d, q);
     });
     if (S.sort === 'price') list.sort(function (a, b) { return a.price - b.price || b.score - a.score; });
     else if (S.sort === 'new') list.sort(function (a, b) { return b.order - a.order; });
@@ -261,6 +324,23 @@
     var slice = list.slice(0, S.shown);
     grid.innerHTML = slice.map(cardHTML).join('');
     $('#empty').hidden = list.length > 0;
+    if (!list.length) {
+      var tm0 = TYPE_META[S.type] || TYPE_META.package;
+      var em = $('#emptyMsg');
+      if (em) em.textContent = S.q.trim()
+        ? '「' + S.q.trim() + '」 ' + tm0.label + ' 검색 결과가 없어요.'
+        : '조건에 맞는 특가가 없어요.';
+      var ot = otherTypeCounts();
+      var eo = $('#emptyOthers');
+      if (eo) eo.innerHTML = ot.length
+        ? '<p class="eo-lead">다른 카테고리에서 찾았어요 — 눌러서 이동</p>' + ot.map(function (o) {
+            var m = TYPE_META[o.type];
+            return '<button type="button" class="eo-btn" data-jump-type="' + o.type + '">' + m.emoji + ' ' + m.label + ' <b>' + num(o.n) + '건</b> →</button>';
+          }).join('')
+        : '';
+    } else {
+      var eo2 = $('#emptyOthers'); if (eo2) eo2.innerHTML = '';
+    }
     var label = (S.type === 'all' ? '전체' : TYPE_META[S.type].label);
     if (S.region !== 'all') {
       var rg = REGIONS.filter(function (x) { return x.key === S.region; })[0];
@@ -438,7 +518,7 @@
 
   // ───────── 최저가 비교 전체 보기 ─────────
   function renderCompareView() {
-    var gl = groupList();
+    var gl = groupList().filter(function (g) { return S.type === 'all' || g.type === S.type; });
     gl.sort(function (a, b) {
       var ta = TYPE_ORDER[a.type] == null ? 9 : TYPE_ORDER[a.type];
       var tb = TYPE_ORDER[b.type] == null ? 9 : TYPE_ORDER[b.type];
@@ -456,7 +536,11 @@
         '</summary>' +
         '<div class="cg-rows">' + rows + '</div>' +
       '</details>';
-    }).join('');
+    }).join('') || '<p class="board-empty">' + esc((TYPE_META[S.type] || TYPE_META.package).label) + ' 최저가 비교 그룹을 아직 준비 중이에요.</p>';
+    var tm = TYPE_META[S.type] || TYPE_META.package;
+    var ct = $('#cmpTitle');
+    if (ct) ct.innerHTML = '🏆 ' + tm.label + ' 최저가 비교 <span id="cmpGroupCount" class="count"></span>';
+    var gc = $('#cmpGroupCount'); if (gc) gc.textContent = gl.length + '개 그룹';
     renderHubs();
   }
 
@@ -479,18 +563,45 @@
   }
 
   // ───────── 보기 전환 ─────────
+  function isRentalType() { return S.type === 'rental'; }
+  function syncTypeView() {
+    var rental = isRentalType();
+    var isList = S.view === 'list';
+    var board = $('#board'); if (board) board.hidden = rental;
+    var rc = $('#regionChips'), bc = $('#budgetChips');
+    if (rc) rc.hidden = rental || !isList;
+    if (bc) bc.hidden = rental || !isList;
+    var tb = $('#toolbar'); if (tb) tb.hidden = rental;
+    $('#listView').hidden = rental || !isList;
+    $('#rentalView').hidden = !(rental && isList);
+    $('#compareView').hidden = rental || isList;
+  }
   function setView(v) {
     S.view = v;
     var isList = v === 'list';
-    $('#listView').hidden = !isList;
-    $('#filters').hidden = !isList;
-    $('#compareView').hidden = isList;
     $all('.seg-btn').forEach(function (b) {
       var on = b.getAttribute('data-view') === v;
       b.classList.toggle('is-on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    if (!isList) renderCompareView();
+    if (isRentalType()) {
+      renderRental();
+    } else if (!isList) {
+      renderCompareView();
+    }
+    syncTypeView();
+  }
+  function selectType(k) {
+    S.type = k;
+    if (k === 'rental') { S.view = 'list'; S.region = 'all'; S.budget = 0; }
+    renderChips();
+    if (isRentalType()) {
+      renderRental(); renderList(); renderCompareView();
+    } else {
+      renderBoard(); applyFilters();
+      if (S.view !== 'list') renderCompareView();
+    }
+    syncTypeView();
   }
 
   /* 엔터·찾기 버튼으로 명시적으로 검색했을 때 — 결과 갱신 → 완료 토스트 → 모바일 키보드 닫고 결과 상단으로 */
@@ -499,10 +610,20 @@
     var q = input.value.trim();
     clearTimeout(searchTmr);
     S.q = q;
+    if (isRentalType() && q) { S.type = 'package'; S.region = 'all'; S.budget = 0; renderChips(); if (S.view === 'list') renderBoard(); }
     if (S.view !== 'list') setView('list');
     applyFilters();
+    syncTypeView();
     if (!q) { input.focus(); return; }
-    showSearchToast(q, S.filtered.length);
+    var n = S.filtered.length;
+    if (n > 0) {
+      showSearchToast(q, n);
+    } else {
+      var ot = otherTypeCounts();
+      var otherTotal = ot.reduce(function (a, b) { return a + b.n; }, 0);
+      if (otherTotal > 0) showSearchToast(q, 0, '✅ 「' + q + '」 ' + (TYPE_META[S.type] ? TYPE_META[S.type].label : '') + ' 0건 · 다른 카테고리 ' + otherTotal + '건');
+      else showSearchToast(q, 0);
+    }
     input.blur();
     setTimeout(function () {
       var head = $('#listTitle');
@@ -516,10 +637,10 @@
 
   // ───────── 이벤트 ─────────
   function bind() {
-    // 칩
+    // 카테고리 탭 (기본: 여행상품 · 체험·투어는 별도 탭)
     $('#typeChips').addEventListener('click', function (e) {
       var b = e.target.closest('[data-type]'); if (!b) return;
-      S.type = b.getAttribute('data-type'); renderChips(); applyFilters();
+      selectType(b.getAttribute('data-type'));
     });
     $('#regionChips').addEventListener('click', function (e) {
       var b = e.target.closest('[data-region]'); if (!b) return;
@@ -530,8 +651,8 @@
       S.budget = Number(b.getAttribute('data-budget')); renderChips(); applyFilters();
     });
     $('#resetFilters').addEventListener('click', function () {
-      S.type = 'all'; S.region = 'all'; S.budget = 0; S.q = ''; $('#q').value = '';
-      renderChips(); applyFilters();
+      S.type = 'package'; S.region = 'all'; S.budget = 0; S.q = ''; $('#q').value = '';
+      selectType('package');
     });
     // 검색 (디바운스 — 실시간 타이핑에는 토스트 없이 목록만 갱신)
     $('#q').addEventListener('input', function (e) {
@@ -539,6 +660,7 @@
       var v = e.target.value;
       searchTmr = setTimeout(function () {
         S.q = v;
+        if (isRentalType() && v.trim()) { S.type = 'package'; S.region = 'all'; S.budget = 0; renderChips(); renderBoard(); syncTypeView(); }
         if (S.view !== 'list') setView('list');
         applyFilters();
       }, 160);
@@ -548,6 +670,12 @@
       if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); runSearchNow(); }
     });
     $('#qGo').addEventListener('click', runSearchNow);
+    // 빈 결과 → 다른 카테고리에서 찾은 건수 버튼으로 이동
+    var eo = $('#emptyOthers');
+    if (eo) eo.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-jump-type]'); if (!b) return;
+      selectType(b.getAttribute('data-jump-type'));
+    });
     // 정렬
     $('#sort').addEventListener('change', function (e) { S.sort = e.target.value; applyFilters(); });
     // 보기 전환
@@ -627,8 +755,8 @@
       if ($('#heroCount')) $('#heroCount').textContent = num(S.deals.length);
       if ($('#heroHubs')) $('#heroHubs').textContent = num(S.hubs.length);
       var ft = $('#footMeta');
-      if (ft && S.meta) ft.textContent = '수집 ' + (S.meta.collectedLabel || '') + ' 기준 · 실측 확인 특가 ' + num(S.deals.length) + '건 · 공식 특가 허브 ' + num(S.hubs.length) + '곳 · 유형별: ' + Object.keys(S.meta.summary.byType).map(function (k) { return k + ' ' + S.meta.summary.byType[k]; }).join(' / ') + ' · ※ 수집 시각 기준 변동 가능';
-      renderChips(); renderBoard(); renderCoupang(); renderCompareView(); applyFilters(); syncSavedUI();
+      if (ft && S.meta) ft.textContent = '수집 ' + (S.meta.collectedLabel || '') + ' 기준 · 실측 확인 특가 ' + num(S.deals.length) + '건 · 공식 특가 허브 ' + num(S.hubs.length) + '곳 · 유형별: ' + Object.keys(S.meta.summary.byType).map(function (k) { return (OLD_TYPE_LABEL[k] || k) + ' ' + S.meta.summary.byType[k]; }).join(' / ') + ' · ※ 수집 시각 기준 변동 가능';
+      renderChips(); renderBoard(); renderCoupang(); renderRental(); renderCompareView(); applyFilters(); syncSavedUI(); syncTypeView();
       if (S.saved.length) { renderCmpModal(); }
       // PWA
       if ('serviceWorker' in navigator) {

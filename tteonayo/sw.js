@@ -1,10 +1,11 @@
-/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 */
-const VER = 'tteonayo-v2';
+/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v3: 오프닝 영상·렌트카 데이터) */
+const VER = 'tteonayo-v3';
 const SHELL = [
   './', './index.html', './css/style.css', './js/app.js', './manifest.json',
   './logo.svg', './hero-900.webp', './hero.webp',
+  './assets/video/opening-jet.mp4', './assets/video/opening-poster.jpg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
-  './data/deals.json', './data/hubs.json', './data/coupang.json', './privacy.html'
+  './data/deals.json', './data/hubs.json', './data/coupang.json', './data/rental.json', './privacy.html'
 ];
 
 self.addEventListener('install', (ev) => {
@@ -23,6 +24,10 @@ self.addEventListener('fetch', (ev) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // 외부(공식 여행사·쿠팡 등)는 건드리지 않음
+
+  // 영상·Range(부분 요청)는 서비스워커 캐시를 우회 — iOS Safari 미디어 재생(206 Partial Content) 호환
+  if (req.headers.has('range') || req.destination === 'video' || req.destination === 'audio' ||
+      /\.(mp4|webm|m4a|mp3)(\?|$)/i.test(url.pathname)) return;
 
   const isData = url.pathname.indexOf('/data/') >= 0;
   if (isData) {

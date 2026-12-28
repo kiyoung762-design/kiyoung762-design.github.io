@@ -23,10 +23,99 @@
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>/* 오프닝(5초 비행기 부메랑 영상)을 이미 본 세션이면 깜빡임 없이 건너뛴다 */try{var _seen=sessionStorage.getItem('tteonayo_opening_v1')==='1';var _force=/(^|[?&])opening=1/.test(location.search);if(_seen&&!_force)document.documentElement.className+=' splash-skip';}catch(e){}</script>
 <link rel="preload" as="image" href="hero.webp" imagesrcset="hero-900.webp 900w, hero.webp 1600w" imagesizes="100vw">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<!-- ═══ 오프닝: 5초 실사 여객기 부메랑 풀스크린 영상 ═══ -->
+<div id="splash" class="splash" role="status" aria-label="떠나YO — 여행사 커미션 0원 · 전세계 최저가 비교">
+  <video id="splashVideo" class="splash-video" autoplay muted playsinline preload="auto" poster="assets/video/opening-poster.jpg" disablepictureinpicture aria-hidden="true" tabindex="-1">
+    <source src="assets/video/opening-jet.mp4" type="video/mp4">
+  </video>
+  <div class="splash-vshade" aria-hidden="true"></div>
+  <div class="splash-vtitle" aria-hidden="true">
+    <div class="splash-emblem"><img src="logo.svg" alt=""></div>
+    <p class="splash-name">떠나<span class="yo">YO</span></p>
+    <i class="splash-rule"></i>
+    <p class="splash-count"><strong>여행사 커미션 0원</strong> · 전세계 최저가 비교</p>
+    <p class="splash-tag">여행상품 · 항공권 · 숙박권 · 크루즈 · 렌트카 · 체험·투어 한눈에</p>
+  </div>
+  <button type="button" class="splash-skip" id="splashSkip" aria-label="오프닝 건너뛰기">건너뛰기 <span aria-hidden="true">›</span></button>
+</div>
+<script>/* 오프닝: 5초 실사 여객기 부메랑 영상 — 세션 1회, 누르거나 「건너뛰기」로 0.2초 만에 닫힌다 (?opening=1 재시청, prefers-reduced-motion 존중, 영상 오류 시 포스터+타이틀 폴백) */
+(function(){
+  var el=document.getElementById('splash'); if(!el) return;
+  var root=document.documentElement;
+  if(root.classList.contains('splash-skip')){ el.remove(); return; }
+  try{ sessionStorage.setItem('tteonayo_opening_v1','1'); }catch(e){}
+  root.classList.add('splash-lock');
+
+  var reduced=false; try{ reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  var v=document.getElementById('splashVideo');
+  var timers=[], done=false, closed=false, fellBack=false;
+
+  function fireClosed(tap){ if(closed) return; closed=true; try{ window.dispatchEvent(new CustomEvent('tteonayo:splash-closed',{detail:{tap:!!tap}})); }catch(e){} }
+  function clearTimers(){ timers.forEach(clearTimeout); timers=[]; }
+  function remove(){
+    if(done) return; done=true; clearTimers();
+    window.removeEventListener('keydown', onKey);
+    try{ if(v) v.pause(); }catch(e){}
+    if(el.parentNode) el.remove();
+    root.classList.remove('splash-lock');
+  }
+  function close(byTap){
+    if(done) return; clearTimers();
+    fireClosed(byTap);
+    el.classList.add('out');
+    timers=[setTimeout(remove, 200)];
+  }
+  function onKey(e){ if(e.key==='Escape'||e.key===' '||e.key==='Enter') close(true); }
+  function showTitle(){ el.classList.add('show-title'); }
+  function leaveWhenEnded(){ if(done) return; clearTimers(); el.classList.add('is-leaving'); fireClosed(false); timers=[setTimeout(remove, 600)]; }
+  /* 영상이 뜨지 못하면(오류·자동재생 차단) 포스터와 타이틀로 안전하게 마무리 */
+  function fallback(){
+    if(fellBack||done) return; fellBack=true; clearTimers();
+    el.classList.add('is-fallback');
+    try{ if(v) v.pause(); }catch(e){}
+    timers.push(setTimeout(showTitle, 300));
+    timers.push(setTimeout(leaveWhenEnded, 2600));
+  }
+
+  el.addEventListener('click', function(e){
+    if(e.target && e.target.closest && e.target.closest('#splashSkip')) return;
+    close(true);
+  });
+  var skip=document.getElementById('splashSkip');
+  if(skip) skip.addEventListener('click', function(e){ e.stopPropagation(); close(true); });
+  window.addEventListener('keydown', onKey);
+
+  if(reduced){
+    /* 움직임 최소화 설정: 영상은 재생하지 않고 포스터 + 타이틀 정지 화면만 잠깐 보여준다 */
+    if(v){ try{ v.pause(); v.removeAttribute('autoplay'); }catch(e){} }
+    el.classList.add('is-reduced','is-fallback');
+    showTitle();
+    timers=[setTimeout(leaveWhenEnded, 1800)];
+    return;
+  }
+  if(!v){ fallback(); return; }
+  v.addEventListener('playing', function(){
+    clearTimers();
+    el.classList.add('is-playing');
+    /* 5초 영상 후반부(2.4초)에 타이틀 페이드인 · ended가 안 와도 안전하게 닫는다 */
+    timers.push(setTimeout(showTitle, 2400));
+    timers.push(setTimeout(leaveWhenEnded, 5600));
+  });
+  v.addEventListener('ended', leaveWhenEnded);
+  v.addEventListener('error', fallback);
+  try{
+    v.preload='auto'; v.muted=true; v.currentTime=0;
+    var p=v.play(); if(p && p.catch) p.catch(function(){ fallback(); });
+  }catch(e){ fallback(); }
+  /* 1.8초 안에 재생이 시작되지 않으면 포스터 폴백 */
+  timers.push(setTimeout(function(){ if(!el.classList.contains('is-playing')) fallback(); }, 1800));
+})();
+</script>
 <a class="skip" href="#toolbar">본문으로 건너뛰기</a>
 
 <!-- ─────────── 상단 바 (스티키) ─────────── -->
@@ -120,7 +209,7 @@
 <!-- ─────────── 최저가 비교 보드 (상단 요약) ─────────── -->
 <section class="board" id="board" aria-label="최저가 비교 보드">
   <div class="sec-head">
-    <h2><span class="h2-ico">🏆</span> 최저가 비교</h2>
+    <h2 id="boardTitle"><span class="h2-ico">🧳</span> 여행상품 최저가 비교</h2>
     <button type="button" class="link-btn" id="openCompare">전체 비교 보기 →</button>
   </div>
   <p class="sec-sub">같은 여행지·같은 유형의 실제 확인 가격만 모아 가장 싼 곳에 <b>최저가</b> 배지를 달았습니다. <span class="muted">※ 수집 시각 기준 변동 가능</span></p>
@@ -175,7 +264,8 @@
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden>
     <p class="empty-ico">🧳</p>
-    <p>조건에 맞는 특가가 없어요.</p>
+    <p id="emptyMsg">조건에 맞는 특가가 없어요.</p>
+    <div class="empty-others" id="emptyOthers"></div>
     <button type="button" class="btn soft" id="resetFilters">필터 초기화</button>
   </div>
   <div class="more-wrap"><button type="button" class="btn more" id="moreBtn" hidden>더 보기</button></div>
@@ -183,8 +273,11 @@
 </section>
 
 <!-- ─────────── 최저가 비교 전체 보기 ─────────── -->
+<!-- ───────── 렌트카: 국제운전면허증 발급 방법 + 공식 예약 허브 ───────── -->
+<section class="rentalview" id="rentalView" hidden aria-label="렌트카 · 국제운전면허증 발급 방법"></section>
+
 <section class="compareview" id="compareView" hidden aria-label="최저가 비교 전체">
-  <div class="sec-head"><h2>🏆 최저가 비교 <span id="cmpGroupCount" class="count"></span></h2></div>
+  <div class="sec-head"><h2 id="cmpTitle">🏆 최저가 비교 <span id="cmpGroupCount" class="count"></span></h2></div>
   <p class="sec-sub">같은 여행지·같은 유형의 실측 가격을 낮은 순으로 정리했습니다. <b>🏆 최저가</b>는 그룹 안에서 가장 낮은 실제 확인 가격입니다. <span class="muted">※ 수집 시각 기준 변동 가능</span></p>
   <div class="cg-list" id="cgList"></div>
 
