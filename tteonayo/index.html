@@ -214,6 +214,15 @@
   </button>
 </section>
 
+<!-- ─────────── ✈️ 여행 필수 도구 — 슬림 1줄 칩 바 (누르면 새 창 모달) ─────────── -->
+<section class="tools" id="tools" aria-label="여행 필수 도구">
+  <div class="tool-bar" role="group" aria-label="환율·긴급번호·그림지도">
+    <button type="button" class="t-chip t-fx" id="fxOpen" aria-haspopup="dialog" aria-controls="fxModal"><span class="t-ico" aria-hidden="true">💱</span><span class="t-lbl">환율</span></button>
+    <button type="button" class="t-chip t-em" id="emOpen" aria-haspopup="dialog" aria-controls="emModal"><span class="t-ico" aria-hidden="true">🆘</span><span class="t-lbl">긴급번호</span></button>
+    <button type="button" class="t-chip t-map" id="mapOpen" aria-haspopup="dialog" aria-controls="mapModal"><span class="t-ico" aria-hidden="true">🗺️</span><span class="t-lbl">그림지도</span></button>
+  </div>
+</section>
+
 <!-- ─────────── 최저가 비교 보드 (상단 요약) ─────────── -->
 <section class="board" id="board" aria-label="최저가 비교 보드">
   <div class="sec-head">
@@ -391,12 +400,65 @@
   </div>
 </div>
 
+<!-- ─────────── 💱 실시간 환율 계산기 시트 ─────────── -->
+<div class="modal" id="fxModal" hidden role="dialog" aria-modal="true" aria-labelledby="fxModalTitle">
+  <div class="modal-scrim" data-close="fxModal"></div>
+  <div class="modal-sheet fx-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="fxModalTitle">💱 실시간 환율 계산기</h3>
+      <button type="button" class="x-btn" data-close="fxModal" aria-label="닫기">✕</button>
+    </div>
+    <p class="sheet-sub" id="fxSub">무료 환율 API 실시간 시세 · 참고용</p>
+    <div class="fx-cur" id="fxCur" role="group" aria-label="통화 선택"></div>
+    <div class="fx-card" id="fxCard">
+      <div class="fx-loading">실시간 환율을 불러오는 중…</div>
+    </div>
+    <p class="fx-note" id="fxNote"></p>
+  </div>
+</div>
+
+<!-- ─────────── 🆘 해외 긴급번호 · 영사콜센터 시트 ─────────── -->
+<div class="modal" id="emModal" hidden role="dialog" aria-modal="true" aria-labelledby="emModalTitle">
+  <div class="modal-scrim" data-close="emModal"></div>
+  <div class="modal-sheet em-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="emModalTitle">🆘 해외 긴급번호 · 영사콜센터</h3>
+      <button type="button" class="x-btn" data-close="emModal" aria-label="닫기">✕</button>
+    </div>
+    <p class="sheet-sub">나라를 고르면 현지 경찰·구급·대사관 번호로 바로 전화할 수 있어요.</p>
+    <a class="em-hot" id="emHot" href="tel:+82232100404"></a>
+    <div class="em-tabs" id="emTabs" role="tablist" aria-label="나라 선택"></div>
+    <div class="em-body" id="emBody"></div>
+    <p class="em-note" id="emNote"></p>
+  </div>
+</div>
+
+<!-- ─────────── 🗺️ 여행지 일러스트 그림지도 시트 ─────────── -->
+<div class="modal" id="mapModal" hidden role="dialog" aria-modal="true" aria-labelledby="mapModalTitle">
+  <div class="modal-scrim" data-close="mapModal"></div>
+  <div class="modal-sheet map-sheet" role="document">
+    <div class="sheet-head">
+      <h3 id="mapModalTitle">🗺️ 여행지 일러스트 그림지도</h3>
+      <button type="button" class="x-btn" data-close="mapModal" aria-label="닫기">✕</button>
+    </div>
+    <p class="sheet-sub" id="mapSub">도시를 고르고 핀을 누르면 명소 한 줄 설명과 구글 지도 길찾기가 열려요.</p>
+    <div class="map-tabs" id="mapTabs" role="tablist" aria-label="도시 선택"></div>
+    <div class="map-stage" id="mapStage">
+      <div class="map-art" id="mapArt" aria-hidden="true"></div>
+      <div class="map-pins" id="mapPins"></div>
+    </div>
+    <div class="map-card" id="mapCard"></div>
+    <p class="map-note" id="mapNote"></p>
+  </div>
+</div>
+
 <!-- ─────────── 떠 있는 비교함 버튼 ─────────── -->
 <button type="button" class="float-cmp" id="floatCmp" hidden>⚖️ 비교함 <b id="floatCount">0</b> · 나란히 비교</button>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <div class="search-toast" id="searchToast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <noscript><p style="padding:24px;text-align:center">떠나YO를 보려면 JavaScript를 켜 주세요.</p></noscript>
+<script src="js/map-art.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>
 </html>

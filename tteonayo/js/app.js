@@ -2,6 +2,14 @@
 (function () {
   'use strict';
 
+  /* 📢 광고(AdMob) 자리 메모 — 웹에서는 광고를 노출하지 않습니다(enabled:false).
+     구글 플레이 앱 래퍼(한국판 포함)에서만 하단 1줄 배너 슬롯으로 사용. */
+  var AD_CONFIG = {
+    enabled: false,
+    publisherId: 'pub-7932532790006409',
+    nativeOnly: true
+  };
+
   var MAX_CMP = 4;
   var PAGE = 24;
   var LS_SAVED = 'tteonayo.saved.v1';
@@ -136,7 +144,10 @@
     type: 'package', region: 'all', budget: 0, sort: 'rec', q: '',
     view: 'list', shown: PAGE,
     saved: [], recent: [], filtered: [],
-    checked: [], weatherCity: null, wcache: {}, wseq: 0, wRegion: 'all', wErr: false
+    checked: [], weatherCity: null, wcache: {}, wseq: 0, wRegion: 'all', wErr: false,
+    currencies: null, emergency: null, maps: null,
+    fx: null, fxCode: 'JPY', fxSide: 'fx', fxVal: '1000', fxLoading: false, fxErr: false,
+    emKey: 'japan', mapCity: null, mapPin: 0
   };
 
   // ───────── 유틸 ─────────
@@ -203,7 +214,10 @@
       fetch('data/hubs.json').then(function (r) { return r.json(); }),
       fetch('data/coupang.json').then(function (r) { return r.json(); }),
       fetch('data/rental.json').then(function (r) { return r.json(); }).catch(function () { return null; }),
-      fetch('data/checklist.json').then(function (r) { return r.json(); }).catch(function () { return null; })
+      fetch('data/checklist.json').then(function (r) { return r.json(); }).catch(function () { return null; }),
+      fetch('data/currencies.json').then(function (r) { return r.json(); }).catch(function () { return null; }),
+      fetch('data/emergency.json').then(function (r) { return r.json(); }).catch(function () { return null; }),
+      fetch('data/maps.json').then(function (r) { return r.json(); }).catch(function () { return null; })
     ]).then(function (res) {
       var d = res[0];
       S.deals = d.deals || []; S.meta = d.meta || {};
@@ -211,6 +225,9 @@
       S.cp = res[2] || null;
       S.rental = res[3] || null;
       S.checklist = res[4] || null;
+      S.currencies = res[5] || null;
+      S.emergency = res[6] || null;
+      S.maps = res[7] || null;
       S.deals.forEach(function (x) { S.byId[x.id] = x; });
       // 그룹 만들기 (type + dest)
       S.groups = {};
@@ -985,6 +1002,328 @@
     }, 80);
   }
 
+  // ───────── ✈️ 여행 필수 도구 — 툴바(환율·긴급번호·그림지도) ─────────
+  var fxSeq = 0;
+
+  function ccBadge(cc) {
+    return '<span class="cc-badge" aria-hidden="true">' + esc(String(cc || '').toUpperCase()) + '</span>';
+  }
+
+  // 💱 실시간 환율 계산기
+  function fxCur(code) {
+    var list = (S.currencies && S.currencies.currencies) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].code === code) return list[i];
+    return list[0] || null;
+  }
+  function fxParse(v) { var n = parseFloat(String(v == null ? '' : v).replace(/[^\d.]/g, '')); return isFinite(n) ? n : 0; }
+  function fxHasVal(v) { return String(v == null ? '' : v).replace(/[^\d.]/g, '') !== ''; }
+  function fxFmt(n, dec) {
+    if (!isFinite(n)) return '';
+    return Number(n).toLocaleString('ko-KR', { maximumFractionDigits: dec == null ? 2 : dec, minimumFractionDigits: 0 });
+  }
+  function fxKst(ms) {
+    var d = new Date(ms + 9 * 3600 * 1000);
+    function p(x) { return (x < 10 ? '0' : '') + x; }
+    return d.getUTCFullYear() + '.' + p(d.getUTCMonth() + 1) + '.' + p(d.getUTCDate()) + ' ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes());
+  }
+  function fxKrwPerUnit(code) {
+    if (!S.fx || !S.fx.rates) return null;
+    var r = Number(S.fx.rates[code]);
+    if (!r || !isFinite(r)) return null;
+    return 1 / r;
+  }
+  function fxErrorHtml(title, sub) {
+    return '<div class="fx-error"><p class="fx-err-ico" aria-hidden="true">📡</p>' +
+      '<p><b>' + esc(title || '지금 환율을 불러오지 못했어요') + '</b></p>' +
+      '<p class="fx-err-sub">' + esc(sub || '인터넷 연결을 확인하고 다시 시도해 주세요.') + '</p>' +
+      '<button type="button" class="btn soft mini" data-fx-retry>다시 시도 ↻</button></div>';
+  }
+  function fxRateHtml(cur, kpu) {
+    if (kpu == null) return '이 통화의 환율은 지금 불러올 수 없어요 · 다른 통화를 골라보세요';
+    var rd = kpu >= 100 ? 0 : kpu >= 1 ? 2 : kpu >= 0.1 ? 3 : 4;
+    var def = cur.default || 1000;
+    return '<span>1 ' + esc(cur.code) + ' = <b>' + fxFmt(kpu, rd) + '원</b></span>' +
+      '<span class="fx-rate-eg">' + num(def) + ' ' + esc(cur.unit) + ' = ' + fxFmt(Math.round(def * kpu), 0) + '원</span>';
+  }
+  function renderFxChips() {
+    var box = $('#fxCur'); if (!box) return;
+    var list = (S.currencies && S.currencies.currencies) || [];
+    box.innerHTML = list.map(function (c) {
+      var on = c.code === S.fxCode;
+      return '<button type="button" class="fxcur' + (on ? ' is-on' : '') + '" data-fx="' + esc(c.code) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        ccBadge(c.cc || c.code.slice(0, 2)) + '<b>' + esc(c.code) + '</b> ' + esc(c.short || '') + '</button>';
+    }).join('');
+  }
+  function fxState(cur) {
+    var kpu = fxKrwPerUnit(cur.code);
+    var dec = cur.decimals != null ? cur.decimals : 2;
+    var val = fxParse(S.fxVal);
+    var st = { kpu: kpu, dec: dec, amtStr: '', krwStr: '' };
+    if (S.fxSide === 'krw') {
+      st.amtStr = (kpu != null && fxHasVal(S.fxVal)) ? fxFmt(val / kpu, Math.max(2, dec)) : '';
+      st.krwStr = fxHasVal(S.fxVal) ? fxFmt(Math.round(val), 0) : '';
+    } else {
+      st.amtStr = fxHasVal(S.fxVal) ? fxFmt(val, dec) : '';
+      st.krwStr = (kpu != null && fxHasVal(S.fxVal)) ? fxFmt(Math.round(val * kpu), 0) : '';
+    }
+    return st;
+  }
+  function renderFxCard() {
+    var box = $('#fxCard'); if (!box) return;
+    var nt = $('#fxNote');
+    var cur = fxCur(S.fxCode);
+    if (!S.currencies || !cur) {
+      box.innerHTML = fxErrorHtml('환율 정보를 불러오지 못했어요', '잠시 후 다시 시도해 주세요.');
+      if (nt) nt.textContent = '';
+      return;
+    }
+    if (S.fxLoading) {
+      box.innerHTML = '<div class="fx-loading">⏳ 실시간 환율을 불러오는 중…</div>';
+      if (nt) nt.textContent = '';
+      return;
+    }
+    if (S.fxErr || !S.fx || !S.fx.rates) {
+      box.innerHTML = fxErrorHtml('지금 환율을 불러오지 못했어요', '가짜 환율은 보여드리지 않아요 · 인터넷 연결을 확인하고 다시 시도해 주세요.');
+      if (nt) nt.textContent = '';
+      return;
+    }
+    var meta = S.currencies.meta || {};
+    var st = fxState(cur);
+    var quick = (cur.code === 'VND' || cur.code === 'IDR') ? [10000, 50000, 100000, 500000, 1000000] : (meta.quick || [100, 500, 1000, 5000, 10000]);
+    box.innerHTML =
+      '<div class="fx-field">' +
+        '<div class="fx-ccy">' + ccBadge(cur.cc || cur.code.slice(0, 2)) + '<b>' + esc(cur.code) + '</b><span class="fx-cname">' + esc(cur.name) + '</span>' + (cur.symbol ? '<span class="fx-sym">' + esc(cur.symbol) + '</span>' : '') + '</div>' +
+        '<div class="fx-inputrow"><input id="fxAmt" class="fx-in" type="text" inputmode="decimal" autocomplete="off" aria-label="' + esc(cur.name) + ' 금액" value="' + esc(st.amtStr) + '" placeholder="0"><span class="fx-unit">' + esc(cur.unit) + '</span></div>' +
+      '</div>' +
+      '<div class="fx-eq" aria-hidden="true"><span>⇅</span></div>' +
+      '<div class="fx-field fx-krw">' +
+        '<div class="fx-ccy">' + ccBadge('KR') + '<b>KRW</b><span class="fx-cname">대한민국 원</span><span class="fx-sym">₩</span></div>' +
+        '<div class="fx-inputrow"><input id="fxKrw" class="fx-in" type="text" inputmode="numeric" autocomplete="off" aria-label="대한민국 원 금액" value="' + esc(st.krwStr) + '" placeholder="0"><span class="fx-unit">원</span></div>' +
+      '</div>' +
+      '<div class="fx-quick" role="group" aria-label="빠른 금액">' + quick.map(function (q) {
+        return '<button type="button" class="fxq" data-fxq="' + q + '">' + num(q) + '</button>';
+      }).join('') + '</div>' +
+      '<p class="fx-rate" id="fxRate">' + fxRateHtml(cur, st.kpu) + '</p>';
+    if (nt) nt.textContent = '기준 시각 ' + S.fx.updatedLabel + (S.fx.zone ? ' (한국시간)' : '') + ' · ' + S.fx.source + ' · ' + (meta.notice || '');
+  }
+  function fetchFx(force) {
+    if (S.fxLoading) return;
+    var meta = (S.currencies && S.currencies.meta) || {};
+    if (!force && !S.fxErr && S.fx && S.fx.rates && (Date.now() - S.fx.t) < (meta.cacheMinutes || 15) * 60000) return;
+    S.fxLoading = true; S.fxErr = false;
+    renderFxCard();
+    var seq = ++fxSeq;
+    var primary = meta.primaryApi || 'https://open.er-api.com/v6/latest/KRW';
+    var fallback = meta.fallbackApi || 'https://api.frankfurter.dev/v1/latest?from=KRW';
+    fetch(primary).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        if (!d || !d.rates || d.result === 'error') throw new Error('bad data');
+        return {
+          rates: d.rates,
+          updatedLabel: d.time_last_update_unix ? fxKst(d.time_last_update_unix * 1000) : '최신 고시',
+          source: 'exchangerate-api.com (open.er-api.com)',
+          zone: true,
+          t: Date.now()
+        };
+      })
+      .catch(function () {
+        return fetch(fallback).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (d) {
+            if (!d || !d.rates) throw new Error('bad data');
+            return {
+              rates: d.rates,
+              updatedLabel: (d.date ? String(d.date).replace(/-/g, '.') : '최신') + ' ECB 고시',
+              source: 'frankfurter.dev (ECB)',
+              zone: false,
+              t: Date.now()
+            };
+          });
+      })
+      .then(function (out) {
+        if (seq !== fxSeq) return;
+        S.fx = out; S.fxLoading = false; S.fxErr = false;
+        renderFxCard();
+      })
+      .catch(function () {
+        if (seq !== fxSeq) return;
+        S.fxLoading = false; S.fxErr = true;
+        renderFxCard();
+      });
+  }
+  function selectFxCurrency(code) {
+    var cur = fxCur(code); if (!cur) return;
+    S.fxCode = cur.code; S.fxSide = 'fx'; S.fxVal = String(cur.default || 1000);
+    renderFxChips();
+    renderFxCard();
+    if (!S.fx || !S.fx.rates) fetchFx(false);
+  }
+  function onFxInput(e) {
+    var t = e.target;
+    if (!t || (t.id !== 'fxAmt' && t.id !== 'fxKrw')) return;
+    var cur = fxCur(S.fxCode); if (!cur) return;
+    var kpu = fxKrwPerUnit(cur.code);
+    var raw = t.value;
+    if (t.id === 'fxAmt') {
+      S.fxSide = 'fx'; S.fxVal = raw;
+      var krwEl = $('#fxKrw');
+      if (krwEl) krwEl.value = (kpu != null && fxHasVal(raw)) ? fxFmt(Math.round(fxParse(raw) * kpu), 0) : '';
+    } else {
+      var digits = raw.replace(/[^\d]/g, '');
+      S.fxSide = 'krw'; S.fxVal = digits;
+      var amtEl = $('#fxAmt');
+      if (amtEl) amtEl.value = (kpu != null && digits) ? fxFmt(Number(digits) / kpu, Math.max(2, cur.decimals != null ? cur.decimals : 2)) : '';
+    }
+  }
+  function openFxModal() {
+    if (S.currencies && S.currencies.meta) {
+      var sub = $('#fxSub'); if (sub) sub.textContent = S.currencies.meta.sub || sub.textContent;
+      if (!fxCur(S.fxCode)) S.fxCode = S.currencies.currencies[0].code;
+    }
+    renderFxChips();
+    renderFxCard();
+    openModal('#fxModal');
+    fetchFx(false);
+  }
+
+  // 🆘 해외 긴급번호 · 영사콜센터
+  function emTel(num) { return 'tel:' + String(num || '').replace(/[^\d+]/g, ''); }
+  function emCountry(key) {
+    var list = (S.emergency && S.emergency.countries) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+    return list[0] || null;
+  }
+  function emLinesHtml(emb) {
+    return ((emb && emb.lines) || []).map(function (l) {
+      var lbl = esc(l.label) + (l.note ? ' · ' + esc(l.note) : '');
+      return '<a class="em-line' + (l.hot ? ' is-hot' : '') + '" href="' + emTel(l.num) + '">' +
+        '<span class="el-lbl">' + lbl + '</span><span class="el-num">' + esc(l.num) + '</span>' +
+        '<span class="el-go">' + (l.hot ? '24시간' : '전화') + '</span></a>';
+    }).join('');
+  }
+  function renderEmergency() {
+    var d = S.emergency, tabs = $('#emTabs'), body = $('#emBody'), hot = $('#emHot'), note = $('#emNote');
+    if (!tabs || !body) return;
+    if (!d || !d.countries || !d.countries.length) {
+      tabs.innerHTML = '';
+      if (hot) hot.hidden = true;
+      body.innerHTML = '<div class="fx-error"><p class="fx-err-ico" aria-hidden="true">🆘</p><p><b>긴급번호 정보를 불러오지 못했어요.</b></p><p class="fx-err-sub">인터넷 연결을 확인해 주세요.</p></div>';
+      if (note) note.textContent = '';
+      return;
+    }
+    if (hot) {
+      hot.hidden = false;
+      hot.href = emTel(d.hotline.num);
+      hot.innerHTML = '<div class="em-hot-top">' + ccBadge(d.hotline.cc || 'KR') + '<span>' + esc(d.hotline.name) + ' · ' + esc(d.hotline.hours) + '</span><span class="em-hot-live">24H</span></div>' +
+        '<div class="em-hot-num"><span>' + esc(d.hotline.num) + '</span><small>바로 전화 <span aria-hidden="true">›</span></small></div>' +
+        '<p class="em-hot-desc">' + esc(d.hotline.desc) + ' · ' + esc(d.hotline.domestic) + '</p>';
+    }
+    tabs.innerHTML = d.countries.map(function (c) {
+      var on = c.key === S.emKey;
+      return '<button type="button" class="emtab' + (on ? ' is-on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-em="' + esc(c.key) + '">' + ccBadge(c.cc) + ' ' + esc(c.name) + '</button>';
+    }).join('');
+    var c = emCountry(S.emKey) || d.countries[0];
+    S.emKey = c.key;
+    var nums = (c.numbers || []).map(function (n) {
+      return '<a class="em-num' + ((c.numbers.length === 1) ? ' solo' : '') + '" href="' + emTel(n.num) + '">' +
+        '<span class="en-top"><span class="en-ico" aria-hidden="true">' + (n.icon || '☎️') + '</span><span class="en-lbl">' + esc(n.label) + '</span><span class="en-go">전화</span></span>' +
+        '<strong class="en-num">' + esc(n.num) + '</strong>' +
+        (n.note ? '<span class="en-note">' + esc(n.note) + '</span>' : '') +
+      '</a>';
+    }).join('');
+    var offices = (c.offices || []).map(function (o) {
+      return '<div class="em-office"><div class="em-office-name">' + esc(o.name) + '</div>' + emLinesHtml(o) + '</div>';
+    }).join('');
+    body.innerHTML =
+      '<div class="em-head">' + ccBadge(c.cc) + esc(c.name) + '<small>현지 긴급번호 ' + (c.numbers || []).length + '개</small></div>' +
+      '<div class="em-nums">' + nums + '</div>' +
+      '<div class="em-emb"><div class="em-emb-t">' + ccBadge('KR') + ' 재외공관</div><div class="em-emb-name">' + esc(c.embassy.name) + '</div>' + emLinesHtml(c.embassy) + '</div>' +
+      offices +
+      (c.note ? '<p class="em-cnote">' + esc(c.note) + '</p>' : '');
+    if (note) note.textContent = '번호 출처: ' + d.meta.verifiedLabel + '. ' + d.meta.notice;
+  }
+  function openEmModal() {
+    renderEmergency();
+    openModal('#emModal');
+  }
+
+  // 🗺️ 여행지 일러스트 그림지도
+  function mapCity(key) {
+    var list = (S.maps && S.maps.cities) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+    return list[0] || null;
+  }
+  function renderMapPins() {
+    var box = $('#mapPins'); if (!box) return;
+    var city = mapCity(S.mapCity); if (!city) return;
+    if (S.mapPin == null || S.mapPin < 0 || S.mapPin >= city.pins.length) S.mapPin = 0;
+    box.innerHTML = city.pins.map(function (p, i) {
+      var cls = 'mpin' + (i === S.mapPin ? ' is-on' : '');
+      if (p.y < 20) cls += ' tag-b';
+      if (p.x > 70) cls += ' tag-r';
+      else if (p.x < 30) cls += ' tag-l';
+      return '<button type="button" class="' + cls + '" style="left:' + p.x + '%;top:' + p.y + '%" data-mpin="' + i + '" aria-label="' + esc(p.name) + ' 핀" aria-pressed="' + (i === S.mapPin ? 'true' : 'false') + '">' +
+        '<span class="mpin-dot">' + (i + 1) + '</span><span class="mpin-tag">' + esc(p.name) + '</span></button>';
+    }).join('');
+  }
+  function renderMapCard(city) {
+    var box = $('#mapCard'); if (!box) return;
+    var p = city.pins[S.mapPin] || city.pins[0]; if (!p) return;
+    var base = (S.maps && S.maps.meta && S.maps.meta.dirBase) || 'https://www.google.com/maps/dir/?api=1&destination=';
+    var url = base + p.lat + ',' + p.lng;
+    box.innerHTML =
+      '<div class="mc-head"><span class="mc-emo" aria-hidden="true">' + (p.emoji || '📍') + '</span>' +
+        '<div class="mc-t"><div class="mc-name"><span class="mc-num">' + (S.mapPin + 1) + '</span>' + esc(p.name) + '</div>' +
+        '<div class="mc-city">' + ccBadge(city.cc) + ' ' + esc(city.name) + ' · ' + esc(city.country) + '</div></div></div>' +
+      '<p class="mc-desc">' + esc(p.desc) + '</p>' +
+      '<a class="btn primary mc-go" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">구글 지도로 길찾기 ↗</a>';
+  }
+  function renderMapModal() {
+    var d = S.maps, tabs = $('#mapTabs');
+    if (!tabs) return;
+    if (!d || !d.cities || !d.cities.length) {
+      tabs.innerHTML = '';
+      var art0 = $('#mapArt'); if (art0) art0.innerHTML = '';
+      var pins0 = $('#mapPins'); if (pins0) pins0.innerHTML = '';
+      var card0 = $('#mapCard'); if (card0) card0.innerHTML = '<div class="fx-error"><p class="fx-err-ico" aria-hidden="true">🗺️</p><p><b>그림지도 정보를 불러오지 못했어요.</b></p></div>';
+      return;
+    }
+    var city = mapCity(S.mapCity) || d.cities[0];
+    S.mapCity = city.key;
+    tabs.innerHTML = d.cities.map(function (c) {
+      var on = c.key === S.mapCity;
+      return '<button type="button" class="maptab' + (on ? ' is-on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-mapcity="' + esc(c.key) + '">' + ccBadge(c.cc) + ' ' + esc(c.name) + '</button>';
+    }).join('');
+    var art = $('#mapArt');
+    if (art) art.innerHTML = (window.TTEONAYO_MAP_ART && window.TTEONAYO_MAP_ART[city.key]) || '';
+    var mn = $('#mapNote'); if (mn && d.meta) mn.textContent = d.meta.notice || '';
+    renderMapPins();
+    renderMapCard(city);
+  }
+  function openMapModal() {
+    if (S.maps && S.maps.meta) {
+      var sub = $('#mapSub'); if (sub) sub.textContent = S.maps.meta.sub || sub.textContent;
+    }
+    renderMapModal();
+    openModal('#mapModal');
+  }
+  function initTools() {
+    if (S.currencies && S.currencies.currencies && S.currencies.currencies.length) {
+      var cur = fxCur(S.fxCode) || S.currencies.currencies[0];
+      S.fxCode = cur.code; S.fxSide = 'fx'; S.fxVal = String(cur.default || 1000);
+      var sub = $('#fxSub'); if (sub && S.currencies.meta) sub.textContent = S.currencies.meta.sub || sub.textContent;
+    }
+    if (S.emergency && S.emergency.countries && S.emergency.countries.length) {
+      if (!emCountry(S.emKey)) S.emKey = S.emergency.countries[0].key;
+      renderEmergency();
+    }
+    if (S.maps && S.maps.cities && S.maps.cities.length) {
+      if (!mapCity(S.mapCity)) S.mapCity = S.maps.cities[0].key;
+      var ms = $('#mapSub'); if (ms && S.maps.meta) ms.textContent = S.maps.meta.sub || ms.textContent;
+      var mn = $('#mapNote'); if (mn && S.maps.meta) mn.textContent = S.maps.meta.notice || '';
+      renderMapModal();
+    }
+  }
+
   // ───────── 이벤트 ─────────
   function bind() {
     // 카테고리 탭 (기본: 여행상품 · 체험·투어는 별도 탭)
@@ -1125,6 +1464,44 @@
     if (cr) cr.addEventListener('click', function () {
       S.checked = []; saveLS(LS_CHECK, S.checked); syncCheckUI(); toast('준비물 체크를 초기화했어요');
     });
+    // ✈️ 여행 필수 도구 — 툴바 3종 + 모달 (환율·긴급번호·그림지도)
+    var fxOpen = $('#fxOpen'); if (fxOpen) fxOpen.addEventListener('click', openFxModal);
+    var emOpen = $('#emOpen'); if (emOpen) emOpen.addEventListener('click', openEmModal);
+    var mapOpen = $('#mapOpen'); if (mapOpen) mapOpen.addEventListener('click', openMapModal);
+    var fxCurBox = $('#fxCur');
+    if (fxCurBox) fxCurBox.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-fx]'); if (!b) return;
+      selectFxCurrency(b.getAttribute('data-fx'));
+    });
+    var fxCard = $('#fxCard');
+    if (fxCard) {
+      fxCard.addEventListener('input', onFxInput);
+      fxCard.addEventListener('click', function (e) {
+        var rt = e.target.closest('[data-fx-retry]');
+        if (rt) { fetchFx(true); return; }
+        var q = e.target.closest('[data-fxq]');
+        if (q) { S.fxSide = 'fx'; S.fxVal = q.getAttribute('data-fxq'); renderFxCard(); }
+      });
+    }
+    var emTabs = $('#emTabs');
+    if (emTabs) emTabs.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-em]'); if (!b) return;
+      S.emKey = b.getAttribute('data-em');
+      renderEmergency();
+    });
+    var mapTabs = $('#mapTabs');
+    if (mapTabs) mapTabs.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mapcity]'); if (!b) return;
+      S.mapCity = b.getAttribute('data-mapcity'); S.mapPin = 0;
+      renderMapModal();
+    });
+    var mapPins = $('#mapPins');
+    if (mapPins) mapPins.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mpin]'); if (!b) return;
+      S.mapPin = Number(b.getAttribute('data-mpin')) || 0;
+      renderMapPins();
+      var c = mapCity(S.mapCity); if (c) renderMapCard(c);
+    });
     $('#cmpOpen').addEventListener('click', function () { renderCmpModal(); openModal('#cmpModal'); });
     $('#floatCmp').addEventListener('click', function () { renderCmpModal(); openModal('#cmpModal'); });
     document.addEventListener('keydown', function (e) {
@@ -1142,7 +1519,7 @@
       var ft = $('#footMeta');
       if (ft && S.meta) ft.textContent = '수집 ' + (S.meta.collectedLabel || '') + ' 기준 · 실측 확인 특가 ' + num(S.deals.length) + '건 · 공식 특가 허브 ' + num(S.hubs.length) + '곳 · 유형별: ' + Object.keys(S.meta.summary.byType).map(function (k) { return (OLD_TYPE_LABEL[k] || k) + ' ' + S.meta.summary.byType[k]; }).join(' / ') + ' · ※ 수집 시각 기준 변동 가능';
       renderChips(); renderBoard(); renderCoupang(); renderRental(); renderCompareView(); applyFilters(); syncSavedUI(); syncTypeView();
-      initChecklist(); initWeather();
+      initChecklist(); initWeather(); initTools();
       if (S.saved.length) { renderCmpModal(); }
       // PWA
       if ('serviceWorker' in navigator) {

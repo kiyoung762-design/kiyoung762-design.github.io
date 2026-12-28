@@ -1,11 +1,12 @@
-/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v5: 현지 날씨 초슬림 1줄 바 + 나라별 날씨 모달) */
-const VER = 'tteonayo-v5';
+/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v6: 여행 도구 3종 — 환율·긴급번호·그림지도) */
+const VER = 'tteonayo-v6';
 const SHELL = [
-  './', './index.html', './css/style.css', './js/app.js', './manifest.json',
+  './', './index.html', './css/style.css', './js/app.js', './js/map-art.js', './manifest.json',
   './logo.svg', './hero-900.webp', './hero.webp',
   './assets/video/opening-jet.mp4', './assets/video/opening-poster.jpg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
-  './data/deals.json', './data/hubs.json', './data/coupang.json', './data/rental.json', './data/checklist.json', './privacy.html'
+  './data/deals.json', './data/hubs.json', './data/coupang.json', './data/rental.json', './data/checklist.json',
+  './data/currencies.json', './data/emergency.json', './data/maps.json', './privacy.html'
 ];
 
 self.addEventListener('install', (ev) => {
@@ -23,7 +24,7 @@ self.addEventListener('fetch', (ev) => {
   const req = ev.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) return; // 외부(공식 여행사·쿠팡 등)는 건드리지 않음
+  if (url.origin !== location.origin) return; // 외부(공식 여행사·쿠팡·환율 API 등)는 건드리지 않음
 
   // 영상·Range(부분 요청)는 서비스워커 캐시를 우회 — iOS Safari 미디어 재생(206 Partial Content) 호환
   if (req.headers.has('range') || req.destination === 'video' || req.destination === 'audio' ||

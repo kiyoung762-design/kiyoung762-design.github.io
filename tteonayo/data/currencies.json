@@ -1,0 +1,176 @@
+{
+  "meta": {
+    "title": "실시간 환율 계산기",
+    "sub": "무료 환율 API 실시간 시세 · 참고용 (은행 고시환율·카드 수수료에 따라 달라질 수 있어요)",
+    "base": "KRW",
+    "primaryApi": "https://open.er-api.com/v6/latest/KRW",
+    "fallbackApi": "https://api.frankfurter.dev/v1/latest?from=KRW",
+    "source": "exchangerate-api.com",
+    "fallbackSource": "frankfurter.dev (ECB)",
+    "cacheMinutes": 15,
+    "quick": [
+      100,
+      500,
+      1000,
+      5000,
+      10000
+    ],
+    "notice": "환율은 참고용이에요. 실제 환전·카드 결제 금액은 수수료와 스프레드에 따라 달라집니다."
+  },
+  "currencies": [
+    {
+      "code": "JPY",
+      "name": "일본 엔",
+      "short": "엔",
+      "symbol": "¥",
+      "flag": "🇯🇵",
+      "unit": "엔",
+      "decimals": 0,
+      "default": 1000,
+      "cc": "JP"
+    },
+    {
+      "code": "USD",
+      "name": "미국 달러",
+      "short": "달러",
+      "symbol": "$",
+      "flag": "🇺🇸",
+      "unit": "달러",
+      "decimals": 2,
+      "default": 100,
+      "cc": "US"
+    },
+    {
+      "code": "EUR",
+      "name": "유로",
+      "short": "유로",
+      "symbol": "€",
+      "flag": "🇪🇺",
+      "unit": "유로",
+      "decimals": 2,
+      "default": 100,
+      "cc": "EU"
+    },
+    {
+      "code": "VND",
+      "name": "베트남 동",
+      "short": "동",
+      "symbol": "₫",
+      "flag": "🇻🇳",
+      "unit": "동",
+      "decimals": 0,
+      "default": 100000,
+      "cc": "VN"
+    },
+    {
+      "code": "THB",
+      "name": "태국 바트",
+      "short": "바트",
+      "symbol": "฿",
+      "flag": "🇹🇭",
+      "unit": "바트",
+      "decimals": 0,
+      "default": 1000,
+      "cc": "TH"
+    },
+    {
+      "code": "PHP",
+      "name": "필리핀 페소",
+      "short": "페소",
+      "symbol": "₱",
+      "flag": "🇵🇭",
+      "unit": "페소",
+      "decimals": 0,
+      "default": 1000,
+      "cc": "PH"
+    },
+    {
+      "code": "TWD",
+      "name": "대만 달러",
+      "short": "대만달러",
+      "symbol": "NT$",
+      "flag": "🇹🇼",
+      "unit": "달러",
+      "decimals": 0,
+      "default": 1000,
+      "cc": "TW"
+    },
+    {
+      "code": "HKD",
+      "name": "홍콩 달러",
+      "short": "홍콩달러",
+      "symbol": "HK$",
+      "flag": "🇭🇰",
+      "unit": "달러",
+      "decimals": 0,
+      "default": 1000,
+      "cc": "HK"
+    },
+    {
+      "code": "CNY",
+      "name": "중국 위안",
+      "short": "위안",
+      "symbol": "¥",
+      "flag": "🇨🇳",
+      "unit": "위안",
+      "decimals": 0,
+      "default": 1000,
+      "cc": "CN"
+    },
+    {
+      "code": "SGD",
+      "name": "싱가포르 달러",
+      "short": "SGD",
+      "symbol": "S$",
+      "flag": "🇸🇬",
+      "unit": "달러",
+      "decimals": 2,
+      "default": 100,
+      "cc": "SG"
+    },
+    {
+      "code": "IDR",
+      "name": "인도네시아 루피아",
+      "short": "루피아",
+      "symbol": "Rp",
+      "flag": "🇮🇩",
+      "unit": "루피아",
+      "decimals": 0,
+      "default": 100000,
+      "cc": "ID"
+    },
+    {
+      "code": "AUD",
+      "name": "호주 달러",
+      "short": "호주달러",
+      "symbol": "A$",
+      "flag": "🇦🇺",
+      "unit": "달러",
+      "decimals": 2,
+      "default": 100,
+      "cc": "AU"
+    },
+    {
+      "code": "GBP",
+      "name": "영국 파운드",
+      "short": "파운드",
+      "symbol": "£",
+      "flag": "🇬🇧",
+      "unit": "파운드",
+      "decimals": 2,
+      "default": 100,
+      "cc": "GB"
+    },
+    {
+      "code": "INR",
+      "name": "인도 루피",
+      "short": "루피",
+      "symbol": "₹",
+      "flag": "🇮🇳",
+      "unit": "루피",
+      "decimals": 0,
+      "default": 1000,
+      "cc": "IN"
+    }
+  ]
+}
