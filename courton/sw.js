@@ -1,4 +1,4 @@
-/* 전국유소년농구대회 service worker — app shell + network-first data (courton-v3: 돈보스코 포함 전국 대회 157개 확장 · 10초 오프닝 영상 유지) */
+/* 전국유소년농구대회 service worker — app shell + network-first data (courton-v3: 돈보스코 포함 전국 대회 155개 확장 · 10초 오프닝 영상 유지) */
 const VER = 'courton-v3';
 const SHELL = [
   './', './index.html', './css/style.css', './js/app.js', './manifest.json', './logo.svg', './privacy.html',
