@@ -1,9 +1,9 @@
-/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v6: 여행 도구 3종 — 환율·긴급번호·그림지도) */
-const VER = 'tteonayo-v6';
+/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v7: 오프닝 제트기 플라이바이 효과음 jet-flyby.mp3 · 소리 토글) */
+const VER = 'tteonayo-v7';
 const SHELL = [
   './', './index.html', './css/style.css', './js/app.js', './js/map-art.js', './manifest.json',
   './logo.svg', './hero-900.webp', './hero.webp',
-  './assets/video/opening-jet.mp4', './assets/video/opening-poster.jpg',
+  './assets/video/opening-jet.mp4', './assets/video/opening-poster.jpg', './assets/video/jet-flyby.mp3',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
   './data/deals.json', './data/hubs.json', './data/coupang.json', './data/rental.json', './data/checklist.json',
   './data/currencies.json', './data/emergency.json', './data/maps.json', './privacy.html'

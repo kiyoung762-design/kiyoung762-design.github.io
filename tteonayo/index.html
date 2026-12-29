@@ -33,6 +33,7 @@
   <video id="splashVideo" class="splash-video" autoplay muted playsinline preload="auto" poster="assets/video/opening-poster.jpg" disablepictureinpicture aria-hidden="true" tabindex="-1">
     <source src="assets/video/opening-jet.mp4" type="video/mp4">
   </video>
+  <!-- 오프닝 효과음: assets/video/jet-flyby.mp3 (5.00s · 44.1kHz 스테레오 · -15.3 LUFS · -2.2 dBTP) — Freesound 431206 "Airplane Flyby" by oscaraudiogeek (CC0 1.0) 원음 + DSP 도플러·터빈 휘슬·럼블 레이어 -->
   <div class="splash-vshade" aria-hidden="true"></div>
   <div class="splash-vtitle" aria-hidden="true">
     <div class="splash-emblem"><img src="logo.svg" alt=""></div>
@@ -41,9 +42,18 @@
     <p class="splash-count"><strong>여행사 커미션 0원</strong> · 전세계 최저가 비교</p>
     <p class="splash-tag">여행상품 · 항공권 · 숙박권 · 크루즈 · 렌트카 · 체험·투어 한눈에</p>
   </div>
-  <button type="button" class="splash-skip" id="splashSkip" aria-label="오프닝 건너뛰기">건너뛰기 <span aria-hidden="true">›</span></button>
+  <div class="splash-ctrls">
+    <button type="button" class="splash-mute" id="splashMute" aria-label="오프닝 소리 끄기" aria-pressed="false">
+      <svg class="sm-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18.2V5.8L7.6 9.5H4Z"/><path d="M15.6 8.7a4.6 4.6 0 0 1 0 6.6M18.4 6a8.6 8.6 0 0 1 0 12"/></svg>
+      <svg class="sm-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18.2V5.8L7.6 9.5H4Z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+    </button>
+    <button type="button" class="splash-skip" id="splashSkip" aria-label="오프닝 건너뛰기">건너뛰기 <span aria-hidden="true">›</span></button>
+  </div>
 </div>
-<script>/* 오프닝: 5초 실사 여객기 부메랑 영상 — 세션 1회, 누르거나 「건너뛰기」로 0.2초 만에 닫힌다 (?opening=1 재시청, prefers-reduced-motion 존중, 영상 오류 시 포스터+타이틀 폴백) */
+<script>/* 오프닝: 5초 실사 여객기 부메랑 영상 + 제트기 플라이바이 효과음(jet-flyby.mp3 · 영상 시계 동기)
+  — 세션 1회, 누르거나 「건너뛰기」로 0.2초 만에 닫힌다 (?opening=1 재시청, prefers-reduced-motion 존중,
+  영상 오류 시 포스터+타이틀 폴백). <video> 는 muted 유지(모바일 자동재생 보존) + 별도 Audio 로 효과음 재생,
+  0.5초마다 드리프트 보정, 건너뛰기·종료 시 0.25초 페이드아웃, 소리 설정(localStorage tteonayo_sound_v1) 존중. */
 (function(){
   var el=document.getElementById('splash'); if(!el) return;
   var root=document.documentElement;
@@ -51,9 +61,124 @@
   try{ sessionStorage.setItem('tteonayo_opening_v1','1'); }catch(e){}
   root.classList.add('splash-lock');
 
+  var SOUND_KEY='tteonayo_sound_v1';
+  var JET_SFX='assets/video/jet-flyby.mp3';
   var reduced=false; try{ reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
   var v=document.getElementById('splashVideo');
+  var muteBtn=document.getElementById('splashMute');
   var timers=[], done=false, closed=false, fellBack=false;
+
+  /* ── 소리 설정 (기본 켜짐 · 끄면 다음에 열 때도 무음) ── */
+  function soundOn(){ try{ return localStorage.getItem(SOUND_KEY)!=='0'; }catch(e){ return true; } }
+  function setSound(on){ try{ localStorage.setItem(SOUND_KEY, on?'1':'0'); }catch(e){} syncMute(); }
+  function syncMute(){
+    if(!muteBtn) return;
+    var on=soundOn();
+    var blocked=(typeof sfx!=='undefined' && sfx && sfx.state==='blocked');
+    muteBtn.classList.toggle('is-off', !on || blocked);
+    muteBtn.setAttribute('aria-pressed', (!on || blocked)?'true':'false');
+    muteBtn.setAttribute('aria-label', (!on || blocked)?'오프닝 소리 켜기':'오프닝 소리 끄기');
+  }
+  syncMute();
+
+  /* ── 제트기 플라이바이 효과음 (0.0~0.25s 진입 → 0.95s 머리 위 피크 → 2.5s 이탈 → 5.0s 잔향 끝) ── */
+  var sfx={audio:null, state:'idle', plays:0, lastError:'', fadeTimer:0, syncTimer:0, pendSeek:0, pendDiff:0, seekBroken:false};
+  function sfxAlign(a, target, diffBefore){
+    sfx.pendSeek=target; sfx.pendDiff=diffBefore;
+    try{ a.currentTime=target; }catch(e){ sfx.pendSeek=0; }
+  }
+  function sfxClear(){
+    if(sfx.fadeTimer){ clearInterval(sfx.fadeTimer); sfx.fadeTimer=0; }
+    if(sfx.syncTimer){ clearInterval(sfx.syncTimer); sfx.syncTimer=0; }
+  }
+  function sfxStop(fadeMs){
+    sfxClear();
+    var a=sfx.audio; if(!a){ sfx.state='idle'; return; }
+    var playing=false; try{ playing=!a.paused && !a.ended; }catch(e){}
+    if(!playing || !(fadeMs>0)){
+      try{ a.pause(); }catch(e){} try{ a.currentTime=0; }catch(e){} try{ a.volume=1; }catch(e){}
+      sfx.state='idle'; syncMute(); return;
+    }
+    var v0=a.volume, steps=Math.max(1,Math.round(fadeMs/25)), i=0;
+    sfx.state='fading';
+    sfx.fadeTimer=setInterval(function(){
+      i++;
+      try{ a.volume=Math.max(0, v0*(1-i/steps)); }catch(e){}
+      if(i>=steps){
+        clearInterval(sfx.fadeTimer); sfx.fadeTimer=0;
+        try{ a.pause(); }catch(e){} try{ a.currentTime=0; }catch(e){} try{ a.volume=1; }catch(e){}
+        sfx.state='idle'; syncMute();
+      }
+    },25);
+  }
+  function sfxPlay(offset){
+    if(typeof Audio==='undefined'){ sfx.state='unsupported'; return; }
+    if(!soundOn() || reduced){ sfx.state='muted'; return; }
+    sfxStop(0);
+    var a;
+    try{ a=new Audio(JET_SFX); }catch(e){ sfx.state='error'; sfx.lastError=String(e&&e.message||e); return; }
+    a.preload='auto';
+    try{ a.setAttribute('playsinline',''); }catch(e){}
+    try{ a.muted=false; }catch(e){}
+    a.volume=1;
+    sfx.audio=a; sfx.lastError=''; sfx.pendSeek=0; sfx.pendDiff=0; sfx.seekBroken=false;
+    var off=Math.max(0, Number(offset)||0);
+    if(off>0.25 && off<4.8){ try{ a.currentTime=off; }catch(e){} }
+    sfx.state='starting';
+    var pr;
+    try{ pr=a.play(); }catch(e){ sfx.state='blocked'; sfx.lastError=String(e&&e.message||e); syncMute(); return; }
+    if(pr && pr.then){
+      pr.then(function(){
+        if(sfx.audio!==a) return;
+        sfx.state='playing'; sfx.plays++; syncMute();
+        /* 로딩 지연만큼 시작이 어긋났으면 첫 재생 순간에 영상 시계로 정렬 */
+        if(v && !v.paused && !v.ended){
+          var d=a.currentTime - v.currentTime;
+          if(Math.abs(d) > 0.06){
+            sfxAlign(a, Math.max(0, Math.min(Math.max(0,(a.duration||5)-0.05), v.currentTime)), d);
+          }
+        }
+      })
+        .catch(function(err){ if(sfx.audio!==a) return; sfx.state='blocked'; sfx.lastError=String((err&&(err.name||err.message))||err); syncMute(); });
+    } else { sfx.state='playing'; sfx.plays++; syncMute(); }
+  }
+  function sfxState(){
+    var a=sfx.audio, playing=false;
+    try{ playing=!!(a && !a.paused && !a.ended); }catch(e){}
+    return { src:a?(a.src||''):'', state:sfx.state, plays:sfx.plays, lastError:sfx.lastError, playing:playing,
+             currentTime:a?a.currentTime:0, duration:a&&isFinite(a.duration)?a.duration:0, volume:a?a.volume:0, soundPref:soundOn() };
+  }
+  function startJetSfx(){
+    if(!v || done) return;
+    if(!soundOn()){ sfx.state='muted'; return; }
+    if(sfx.audio && (sfx.state==='starting'||sfx.state==='playing'||sfx.state==='blocked'||sfx.state==='fading')) return;
+    var off=0; try{ off=Math.max(0, v.currentTime||0); }catch(e){}
+    if(off>4.8) off=0;
+    sfxPlay(off);
+    if(sfx.syncTimer) clearInterval(sfx.syncTimer);
+    sfx.syncTimer=setInterval(function(){
+      var a=sfx.audio, vv=v;
+      if(!a || done || !vv || vv.paused || vv.ended) return;
+      if(sfx.state!=='playing') return;
+      /* 직전 보정 seek 이 실제로 먹혔는지 확인 — seek 이 0으로 되돌아가는 환경이면 추가 보정을 멈춘다(재시작 루프 방지) */
+      if(sfx.pendSeek>0){
+        var nd=a.currentTime-vv.currentTime;
+        if(Math.abs(nd) >= Math.abs(sfx.pendDiff)-0.05) sfx.seekBroken=true;
+        sfx.pendSeek=0;
+      }
+      if(sfx.seekBroken) return;
+      var diff=a.currentTime-vv.currentTime;
+      if(Math.abs(diff)>0.3){
+        sfxAlign(a, Math.max(0, Math.min(Math.max(0,(a.duration||5)-0.05), vv.currentTime)), diff);
+      }
+    },500);
+  }
+  function openingState(){
+    return { closed:closed, done:done, fellBack:fellBack, reduced:reduced, soundPref:soundOn(),
+      video:v?{ currentTime:v.currentTime, duration:(isFinite(v.duration)?v.duration:0), paused:v.paused, muted:v.muted, readyState:v.readyState }:null,
+      sfx:sfxState() };
+  }
+  window.tteonayoOpening={ state:openingState, skip:function(){ close(true); } };
 
   function fireClosed(tap){ if(closed) return; closed=true; try{ window.dispatchEvent(new CustomEvent('tteonayo:splash-closed',{detail:{tap:!!tap}})); }catch(e){} }
   function clearTimers(){ timers.forEach(clearTimeout); timers=[]; }
@@ -67,15 +192,16 @@
   function close(byTap){
     if(done) return; clearTimers();
     fireClosed(byTap);
+    sfxStop(250);
     el.classList.add('out');
     timers=[setTimeout(remove, 200)];
   }
   function onKey(e){ if(e.key==='Escape'||e.key===' '||e.key==='Enter') close(true); }
   function showTitle(){ el.classList.add('show-title'); }
-  function leaveWhenEnded(){ if(done) return; clearTimers(); el.classList.add('is-leaving'); fireClosed(false); timers=[setTimeout(remove, 600)]; }
+  function leaveWhenEnded(){ if(done) return; clearTimers(); el.classList.add('is-leaving'); fireClosed(false); sfxStop(250); timers=[setTimeout(remove, 600)]; }
   /* 영상이 뜨지 못하면(오류·자동재생 차단) 포스터와 타이틀로 안전하게 마무리 */
   function fallback(){
-    if(fellBack||done) return; fellBack=true; clearTimers();
+    if(fellBack||done) return; fellBack=true; clearTimers(); sfxStop(0);
     el.classList.add('is-fallback');
     try{ if(v) v.pause(); }catch(e){}
     timers.push(setTimeout(showTitle, 300));
@@ -83,16 +209,36 @@
   }
 
   el.addEventListener('click', function(e){
-    if(e.target && e.target.closest && e.target.closest('#splashSkip')) return;
+    if(e.target && e.target.closest && e.target.closest('#splashSkip,#splashMute')) return;
     close(true);
   });
   var skip=document.getElementById('splashSkip');
   if(skip) skip.addEventListener('click', function(e){ e.stopPropagation(); close(true); });
+  if(muteBtn) muteBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    var on=soundOn();
+    if(on && sfx.state==='blocked' && v && !v.paused && !v.ended && !done && !fellBack){
+      /* 자동재생이 막혔을 때 스피커 버튼 탭 = 사용자 제스처 → 그 시각부터 바로 재생 */
+      try{ if(sfx.audio){ sfx.audio.pause(); } }catch(e2){}
+      sfx.audio=null; sfx.state='idle';
+      startJetSfx();
+      return;
+    }
+    setSound(!on);
+    if(on){ sfxStop(80); }
+    else if(v && !v.paused && !v.ended && !done && !fellBack){
+      /* 음소거 해제 = 사용자 제스처 → 차단됐던 효과음도 지금 시각에서 바로 재생 */
+      try{ if(sfx.audio){ sfx.audio.pause(); } }catch(e2){}
+      sfx.audio=null; sfx.state='idle';
+      startJetSfx();
+    }
+  });
   window.addEventListener('keydown', onKey);
 
   if(reduced){
-    /* 움직임 최소화 설정: 영상은 재생하지 않고 포스터 + 타이틀 정지 화면만 잠깐 보여준다 */
+    /* 움직임 최소화 설정: 영상·효과음은 재생하지 않고 포스터 + 타이틀 정지 화면만 잠깐 보여준다 */
     if(v){ try{ v.pause(); v.removeAttribute('autoplay'); }catch(e){} }
+    if(muteBtn) muteBtn.hidden=true;
     el.classList.add('is-reduced','is-fallback');
     showTitle();
     timers=[setTimeout(leaveWhenEnded, 1800)];
@@ -102,6 +248,7 @@
   v.addEventListener('playing', function(){
     clearTimers();
     el.classList.add('is-playing');
+    startJetSfx();
     /* 5초 영상 후반부(2.4초)에 타이틀 페이드인 · ended가 안 와도 안전하게 닫는다 */
     timers.push(setTimeout(showTitle, 2400));
     timers.push(setTimeout(leaveWhenEnded, 5600));

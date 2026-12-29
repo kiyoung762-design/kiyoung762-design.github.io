@@ -387,8 +387,11 @@ html.splash-skip #splash{display:none}
   margin:5px 0 0; font-size:clamp(11.5px,3.2vw,13px); font-weight:600;
   color:#c9dbf0; text-shadow:0 1px 8px rgba(0,0,0,.7);
 }
-#splash .splash-skip{
+#splash .splash-ctrls{
   position:absolute; top:calc(14px + env(safe-area-inset-top,0px)); right:14px; z-index:4;
+  display:flex; align-items:center; gap:8px;
+}
+#splash .splash-skip{
   display:inline-flex; align-items:center; gap:4px;
   padding:9px 15px; border-radius:999px;
   border:1px solid rgba(255,255,255,.55); background:rgba(7,32,66,.5);
@@ -398,6 +401,20 @@ html.splash-skip #splash{display:none}
 }
 #splash .splash-skip:hover{background:rgba(14,60,120,.78)}
 #splash .splash-skip:active{transform:scale(.95)}
+#splash .splash-mute{
+  width:36px; height:36px; padding:0; border-radius:999px;
+  display:inline-flex; align-items:center; justify-content:center;
+  border:1px solid rgba(255,255,255,.55); background:rgba(7,32,66,.5);
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  color:#fff; cursor:pointer; transition:background .15s ease, transform .1s ease;
+}
+#splash .splash-mute:hover{background:rgba(14,60,120,.78)}
+#splash .splash-mute:active{transform:scale(.95)}
+#splash .splash-mute svg{width:19px; height:19px; display:block}
+#splash .splash-mute .sm-off{display:none}
+#splash .splash-mute.is-off .sm-on{display:none}
+#splash .splash-mute.is-off .sm-off{display:block}
+#splash .splash-mute[hidden]{display:none}
 
 /* ───────── 빈 결과 · 다른 카테고리 안내 ───────── */
 .board-empty{margin:0; padding:16px 14px; font-size:12.5px; color:var(--muted); font-weight:600}
