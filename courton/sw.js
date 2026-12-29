@@ -1,5 +1,5 @@
-/* 전국유소년농구대회 service worker — app shell + network-first data (courton-v6: 4차 클럽배 전수 발굴 320→355개 · 구단 유소년 클럽배·민간 농구교실 자체 대회·지역 클럽대항전 35개 추가 · 배경 농구공 워터마크·푸터 비공식 안내/수정요청 · 10초 오프닝 영상 유지) */
-const VER = 'courton-v6';
+/* 전국유소년농구대회 service worker — app shell + network-first data (courton-v7: 배경 농구공 진하게 — opacity .2·라인 1.4배·가죽 그라디언트 채움 / 히어로 원형 장식 제거 · 355개 대회·10초 오프닝 영상·푸터 유지) */
+const VER = 'courton-v7';
 const SHELL = [
   './', './index.html', './css/style.css', './js/app.js', './manifest.json', './logo.svg', './privacy.html',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',

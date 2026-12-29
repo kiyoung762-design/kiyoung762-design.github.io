@@ -29,14 +29,21 @@
 </head>
 <body>
 
-<!-- 배경 워터마크: 화면 우측 상단에 크게 잘린 희미한 농구공 라인아트 (장식 · pointer-events 없음) -->
+<!-- 배경 워터마크: 화면 우측 상단에 크게 잘린 농구공 (따뜻한 오렌지 가죽 그라디언트 + 심 라인아트 · 장식 · pointer-events 없음) -->
 <div class="bg-ball" aria-hidden="true">
-  <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="100" cy="100" r="94" stroke-width="3.2"/>
+  <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      <linearGradient id="bgBallLeather" x1="18" y1="8" x2="184" y2="196" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#ff7a1a"/>
+        <stop offset="1" stop-color="#d95b10"/>
+      </linearGradient>
+    </defs>
+    <circle cx="100" cy="100" r="94" fill="url(#bgBallLeather)" fill-opacity=".5" stroke="none"/>
+    <circle cx="100" cy="100" r="94" stroke-width="4.4"/>
     <path d="M100 6v188M6 100h188"/>
     <path d="M34 25c28 18 44 44 44 75s-16 57-44 75"/>
     <path d="M166 25c-28 18-44 44-44 75s16 57 44 75"/>
-    <circle cx="100" cy="100" r="94" stroke-width="1.2" stroke-dasharray="1 7" opacity=".55"/>
+    <circle cx="100" cy="100" r="94" stroke-width="1.7" stroke-dasharray="1 7" opacity=".6"/>
   </svg>
 </div>
 
