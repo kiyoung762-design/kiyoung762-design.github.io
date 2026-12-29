@@ -21,12 +21,268 @@
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="전국유소년농구대회">
+<script>/* 오프닝(10초 표지영상)을 이미 본 기기면 깜빡임 없이 건너뛴다 (?opening=1 로 언제든 다시보기) */try{var _seen=localStorage.getItem('courton_opening_seen_v1')==='1';var _force=/(^|[?&])opening=1/.test(location.search);if(_seen&&!_force)document.documentElement.className+=' splash-skip';}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
+<!-- ═══ 오프닝: 10초 실사 유소년 농구대회 표지영상 (첫 방문 1회 · ?opening=1 다시보기) ═══ -->
+<div id="splash" class="splash" role="dialog" aria-modal="true" aria-label="전국유소년농구대회 — 10초 표지영상">
+  <video id="splashVideo" class="splash-video" autoplay muted playsinline preload="auto" poster="assets/opening/opening-poster.jpg" disablepictureinpicture aria-hidden="true" tabindex="-1">
+    <source src="assets/opening/courton-opening.mp4" type="video/mp4">
+  </video>
+  <!-- 오프닝 사운드: assets/opening/courton-opening.mp3 (10.03s · 44.1kHz 스테레오 128k · -14.2 LUFS · -1.3 dBTP) — 영상은 음소거로 자동재생, 소리는 별도 Audio 로 동기 재생 -->
+  <div class="splash-vshade" aria-hidden="true"></div>
+  <div class="splash-ctrls">
+    <button type="button" class="splash-mute" id="splashMute" aria-label="오프닝 소리 끄기" aria-pressed="false">
+      <svg class="sm-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18.2V5.8L7.6 9.5H4Z"/><path d="M15.6 8.7a4.6 4.6 0 0 1 0 6.6M18.4 6a8.6 8.6 0 0 1 0 12"/></svg>
+      <svg class="sm-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18.2V5.8L7.6 9.5H4Z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+      <span class="sm-t" aria-hidden="true">소리 켜기</span>
+    </button>
+    <button type="button" class="splash-skip" id="splashSkip" aria-label="오프닝 건너뛰기">건너뛰기 <span aria-hidden="true">›</span></button>
+  </div>
+  <div class="splash-vtitle" id="splashTitle">
+    <div class="splash-emblem"><img src="logo.svg" alt=""></div>
+    <p class="splash-name">전국유소년농구대회</p>
+    <i class="splash-rule" aria-hidden="true"></i>
+    <p class="splash-sub">2026~2027 전국 대회 일정 · 입상 · 팀 전력 분석</p>
+    <button type="button" class="splash-start" id="splashStart">시작하기 <span aria-hidden="true">›</span></button>
+  </div>
+</div>
+<script>/* 오프닝: 10초 실사 유소년 농구 표지영상 + 사운드(courton-opening.mp3 · 영상 시계 동기)
+  — 첫 방문 1회(localStorage courton_opening_seen_v1), 「건너뛰기」·탭·「시작하기」·Esc 로 0.25초 페이드아웃 후 닫힘
+  (?opening=1 재시청, prefers-reduced-motion 존중, 영상 오류 시 포스터+타이틀 폴백).
+  <video> 는 muted 유지(모바일 자동재생 보존) + 별도 Audio 로 소리 재생, 0.5초마다 드리프트 보정,
+  후반부(5.4초) 타이틀 페이드인 → 영상이 끝나면 마지막 프레임 위에 타이틀·시작하기 버튼 유지. */
+(function(){
+  var el=document.getElementById('splash'); if(!el) return;
+  var root=document.documentElement;
+  if(root.classList.contains('splash-skip')){ el.remove(); return; }
+  try{ localStorage.setItem('courton_opening_seen_v1','1'); }catch(e){}
+  root.classList.add('splash-lock');
+
+  var SOUND_KEY='courton_opening_sound_v1';
+  var AUDIO_SRC='assets/opening/courton-opening.mp3';
+  var TITLE_AT=5400;
+  var reduced=false; try{ reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  var v=document.getElementById('splashVideo');
+  var muteBtn=document.getElementById('splashMute');
+  var startBtn=document.getElementById('splashStart');
+  var skipBtn=document.getElementById('splashSkip');
+  var timers=[], done=false, closed=false, fellBack=false, played=false;
+
+  /* ── 소리 설정 (기본 켜짐 · 끄면 다음에 열 때도 무음) ── */
+  function soundOn(){ try{ return localStorage.getItem(SOUND_KEY)!=='0'; }catch(e){ return true; } }
+  function setSound(on){ try{ localStorage.setItem(SOUND_KEY, on?'1':'0'); }catch(e){} syncMute(); }
+  function syncMute(){
+    if(!muteBtn) return;
+    var on=soundOn();
+    var blocked=(typeof sfx!=='undefined' && sfx && sfx.state==='blocked');
+    var off=!on||blocked;
+    muteBtn.classList.toggle('is-off', off);
+    muteBtn.setAttribute('aria-pressed', off?'true':'false');
+    muteBtn.setAttribute('aria-label', off?'오프닝 소리 켜기':'오프닝 소리 끄기');
+  }
+  syncMute();
+
+  /* ── 오프닝 사운드 (영상 시계 동기 · 10초) ── */
+  var sfx={audio:null, state:'idle', plays:0, lastError:'', fadeTimer:0, syncTimer:0, pendSeek:0, pendDiff:0, seekBroken:false};
+  function sfxAlign(a, target, diffBefore){
+    sfx.pendSeek=target; sfx.pendDiff=diffBefore;
+    try{ a.currentTime=target; }catch(e){ sfx.pendSeek=0; }
+  }
+  function sfxClear(){
+    if(sfx.fadeTimer){ clearInterval(sfx.fadeTimer); sfx.fadeTimer=0; }
+    if(sfx.syncTimer){ clearInterval(sfx.syncTimer); sfx.syncTimer=0; }
+  }
+  function sfxStop(fadeMs){
+    sfxClear();
+    var a=sfx.audio; if(!a){ sfx.state='idle'; return; }
+    var playing=false; try{ playing=!a.paused && !a.ended; }catch(e){}
+    if(!playing || !(fadeMs>0)){
+      try{ a.pause(); }catch(e){} try{ a.currentTime=0; }catch(e){} try{ a.volume=1; }catch(e){}
+      sfx.state='idle'; syncMute(); return;
+    }
+    var v0=a.volume, steps=Math.max(1,Math.round(fadeMs/25)), i=0;
+    sfx.state='fading';
+    sfx.fadeTimer=setInterval(function(){
+      i++;
+      try{ a.volume=Math.max(0, v0*(1-i/steps)); }catch(e){}
+      if(i>=steps){
+        clearInterval(sfx.fadeTimer); sfx.fadeTimer=0;
+        try{ a.pause(); }catch(e){} try{ a.currentTime=0; }catch(e){} try{ a.volume=1; }catch(e){}
+        sfx.state='idle'; syncMute();
+      }
+    },25);
+  }
+  function sfxPlay(offset){
+    if(typeof Audio==='undefined'){ sfx.state='unsupported'; return; }
+    if(!soundOn() || reduced){ sfx.state='muted'; return; }
+    sfxStop(0);
+    var a;
+    try{ a=new Audio(AUDIO_SRC); }catch(e){ sfx.state='error'; sfx.lastError=String(e&&e.message||e); return; }
+    a.preload='auto';
+    try{ a.setAttribute('playsinline',''); }catch(e){}
+    try{ a.muted=false; }catch(e){}
+    a.volume=1;
+    sfx.audio=a; sfx.lastError=''; sfx.pendSeek=0; sfx.pendDiff=0; sfx.seekBroken=false;
+    var off=Math.max(0, Number(offset)||0);
+    if(off>0.25 && off<9.6){ try{ a.currentTime=off; }catch(e){} }
+    sfx.state='starting';
+    var pr;
+    try{ pr=a.play(); }catch(e){ sfx.state='blocked'; sfx.lastError=String(e&&e.message||e); syncMute(); return; }
+    if(pr && pr.then){
+      pr.then(function(){
+        if(sfx.audio!==a) return;
+        sfx.state='playing'; sfx.plays++; syncMute();
+        if(v && !v.paused && !v.ended){
+          var d=a.currentTime - v.currentTime;
+          if(Math.abs(d) > 0.06){
+            var cap=Math.max(0, Math.min(isFinite(a.duration)&&a.duration>0 ? a.duration : 10, isFinite(v.duration)&&v.duration>0 ? v.duration : 10) - 0.05);
+            sfxAlign(a, Math.max(0, Math.min(cap, v.currentTime)), d);
+          }
+        }
+      })
+        .catch(function(err){ if(sfx.audio!==a) return; sfx.state='blocked'; sfx.lastError=String((err&&(err.name||err.message))||err); syncMute(); });
+    } else { sfx.state='playing'; sfx.plays++; syncMute(); }
+  }
+  function sfxState(){
+    var a=sfx.audio, playing=false;
+    try{ playing=!!(a && !a.paused && !a.ended); }catch(e){}
+    return { src:a?(a.src||''):'', state:sfx.state, plays:sfx.plays, lastError:sfx.lastError, playing:playing,
+             currentTime:a?a.currentTime:0, duration:a&&isFinite(a.duration)?a.duration:0, volume:a?a.volume:0, soundPref:soundOn() };
+  }
+  function startSfx(){
+    if(!v || done) return;
+    if(!soundOn()){ sfx.state='muted'; return; }
+    if(sfx.audio && (sfx.state==='starting'||sfx.state==='playing'||sfx.state==='blocked'||sfx.state==='fading')) return;
+    var off=0; try{ off=Math.max(0, v.currentTime||0); }catch(e){}
+    if(off>9.6) off=0;
+    sfxPlay(off);
+    if(sfx.syncTimer) clearInterval(sfx.syncTimer);
+    sfx.syncTimer=setInterval(function(){
+      var a=sfx.audio, vv=v;
+      if(!a || done || !vv || vv.paused || vv.ended) return;
+      if(sfx.state!=='playing') return;
+      /* 직전 보정 seek 이 실제로 먹혔는지 확인 — seek 이 0으로 되돌아가는 환경이면 추가 보정을 멈춘다(재시작 루프 방지) */
+      if(sfx.pendSeek>0){
+        var nd=a.currentTime-vv.currentTime;
+        if(Math.abs(nd) >= Math.abs(sfx.pendDiff)-0.05) sfx.seekBroken=true;
+        sfx.pendSeek=0;
+      }
+      if(sfx.seekBroken) return;
+      var diff=a.currentTime-vv.currentTime;
+      if(Math.abs(diff)>0.3){
+        var cap=Math.max(0, Math.min(isFinite(a.duration)&&a.duration>0 ? a.duration : 10, isFinite(vv.duration)&&vv.duration>0 ? vv.duration : 10) - 0.05);
+        sfxAlign(a, Math.max(0, Math.min(cap, vv.currentTime)), diff);
+      }
+    },500);
+  }
+  function openingState(){
+    return { closed:closed, done:done, fellBack:fellBack, reduced:reduced, soundPref:soundOn(),
+      video:v?{ currentTime:v.currentTime, duration:(isFinite(v.duration)?v.duration:0), paused:v.paused, muted:v.muted, readyState:v.readyState, ended:v.ended }:null,
+      sfx:sfxState() };
+  }
+  window.courtonOpening={ state:openingState, skip:function(){ close(true); }, start:function(){ close(true); } };
+
+  function fireClosed(tap){ if(closed) return; closed=true; try{ window.dispatchEvent(new CustomEvent('courton:splash-closed',{detail:{tap:!!tap}})); }catch(e){} }
+  function clearTimers(){ timers.forEach(clearTimeout); timers=[]; }
+  function remove(){
+    if(done) return; done=true; clearTimers(); sfxStop(0);
+    window.removeEventListener('keydown', onKey);
+    try{ if(v) v.pause(); }catch(e){}
+    if(el.parentNode) el.remove();
+    root.classList.remove('splash-lock');
+    /* ?opening=1 로 다시 본 경우 주소에서 opening=1 을 빼서 새로고침 시 반복 재생을 막는다 */
+    try{
+      if(/(^|[?&])opening=1/.test(location.search)){
+        var qs=location.search.replace(/^\?/,'').split('&').filter(function(p){ return p && p!=='opening=1'; }).join('&');
+        history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash);
+      }
+    }catch(e){}
+  }
+  function close(byTap){
+    if(done) return; clearTimers();
+    fireClosed(byTap);
+    sfxStop(250);
+    el.classList.add('out');
+    timers=[setTimeout(remove, 240)];
+  }
+  function onKey(e){ if(e.key==='Escape'||e.key===' '||e.key==='Enter') close(true); }
+  function showTitle(){ el.classList.add('show-title'); }
+  function onEnded(){
+    if(done||closed) return; clearTimers();
+    el.classList.add('show-title','is-ended');
+    sfxStop(300);
+  }
+  /* 영상이 뜨지 못하면(오류·자동재생 차단) 포스터와 타이틀로 안전하게 마무리 */
+  function fallback(){
+    if(fellBack||done||closed) return; fellBack=true; clearTimers(); sfxStop(0);
+    el.classList.add('is-fallback');
+    try{ if(v) v.pause(); }catch(e){}
+    timers.push(setTimeout(showTitle, 250));
+  }
+
+  el.addEventListener('click', function(e){
+    if(e.target && e.target.closest && e.target.closest('#splashSkip,#splashMute,#splashStart')) return;
+    close(true);
+  });
+  if(startBtn) startBtn.addEventListener('click', function(e){ e.stopPropagation(); close(true); });
+  if(skipBtn) skipBtn.addEventListener('click', function(e){ e.stopPropagation(); close(true); });
+  if(muteBtn) muteBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    var on=soundOn();
+    if(closed||done) return;
+    if(on && sfx.state==='blocked' && v && !v.paused && !v.ended && !fellBack){
+      /* 자동재생이 막혔을 때 스피커 버튼 탭 = 사용자 제스처 → 그 시각부터 바로 재생 */
+      try{ if(sfx.audio){ sfx.audio.pause(); } }catch(e2){}
+      sfx.audio=null; sfx.state='idle';
+      startSfx();
+      return;
+    }
+    setSound(!on);
+    if(on){ sfxStop(80); }
+    else if(v && !v.paused && !v.ended && !fellBack){
+      /* 음소거 해제 = 사용자 제스처 → 차단됐던 소리도 지금 시각에서 바로 재생 */
+      try{ if(sfx.audio){ sfx.audio.pause(); } }catch(e2){}
+      sfx.audio=null; sfx.state='idle';
+      startSfx();
+    }
+  });
+  window.addEventListener('keydown', onKey);
+
+  if(reduced){
+    /* 움직임 최소화 설정: 영상·소리는 재생하지 않고 포스터 + 타이틀 정지 화면 */
+    if(v){ try{ v.pause(); v.removeAttribute('autoplay'); }catch(e){} }
+    if(muteBtn) muteBtn.hidden=true;
+    el.classList.add('is-reduced','is-fallback');
+    showTitle();
+    return;
+  }
+  if(!v){ fallback(); return; }
+  v.addEventListener('playing', function(){
+    if(played||closed||done) return; played=true;
+    clearTimers();
+    el.classList.add('is-playing');
+    startSfx();
+    /* 후반부(5.4초)에 타이틀 페이드인 · ended가 안 와도 영상 길이 +1.2초에 안전하게 종료 화면 */
+    timers.push(setTimeout(showTitle, TITLE_AT));
+    var dur=(isFinite(v.duration) && v.duration>0) ? v.duration : 10;
+    timers.push(setTimeout(onEnded, (dur+1.2)*1000));
+  });
+  v.addEventListener('ended', onEnded);
+  v.addEventListener('error', fallback);
+  try{
+    v.preload='auto'; v.muted=true; v.currentTime=0;
+    var p=v.play(); if(p && p.catch) p.catch(function(){ fallback(); });
+  }catch(e){ fallback(); }
+  /* 2.2초 안에 재생이 시작되지 않으면 포스터 폴백 */
+  timers.push(setTimeout(function(){ if(!el.classList.contains('is-playing')) fallback(); }, 2200));
+})();
+</script>
 
 <header class="topbar">
   <div class="topbar-in">
@@ -45,7 +301,10 @@
   <!-- ══════════════ 1. 대회 ══════════════ -->
   <section class="view" id="view-tournaments" aria-label="대회 일정">
     <div class="hero">
-      <span class="hero-kicker">전국 유소년 농구 대회 캘린더</span>
+      <div class="hero-top">
+        <span class="hero-kicker">전국 유소년 농구 대회 캘린더</span>
+        <a class="hero-replay" id="heroReplay" href="?opening=1" aria-label="10초 표지영상 다시보기">🎬 표지영상 다시보기</a>
+      </div>
       <h1>전국유소년농구대회</h1>
       <p class="hero-sub">초등·중등·고등·클럽·3x3 대회 일정과 접수 기간을 한곳에.<br>공식 협회·연맹·주최 측 공개 자료로 확인한 대회만 담았습니다.</p>
       <div class="stats" id="heroStats">

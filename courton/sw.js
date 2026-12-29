@@ -1,5 +1,5 @@
-/* 전국유소년농구대회 service worker — app shell + network-first data (courton-v1) */
-const VER = 'courton-v1';
+/* 전국유소년농구대회 service worker — app shell + network-first data (courton-v2: 10초 오프닝 영상) */
+const VER = 'courton-v2';
 const SHELL = [
   './', './index.html', './css/style.css', './js/app.js', './manifest.json', './logo.svg', './privacy.html',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
@@ -16,6 +16,7 @@ self.addEventListener('fetch', (ev) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // external official sites / maps / coupang: never touched
+  if (url.pathname.indexOf('/assets/opening/') >= 0) return; // 오프닝 영상·사운드(대용량·Range 요청): 캐시하지 않고 브라우저가 직접 스트리밍
   const isData = url.pathname.indexOf('/data/') >= 0;
   if (isData) {
     ev.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(VER).then((c) => c.put(req, copy)).catch(() => {}); return res; })
