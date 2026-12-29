@@ -1,5 +1,5 @@
-/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v7: 오프닝 제트기 플라이바이 효과음 jet-flyby.mp3 · 소리 토글) */
-const VER = 'tteonayo-v7';
+/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v8: 12-29 오전 특가 재수집 — 2,610건 · 항공 최저가 137개 노선 갱신 + 신규 8개 노선) */
+const VER = 'tteonayo-v8';
 const SHELL = [
   './', './index.html', './css/style.css', './js/app.js', './js/map-art.js', './manifest.json',
   './logo.svg', './hero-900.webp', './hero.webp',
