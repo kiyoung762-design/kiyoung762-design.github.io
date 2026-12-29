@@ -1,30 +1,67 @@
-/* 전국유소년농구대회 service worker — app shell + network-first data (courton-v7: 배경 농구공 진하게 — opacity .2·라인 1.4배·가죽 그라디언트 채움 / 히어로 원형 장식 제거 · 355개 대회·10초 오프닝 영상·푸터 유지) */
-const VER = 'courton-v7';
+/* 전국유소년농구대회 service worker — network-first (HTML·CSS·JS·data) / cache-first (이미지 등 정적 자산) + offline fallback
+   courton-v8: 셸(HTML/CSS/JS)도 network-first 로 전환 — 업데이트 즉시 반영 · ?v=20261229v8 버전 쿼리 · 오프닝 /assets/opening/ 은 캐시 제외 */
+const VER = 'courton-v8';
+const ASSET_VER = '20261229v8';
 const SHELL = [
-  './', './index.html', './css/style.css', './js/app.js', './manifest.json', './logo.svg', './privacy.html',
+  './', './index.html',
+  './css/style.css?v=' + ASSET_VER, './js/app.js?v=' + ASSET_VER,
+  './manifest.json', './logo.svg', './privacy.html',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
   './data/tournaments.json', './data/power.json', './data/hubs.json', './data/shop.json', './data/checklist.json', './data/meta.json'
 ];
 self.addEventListener('install', (ev) => {
-  ev.waitUntil(caches.open(VER).then((c) => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));
+  ev.waitUntil(
+    caches.open(VER)
+      .then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => {}))))
+      .then(() => self.skipWaiting())
+  );
 });
 self.addEventListener('activate', (ev) => {
   ev.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VER).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
+function putCache(url, res) {
+  if (res && res.status === 200 && (res.type === 'basic' || res.type === 'cors')) {
+    const copy = res.clone();
+    caches.open(VER).then((c) => c.put(url, copy)).catch(() => {});
+  }
+}
+function networkFirst(ev, req, url, offlineFallback) {
+  ev.respondWith(
+    fetch(req).then((res) => { putCache(url.href, res); return res; })
+      .catch(() => caches.match(req, { ignoreSearch: false }).then((r) => r || offlineFallback()))
+  );
+}
 self.addEventListener('fetch', (ev) => {
   const req = ev.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // external official sites / maps / coupang: never touched
   if (url.pathname.indexOf('/assets/opening/') >= 0) return; // 오프닝 영상·사운드(대용량·Range 요청): 캐시하지 않고 브라우저가 직접 스트리밍
+
   const isData = url.pathname.indexOf('/data/') >= 0;
+  const isNav = req.mode === 'navigate';
+  const isHtml = /\.html?$/i.test(url.pathname) || /\/$/.test(url.pathname);
+  const isAssetText = /\.(?:css|js|mjs)$/i.test(url.pathname);
+
   if (isData) {
-    ev.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(VER).then((c) => c.put(req, copy)).catch(() => {}); return res; })
-      .catch(() => caches.match(req).then((r) => r || Response.json({ error: 'offline' }, { status: 503 }))));
+    networkFirst(ev, req, url, () => Response.json({ error: 'offline' }, { status: 503 }));
     return;
   }
+  if (isNav || isHtml) {
+    networkFirst(ev, req, url, () => caches.match('./index.html').then((r) => r || caches.match('./')));
+    return;
+  }
+  if (isAssetText) {
+    networkFirst(ev, req, url, () => {
+      /* 쿼리 버전이 바뀐 경우에도 같은 경로의 캐시본으로 폴백 */
+      const bare = url.origin + url.pathname;
+      return caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match(bare) || Response.error());
+    });
+    return;
+  }
+  /* 그 외 정적 자산(아이콘·로고·매니페스트·이미지): cache-first */
   ev.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-    if (res && res.status === 200 && res.type === 'basic') { const copy = res.clone(); caches.open(VER).then((c) => c.put(req, copy)).catch(() => {}); }
+    putCache(url.href, res);
     return res;
-  }).catch(() => caches.match('./index.html'))));
+  }).catch(() => caches.match(req, { ignoreSearch: true })).then((r) => r || Response.error())));
 });
