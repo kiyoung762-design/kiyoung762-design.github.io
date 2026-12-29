@@ -1,13 +1,13 @@
 /* 전국유소년농구대회 service worker — network-first (HTML·CSS·JS·data) / cache-first (이미지 등 정적 자산) + offline fallback
-   courton-v8: 셸(HTML/CSS/JS)도 network-first 로 전환 — 업데이트 즉시 반영 · ?v=20261229v8 버전 쿼리 · 오프닝 /assets/opening/ 은 캐시 제외 */
-const VER = 'courton-v8';
-const ASSET_VER = '20261229v8';
+   courton-v9: 결승·우승 경기 영상(data/finals-videos.json · YouTube 임베드 모달) 추가 · ?v=20261229v9 버전 쿼리 · network-first 유지 · 오프닝 /assets/opening/ 캐시 제외 유지 */
+const VER = 'courton-v9';
+const ASSET_VER = '20261229v9';
 const SHELL = [
   './', './index.html',
   './css/style.css?v=' + ASSET_VER, './js/app.js?v=' + ASSET_VER,
   './manifest.json', './logo.svg', './privacy.html',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
-  './data/tournaments.json', './data/power.json', './data/hubs.json', './data/shop.json', './data/checklist.json', './data/meta.json'
+  './data/tournaments.json', './data/power.json', './data/hubs.json', './data/shop.json', './data/checklist.json', './data/meta.json', './data/finals-videos.json'
 ];
 self.addEventListener('install', (ev) => {
   ev.waitUntil(

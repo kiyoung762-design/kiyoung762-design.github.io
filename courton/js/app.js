@@ -22,9 +22,15 @@
     { key: 'reb', name: '리바운드', em: '🙌' }, { key: 'spd', name: '스피드', em: '⚡' }, { key: 'team', name: '팀워크', em: '🤝' }
   ];
   var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  var FINALS_CATS = [
+    { key: 'all', label: '전체' }, { key: '초등', label: '초등' }, { key: '중등', label: '중등' },
+    { key: '고등', label: '고등' }, { key: '클럽', label: '클럽·유스' }, { key: '3x3', label: '3x3' }
+  ];
+  var FINALS_YEARS = ['all', '2026', '2025', '2024'];
 
   var state = {
     tournaments: [], hubs: [], shop: null, checklist: null, power: null,
+    finals: [], finalsByTour: {}, finalById: {}, finalsCat: 'all', finalsYear: 'all', finalCurrent: null,
     region: 'all', tag: 'all', status: 'all', query: '', favOnly: false,
     favs: new Set(), view: 'tournaments', powerGroup: 'all', teamLimit: 20,
     board: null, ckDone: {}
@@ -72,6 +78,10 @@
     el.classList.add('show');
     clearTimeout(toast._t);
     toast._t = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+
+  function ytSearchUrl(name) {
+    return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(String(name || '') + ' 결승');
   }
 
   // ───────────── status / D-day
@@ -198,7 +208,10 @@
     var vq = t.venueQuery || t.venue || '';
     var h = '<article class="card' + (fav ? ' is-fav' : '') + (past ? ' is-past' : '') + '" data-id="' + esc(t.id) + '">';
     h += '<div class="card-top"><div class="grow"><span class="badge ' + st.cls + '">' + esc(st.label) + '</span>';
-    h += '<span class="kind-tag">' + esc(t.kind || '대회') + '</span></div>';
+    h += '<span class="kind-tag">' + esc(t.kind || '대회') + '</span>';
+    var fvs = state.finalsByTour[t.id] || [];
+    if (fvs.length) h += '<button type="button" class="finals-badge" data-final-open="' + esc(t.id) + '" aria-label="이 대회 결승 경기 영상 보기">▶ 결승 경기' + (fvs.length > 1 ? ' <span class="n">' + fvs.length + '</span>' : '') + '</button>';
+    h += '</div>';
     h += '<button type="button" class="fav-btn' + (fav ? ' on' : '') + '" data-fav="' + esc(t.id) + '" aria-pressed="' + (fav ? 'true' : 'false') + '">' + (fav ? '🔔 알림 찜됨' : '🔔 접수 알림 찜') + '</button></div>';
     h += '<h3 class="card-title">' + esc(t.name) + '</h3>';
     if (t.short) h += '<p class="card-sub">' + esc(t.short) + '</p>';
@@ -229,6 +242,8 @@
       h += '<a class="btn btn-ghost" href="https://map.kakao.com/link/search/' + encodeURIComponent(vq) + '" target="_blank" rel="noopener noreferrer">📍 카카오맵</a>';
       h += '<a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(vq) + '" target="_blank" rel="noopener noreferrer">🗺️ 구글맵</a>';
     }
+    if (fvs.length) h += '<button type="button" class="btn btn-finals" data-final-open="' + esc(t.id) + '">▶ 결승 영상 보기</button>';
+    else h += '<a class="btn btn-ghost btn-ytsearch" href="' + esc(ytSearchUrl(t.name)) + '" target="_blank" rel="noopener noreferrer">🔍 유튜브에서 찾기</a>';
     h += '</div>';
     var srcs = (t.sources || []).slice(0, 3).map(function (s) {
       return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.name) + '</a>';
@@ -270,6 +285,7 @@
     $('#statSoon').textContent = soon;
     $('#statTotal').textContent = state.tournaments.length;
     $('#statHubs').textContent = state.hubs.length;
+    var sf = $('#statFinals'); if (sf) sf.textContent = state.finals.length;
   }
 
   // ───────────── favourites
@@ -469,15 +485,129 @@
     document.body.style.overflow = '';
   }
 
+  // ───────────── finals videos (결승·우승 경기 영상)
+  function buildFinalsIndex() {
+    state.finalsByTour = {}; state.finalById = {};
+    state.finals.forEach(function (v) {
+      state.finalById[v.id] = v;
+      if (v.tournamentId) {
+        if (!state.finalsByTour[v.tournamentId]) state.finalsByTour[v.tournamentId] = [];
+        state.finalsByTour[v.tournamentId].push(v);
+      }
+    });
+  }
+
+  function renderFinalsChips() {
+    var c = $('#finalsChips'); if (!c) return;
+    c.innerHTML = FINALS_CATS.map(function (o) {
+      var n = o.key === 'all' ? state.finals.length : state.finals.filter(function (v) { return v.category === o.key; }).length;
+      return '<button type="button" class="chip' + (state.finalsCat === o.key ? ' on' : '') + '" data-fcat="' + o.key + '">' + esc(o.label) + ' <span class="n">' + n + '</span></button>';
+    }).join('');
+    var y = $('#finalsYearChips'); if (!y) return;
+    y.innerHTML = FINALS_YEARS.map(function (yr) {
+      var n = yr === 'all' ? state.finals.length : state.finals.filter(function (v) { return String(v.year) === yr; }).length;
+      if (!n) return '';
+      return '<button type="button" class="chip alt' + (state.finalsYear === yr ? ' on' : '') + '" data-fyear="' + yr + '">' + (yr === 'all' ? '전체 연도' : yr + '년') + ' <span class="n">' + n + '</span></button>';
+    }).join('');
+  }
+
+  function finalsFiltered() {
+    return state.finals.filter(function (v) {
+      if (state.finalsCat !== 'all' && v.category !== state.finalsCat) return false;
+      if (state.finalsYear !== 'all' && String(v.year) !== state.finalsYear) return false;
+      return true;
+    });
+  }
+
+  function finalsCardHTML(v) {
+    var catCls = v.category === '3x3' ? 'x3' : (v.category === '클럽' ? 'club' : (v.category === '초등' ? 'elem' : (v.category === '중등' ? 'mid' : 'high')));
+    var h = '<button type="button" class="fv-card" data-final-id="' + esc(v.id) + '" aria-label="' + esc(v.title) + ' 영상 재생">';
+    h += '<span class="fv-thumb"><img src="https://i.ytimg.com/vi/' + esc(v.youtubeId) + '/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="fv-play" aria-hidden="true">▶</span><span class="fv-kind">' + esc(v.kind || '결승') + '</span></span>';
+    h += '<span class="fv-body"><span class="fv-tags"><span class="fv-cat ' + catCls + '">' + esc(v.category) + '</span>';
+    if (v.division) h += '<span class="fv-div">' + esc(v.division) + '</span>';
+    h += '<span class="fv-year">' + esc(v.year) + '</span></span>';
+    h += '<span class="fv-title">' + esc(v.title) + '</span>';
+    if (v.matchInfo) h += '<span class="fv-match">' + esc(v.matchInfo) + '</span>';
+    if (v.winner) h += '<span class="fv-win">🏆 우승 ' + esc(v.winner) + '</span>';
+    h += '<span class="fv-ch">출처 · ' + esc(v.channel || 'YouTube') + '</span></span></button>';
+    return h;
+  }
+
+  function renderFinalsList() {
+    var box = $('#finalsList'); if (!box) return;
+    var list = finalsFiltered();
+    box.innerHTML = list.map(finalsCardHTML).join('') || '<div class="panel" style="text-align:center"><p style="font-size:14px;font-weight:800">조건에 맞는 결승 영상이 없습니다.</p><p class="p-note">필터를 바꿔 보세요.</p></div>';
+    var lc = $('#finalsListCount');
+    if (lc) lc.innerHTML = (state.finalsCat === 'all' && state.finalsYear === 'all' ? '전체 <b>' + list.length + '</b>편' : '조건에 맞는 <b>' + list.length + '</b>편 · 전체 ' + state.finals.length + '편') + ' · 최신 대회순';
+    var fc = $('#finalsCount'); if (fc) fc.textContent = state.finals.length;
+    var ft = $('#finalsTourCount'); if (ft) ft.textContent = Object.keys(state.finalsByTour).length;
+  }
+
+  function renderFinalsUI() {
+    var n = state.finals.length;
+    var el;
+    if ((el = $('#finalsBannerCount'))) el.textContent = n;
+    if ((el = $('#finalsChipCount'))) el.textContent = n;
+    renderFinalsChips(); renderFinalsList();
+  }
+
+  function playFinal(id) {
+    var v = state.finalById[id]; if (!v) return;
+    state.finalCurrent = id;
+    var frame = $('#fmFrame');
+    frame.innerHTML = '<iframe src="https://www.youtube.com/embed/' + encodeURIComponent(v.youtubeId) + '?rel=0&playsinline=1&autoplay=1&modestbranding=1" title="' + esc(v.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+    $('#fmTags').innerHTML = '<span class="fv-cat ' + (v.category === '3x3' ? 'x3' : (v.category === '클럽' ? 'club' : (v.category === '초등' ? 'elem' : (v.category === '중등' ? 'mid' : 'high')))) + '">' + esc(v.category) + '</span>' +
+      (v.division ? '<span class="fv-div">' + esc(v.division) + '</span>' : '') + '<span class="fv-year">' + esc(v.year) + '</span><span class="fv-kind-inline">' + esc(v.kind || '결승') + '</span>';
+    $('#fmVTitle').textContent = v.title;
+    $('#fmMatch').textContent = (v.matchInfo || '') + (v.winner ? (v.matchInfo ? ' · ' : '') + '🏆 우승 ' + v.winner : '');
+    $('#fmChannel').textContent = '출처 · ' + (v.channel || 'YouTube') + ' · 임베드 검증 ' + (v.verifiedAt || '');
+    $('#fmYt').href = v.url;
+    var tour = v.tournamentId && state.tournaments.find ? state.tournaments.filter(function (t) { return t.id === v.tournamentId; })[0] : null;
+    $('#fmMore').href = ytSearchUrl(tour ? tour.name : v.title);
+    $('#fmMore').textContent = tour ? '🔍 유튜브에서 더 찾기' : '🔍 유튜브에서 찾기';
+    var fvs = (v.tournamentId && state.finalsByTour[v.tournamentId]) || [];
+    var more = $('#fmMoreList'), items = $('#fmMoreItems');
+    if (fvs.length > 1) {
+      more.hidden = false;
+      $('#fmMoreTitle').textContent = '이 대회 결승 영상 더 보기 (' + fvs.length + '편)';
+      items.innerHTML = fvs.map(function (x) {
+        return '<button type="button" class="fm-more-item' + (x.id === v.id ? ' on' : '') + '" data-fm-pick="' + esc(x.id) + '"><span class="em">▶</span><span class="tx"><b>' + esc(x.title) + '</b><i>' + esc(x.kind || '결승') + ' · ' + esc(x.channel || 'YouTube') + '</i></span></button>';
+      }).join('');
+    } else {
+      more.hidden = true; items.innerHTML = '';
+    }
+    var sheet = document.querySelector('.finals-sheet'); if (sheet) sheet.scrollTop = 0;
+  }
+
+  function openFinal(id) {
+    if (!state.finalById[id]) return;
+    var m = $('#finalModal'); m.hidden = false;
+    document.body.style.overflow = 'hidden';
+    playFinal(id);
+  }
+  function openFinalForTournament(tid) {
+    var fvs = state.finalsByTour[tid] || [];
+    if (fvs.length) openFinal(fvs[0].id);
+  }
+  function closeFinal() {
+    var m = $('#finalModal'); if (!m || m.hidden) return;
+    m.hidden = true;
+    $('#fmFrame').innerHTML = '';
+    state.finalCurrent = null;
+    if ($('#checklistModal').hidden) document.body.style.overflow = '';
+  }
+
   // ───────────── view switching
   function showView(name) {
-    if (['tournaments', 'power', 'shop', 'hubs'].indexOf(name) < 0) name = 'tournaments';
+    if (['tournaments', 'power', 'shop', 'hubs', 'finals'].indexOf(name) < 0) name = 'tournaments';
     state.view = name;
     $all('.view').forEach(function (v) { v.hidden = v.id !== 'view-' + name; });
-    $all('.bn-item').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-view') === name); });
+    var navName = name === 'finals' ? 'tournaments' : name;
+    $all('.bn-item').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-view') === navName); });
     if (location.hash !== '#' + name) { try { history.replaceState(null, '', '#' + name); } catch (e) {} }
     try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { window.scrollTo(0, 0); }
     if (name === 'power') { renderTeams(); renderRadar(); }
+    if (name === 'finals') { renderFinalsChips(); renderFinalsList(); }
   }
 
   // ───────────── events
@@ -501,6 +631,8 @@
     });
     $('#icsTop').addEventListener('click', buildICS);
     $('#cards').addEventListener('click', function (e) {
+      var fo = e.target.closest('[data-final-open]');
+      if (fo) { openFinalForTournament(fo.getAttribute('data-final-open')); return; }
       var b = e.target.closest('[data-fav]'); if (!b) return;
       toggleFav(b.getAttribute('data-fav'));
     });
@@ -529,7 +661,11 @@
     $('#ckClose').addEventListener('click', closeChecklist);
     $('#ckDone').addEventListener('click', closeChecklist);
     $('#ckBack').addEventListener('click', closeChecklist);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#checklistModal').hidden) closeChecklist(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (!$('#checklistModal').hidden) closeChecklist();
+      if (!$('#finalModal').hidden) closeFinal();
+    });
     $('#ckList').addEventListener('click', function (e) {
       var b = e.target.closest('[data-ck]'); if (!b) return;
       var id = b.getAttribute('data-ck');
@@ -567,6 +703,28 @@
     $('#boardReset').addEventListener('click', function () {
       state.board = defaultBoard(); save(STORE.board, state.board); renderSliders(); renderRadar(); toast('전력분석 보드를 초기화했습니다');
     });
+    // finals videos
+    $('#finalsBanner').addEventListener('click', function () { showView('finals'); });
+    $('#finalsChip').addEventListener('click', function () { showView('finals'); });
+    $('#finalsBack').addEventListener('click', function () { showView('tournaments'); });
+    $('#finalsChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-fcat]'); if (!b) return;
+      state.finalsCat = b.getAttribute('data-fcat'); renderFinalsChips(); renderFinalsList();
+    });
+    $('#finalsYearChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-fyear]'); if (!b) return;
+      state.finalsYear = b.getAttribute('data-fyear'); renderFinalsChips(); renderFinalsList();
+    });
+    $('#finalsList').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-final-id]'); if (!b) return;
+      openFinal(b.getAttribute('data-final-id'));
+    });
+    $('#fmClose').addEventListener('click', closeFinal);
+    $('#fmBack').addEventListener('click', closeFinal);
+    $('#fmMoreItems').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-fm-pick]'); if (!b) return;
+      playFinal(b.getAttribute('data-fm-pick'));
+    });
     window.addEventListener('hashchange', function () { showView(location.hash.replace('#', '') || 'tournaments'); });
   }
 
@@ -580,17 +738,19 @@
     if (state.board.b.vals.length !== 5) state.board.b.vals = [5, 5, 5, 5, 5];
     renderSliders(); renderRadar(); renderGroupChips();
     bind();
-    var files = ['tournaments', 'hubs', 'shop', 'checklist', 'power'];
-    Promise.all(files.map(function (f) { return fetch('./data/' + f + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(f); return r.json(); }); }))
+    var files = ['tournaments', 'hubs', 'shop', 'checklist', 'power', 'finals-videos'];
+    Promise.all(files.map(function (f) { return fetch('./data/' + f + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(f); return r.json(); }).catch(function () { return f === 'finals-videos' ? { items: [] } : Promise.reject(new Error(f)); }); }))
       .then(function (res) {
         state.tournaments = res[0].items || [];
         state.hubs = res[1].items || [];
         state.shop = res[2];
         state.checklist = res[3];
         state.power = res[4];
-        countStats(); renderChips(); renderList(); renderShop(); renderHubs(); renderTeams(); renderRadar(); renderChecklist();
+        state.finals = (res[5] && res[5].items) || [];
+        buildFinalsIndex();
+        countStats(); renderChips(); renderFinalsUI(); renderList(); renderShop(); renderHubs(); renderTeams(); renderRadar(); renderChecklist();
         showView(location.hash.replace('#', '') || 'tournaments');
-        try { window.__COURTON = { state: state, filtered: filtered, computeStatus: computeStatus, buildICS: buildICS }; } catch (e) {}
+        try { window.__COURTON = { state: state, filtered: filtered, computeStatus: computeStatus, buildICS: buildICS, openFinal: openFinal, closeFinal: closeFinal }; } catch (e) {}
       })
       .catch(function (err) {
         $('#listCount').textContent = '대회 정보를 불러오지 못했습니다. 새로고침해 주세요. (' + err.message + ')';

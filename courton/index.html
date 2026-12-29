@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="css/style.css?v=20261229v8">
+<link rel="stylesheet" href="css/style.css?v=20261229v9">
 </head>
 <body>
 
@@ -330,8 +330,19 @@
         <span class="stat"><b id="statSoon">–</b>예정</span>
         <span class="stat"><b id="statTotal">–</b>수록 대회</span>
         <span class="stat"><b id="statHubs">–</b>공식 허브</span>
+        <span class="stat gold"><b id="statFinals">–</b>결승 영상</span>
       </div>
     </div>
+
+    <button type="button" class="finals-banner" id="finalsBanner" aria-label="결승·우승 경기 영상 모아보기">
+      <span class="fb-ico" aria-hidden="true">🎬</span>
+      <span class="fb-tx">
+        <span class="fb-kicker">🏆 결승·우승 경기 영상</span>
+        <span class="fb-title">전국 유소년 결승 경기 한눈에 모아보기</span>
+        <span class="fb-sub"><b id="finalsBannerCount">–</b>편 · 풀경기 · 하이라이트 · 결승일 중계</span>
+      </span>
+      <span class="fb-go" aria-hidden="true">모아보기 ›</span>
+    </button>
 
     <form class="searchbar" id="searchForm" role="search" autocomplete="off">
       <span class="ico" aria-hidden="true">🔍</span>
@@ -345,6 +356,7 @@
       <div class="chip-row" id="statusChips" aria-label="상태 필터"></div>
       <div class="row-sep"></div>
       <div class="chip-row" id="viewTools">
+        <button type="button" class="chip finals-chip" id="finalsChip">🎬 우승경기 <span class="n" id="finalsChipCount">0</span></button>
         <button type="button" class="chip" id="favChip" aria-pressed="false">🔔 내 알림 <span class="n" id="favCount">0</span></button>
         <button type="button" class="ics-btn" id="icsTop">📅 찜한 대회 달력(.ics) 저장</button>
       </div>
@@ -441,6 +453,25 @@
     </div>
   </section>
 
+  <!-- ══════════════ 5. 결승·우승 경기 영상 ══════════════ -->
+  <section class="view" id="view-finals" aria-label="결승·우승 경기 영상" hidden>
+    <div class="finals-head">
+      <button type="button" class="finals-back" id="finalsBack">← 대회 목록</button>
+      <h1>🎬 결승·우승 경기 영상</h1>
+      <p>전국 유소년 농구대회의 결승·우승 경기를 유튜브 공개 영상으로 모았습니다. 카드를 누르면 앱 안에서 바로 재생됩니다.</p>
+      <div class="finals-stats"><span><b id="finalsCount">0</b>편</span><span aria-hidden="true">·</span><span>대회 <b id="finalsTourCount">0</b>개 연결</span><span aria-hidden="true">·</span><span>유튜브 임베드 재생 검증 완료</span></div>
+    </div>
+    <div class="chip-row" id="finalsChips" aria-label="종별 필터"></div>
+    <div class="chip-row" id="finalsYearChips" aria-label="연도 필터"></div>
+    <div class="list-head">
+      <span class="list-count" id="finalsListCount">영상을 불러오는 중…</span>
+    </div>
+    <div class="fv-list" id="finalsList" aria-live="polite"></div>
+    <div class="disclaimer">
+      영상은 <b>유튜브 원저작권자의 공개 영상</b>입니다. 앱은 유튜브 공식 임베드(YouTube Embed)로 재생만 하며 영상을 다운로드·재업로드하지 않습니다. 재생이 안 되면 <b>유튜브에서 보기 ↗</b>를 눌러 주세요.
+    </div>
+  </section>
+
   <!-- 모든 탭 아래에 공통으로 보이는 푸터 (비공식 안내 · 정보 수정·삭제 요청) -->
   <footer class="site-foot site-legal" aria-label="앱 안내 및 정보 수정·삭제 요청">
     <div>© 2026 다온소프트 · <b>전국유소년농구대회</b></div>
@@ -483,6 +514,31 @@
   </div>
 </div>
 
-<script src="js/app.js?v=20261229v8" defer></script>
+<!-- 결승·우승 경기 영상 모달 -->
+<div class="modal" id="finalModal" hidden role="dialog" aria-modal="true" aria-labelledby="fmTitle">
+  <div class="modal-back" id="fmBack"></div>
+  <div class="modal-sheet finals-sheet">
+    <div class="sheet-head">
+      <h2 id="fmTitle">🎬 결승 경기 영상</h2>
+      <button type="button" class="sheet-close" id="fmClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="fm-player"><div class="fm-frame" id="fmFrame"></div></div>
+    <div class="fm-tags" id="fmTags"></div>
+    <h3 class="fm-vtitle" id="fmVTitle"></h3>
+    <p class="fm-match" id="fmMatch"></p>
+    <p class="fm-channel" id="fmChannel"></p>
+    <div class="fm-actions">
+      <a class="btn btn-ghost" id="fmYt" href="#" target="_blank" rel="noopener noreferrer">▶ 유튜브에서 보기 ↗</a>
+      <a class="btn btn-ghost" id="fmMore" href="#" target="_blank" rel="noopener noreferrer">🔍 유튜브에서 더 찾기</a>
+    </div>
+    <div class="fm-more" id="fmMoreList" hidden>
+      <div class="fm-more-title" id="fmMoreTitle"></div>
+      <div class="fm-more-list" id="fmMoreItems"></div>
+    </div>
+    <p class="fm-note">영상은 유튜브 원저작권자의 공개 영상입니다. YouTube 공식 임베드로 재생하며 다운로드·재업로드하지 않습니다.</p>
+  </div>
+</div>
+
+<script src="js/app.js?v=20261229v9" defer></script>
 </body>
 </html>
