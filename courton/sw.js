@@ -1,5 +1,5 @@
-/* 전국유소년농구대회 service worker — app shell + network-first data (courton-v2: 10초 오프닝 영상) */
-const VER = 'courton-v2';
+/* 전국유소년농구대회 service worker — app shell + network-first data (courton-v3: 돈보스코 포함 전국 대회 157개 확장 · 10초 오프닝 영상 유지) */
+const VER = 'courton-v3';
 const SHELL = [
   './', './index.html', './css/style.css', './js/app.js', './manifest.json', './logo.svg', './privacy.html',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',

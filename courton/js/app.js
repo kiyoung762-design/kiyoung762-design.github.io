@@ -7,12 +7,12 @@
   var PROMO_URL = 'https://kiyoung762-design.github.io/basketball-ssem/';
   var STORE = { fav: 'courton.favs.v1', checklist: 'courton.checklist.v1', board: 'courton.board.v1' };
   var REGION_LABELS = {
-    seoul: '서울', gyeonggi: '경기', incheon: '인천', 'gwangju-jeonnam': '광주·전남',
+    seoul: '서울', gyeonggi: '경기', incheon: '인천', 'gwangju-jeonnam': '광주·전남', jeonbuk: '전북',
     'busan-gyeongnam': '부산·경남', 'daegu-gyeongbuk': '대구·경북', 'daejeon-chungcheong': '대전·충청',
     gangwon: '강원', jeju: '제주', etc: '기타·전국'
   };
-  var REGION_KEYS = ['all', 'seoul', 'gyeonggi', 'incheon', 'gwangju-jeonnam', 'busan-gyeongnam', 'daegu-gyeongbuk', 'daejeon-chungcheong', 'gangwon', 'jeju', 'etc'];
-  var DIVS = ['all', '초등', '중등', '고등', '클럽', '3x3'];
+  var REGION_KEYS = ['all', 'seoul', 'gyeonggi', 'incheon', 'gwangju-jeonnam', 'jeonbuk', 'busan-gyeongnam', 'daegu-gyeongbuk', 'daejeon-chungcheong', 'gangwon', 'jeju', 'etc'];
+  var DIVS = ['all', '초등', '중등', '고등', '클럽', '3x3', '아마추어', '돈보스코'];
   var STATUSES = [
     { key: 'all', label: '전체' }, { key: 'open', label: '접수중' }, { key: 'pre', label: '접수예정' },
     { key: 'planned', label: '예정' }, { key: 'closed', label: '접수마감' }, { key: 'ended', label: '종료' }
@@ -389,7 +389,7 @@
     if (list.length > state.teamLimit) { more.hidden = false; more.textContent = '더 보기 (' + (list.length - state.teamLimit) + '팀 남음) ▾'; }
     else if (list.length > 20) { more.hidden = false; more.textContent = '접기 ▴'; }
     else more.hidden = true;
-    $('#powerNote').textContent = (state.power.meta && state.power.meta.note ? state.power.meta.note + ' · ' : '') + '총 ' + all.length + '팀 기록 (2026-12-28 기준) · 팀을 누르면 입상 내역과 출처가 열립니다.';
+    $('#powerNote').textContent = (state.power.meta && state.power.meta.note ? state.power.meta.note + ' · ' : '') + '총 ' + all.length + '팀 기록 (2026-12-29 기준) · 팀을 누르면 입상 내역과 출처가 열립니다.';
   }
 
   // ───────────── power board + radar
