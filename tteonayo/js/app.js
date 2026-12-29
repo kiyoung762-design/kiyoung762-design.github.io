@@ -1516,6 +1516,7 @@
       // 카운트
       if ($('#heroCount')) $('#heroCount').textContent = num(S.deals.length);
       if ($('#heroHubs')) $('#heroHubs').textContent = num(S.hubs.length);
+      if ($('#fbCount')) $('#fbCount').textContent = num(S.deals.length);
       var ft = $('#footMeta');
       if (ft && S.meta) ft.textContent = '수집 ' + (S.meta.collectedLabel || '') + ' 기준 · 실측 확인 특가 ' + num(S.deals.length) + '건 · 공식 특가 허브 ' + num(S.hubs.length) + '곳 · 유형별: ' + Object.keys(S.meta.summary.byType).map(function (k) { return (OLD_TYPE_LABEL[k] || k) + ' ' + S.meta.summary.byType[k]; }).join(' / ') + ' · ※ 수집 시각 기준 변동 가능';
       renderChips(); renderBoard(); renderCoupang(); renderRental(); renderCompareView(); applyFilters(); syncSavedUI(); syncTypeView();

@@ -1,5 +1,5 @@
-/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v8: 12-29 오전 특가 재수집 — 2,610건 · 항공 최저가 137개 노선 갱신 + 신규 8개 노선) */
-const VER = 'tteonayo-v8';
+/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v9: 12-29 첫 진입 특수기능 소개 슬라이드 배너 — 4장 · 4.5초 자동 · ?banner=1 재노출) */
+const VER = 'tteonayo-v9';
 const SHELL = [
   './', './index.html', './css/style.css', './js/app.js', './js/map-art.js', './manifest.json',
   './logo.svg', './hero-900.webp', './hero.webp',

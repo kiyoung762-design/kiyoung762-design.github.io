@@ -300,6 +300,37 @@ main{display:block}
 .foot-copy{margin:6px 0 0;font-size:12px;color:#9fc0e4;font-weight:700}
 .foot-meta{margin:0;font-size:11px;color:#7fa3c9}
 
+/* ───────── 🎞️ 첫 진입 특수기능 소개 슬라이드 배너 ───────── */
+.fbanner{max-width:1180px;margin:12px auto 0;padding:0 14px}
+.fb-card{position:relative;overflow:hidden;border-radius:18px;
+  background:linear-gradient(135deg,#072a58 0%,#0a4b8f 52%,#0e6fd0 100%);
+  border:1.5px solid rgba(255,183,3,.62);
+  box-shadow:0 10px 24px rgba(10,60,120,.22);touch-action:pan-y}
+.fb-card::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(60% 120% at 94% 8%,rgba(255,209,102,.34),rgba(255,209,102,0) 62%),
+    radial-gradient(52% 110% at 2% 100%,rgba(43,179,240,.38),rgba(43,179,240,0) 68%)}
+.fb-viewport{position:relative;overflow:hidden}
+.fb-track{display:flex;transition:transform .45s cubic-bezier(.22,.9,.28,1);will-change:transform}
+.fb-track.dragging{transition:none}
+.fb-slide{flex:0 0 100%;width:100%;min-width:100%;min-height:96px;
+  display:flex;align-items:center;gap:12px;padding:13px 42px 24px 14px;
+  background:transparent;border:0;text-align:left;color:inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative;z-index:1}
+.fb-slide:focus-visible{outline:2px solid #ffd166;outline-offset:-3px;border-radius:18px}
+.fb-ico{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;
+  background:radial-gradient(circle at 50% 32%,rgba(255,209,102,.36),rgba(7,42,88,.42));border:1.5px solid rgba(255,209,102,.72);box-shadow:inset 0 0 12px rgba(255,209,102,.18)}
+.fb-text{min-width:0;flex:1 1 auto;display:block}
+.fb-title{display:block;font-size:14.5px;font-weight:900;color:#fff;letter-spacing:-.02em;line-height:1.3;word-break:keep-all}
+.fb-title b{color:#ffd166;font-weight:900}
+.fb-sub{display:block;margin-top:3px;font-size:11.5px;font-weight:700;color:#c9e3ff;line-height:1.35;word-break:keep-all}
+.fb-go{flex:0 0 auto;color:#ffd166;font-size:22px;font-weight:900;line-height:1;margin-left:2px;transform:translateY(-1px)}
+.fb-close{position:absolute;top:7px;right:7px;z-index:3;width:28px;height:28px;border-radius:50%;border:0;padding:0;
+  background:rgba(255,255,255,.12);color:#dbeaff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fb-close:hover{background:rgba(255,209,102,.3);color:#fff}
+.fb-dots{position:absolute;left:0;right:0;bottom:3px;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.fb-dot{pointer-events:auto;position:relative;width:18px;height:18px;padding:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fb-dot::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:6px;height:6px;border-radius:999px;background:rgba(255,255,255,.45);transition:width .25s ease,background .25s ease}
+.fb-dot[aria-current="true"]::after{width:16px;background:#ffd166}
+
 /* ───────── 접근성: 모션 줄이기 ───────── */
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition:none !important;scroll-behavior:auto !important}
