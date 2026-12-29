@@ -1,5 +1,5 @@
-/* 전국유소년농구대회 service worker — app shell + network-first data (courton-v4: 2차 전수 발굴 155→265개 확장 · 2024~2025 회차·교육감배·KXO 3x3 포함 · 10초 오프닝 영상 유지) */
-const VER = 'courton-v4';
+/* 전국유소년농구대회 service worker — app shell + network-first data (courton-v5: 3차 전수 발굴 265→320개 확장 · KSSBF 2024 6회차·WKBL 2024~2025·KBL 캠프·초등연맹·지역 2024~2025 55개 추가 · 10초 오프닝 영상 유지) */
+const VER = 'courton-v5';
 const SHELL = [
   './', './index.html', './css/style.css', './js/app.js', './manifest.json', './logo.svg', './privacy.html',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
