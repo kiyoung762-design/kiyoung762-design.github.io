@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>홈픽ON — 인테리어 소품 큐레이션 | 사진으로 고르고, 쿠팡에서 바로 찾기</title>
+<meta name="description" content="공간을 바꾸는 작은 소품 120선. 조명·러그·화병·벽꾸미기·테이블·수납을 고화질 사진으로 고르고, 마음에 드는 소품은 쿠팡 구매처에서 바로 찾아보세요.">
+<meta name="theme-color" content="#FAF7F1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="홈픽ON">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="홈픽ON">
+<meta property="og:title" content="홈픽ON — 인테리어 소품 큐레이션">
+<meta property="og:description" content="사진으로 고르고, 쿠팡에서 바로 찾는 공간 소품 120선. 조명·러그·화병·벽꾸미기·테이블·수납.">
+<meta property="og:image" content="./og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="홈픽ON — 인테리어 소품 큐레이션">
+<meta name="twitter:description" content="사진으로 고르고, 쿠팡에서 바로 찾는 공간 소품 120선.">
+<meta name="twitter:image" content="./og-cover.jpg">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/favicon-32.png" sizes="32x32">
+<link rel="icon" href="./icons/favicon.png" sizes="64x64">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..800&family=Noto+Serif+KR:wght@400;600;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="./css/app.css?v=1">
+</head>
+<body>
+
+<header class="masthead" id="masthead">
+  <div class="mast-top">
+    <span class="issue">ISSUE 01 · INTERIOR DECOR EDIT</span>
+    <div class="mast-tools">
+      <button type="button" id="themeBtn" class="round-btn" aria-label="다크 모드로 보기" title="다크 모드">
+        <span class="th-ico" aria-hidden="true">☾</span>
+      </button>
+    </div>
+  </div>
+  <div class="brand-row">
+    <h1 class="brand" aria-label="HOMEPICK ON 홈픽ON">
+      <span class="b-main">HOMEPICK</span><span class="b-on">ON</span>
+    </h1>
+    <p class="tagline">공간을 바꾸는 작은 소품 — 사진으로 고르고, <b>쿠팡</b>에서 바로 찾으세요.</p>
+  </div>
+</header>
+
+<div class="toolbar" id="toolbar">
+  <div class="tb-inner">
+    <div class="searchbox">
+      <svg class="s-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.6-3.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="소품 · 무드 검색 (예: 램프, 원목, 화병)" aria-label="소품 검색">
+      <button type="button" id="qClear" class="q-clear" hidden aria-label="검색어 지우기">✕</button>
+    </div>
+    <button type="button" id="favBtn" class="pill-btn fav-btn" aria-pressed="false">
+      <span class="pb-ico" aria-hidden="true">♥</span><span class="pb-tx">내 찜</span><b class="badge" id="favCount">0</b>
+    </button>
+    <button type="button" id="shuffleBtn" class="pill-btn icon-only" aria-label="다른 소품 추천" title="다른 소품 보기">🎲</button>
+  </div>
+  <div class="filters" id="filters">
+    <div class="fgroup" id="catChips" role="tablist" aria-label="카테고리"></div>
+    <span class="fdiv" aria-hidden="true"></span>
+    <div class="fgroup" id="moodChips" role="group" aria-label="공간 무드"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <!-- 오늘의 에디터 픽 -->
+  <section class="hero" id="hero" aria-label="오늘의 소품">
+    <article class="hero-card">
+      <div class="hero-media" id="heroOpen" role="button" tabindex="0" aria-label="오늘의 소품 자세히 보기">
+        <img id="heroImg" alt="" decoding="async" referrerpolicy="no-referrer">
+        <span class="hero-grad" aria-hidden="true"></span>
+        <span class="hero-badge"><i aria-hidden="true"></i>EDITOR'S PICK</span>
+        <span class="hero-cat" id="heroCat"></span>
+      </div>
+      <div class="hero-info">
+        <span class="hero-kicker">오늘의 공간 소품</span>
+        <h2 class="hero-title" id="heroTitle"></h2>
+        <p class="hero-tip" id="heroTip"></p>
+        <div class="hero-moods" id="heroMoods"></div>
+        <div class="hero-actions">
+          <button type="button" class="hero-detail" id="heroDetail">자세히 보기 <span aria-hidden="true">→</span></button>
+          <a class="hero-buy" id="heroBuy" href="#" target="_blank" rel="noopener sponsored">🛒 쿠팡에서 구매처 보기</a>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 다온소프트 추천 앱 하우스 배너 -->
+  <section class="house-band" id="houseBand" aria-label="다온소프트 추천 앱">
+    <div class="hb-head">
+      <span class="hb-kicker">DAON SOFT · MORE APPS</span>
+      <h2>다온소프트 다른 앱도 만나 보세요</h2>
+    </div>
+    <div class="hb-track" id="houseTrack"></div>
+  </section>
+
+  <div class="list-head">
+    <h2 id="listTitle">전체 소품</h2>
+    <span class="list-count" id="listCount">—</span>
+    <span class="list-note" id="listNote">사진을 누르면 자세히 보고, 쿠팡 구매처로 바로 이동합니다.</span>
+  </div>
+
+  <section class="grid" id="grid" aria-live="polite" aria-label="인테리어 소품 갤러리"></section>
+
+  <div class="empty" id="empty" hidden>
+    <div class="empty-ico" aria-hidden="true">🛋️</div>
+    <p class="empty-t" id="emptyTitle">조건에 맞는 소품이 없어요.</p>
+    <p class="empty-s">검색어나 필터를 바꿔 보세요.</p>
+    <button type="button" class="empty-btn" id="emptyReset">필터 초기화</button>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-inner">
+    <div class="foot-brand"><span class="fb-main">HOMEPICK</span><span class="fb-on">ON</span><span class="fb-kr">홈픽ON</span></div>
+    <p class="foot-tag">공간을 바꾸는 작은 소품, 사진으로 고르고 쿠팡에서 바로 찾기.</p>
+    <p class="disclosure">이 앱은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    <p class="credit">사진 출처: Unsplash — 모든 사진의 저작권은 각 원작자에게 있습니다. 사진은 원본 CDN을 그대로 불러옵니다.</p>
+    <nav class="foot-nav">
+      <a href="./privacy.html">개인정보처리방침</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://kiyoung762-design.github.io/">다온소프트</a>
+      <span aria-hidden="true">·</span>
+      <span>© 2026 DAON SOFT</span>
+    </nav>
+  </div>
+</footer>
+
+<!-- 상세 모달 -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button type="button" class="modal-close" id="modalClose" aria-label="닫기">✕</button>
+    <div class="modal-media" id="modalMedia">
+      <img id="mImg" alt="" decoding="async" referrerpolicy="no-referrer">
+      <span class="m-cat" id="mCat"></span>
+      <button type="button" class="modal-nav prev" id="modalPrev" aria-label="이전 소품">‹</button>
+      <button type="button" class="modal-nav next" id="modalNext" aria-label="다음 소품">›</button>
+      <div class="m-dots" id="mDots" aria-hidden="true"></div>
+    </div>
+    <div class="modal-info">
+      <div class="m-topline">
+        <span class="m-kicker">HOMEPICK ON · PICK</span>
+        <button type="button" class="m-fav" id="mFav" aria-pressed="false"><span class="mf-ico">♡</span><span class="mf-tx">찜하기</span></button>
+      </div>
+      <h2 class="m-title" id="mTitle"></h2>
+      <div class="m-moods" id="mMoods"></div>
+      <p class="m-tip" id="mTip"></p>
+      <div class="m-buybox">
+        <a class="buy-btn" id="mBuy" href="#" target="_blank" rel="noopener sponsored">
+          <span class="buy-main"><span aria-hidden="true">🛒</span> 쿠팡에서 구매처 보기</span>
+          <span class="buy-sub">실시간 가격·후기 확인 ›</span>
+        </a>
+        <p class="buy-query">검색어 <b id="mQuery"></b></p>
+        <p class="m-disclosure">이 앱은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+      <p class="m-credit">사진 · <a id="mAuthor" href="#" target="_blank" rel="noopener"></a> · <a id="mPhoto" href="#" target="_blank" rel="noopener">Unsplash 원본 보기</a></p>
+    </div>
+  </div>
+</div>
+
+<script src="./js/app.js?v=1"></script>
+</body>
+</html>

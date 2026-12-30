@@ -1,0 +1,19 @@
+{
+  "name": "홈픽ON — 인테리어 소품 큐레이션",
+  "short_name": "홈픽ON",
+  "description": "공간을 바꾸는 작은 소품 120선. 조명·러그·화병·벽꾸미기·테이블·수납을 사진으로 고르고 쿠팡에서 바로 찾는 인테리어 소품 큐레이션.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF7F1",
+  "theme_color": "#FAF7F1",
+  "categories": ["lifestyle", "shopping", "design"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

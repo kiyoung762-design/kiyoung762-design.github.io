@@ -1,0 +1,2517 @@
+{
+ "app": "홈픽ON",
+ "generated": "2026-12-31T05:07:54+09:00",
+ "partner_id": "AF1925764",
+ "coupang_link": "https://link.coupang.com/re/AFFSRP?pageKey={q}&lptag=AF1925764",
+ "coupang_disclosure": "이 앱은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
+ "source": "Unsplash",
+ "utm": "utm_source=homepick_on&utm_medium=referral",
+ "cats": [
+  {
+   "id": "lamp",
+   "name": "조명",
+   "emoji": "💡",
+   "sub": "테이블 램프 · 무드등 · 펜던트"
+  },
+  {
+   "id": "rug",
+   "name": "러그·패브릭",
+   "emoji": "🧶",
+   "sub": "러그 · 담요 · 쿠션 · 커튼"
+  },
+  {
+   "id": "vase",
+   "name": "화병·오브제",
+   "emoji": "🏺",
+   "sub": "세라믹 화병 · 오브제 · 캔들"
+  },
+  {
+   "id": "wall",
+   "name": "벽꾸미기",
+   "emoji": "🖼️",
+   "sub": "포스터 · 액자 · 거울 · 선반"
+  },
+  {
+   "id": "table",
+   "name": "테이블·수납",
+   "emoji": "🪑",
+   "sub": "사이드 테이블 · 선반 · 바스켓"
+  }
+ ],
+ "moods": [
+  {
+   "id": "minimal",
+   "name": "미니멀",
+   "emoji": "🤍"
+  },
+  {
+   "id": "wood",
+   "name": "우드·웜",
+   "emoji": "🪵"
+  },
+  {
+   "id": "modern",
+   "name": "모던",
+   "emoji": "◼️"
+  },
+  {
+   "id": "cozy",
+   "name": "코지",
+   "emoji": "🕯️"
+  }
+ ],
+ "total": 120,
+ "items": [
+  {
+   "id": "ulh3-dLSXjI",
+   "title": "웜 글로우 테이블 램프",
+   "cat": "lamp",
+   "moods": [
+    "cozy"
+   ],
+   "tip": "전구는 2700K 웜화이트로 맞추면 저녁 공간이 한결 부드러워집니다.",
+   "q": "테이블 램프",
+   "img": "https://images.unsplash.com/photo-1667312939978-64cf31718a6e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8dGFibGUlMjBsYW1wJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA3fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1667312939978-64cf31718a6e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8dGFibGUlMjBsYW1wJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA3fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4381,
+   "h": 6571,
+   "color": "#c0c0a6",
+   "alt": "a lamp and books on a table",
+   "author": "Karolina Grabowska",
+   "authorHandle": "@kaboompics",
+   "authorUrl": "https://unsplash.com/@kaboompics?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-lamp-and-books-on-a-table-ulh3-dLSXjI?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "PO6n1RM_pbY",
+   "title": "모던 아크 플로어 램프",
+   "cat": "lamp",
+   "moods": [
+    "modern",
+    "cozy"
+   ],
+   "tip": "협탁 위 30cm 이하 미니 램프로 침실 코너에 은은한 포인트를 주세요.",
+   "q": "플로어 스탠드 조명",
+   "img": "https://images.unsplash.com/photo-1759722667550-81316a23d723?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8Zmxvb3IlMjBsYW1wJTIwbGl2aW5nJTIwcm9vbXxlbnwwfHx8fDE3OTg2NjExMDh8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1759722667550-81316a23d723?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8Zmxvb3IlMjBsYW1wJTIwbGl2aW5nJTIwcm9vbXxlbnwwfHx8fDE3OTg2NjExMDh8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 2500,
+   "h": 2800,
+   "color": "#d9d9d9",
+   "alt": "Gray armchair with throw blanket and floor lamp",
+   "author": "Costa Live",
+   "authorHandle": "@vendedorescostalive",
+   "authorUrl": "https://unsplash.com/@vendedorescostalive?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/gray-armchair-with-throw-blanket-and-floor-lamp-PO6n1RM_pbY?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "yo5hCvbFUJI",
+   "title": "페이퍼 펜던트 조명",
+   "cat": "lamp",
+   "moods": [
+    "minimal",
+    "wood"
+   ],
+   "tip": "펜던트는 식탁 중앙보다 60~80cm 낮게 달면 음식이 더 따뜻해 보입니다.",
+   "q": "펜던트 조명",
+   "img": "https://images.unsplash.com/photo-1581784878214-8d5596b98a01?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8cGVuZGFudCUyMGxpZ2h0JTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA5fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1581784878214-8d5596b98a01?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8cGVuZGFudCUyMGxpZ2h0JTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA5fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4263,
+   "h": 5968,
+   "color": "#402626",
+   "alt": "Three spherical pendant lights hanging before a dark wood wall with a fireplace",
+   "author": "Jean-Philippe Delberghe",
+   "authorHandle": "@jipy32",
+   "authorUrl": "https://unsplash.com/@jipy32?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/pendant-lights-above-dark-wood-fireplace-yo5hCvbFUJI?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "oDfeFV-Y2v0",
+   "title": "앰버 캔들 무드등",
+   "cat": "lamp",
+   "moods": [
+    "wood",
+    "cozy"
+   ],
+   "tip": "우드 가구 옆 브라스·앰버 소재 조명은 공간에 깊이를 더해 줍니다.",
+   "q": "무드등",
+   "img": "https://images.unsplash.com/photo-1640095889747-2090ee12fa7d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8Y2FuZGxlJTIwY296eSUyMGRlY29yfGVufDB8fHx8MTc5ODY2MTEwOXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1640095889747-2090ee12fa7d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8Y2FuZGxlJTIwY296eSUyMGRlY29yfGVufDB8fHx8MTc5ODY2MTEwOXww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4343,
+   "h": 5429,
+   "color": "#595959",
+   "alt": "a lit candle sitting on top of a wooden table",
+   "author": "Sixteen Miles Out",
+   "authorHandle": "@sixteenmilesout",
+   "authorUrl": "https://unsplash.com/@sixteenmilesout?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-lit-candle-sitting-on-top-of-a-wooden-table-oDfeFV-Y2v0?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "umAXneH4GhA",
+   "title": "베이지 버클리 거실 러그",
+   "cat": "rug",
+   "moods": [
+    "cozy"
+   ],
+   "tip": "러그는 소파 앞다리가 10cm 정도 걸치게 깔면 거실이 넓어 보입니다.",
+   "q": "거실 러그",
+   "img": "https://images.unsplash.com/photo-1616047006789-b7af5afb8c20?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8Y296eSUyMGxpdmluZyUyMHJvb20lMjBydWd8ZW58MHx8fHwxNzk4NjYxMTEwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1616047006789-b7af5afb8c20?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8Y296eSUyMGxpdmluZyUyMHJvb20lMjBydWd8ZW58MHx8fHwxNzk4NjYxMTEwfDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4096,
+   "h": 4096,
+   "color": "#a6a68c",
+   "alt": "living room with tan leather sectional sofa",
+   "author": "Spacejoy",
+   "authorHandle": "@spacejoy",
+   "authorUrl": "https://unsplash.com/@spacejoy?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/living-room-with-tan-leather-sectional-sofa-umAXneH4GhA?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "eBN71NgyPU8",
+   "title": "울 니트 커버 담요",
+   "cat": "rug",
+   "moods": [
+    "wood",
+    "cozy"
+   ],
+   "tip": "무채색 벽에 베이지·아이보리 패브릭을 더하면 공간이 훨씬 따뜻해집니다.",
+   "q": "소파 담요",
+   "img": "https://images.unsplash.com/photo-1515852216175-927860d2be80?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8dGhyb3clMjBibGFua2V0JTIwc29mYXxlbnwwfHx8fDE3OTg2NjExMTF8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1515852216175-927860d2be80?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8dGhyb3clMjBibGFua2V0JTIwc29mYXxlbnwwfHx8fDE3OTg2NjExMTF8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3024,
+   "h": 4032,
+   "color": "#404026",
+   "alt": "brown leather sofa",
+   "author": "Jon Tyson",
+   "authorHandle": "@jontyson",
+   "authorUrl": "https://unsplash.com/@jontyson?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/brown-leather-sofa-eBN71NgyPU8?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "fQ2XuWjSzfE",
+   "title": "린넨 소파 쿠션",
+   "cat": "rug",
+   "moods": [
+    "cozy"
+   ],
+   "tip": "쿠션은 2~3개를 색조 차이로 겹쳐 놓으면 셋의 무게감이 자연스럽습니다.",
+   "q": "소파 쿠션",
+   "img": "https://images.unsplash.com/photo-1559051668-9024c9b5e84b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8Y3VzaGlvbiUyMHBpbGxvdyUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExMnww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1559051668-9024c9b5e84b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8Y3VzaGlvbiUyMHBpbGxvdyUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExMnww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 2356,
+   "h": 3142,
+   "color": "#f3f3f3",
+   "alt": "three assorted-color pillows",
+   "author": "Agata Create",
+   "authorHandle": "@agatacreate",
+   "authorUrl": "https://unsplash.com/@agatacreate?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/three-assorted-color-pillows-fQ2XuWjSzfE?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "3VSa5sbvdpc",
+   "title": "내추럴 린넨 커튼",
+   "cat": "rug",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "커튼은 창틀보다 15cm 넓게 설치하면 창이 더 커 보입니다.",
+   "q": "린넨 커튼",
+   "img": "https://images.unsplash.com/photo-1682421938316-4b186e25174c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8bGluZW4lMjBjdXJ0YWluJTIwd2luZG93fGVufDB8fHx8MTc5ODY2MTExM3ww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1682421938316-4b186e25174c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8bGluZW4lMjBjdXJ0YWluJTIwd2luZG93fGVufDB8fHx8MTc5ODY2MTExM3ww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4032,
+   "h": 3024,
+   "color": "#8c8c8c",
+   "alt": "a shadow of a plant on a curtain",
+   "author": "Saad Ahmad",
+   "authorHandle": "@saadahmad_umn",
+   "authorUrl": "https://unsplash.com/@saadahmad_umn?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-shadow-of-a-plant-on-a-curtain-3VSa5sbvdpc?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "WUrXahlyjBo",
+   "title": "세라믹 무광 화병",
+   "cat": "vase",
+   "moods": [
+    "minimal",
+    "wood"
+   ],
+   "tip": "화병은 꽃보다 먼저 빈 공간의 '선'을 정해 주는 오브제로 고르세요.",
+   "q": "세라믹 화병",
+   "img": "https://images.unsplash.com/photo-1612196808214-b8e1d6145a8c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8Y2VyYW1pYyUyMHZhc2UlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTg2NjExMTR8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1612196808214-b8e1d6145a8c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8Y2VyYW1pYyUyMHZhc2UlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTg2NjExMTR8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 2515,
+   "h": 3772,
+   "color": "#f3d9d9",
+   "alt": "white ceramic vase on brown wooden table",
+   "author": "Mathilde Langevin",
+   "authorHandle": "@mathildelangevin",
+   "authorUrl": "https://unsplash.com/@mathildelangevin?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/white-ceramic-vase-on-brown-wooden-table-WUrXahlyjBo?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "DdTp2FvLTzE",
+   "title": "드라이플라워 도자기 화병",
+   "cat": "vase",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "비슷한 톤의 화병 2~3개를 높낮이 있게 묶으면 선반이 화보처럼 보입니다.",
+   "q": "드라이플라워",
+   "img": "https://images.unsplash.com/photo-1713191352960-911f277876a7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8ZHJpZWQlMjBmbG93ZXJzJTIwdmFzZXxlbnwwfHx8fDE3OTg2NjExMTV8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1713191352960-911f277876a7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8ZHJpZWQlMjBmbG93ZXJzJTIwdmFzZXxlbnwwfHx8fDE3OTg2NjExMTV8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4050,
+   "h": 5400,
+   "color": "#d9d9d9",
+   "alt": "a vase filled with lots of flowers on top of a table",
+   "author": "Peter Amende",
+   "authorHandle": "@zutrinken",
+   "authorUrl": "https://unsplash.com/@zutrinken?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-vase-filled-with-lots-of-flowers-on-top-of-a-table-DdTp2FvLTzE?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "xIJRwAaxwZo",
+   "title": "미니멀 오브제 조각",
+   "cat": "vase",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "드라이플라워는 유칼립투스·포푸리처럼 색이 바래지 않는 소재가 좋습니다.",
+   "q": "인테리어 오브제",
+   "img": "https://images.unsplash.com/photo-1772809948571-6a9f4ab9c8f6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8c2N1bHB0dXJlJTIwZGVjb3IlMjBzaGVsZnxlbnwwfHx8fDE3OTg2NjExMTZ8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1772809948571-6a9f4ab9c8f6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8c2N1bHB0dXJlJTIwZGVjb3IlMjBzaGVsZnxlbnwwfHx8fDE3OTg2NjExMTZ8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 8192,
+   "h": 4914,
+   "color": "#260c0c",
+   "alt": "Various decorative objects displayed in illuminated cubbies",
+   "author": "Kshiraj Vij",
+   "authorHandle": "@ksvij",
+   "authorUrl": "https://unsplash.com/@ksvij?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/various-decorative-objects-displayed-in-illuminated-cubbies-xIJRwAaxwZo?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "JKO9dfkzHio",
+   "title": "앰버 글라스 캔들 홀더",
+   "cat": "vase",
+   "moods": [
+    "minimal",
+    "modern"
+   ],
+   "tip": "캔들 홀더는 트레이 위에 모아 두면 테이블이 단정해집니다.",
+   "q": "캔들 홀더",
+   "img": "https://images.unsplash.com/photo-1609109522442-783c4d5aeffd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8Y2FuZGxlJTIwaG9sZGVyJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTE3fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1609109522442-783c4d5aeffd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8Y2FuZGxlJTIwaG9sZGVyJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTE3fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 2432,
+   "h": 3648,
+   "color": "#262626",
+   "alt": "white candle on black candle holder",
+   "author": "Jessica Fadel",
+   "authorHandle": "@jessicalfadel",
+   "authorUrl": "https://unsplash.com/@jessicalfadel?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/white-candle-on-black-candle-holder-JKO9dfkzHio?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "mZaoRPhMEUI",
+   "title": "미니멀 라인 아트 포스터",
+   "cat": "wall",
+   "moods": [
+    "minimal",
+    "modern"
+   ],
+   "tip": "액자는 시선 높이(중심 145~150cm)에 맞추면 가장 편안해 보입니다.",
+   "q": "인테리어 포스터",
+   "img": "https://images.unsplash.com/photo-1761156254622-7b66649b1f69?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8bWluaW1hbGlzdCUyMHdhbGwlMjBhcnR8ZW58MHx8fHwxNzk4NjYxMTE4fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1761156254622-7b66649b1f69?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8bWluaW1hbGlzdCUyMHdhbGwlMjBhcnR8ZW58MHx8fHwxNzk4NjYxMTE4fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3512,
+   "h": 6240,
+   "color": "#a68ca6",
+   "alt": "Abstract geometric shapes in a white frame on wall",
+   "author": "sina rezakhani",
+   "authorHandle": "@artofsinn",
+   "authorUrl": "https://unsplash.com/@artofsinn?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/abstract-geometric-shapes-in-a-white-frame-on-wall-mZaoRPhMEUI?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "WbH2fNjw1UA",
+   "title": "오크 원목 액자",
+   "cat": "wall",
+   "moods": [
+    "modern"
+   ],
+   "tip": "갤러리 월은 큰 작품 하나를 중심으로 작은 액자를 5~8cm 간격으로 배치하세요.",
+   "q": "원목 액자",
+   "img": "https://images.unsplash.com/photo-1774907432786-900e87e15cfc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8cGljdHVyZSUyMGZyYW1lJTIwd2FsbCUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExOXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1774907432786-900e87e15cfc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8cGljdHVyZSUyMGZyYW1lJTIwd2FsbCUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExOXww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3024,
+   "h": 4032,
+   "color": "#262626",
+   "alt": "Ornate golden picture frame against black background",
+   "author": "Adam Kring",
+   "authorHandle": "@adamkring",
+   "authorUrl": "https://unsplash.com/@adamkring?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/ornate-golden-picture-frame-against-black-background-WbH2fNjw1UA?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "YJGO9BwCtQE",
+   "title": "라탄 라운드 미러",
+   "cat": "wall",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "거울은 창 반대쪽 벽에 걸면 낮에도 공간이 밝아집니다.",
+   "q": "라운드 거울",
+   "img": "https://images.unsplash.com/photo-1784653548548-70e91c857b40?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8cm91bmQlMjBtaXJyb3IlMjB3YWxsJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTE5fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1784653548548-70e91c857b40?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8cm91bmQlMjBtaXJyb3IlMjB3YWxsJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTE5fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4480,
+   "h": 6720,
+   "color": "#a6a68c",
+   "alt": "Oval mirror with glowing light reflecting a plant and painting",
+   "author": "McFollis",
+   "authorHandle": "@thisismcfollis",
+   "authorUrl": "https://unsplash.com/@thisismcfollis?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/oval-mirror-with-glowing-light-reflecting-a-plant-and-painting-YJGO9BwCtQE?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "bXWiwLQjQu0",
+   "title": "오크 원목 벽선반",
+   "cat": "wall",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "벽선반 위에는 책·화분·오브제를 3개 이하로 두면 깔끔합니다.",
+   "q": "벽걸이 선반",
+   "img": "https://images.unsplash.com/photo-1776754373072-b06d560d335b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8d2FsbCUyMHNoZWxmJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTIwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1776754373072-b06d560d335b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8d2FsbCUyMHNoZWxmJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTIwfDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 5184,
+   "h": 3456,
+   "color": "#d9d9d9",
+   "alt": "Shelf with books, art, and decor",
+   "author": "Taru Goyal",
+   "authorHandle": "@tarugoyal",
+   "authorUrl": "https://unsplash.com/@tarugoyal?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/shelf-with-books-art-and-decor-bXWiwLQjQu0?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "RVzwpzgiAIg",
+   "title": "오크 원목 사이드 테이블",
+   "cat": "table",
+   "moods": [
+    "wood",
+    "modern"
+   ],
+   "tip": "사이드 테이블은 소파 팔걸이 높이와 비슷한 제품이 균형에 좋습니다.",
+   "q": "원목 사이드 테이블",
+   "img": "https://images.unsplash.com/photo-1765766638341-0beb9eb9926c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8d29vZCUyMHNpZGUlMjB0YWJsZSUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTEyMXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1765766638341-0beb9eb9926c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8d29vZCUyMHNpZGUlMjB0YWJsZSUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTEyMXww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3761,
+   "h": 5642,
+   "color": "#404040",
+   "alt": "A glass of red wine on a modern side table",
+   "author": "Marina Nazina",
+   "authorHandle": "@nazinamari",
+   "authorUrl": "https://unsplash.com/@nazinamari?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-glass-of-red-wine-on-a-modern-side-table-RVzwpzgiAIg?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "IzyZynNNX1U",
+   "title": "트레이 커피 테이블",
+   "cat": "table",
+   "moods": [
+    "minimal",
+    "wood"
+   ],
+   "tip": "선반은 '자주 쓰는 것·보여 주고 싶은 것·숨길 것'으로 3단 구분해 보세요.",
+   "q": "거실 테이블",
+   "img": "https://images.unsplash.com/photo-1619911013257-8f1fbc919fc9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8Y29mZmVlJTIwdGFibGUlMjBkZWNvciUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTIyfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1619911013257-8f1fbc919fc9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8Y29mZmVlJTIwdGFibGUlMjBkZWNvciUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTIyfDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 2309,
+   "h": 3464,
+   "color": "#c0c0c0",
+   "alt": "white and black ceramic mug on brown wooden table",
+   "author": "Zane Persaud",
+   "authorHandle": "@zapsizzle",
+   "authorUrl": "https://unsplash.com/@zapsizzle?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/white-and-black-ceramic-mug-on-brown-wooden-table-IzyZynNNX1U?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "5w0ZbF8P5-4",
+   "title": "오픈 선반 수납장",
+   "cat": "table",
+   "moods": [
+    "wood"
+   ],
+   "tip": "라탄 바스켓에 담요·잡지를 담으면 어수선함이 사라집니다.",
+   "q": "오픈 선반",
+   "img": "https://images.unsplash.com/photo-1638780506095-3d61a4f0edd6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8c2hlbGYlMjBzdG9yYWdlJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTIzfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1638780506095-3d61a4f0edd6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MXx8c2hlbGYlMjBzdG9yYWdlJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTIzfDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 2268,
+   "h": 3402,
+   "color": "#a68c73",
+   "alt": "a plant in a cardboard box on a shelf",
+   "author": "Valeriia Svitlini",
+   "authorHandle": "@svitlini",
+   "authorUrl": "https://unsplash.com/@svitlini?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-plant-in-a-cardboard-box-on-a-shelf-5w0ZbF8P5-4?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "Q61hclKIQM8",
+   "title": "라탄 수납 바스켓",
+   "cat": "table",
+   "moods": [
+    "minimal",
+    "wood"
+   ],
+   "tip": "테이블 위 트레이 하나면 소품이 정리되고 사진이 예뻐집니다.",
+   "q": "라탄 수납",
+   "img": "https://images.unsplash.com/photo-1785956369569-690b6cfdcc2a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8cmF0dGFuJTIwYmFza2V0JTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTI0fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1785956369569-690b6cfdcc2a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8cmF0dGFuJTIwYmFza2V0JTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTI0fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 5400,
+   "h": 3600,
+   "color": "#735959",
+   "alt": "A wicker basket filled with purple, white, and yellow pansies on a wooden table",
+   "author": "Sina Gulder",
+   "authorHandle": "@she_be_dreamin",
+   "authorUrl": "https://unsplash.com/@she_be_dreamin?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/pansies-in-wicker-basket-on-table-Q61hclKIQM8?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "-Gem15xQAE4",
+   "title": "린넨 갓 미니 테이블 램프",
+   "cat": "lamp",
+   "moods": [
+    "cozy"
+   ],
+   "tip": "스탠드 조명은 소파 등받이 높이보다 살짝 높게 두면 빛이 부드럽게 퍼집니다.",
+   "q": "테이블 램프",
+   "img": "https://images.unsplash.com/photo-1753932847231-7949af383b98?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8dGFibGUlMjBsYW1wJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA3fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1753932847231-7949af383b98?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8dGFibGUlMjBsYW1wJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA3fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 5700,
+   "h": 3207,
+   "color": "#c0c0c0",
+   "alt": "A glowing lamp sits next to a vase and books",
+   "author": "Andy Bob",
+   "authorHandle": "@hioozlight",
+   "authorUrl": "https://unsplash.com/@hioozlight?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-glowing-lamp-sits-next-to-a-vase-and-books--Gem15xQAE4?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "XrBXfL65y_w",
+   "title": "트라이포드 원목 스탠드 조명",
+   "cat": "lamp",
+   "moods": [
+    "modern"
+   ],
+   "tip": "캔들 조명은 거울 앞에 두면 빛이 두 배로 반사돼 분위기가 살아납니다.",
+   "q": "플로어 스탠드 조명",
+   "img": "https://images.unsplash.com/photo-1783149133586-36e9da65785d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTN8fGZsb29yJTIwbGFtcCUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTA4fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1783149133586-36e9da65785d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTN8fGZsb29yJTIwbGFtcCUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTA4fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 2903,
+   "h": 4355,
+   "color": "#a6a6a6",
+   "alt": "A modern floor lamp with five spherical glass shades",
+   "author": "Laura Chouette",
+   "authorHandle": "@laurachouette",
+   "authorUrl": "https://unsplash.com/@laurachouette?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-modern-floor-lamp-with-five-spherical-glass-shades-XrBXfL65y_w?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "Ry9WBo3qmoc",
+   "title": "우드 돔 펜던트 램프",
+   "cat": "lamp",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "전구는 2700K 웜화이트로 맞추면 저녁 공간이 한결 부드러워집니다.",
+   "q": "펜던트 조명",
+   "img": "https://images.unsplash.com/photo-1540932239986-30128078f3c5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8cGVuZGFudCUyMGxpZ2h0JTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA5fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1540932239986-30128078f3c5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8cGVuZGFudCUyMGxpZ2h0JTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA5fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3732,
+   "h": 5598,
+   "color": "#737359",
+   "alt": "turned on pendant lamps",
+   "author": "Jean-Philippe Delberghe",
+   "authorHandle": "@jipy32",
+   "authorUrl": "https://unsplash.com/@jipy32?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/turned-on-pendant-lamps-Ry9WBo3qmoc?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "e7cDMN6f0gs",
+   "title": "소이 캔들 워머 조명",
+   "cat": "lamp",
+   "moods": [
+    "minimal",
+    "modern"
+   ],
+   "tip": "협탁 위 30cm 이하 미니 램프로 침실 코너에 은은한 포인트를 주세요.",
+   "q": "무드등",
+   "img": "https://images.unsplash.com/photo-1613068431228-8cb6a1e92573?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8Y2FuZGxlJTIwY296eSUyMGRlY29yfGVufDB8fHx8MTc5ODY2MTEwOXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1613068431228-8cb6a1e92573?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8Y2FuZGxlJTIwY296eSUyMGRlY29yfGVufDB8fHx8MTc5ODY2MTEwOXww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4160,
+   "h": 6240,
+   "color": "#260c0c",
+   "alt": "Lit white pillar candles surrounded by green eucalyptus leaves in a dark room",
+   "author": "Claudio Schwarz",
+   "authorHandle": "@purzlbaum",
+   "authorUrl": "https://unsplash.com/@purzlbaum?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/lit-pillar-candles-with-eucalyptus-leaves-e7cDMN6f0gs?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "YqFz7UMm8qE",
+   "title": "보헤미안 태슬 러그",
+   "cat": "rug",
+   "moods": [
+    "minimal",
+    "modern"
+   ],
+   "tip": "담요는 소파 팔걸이에 느슨하게 걸쳐 두면 코지한 느낌이 살아납니다.",
+   "q": "거실 러그",
+   "img": "https://images.unsplash.com/photo-1615529182904-14819c35db37?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8Y296eSUyMGxpdmluZyUyMHJvb20lMjBydWd8ZW58MHx8fHwxNzk4NjYxMTEwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1615529182904-14819c35db37?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8Y296eSUyMGxpdmluZyUyMHJvb20lMjBydWd8ZW58MHx8fHwxNzk4NjYxMTEwfDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4096,
+   "h": 4096,
+   "color": "#595940",
+   "alt": "A grey sofa with patterned pillows in a living room with woven pendant lights",
+   "author": "Spacejoy",
+   "authorHandle": "@spacejoy",
+   "authorUrl": "https://unsplash.com/@spacejoy?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/living-room-with-grey-sofa-YqFz7UMm8qE?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "VSRjzIj0148",
+   "title": "린넨 소파 블랭킷",
+   "cat": "rug",
+   "moods": [
+    "cozy"
+   ],
+   "tip": "러그 아래 미끄럼 방지 패드를 깔면 밀림 없이 오래 사용할 수 있습니다.",
+   "q": "소파 담요",
+   "img": "https://images.unsplash.com/photo-1674475760738-8c7af859f821?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8dGhyb3clMjBibGFua2V0JTIwc29mYXxlbnwwfHx8fDE3OTg2NjExMTF8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1674475760738-8c7af859f821?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8dGhyb3clMjBibGFua2V0JTIwc29mYXxlbnwwfHx8fDE3OTg2NjExMTF8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 6960,
+   "h": 4640,
+   "color": "#c0c0c0",
+   "alt": "a couch with a blanket on top of it",
+   "author": "Bearaby",
+   "authorHandle": "@mybearaby",
+   "authorUrl": "https://unsplash.com/@mybearaby?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-couch-with-a-blanket-on-top-of-it-VSRjzIj0148?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "GWFFvub7Y1U",
+   "title": "볼스터 코튼 쿠션",
+   "cat": "rug",
+   "moods": [
+    "modern",
+    "cozy"
+   ],
+   "tip": "러그는 소파 앞다리가 10cm 정도 걸치게 깔면 거실이 넓어 보입니다.",
+   "q": "소파 쿠션",
+   "img": "https://images.unsplash.com/photo-1553114552-c4ece3a33c93?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8Y3VzaGlvbiUyMHBpbGxvdyUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExMnww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1553114552-c4ece3a33c93?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8Y3VzaGlvbiUyMHBpbGxvdyUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExMnww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3264,
+   "h": 2176,
+   "color": "#262626",
+   "alt": "three assorted-color throw pillows on black sofa",
+   "author": "Sven Brandsma",
+   "authorHandle": "@seffen99",
+   "authorUrl": "https://unsplash.com/@seffen99?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/three-assorted-color-throw-pillows-on-black-sofa-GWFFvub7Y1U?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "un5DGskIJuE",
+   "title": "쉬폰 시어 커튼",
+   "cat": "rug",
+   "moods": [
+    "minimal",
+    "modern"
+   ],
+   "tip": "무채색 벽에 베이지·아이보리 패브릭을 더하면 공간이 훨씬 따뜻해집니다.",
+   "q": "린넨 커튼",
+   "img": "https://images.unsplash.com/photo-1539208175673-6b9149754096?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8bGluZW4lMjBjdXJ0YWluJTIwd2luZG93fGVufDB8fHx8MTc5ODY2MTExM3ww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1539208175673-6b9149754096?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8bGluZW4lMjBjdXJ0YWluJTIwd2luZG93fGVufDB8fHx8MTc5ODY2MTExM3ww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3024,
+   "h": 4032,
+   "color": "#262626",
+   "alt": "closed gray curtain",
+   "author": "Jon Tyson",
+   "authorHandle": "@jontyson",
+   "authorUrl": "https://unsplash.com/@jontyson?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/closed-gray-curtain-un5DGskIJuE?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "8QIAj5tHDdc",
+   "title": "베이지 도자기 화병",
+   "cat": "vase",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "화병 입구가 좁은 제품은 가지 수가 적어도 풍성해 보입니다.",
+   "q": "세라믹 화병",
+   "img": "https://images.unsplash.com/photo-1572853566597-b83cde546912?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8Y2VyYW1pYyUyMHZhc2UlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTg2NjExMTR8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1572853566597-b83cde546912?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8Y2VyYW1pYyUyMHZhc2UlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTg2NjExMTR8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 2538,
+   "h": 4512,
+   "color": "#8c7373",
+   "alt": "minimalist photography of two white ceramic vases",
+   "author": "WARION Taipei",
+   "authorHandle": "@wariontaipei",
+   "authorUrl": "https://unsplash.com/@wariontaipei?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/minimalist-photography-of-two-white-ceramic-vases-8QIAj5tHDdc?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "O73aKjPjheo",
+   "title": "유칼립투스 드라이 플라워",
+   "cat": "vase",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "오브제는 삼각 구도로 배치하면 시선이 자연스럽게 머뭅니다.",
+   "q": "드라이플라워",
+   "img": "https://images.unsplash.com/photo-1660142532964-9ffa8fa0f927?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8ZHJpZWQlMjBmbG93ZXJzJTIwdmFzZXxlbnwwfHx8fDE3OTg2NjExMTV8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1660142532964-9ffa8fa0f927?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8ZHJpZWQlMjBmbG93ZXJzJTIwdmFzZXxlbnwwfHx8fDE3OTg2NjExMTV8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3167,
+   "h": 4748,
+   "color": "#d9d9d9",
+   "alt": "a couple of yellow flowers in a vase",
+   "author": "James Trenda",
+   "authorHandle": "@trendagraphy",
+   "authorUrl": "https://unsplash.com/@trendagraphy?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-couple-of-yellow-flowers-in-a-vase-O73aKjPjheo?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "YnL2xM2Wqvk",
+   "title": "아르떼 세라믹 오브제",
+   "cat": "vase",
+   "moods": [
+    "wood"
+   ],
+   "tip": "화병은 꽃보다 먼저 빈 공간의 '선'을 정해 주는 오브제로 고르세요.",
+   "q": "인테리어 오브제",
+   "img": "https://images.unsplash.com/photo-1766038843994-e17d3a7357ac?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8c2N1bHB0dXJlJTIwZGVjb3IlMjBzaGVsZnxlbnwwfHx8fDE3OTg2NjExMTZ8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1766038843994-e17d3a7357ac?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8c2N1bHB0dXJlJTIwZGVjb3IlMjBzaGVsZnxlbnwwfHx8fDE3OTg2NjExMTZ8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4032,
+   "h": 6048,
+   "color": "#260c0c",
+   "alt": "Wooden shelves display various decorative objects and plants",
+   "author": "Kouji Tsuru",
+   "authorHandle": "@pafuxu",
+   "authorUrl": "https://unsplash.com/@pafuxu?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/wooden-shelves-display-various-decorative-objects-and-plants-YnL2xM2Wqvk?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "PyfOOdJGLd0",
+   "title": "브라스 캔들 홀더",
+   "cat": "vase",
+   "moods": [
+    "minimal",
+    "cozy"
+   ],
+   "tip": "비슷한 톤의 화병 2~3개를 높낮이 있게 묶으면 선반이 화보처럼 보입니다.",
+   "q": "캔들 홀더",
+   "img": "https://images.unsplash.com/photo-1729087176894-778570ba2bf8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8Y2FuZGxlJTIwaG9sZGVyJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTE3fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1729087176894-778570ba2bf8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8Y2FuZGxlJTIwaG9sZGVyJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTE3fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 6073,
+   "h": 4480,
+   "color": "#404040",
+   "alt": "A single white candle sitting on top of a table",
+   "author": "KaLisa Veer",
+   "authorHandle": "@kalisaveer",
+   "authorUrl": "https://unsplash.com/@kalisaveer?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-single-white-candle-sitting-on-top-of-a-table-PyfOOdJGLd0?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "NaqJJyzex08",
+   "title": "베이지 톤 추상화 포스터",
+   "cat": "wall",
+   "moods": [
+    "minimal",
+    "modern"
+   ],
+   "tip": "포스터는 여백이 넓은 프레임에 넣으면 집이 아니라 갤러리처럼 보입니다.",
+   "q": "인테리어 포스터",
+   "img": "https://images.unsplash.com/photo-1764010533326-c6916f3d6252?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8bWluaW1hbGlzdCUyMHdhbGwlMjBhcnR8ZW58MHx8fHwxNzk4NjYxMTE4fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1764010533326-c6916f3d6252?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8bWluaW1hbGlzdCUyMHdhbGwlMjBhcnR8ZW58MHx8fHwxNzk4NjYxMTE4fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 5865,
+   "h": 3910,
+   "color": "#d9d9d9",
+   "alt": "Three abstract art pieces hang above a gray sofa",
+   "author": "Dmitry Kropachev",
+   "authorHandle": "@kropachev",
+   "authorUrl": "https://unsplash.com/@kropachev?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/three-abstract-art-pieces-hang-above-a-gray-sofa-NaqJJyzex08?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "emwt2J24eOI",
+   "title": "미니멀 프레임 액자",
+   "cat": "wall",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "원목 액자는 베이지 벽과 잘 어울려 따뜻한 분위기를 만듭니다.",
+   "q": "원목 액자",
+   "img": "https://images.unsplash.com/photo-1765137102463-95933b20b481?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8cGljdHVyZSUyMGZyYW1lJTIwd2FsbCUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExOXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1765137102463-95933b20b481?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8cGljdHVyZSUyMGZyYW1lJTIwd2FsbCUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExOXww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4608,
+   "h": 3456,
+   "color": "#594040",
+   "alt": "Empty ornate picture frame casting a shadow",
+   "author": "Pict4life",
+   "authorHandle": "@pict4life",
+   "authorUrl": "https://unsplash.com/@pict4life?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/empty-ornate-picture-frame-casting-a-shadow-emwt2J24eOI?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "JoNVrmJD5rI",
+   "title": "골드 프레임 라운드 거울",
+   "cat": "wall",
+   "moods": [
+    "cozy"
+   ],
+   "tip": "액자는 시선 높이(중심 145~150cm)에 맞추면 가장 편안해 보입니다.",
+   "q": "라운드 거울",
+   "img": "https://images.unsplash.com/photo-1781004667187-d1f862f8fa0b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8cm91bmQlMjBtaXJyb3IlMjB3YWxsJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTE5fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1781004667187-d1f862f8fa0b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8cm91bmQlMjBtaXJyb3IlMjB3YWxsJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTE5fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3753,
+   "h": 5630,
+   "color": "#594040",
+   "alt": "Oval mirror reflecting a cozy bedroom with a lamp",
+   "author": "Grace Anne Bobadilla",
+   "authorHandle": "@graceannefully",
+   "authorUrl": "https://unsplash.com/@graceannefully?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/oval-mirror-reflecting-a-cozy-bedroom-with-a-lamp-JoNVrmJD5rI?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "ODrj7SqERHA",
+   "title": "플로팅 월 선반",
+   "cat": "wall",
+   "moods": [
+    "modern"
+   ],
+   "tip": "갤러리 월은 큰 작품 하나를 중심으로 작은 액자를 5~8cm 간격으로 배치하세요.",
+   "q": "벽걸이 선반",
+   "img": "https://images.unsplash.com/photo-1766047125625-7d271a7238e9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8d2FsbCUyMHNoZWxmJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTIwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1766047125625-7d271a7238e9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8d2FsbCUyMHNoZWxmJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTIwfDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 2500,
+   "h": 2500,
+   "color": "#c0c0a6",
+   "alt": "Modern wall shelf with decorative items and functional items",
+   "author": "Puscas Adryan",
+   "authorHandle": "@adryan_studio",
+   "authorUrl": "https://unsplash.com/@adryan_studio?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/modern-wall-shelf-with-decorative-items-and-functional-items-ODrj7SqERHA?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "DptdQxmvWEk",
+   "title": "월넛 라운드 협탁",
+   "cat": "table",
+   "moods": [
+    "minimal",
+    "wood"
+   ],
+   "tip": "원목 가구는 밝은 오크·월넛을 섞어도 톤만 맞추면 잘 어울립니다.",
+   "q": "원목 사이드 테이블",
+   "img": "https://images.unsplash.com/photo-1746722291740-088738538c53?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8d29vZCUyMHNpZGUlMjB0YWJsZSUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTEyMXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1746722291740-088738538c53?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8d29vZCUyMHNpZGUlMjB0YWJsZSUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTEyMXww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4000,
+   "h": 5000,
+   "color": "#0c260c",
+   "alt": "A plant sits on a table in a bright room",
+   "author": "Vishnu K R",
+   "authorHandle": "@wish_species",
+   "authorUrl": "https://unsplash.com/@wish_species?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-plant-sits-on-a-table-in-a-bright-room-DptdQxmvWEk?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "GDh2CXyQjmM",
+   "title": "원목 라운드 거실 테이블",
+   "cat": "table",
+   "moods": [
+    "wood"
+   ],
+   "tip": "오픈 선반은 물건을 70%만 채워 여백을 남겨 두는 것이 포인트입니다.",
+   "q": "거실 테이블",
+   "img": "https://images.unsplash.com/photo-1544597980-426873210008?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8Y29mZmVlJTIwdGFibGUlMjBkZWNvciUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTIyfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1544597980-426873210008?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Mnx8Y29mZmVlJTIwdGFibGUlMjBkZWNvciUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTIyfDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3456,
+   "h": 5184,
+   "color": "#c0c0c0",
+   "alt": "potted plant on top of coffee table",
+   "author": "Kaylee Garrett",
+   "authorHandle": "@realkayls",
+   "authorUrl": "https://unsplash.com/@realkayls?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/potted-plant-on-top-of-coffee-table-GDh2CXyQjmM?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "lbq5mOtvj9s",
+   "title": "우드 톤 수납 선반",
+   "cat": "table",
+   "moods": [
+    "wood"
+   ],
+   "tip": "사이드 테이블은 소파 팔걸이 높이와 비슷한 제품이 균형에 좋습니다.",
+   "q": "오픈 선반",
+   "img": "https://images.unsplash.com/photo-1760863264438-da5c48b16b9c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8c2hlbGYlMjBzdG9yYWdlJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTIzfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1760863264438-da5c48b16b9c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8c2hlbGYlMjBzdG9yYWdlJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTIzfDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 2073,
+   "h": 2791,
+   "color": "#f3d9c0",
+   "alt": "Shelves filled with books and decorative items",
+   "author": "Nguyen Tony",
+   "authorHandle": "@tannguyen200196",
+   "authorUrl": "https://unsplash.com/@tannguyen200196?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/shelves-filled-with-books-and-decorative-items-lbq5mOtvj9s?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "L_Ybmg9JiTc",
+   "title": "핸드메이드 라탄 바구니",
+   "cat": "table",
+   "moods": [
+    "minimal",
+    "wood"
+   ],
+   "tip": "선반은 '자주 쓰는 것·보여 주고 싶은 것·숨길 것'으로 3단 구분해 보세요.",
+   "q": "라탄 수납",
+   "img": "https://images.unsplash.com/photo-1789655467898-d0a0211455ed?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8cmF0dGFuJTIwYmFza2V0JTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTI0fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1789655467898-d0a0211455ed?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8cmF0dGFuJTIwYmFza2V0JTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTI0fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3259,
+   "h": 2185,
+   "color": "#d9c0a6",
+   "alt": "Diagonal weave of a wicker basket with warm light and deep shadows",
+   "author": "Barney Goodman",
+   "authorHandle": "@bgoodpic",
+   "authorUrl": "https://unsplash.com/@bgoodpic?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/wicker-basket-weave-with-shadows-L_Ybmg9JiTc?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "f9mpWX2a-QU",
+   "title": "브라스 스템 테이블 조명",
+   "cat": "lamp",
+   "moods": [
+    "cozy"
+   ],
+   "tip": "펜던트는 식탁 중앙보다 60~80cm 낮게 달면 음식이 더 따뜻해 보입니다.",
+   "q": "테이블 램프",
+   "img": "https://images.unsplash.com/photo-1642689703534-e41f29622078?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8dGFibGUlMjBsYW1wJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA3fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1642689703534-e41f29622078?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8dGFibGUlMjBsYW1wJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA3fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 2593,
+   "h": 3437,
+   "color": "#734026",
+   "alt": "a table with two vases and a lamp on it",
+   "author": "Mary Skrynnikova 💛💙",
+   "authorHandle": "@mary_skr",
+   "authorUrl": "https://unsplash.com/@mary_skr?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-table-with-two-vases-and-a-lamp-on-it-f9mpWX2a-QU?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "yvjP9vJl5CA",
+   "title": "웜 패브릭 플로어 램프",
+   "cat": "lamp",
+   "moods": [
+    "minimal",
+    "wood"
+   ],
+   "tip": "우드 가구 옆 브라스·앰버 소재 조명은 공간에 깊이를 더해 줍니다.",
+   "q": "플로어 스탠드 조명",
+   "img": "https://images.unsplash.com/photo-1790855136929-74d6e7a6e173?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTR8fGZsb29yJTIwbGFtcCUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTA4fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1790855136929-74d6e7a6e173?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTR8fGZsb29yJTIwbGFtcCUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTA4fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3958,
+   "h": 5938,
+   "color": "#a6a6a6",
+   "alt": "A white sofa with cushions beside a floor lamp on a wooden floor",
+   "author": "Andrej Ermakov",
+   "authorHandle": "@andrej_82",
+   "authorUrl": "https://unsplash.com/@andrej_82?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/white-sofa-with-floor-lamp-yvjP9vJl5CA?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "eF_fITLpWcg",
+   "title": "글래스 글로브 펜던트",
+   "cat": "lamp",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "스탠드 조명은 소파 등받이 높이보다 살짝 높게 두면 빛이 부드럽게 퍼집니다.",
+   "q": "펜던트 조명",
+   "img": "https://images.unsplash.com/photo-1718221621618-e477ce33485a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8cGVuZGFudCUyMGxpZ2h0JTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA5fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1718221621618-e477ce33485a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8cGVuZGFudCUyMGxpZ2h0JTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA5fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 6149,
+   "h": 4014,
+   "color": "#73400c",
+   "alt": "a bunch of lights hanging from a ceiling",
+   "author": "Bernd 📷 Dittrich",
+   "authorHandle": "@hdbernd",
+   "authorUrl": "https://unsplash.com/@hdbernd?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-bunch-of-lights-hanging-from-a-ceiling-eF_fITLpWcg?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "u_z0X-yrJIE",
+   "title": "캔들홀더 무드 램프",
+   "cat": "lamp",
+   "moods": [
+    "cozy"
+   ],
+   "tip": "캔들 조명은 거울 앞에 두면 빛이 두 배로 반사돼 분위기가 살아납니다.",
+   "q": "무드등",
+   "img": "https://images.unsplash.com/photo-1483095348487-53dbf97d8d5b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8Y2FuZGxlJTIwY296eSUyMGRlY29yfGVufDB8fHx8MTc5ODY2MTEwOXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1483095348487-53dbf97d8d5b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8Y2FuZGxlJTIwY296eSUyMGRlY29yfGVufDB8fHx8MTc5ODY2MTEwOXww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 5760,
+   "h": 3840,
+   "color": "#595959",
+   "alt": "photo of gel candle on board beside pillow",
+   "author": "Alisa Anton",
+   "authorHandle": "@alisaanton",
+   "authorUrl": "https://unsplash.com/@alisaanton?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/photo-of-gel-candle-on-board-beside-pillow-u_z0X-yrJIE?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "nQBc6clG3X4",
+   "title": "아이보리 셔기 카펫",
+   "cat": "rug",
+   "moods": [
+    "minimal",
+    "wood"
+   ],
+   "tip": "쿠션은 2~3개를 색조 차이로 겹쳐 놓으면 셋의 무게감이 자연스럽습니다.",
+   "q": "거실 러그",
+   "img": "https://images.unsplash.com/photo-1609081144289-eacc3108cd03?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8Y296eSUyMGxpdmluZyUyMHJvb20lMjBydWd8ZW58MHx8fHwxNzk4NjYxMTEwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1609081144289-eacc3108cd03?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8Y296eSUyMGxpdmluZyUyMHJvb20lMjBydWd8ZW58MHx8fHwxNzk4NjYxMTEwfDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4480,
+   "h": 6720,
+   "color": "#d9d9d9",
+   "alt": "white sofa near brown wooden chair",
+   "author": "Jakob Owens",
+   "authorHandle": "@jakobowens1",
+   "authorUrl": "https://unsplash.com/@jakobowens1?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/white-sofa-near-brown-wooden-chair-nQBc6clG3X4?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "PPA6wsuedeM",
+   "title": "헤링본 패브릭 담요",
+   "cat": "rug",
+   "moods": [
+    "minimal",
+    "wood"
+   ],
+   "tip": "커튼은 창틀보다 15cm 넓게 설치하면 창이 더 커 보입니다.",
+   "q": "소파 담요",
+   "img": "https://images.unsplash.com/photo-1511401139252-f158d3209c17?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8dGhyb3clMjBibGFua2V0JTIwc29mYXxlbnwwfHx8fDE3OTg2NjExMTF8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1511401139252-f158d3209c17?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8dGhyb3clMjBibGFua2V0JTIwc29mYXxlbnwwfHx8fDE3OTg2NjExMTF8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3024,
+   "h": 4032,
+   "color": "#c0c0c0",
+   "alt": "white and black textile on brown couch",
+   "author": "Stephanie Harvey",
+   "authorHandle": "@stephanieharvey",
+   "authorUrl": "https://unsplash.com/@stephanieharvey?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/white-and-black-textile-on-brown-couch-PPA6wsuedeM?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "SDtMuFYjM9A",
+   "title": "우드 톤 패브릭 쿠션",
+   "cat": "rug",
+   "moods": [
+    "cozy"
+   ],
+   "tip": "담요는 소파 팔걸이에 느슨하게 걸쳐 두면 코지한 느낌이 살아납니다.",
+   "q": "소파 쿠션",
+   "img": "https://images.unsplash.com/photo-1685122121719-c513a7f1a845?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8Y3VzaGlvbiUyMHBpbGxvdyUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExMnww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1685122121719-c513a7f1a845?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8Y3VzaGlvbiUyMHBpbGxvdyUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExMnww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3168,
+   "h": 4752,
+   "color": "#a68c73",
+   "alt": "a couch with two pillows on top of it",
+   "author": "Gabrielle Maurer",
+   "authorHandle": "@petitesimages",
+   "authorUrl": "https://unsplash.com/@petitesimages?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-couch-with-two-pillows-on-top-of-it-SDtMuFYjM9A?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "cTA8m7VwejE",
+   "title": "암막 린넨 커튼",
+   "cat": "rug",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "러그 아래 미끄럼 방지 패드를 깔면 밀림 없이 오래 사용할 수 있습니다.",
+   "q": "린넨 커튼",
+   "img": "https://images.unsplash.com/photo-1578500467296-441a11d5d55a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8bGluZW4lMjBjdXJ0YWluJTIwd2luZG93fGVufDB8fHx8MTc5ODY2MTExM3ww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1578500467296-441a11d5d55a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8bGluZW4lMjBjdXJ0YWluJTIwd2luZG93fGVufDB8fHx8MTc5ODY2MTExM3ww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4896,
+   "h": 3264,
+   "color": "#f3f3f3",
+   "alt": "beige curtain",
+   "author": "Katsia Jazwinska",
+   "authorHandle": "@katsiajazwinska",
+   "authorUrl": "https://unsplash.com/@katsiajazwinska?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/beige-curtain-cTA8m7VwejE?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "4GvsTa3Y-5I",
+   "title": "미니멀 세라믹 오브제",
+   "cat": "vase",
+   "moods": [
+    "minimal",
+    "wood"
+   ],
+   "tip": "드라이플라워는 유칼립투스·포푸리처럼 색이 바래지 않는 소재가 좋습니다.",
+   "q": "세라믹 화병",
+   "img": "https://images.unsplash.com/photo-1613424777445-f93a2a48e285?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8Y2VyYW1pYyUyMHZhc2UlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTg2NjExMTR8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1613424777445-f93a2a48e285?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8Y2VyYW1pYyUyMHZhc2UlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTg2NjExMTR8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3265,
+   "h": 2848,
+   "color": "#f3f3d9",
+   "alt": "brown ceramic vase on white and black table cloth",
+   "author": "Anton Sukhinov",
+   "authorHandle": "@sukhinov",
+   "authorUrl": "https://unsplash.com/@sukhinov?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/brown-ceramic-vase-on-white-and-black-table-cloth-4GvsTa3Y-5I?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "720f6XT65tg",
+   "title": "포푸리 드라이 부케",
+   "cat": "vase",
+   "moods": [
+    "minimal",
+    "wood"
+   ],
+   "tip": "캔들 홀더는 트레이 위에 모아 두면 테이블이 단정해집니다.",
+   "q": "드라이플라워",
+   "img": "https://images.unsplash.com/photo-1618674622469-d7fd1a22fcf8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8ZHJpZWQlMjBmbG93ZXJzJTIwdmFzZXxlbnwwfHx8fDE3OTg2NjExMTV8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1618674622469-d7fd1a22fcf8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8ZHJpZWQlMjBmbG93ZXJzJTIwdmFzZXxlbnwwfHx8fDE3OTg2NjExMTV8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3810,
+   "h": 5726,
+   "color": "#c0c0c0",
+   "alt": "white flowers in brown glass bottle",
+   "author": "Gaelle Marcel",
+   "authorHandle": "@gaellemarcel",
+   "authorUrl": "https://unsplash.com/@gaellemarcel?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/white-flowers-in-brown-glass-bottle-720f6XT65tg?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "u2f_4qbfDRA",
+   "title": "우드 오브제 트레이",
+   "cat": "vase",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "화병 입구가 좁은 제품은 가지 수가 적어도 풍성해 보입니다.",
+   "q": "인테리어 오브제",
+   "img": "https://images.unsplash.com/photo-1771862956454-ad43adc3c19e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8c2N1bHB0dXJlJTIwZGVjb3IlMjBzaGVsZnxlbnwwfHx8fDE3OTg2NjExMTZ8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1771862956454-ad43adc3c19e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8c2N1bHB0dXJlJTIwZGVjb3IlMjBzaGVsZnxlbnwwfHx8fDE3OTg2NjExMTZ8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 5555,
+   "h": 3703,
+   "color": "#260c0c",
+   "alt": "Two abstract sculptures and a vase on a shelf",
+   "author": "Shoham Avisrur",
+   "authorHandle": "@shoham_avisrur",
+   "authorUrl": "https://unsplash.com/@shoham_avisrur?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/two-abstract-sculptures-and-a-vase-on-a-shelf-u2f_4qbfDRA?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "Kz7w6-hcZlk",
+   "title": "세라믹 캔들 홀더",
+   "cat": "vase",
+   "moods": [
+    "wood",
+    "modern"
+   ],
+   "tip": "오브제는 삼각 구도로 배치하면 시선이 자연스럽게 머뭅니다.",
+   "q": "캔들 홀더",
+   "img": "https://images.unsplash.com/photo-1601747789712-3bb418a977df?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8Y2FuZGxlJTIwaG9sZGVyJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTE3fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1601747789712-3bb418a977df?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8Y2FuZGxlJTIwaG9sZGVyJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTE3fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3627,
+   "h": 5440,
+   "color": "#594040",
+   "alt": "gold candle holder on brown wooden table",
+   "author": "Sixteen Miles Out",
+   "authorHandle": "@sixteenmilesout",
+   "authorUrl": "https://unsplash.com/@sixteenmilesout?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/gold-candle-holder-on-brown-wooden-table-Kz7w6-hcZlk?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "zbU7VFC2GmU",
+   "title": "스칸디 타이포 포스터",
+   "cat": "wall",
+   "moods": [
+    "minimal",
+    "cozy"
+   ],
+   "tip": "거울은 창 반대쪽 벽에 걸면 낮에도 공간이 밝아집니다.",
+   "q": "인테리어 포스터",
+   "img": "https://images.unsplash.com/photo-1744819181935-edb1c6924d0b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8bWluaW1hbGlzdCUyMHdhbGwlMjBhcnR8ZW58MHx8fHwxNzk4NjYxMTE4fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1744819181935-edb1c6924d0b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8bWluaW1hbGlzdCUyMHdhbGwlMjBhcnR8ZW58MHx8fHwxNzk4NjYxMTE4fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 6000,
+   "h": 9000,
+   "color": "#8c8c8c",
+   "alt": "A couch with pillows and artwork on the wall",
+   "author": "Emi Ymerai",
+   "authorHandle": "@emi_ymerai",
+   "authorUrl": "https://unsplash.com/@emi_ymerai?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-couch-with-pillows-and-artwork-on-the-wall-zbU7VFC2GmU?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "Q3wBEtH9FsE",
+   "title": "월넛 슬림 액자",
+   "cat": "wall",
+   "moods": [
+    "minimal",
+    "modern"
+   ],
+   "tip": "벽선반 위에는 책·화분·오브제를 3개 이하로 두면 깔끔합니다.",
+   "q": "원목 액자",
+   "img": "https://images.unsplash.com/photo-1792044565381-4eddee40f2cd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8cGljdHVyZSUyMGZyYW1lJTIwd2FsbCUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExOXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1792044565381-4eddee40f2cd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8cGljdHVyZSUyMGZyYW1lJTIwd2FsbCUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExOXww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 6000,
+   "h": 4000,
+   "color": "#737373",
+   "alt": "Twelve gold picture frames arranged on a grey wall above two white doors",
+   "author": "Babak Eshaghian",
+   "authorHandle": "@babak22ir",
+   "authorUrl": "https://unsplash.com/@babak22ir?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/gold-picture-frames-on-grey-wall-Q3wBEtH9FsE?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "rtfpWf7lL7Q",
+   "title": "미니멀 벽걸이 거울",
+   "cat": "wall",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "포스터는 여백이 넓은 프레임에 넣으면 집이 아니라 갤러리처럼 보입니다.",
+   "q": "라운드 거울",
+   "img": "https://images.unsplash.com/photo-1767331290389-97d2ae0f1890?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8cm91bmQlMjBtaXJyb3IlMjB3YWxsJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTE5fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1767331290389-97d2ae0f1890?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8cm91bmQlMjBtaXJyb3IlMjB3YWxsJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTE5fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 2990,
+   "h": 2990,
+   "color": "#734026",
+   "alt": "Two pendant lights reflected in a round mirror",
+   "author": "lost voyager",
+   "authorHandle": "@lostvoyager",
+   "authorUrl": "https://unsplash.com/@lostvoyager?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/two-pendant-lights-reflected-in-a-round-mirror-rtfpWf7lL7Q?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "DtAKgIz24A8",
+   "title": "미니멀 벽걸이 선반",
+   "cat": "wall",
+   "moods": [
+    "wood",
+    "modern"
+   ],
+   "tip": "원목 액자는 베이지 벽과 잘 어울려 따뜻한 분위기를 만듭니다.",
+   "q": "벽걸이 선반",
+   "img": "https://images.unsplash.com/photo-1766047125655-837fe02718f5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8d2FsbCUyMHNoZWxmJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTIwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1766047125655-837fe02718f5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8d2FsbCUyMHNoZWxmJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTIwfDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 2500,
+   "h": 2500,
+   "color": "#c0c0a6",
+   "alt": "Modern black and wood wall shelf with decor",
+   "author": "Puscas Adryan",
+   "authorHandle": "@adryan_studio",
+   "authorUrl": "https://unsplash.com/@adryan_studio?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/modern-black-and-wood-wall-shelf-with-decor-DtAKgIz24A8?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "SXokoFI3rR0",
+   "title": "우드 톤 미니 사이드 테이블",
+   "cat": "table",
+   "moods": [
+    "wood"
+   ],
+   "tip": "라탄 바스켓에 담요·잡지를 담으면 어수선함이 사라집니다.",
+   "q": "원목 사이드 테이블",
+   "img": "https://images.unsplash.com/photo-1761784657244-06c0c0ef63c6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8d29vZCUyMHNpZGUlMjB0YWJsZSUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTEyMXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1761784657244-06c0c0ef63c6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8d29vZCUyMHNpZGUlMjB0YWJsZSUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTEyMXww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3648,
+   "h": 5472,
+   "color": "#262626",
+   "alt": "Ornate wooden table with decorative inlay design",
+   "author": "Steph Quernemoen",
+   "authorHandle": "@stephjq",
+   "authorUrl": "https://unsplash.com/@stephjq?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/ornate-wooden-table-with-decorative-inlay-design-SXokoFI3rR0?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "7_pg2hohQ-k",
+   "title": "글래스 커피 테이블",
+   "cat": "table",
+   "moods": [
+    "wood"
+   ],
+   "tip": "테이블 위 트레이 하나면 소품이 정리되고 사진이 예뻐집니다.",
+   "q": "거실 테이블",
+   "img": "https://images.unsplash.com/photo-1559662780-33af019fd570?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8Y29mZmVlJTIwdGFibGUlMjBkZWNvciUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTIyfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1559662780-33af019fd570?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8M3x8Y29mZmVlJTIwdGFibGUlMjBkZWNvciUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTIyfDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3143,
+   "h": 4714,
+   "color": "#c0c0a6",
+   "alt": "square square brown tables",
+   "author": "Hannah Busing",
+   "authorHandle": "@hannahbusing",
+   "authorUrl": "https://unsplash.com/@hannahbusing?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/square-square-brown-tables-7_pg2hohQ-k?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "o_wbRCgA9G8",
+   "title": "미니멀 책장 수납장",
+   "cat": "table",
+   "moods": [
+    "wood"
+   ],
+   "tip": "원목 가구는 밝은 오크·월넛을 섞어도 톤만 맞추면 잘 어울립니다.",
+   "q": "오픈 선반",
+   "img": "https://images.unsplash.com/photo-1769988037978-ddd3d54332c6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8c2hlbGYlMjBzdG9yYWdlJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTIzfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1769988037978-ddd3d54332c6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8c2hlbGYlMjBzdG9yYWdlJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTIzfDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 11648,
+   "h": 8736,
+   "color": "#262626",
+   "alt": "Bottles and items on a wooden shelf",
+   "author": "Haberdoedas",
+   "authorHandle": "@haberdoedas",
+   "authorUrl": "https://unsplash.com/@haberdoedas?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/bottles-and-items-on-a-wooden-shelf-o_wbRCgA9G8?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "4ks0usX_mh8",
+   "title": "우드 톤 수납 트레이",
+   "cat": "table",
+   "moods": [
+    "wood"
+   ],
+   "tip": "오픈 선반은 물건을 70%만 채워 여백을 남겨 두는 것이 포인트입니다.",
+   "q": "라탄 수납",
+   "img": "https://images.unsplash.com/photo-1749704648247-cc78c8909ed3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8cmF0dGFuJTIwYmFza2V0JTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTI0fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1749704648247-cc78c8909ed3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8cmF0dGFuJTIwYmFza2V0JTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTI0fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 5344,
+   "h": 9504,
+   "color": "#737359",
+   "alt": "Woven baskets decorate a wall above a wooden sideboard",
+   "author": "Kailun Zhang",
+   "authorHandle": "@kailun2019",
+   "authorUrl": "https://unsplash.com/@kailun2019?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/woven-baskets-decorate-a-wall-above-a-wooden-sideboard-4ks0usX_mh8?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "3A4XZUopCJA",
+   "title": "세라믹 베이스 테이블 램프",
+   "cat": "lamp",
+   "moods": [
+    "wood",
+    "modern"
+   ],
+   "tip": "전구는 2700K 웜화이트로 맞추면 저녁 공간이 한결 부드러워집니다.",
+   "q": "테이블 램프",
+   "img": "https://images.unsplash.com/photo-1519219788971-8d9797e0928e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8dGFibGUlMjBsYW1wJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA3fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1519219788971-8d9797e0928e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8dGFibGUlMjBsYW1wJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA3fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 5200,
+   "h": 3574,
+   "color": "#f3f3f3",
+   "alt": "gray balanced-arm lamp on brown wooden table",
+   "author": "Andrej Lišakov",
+   "authorHandle": "@lishakov",
+   "authorUrl": "https://unsplash.com/@lishakov?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/gray-balanced-arm-lamp-on-brown-wooden-table-3A4XZUopCJA?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "EsMhqrCWnGQ",
+   "title": "슬림 메탈 스탠딩 조명",
+   "cat": "lamp",
+   "moods": [
+    "modern"
+   ],
+   "tip": "협탁 위 30cm 이하 미니 램프로 침실 코너에 은은한 포인트를 주세요.",
+   "q": "플로어 스탠드 조명",
+   "img": "https://images.unsplash.com/photo-1778855181229-ba92118bed1d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTV8fGZsb29yJTIwbGFtcCUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTA4fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1778855181229-ba92118bed1d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTV8fGZsb29yJTIwbGFtcCUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTA4fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3798,
+   "h": 5696,
+   "color": "#a65926",
+   "alt": "A modern floor lamp next to a leather sofa",
+   "author": "N1CE",
+   "authorHandle": "@n1ce",
+   "authorUrl": "https://unsplash.com/@n1ce?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-modern-floor-lamp-next-to-a-leather-sofa-EsMhqrCWnGQ?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "KC8ss3lt7oc",
+   "title": "주방 펜던트 행잉 조명",
+   "cat": "lamp",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "펜던트는 식탁 중앙보다 60~80cm 낮게 달면 음식이 더 따뜻해 보입니다.",
+   "q": "펜던트 조명",
+   "img": "https://images.unsplash.com/photo-1753800558729-7929703f81de?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8cGVuZGFudCUyMGxpZ2h0JTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA5fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1753800558729-7929703f81de?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8cGVuZGFudCUyMGxpZ2h0JTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA5fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 2000,
+   "h": 3000,
+   "color": "#594040",
+   "alt": "Elegant chandelier above a vase and bowl",
+   "author": "Alona Gross",
+   "authorHandle": "@alonagrrr",
+   "authorUrl": "https://unsplash.com/@alonagrrr?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/elegant-chandelier-above-a-vase-and-bowl-KC8ss3lt7oc?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "3y9ymqvRR_s",
+   "title": "유리 돔 캔들 램프",
+   "cat": "lamp",
+   "moods": [
+    "minimal",
+    "modern"
+   ],
+   "tip": "우드 가구 옆 브라스·앰버 소재 조명은 공간에 깊이를 더해 줍니다.",
+   "q": "무드등",
+   "img": "https://images.unsplash.com/photo-1603006905003-be475563bc59?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8Y2FuZGxlJTIwY296eSUyMGRlY29yfGVufDB8fHx8MTc5ODY2MTEwOXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1603006905003-be475563bc59?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8Y2FuZGxlJTIwY296eSUyMGRlY29yfGVufDB8fHx8MTc5ODY2MTEwOXww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3765,
+   "h": 5646,
+   "color": "#26260c",
+   "alt": "lighted candle in the dark",
+   "author": "Joyce G",
+   "authorHandle": "@joyce_",
+   "authorUrl": "https://unsplash.com/@joyce_?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/lighted-candle-in-the-dark-3y9ymqvRR_s?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "Vra_DPrrBlE",
+   "title": "우드 톤 패브릭 러그",
+   "cat": "rug",
+   "moods": [
+    "cozy"
+   ],
+   "tip": "러그는 소파 앞다리가 10cm 정도 걸치게 깔면 거실이 넓어 보입니다.",
+   "q": "거실 러그",
+   "img": "https://images.unsplash.com/photo-1534889156217-d643df14f14a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8Y296eSUyMGxpdmluZyUyMHJvb20lMjBydWd8ZW58MHx8fHwxNzk4NjYxMTEwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1534889156217-d643df14f14a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8Y296eSUyMGxpdmluZyUyMHJvb20lMjBydWd8ZW58MHx8fHwxNzk4NjYxMTEwfDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 5304,
+   "h": 6630,
+   "color": "#d9d9d9",
+   "alt": "teal 2-seat couch and red area rug",
+   "author": "Good Days Digital",
+   "authorHandle": "@misterdoulou",
+   "authorUrl": "https://unsplash.com/@misterdoulou?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/teal-2-seat-couch-and-red-area-rug-Vra_DPrrBlE?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "8OCljTNALGM",
+   "title": "무스탕 터치 소파 담요",
+   "cat": "rug",
+   "moods": [
+    "minimal",
+    "cozy"
+   ],
+   "tip": "무채색 벽에 베이지·아이보리 패브릭을 더하면 공간이 훨씬 따뜻해집니다.",
+   "q": "소파 담요",
+   "img": "https://images.unsplash.com/photo-1677868761434-f15b2faa73d0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8dGhyb3clMjBibGFua2V0JTIwc29mYXxlbnwwfHx8fDE3OTg2NjExMTF8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1677868761434-f15b2faa73d0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8dGhyb3clMjBibGFua2V0JTIwc29mYXxlbnwwfHx8fDE3OTg2NjExMTF8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 5304,
+   "h": 7952,
+   "color": "#c0c0c0",
+   "alt": "a living room with a white couch and pillows",
+   "author": "İsa A. Özalp",
+   "authorHandle": "@isaozalp",
+   "authorUrl": "https://unsplash.com/@isaozalp?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-living-room-with-a-white-couch-and-pillows-8OCljTNALGM?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "3M87xUEEdfE",
+   "title": "자카드 패턴 쿠션 커버",
+   "cat": "rug",
+   "moods": [
+    "minimal",
+    "cozy"
+   ],
+   "tip": "쿠션은 2~3개를 색조 차이로 겹쳐 놓으면 셋의 무게감이 자연스럽습니다.",
+   "q": "소파 쿠션",
+   "img": "https://images.unsplash.com/photo-1611489704164-6f73c62bd810?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8Y3VzaGlvbiUyMHBpbGxvdyUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExMnww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1611489704164-6f73c62bd810?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8Y3VzaGlvbiUyMHBpbGxvdyUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExMnww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3456,
+   "h": 4608,
+   "color": "#c0c0c0",
+   "alt": "white round table with white round pillow",
+   "author": "Veronika Martinelli",
+   "authorHandle": "@veronikamartinelli",
+   "authorUrl": "https://unsplash.com/@veronikamartinelli?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/white-round-table-with-white-round-pillow-3M87xUEEdfE?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "zMT765d8R3A",
+   "title": "우드 톤 패브릭 커튼",
+   "cat": "rug",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "커튼은 창틀보다 15cm 넓게 설치하면 창이 더 커 보입니다.",
+   "q": "린넨 커튼",
+   "img": "https://images.unsplash.com/photo-1568819647189-f8c2584d8c77?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTB8fGxpbmVuJTIwY3VydGFpbiUyMHdpbmRvd3xlbnwwfHx8fDE3OTg2NjExMTN8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1568819647189-f8c2584d8c77?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTB8fGxpbmVuJTIwY3VydGFpbiUyMHdpbmRvd3xlbnwwfHx8fDE3OTg2NjExMTN8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3648,
+   "h": 5472,
+   "color": "#260c0c",
+   "alt": "beige curtain",
+   "author": "Ellie Ellien",
+   "authorHandle": "@ellienelie",
+   "authorUrl": "https://unsplash.com/@ellienelie?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/beige-curtain-zMT765d8R3A?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "uscciPpiMY4",
+   "title": "핸드메이드 세라믹 화병",
+   "cat": "vase",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "화병은 꽃보다 먼저 빈 공간의 '선'을 정해 주는 오브제로 고르세요.",
+   "q": "세라믹 화병",
+   "img": "https://images.unsplash.com/photo-1665512594386-051aad8b9f68?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8Y2VyYW1pYyUyMHZhc2UlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTg2NjExMTR8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1665512594386-051aad8b9f68?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8Y2VyYW1pYyUyMHZhc2UlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTg2NjExMTR8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4000,
+   "h": 5600,
+   "color": "#c0a6a6",
+   "alt": "a close up of a vase",
+   "author": "Jocelyn Morales",
+   "authorHandle": "@molnj",
+   "authorUrl": "https://unsplash.com/@molnj?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-close-up-of-a-vase-uscciPpiMY4?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "BXt9w83lKKU",
+   "title": "빈티지 앰버 화병",
+   "cat": "vase",
+   "moods": [
+    "minimal",
+    "wood"
+   ],
+   "tip": "비슷한 톤의 화병 2~3개를 높낮이 있게 묶으면 선반이 화보처럼 보입니다.",
+   "q": "드라이플라워",
+   "img": "https://images.unsplash.com/photo-1597385326531-bfbf6c51c800?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8ZHJpZWQlMjBmbG93ZXJzJTIwdmFzZXxlbnwwfHx8fDE3OTg2NjExMTV8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1597385326531-bfbf6c51c800?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8ZHJpZWQlMjBmbG93ZXJzJTIwdmFzZXxlbnwwfHx8fDE3OTg2NjExMTV8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4000,
+   "h": 6000,
+   "color": "#d9d9c0",
+   "alt": "brown flowers in white ceramic vase",
+   "author": "Serafima Lazarenko",
+   "authorHandle": "@sera_fima",
+   "authorUrl": "https://unsplash.com/@sera_fima?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/brown-flowers-in-white-ceramic-vase-BXt9w83lKKU?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "bf0Yxc3gi4Q",
+   "title": "메탈 라인 오브제",
+   "cat": "vase",
+   "moods": [
+    "minimal",
+    "modern"
+   ],
+   "tip": "드라이플라워는 유칼립투스·포푸리처럼 색이 바래지 않는 소재가 좋습니다.",
+   "q": "인테리어 오브제",
+   "img": "https://images.unsplash.com/photo-1798273994890-cb993f4780e7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8OXx8c2N1bHB0dXJlJTIwZGVjb3IlMjBzaGVsZnxlbnwwfHx8fDE3OTg2NjExMTZ8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1798273994890-cb993f4780e7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8OXx8c2N1bHB0dXJlJTIwZGVjb3IlMjBzaGVsZnxlbnwwfHx8fDE3OTg2NjExMTZ8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 5695,
+   "h": 3796,
+   "color": "#402626",
+   "alt": "A white laser-cut metal sculpture of interconnected circles on a shelf against a wall",
+   "author": "Andreas Conrad FrontRowSociety",
+   "authorHandle": "@frontrowsociety_net",
+   "authorUrl": "https://unsplash.com/@frontrowsociety_net?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/white-metal-circle-sculpture-on-shelf-bf0Yxc3gi4Q?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "C1dwlEQW-gc",
+   "title": "우드 캔들 홀더",
+   "cat": "vase",
+   "moods": [
+    "minimal",
+    "modern"
+   ],
+   "tip": "캔들 홀더는 트레이 위에 모아 두면 테이블이 단정해집니다.",
+   "q": "캔들 홀더",
+   "img": "https://images.unsplash.com/photo-1593102032785-a956eca57454?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8Y2FuZGxlJTIwaG9sZGVyJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTE3fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1593102032785-a956eca57454?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8Y2FuZGxlJTIwaG9sZGVyJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTE3fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 5504,
+   "h": 8256,
+   "color": "#d9d9c0",
+   "alt": "gold and white candle holder",
+   "author": "Elena Kloppenburg",
+   "authorHandle": "@elli19",
+   "authorUrl": "https://unsplash.com/@elli19?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/gold-and-white-candle-holder-C1dwlEQW-gc?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "kYUiv5oDzGI",
+   "title": "모노크롬 아트 프린트",
+   "cat": "wall",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "액자는 시선 높이(중심 145~150cm)에 맞추면 가장 편안해 보입니다.",
+   "q": "인테리어 포스터",
+   "img": "https://images.unsplash.com/photo-1535056889777-5821f7c5b4ff?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8bWluaW1hbGlzdCUyMHdhbGwlMjBhcnR8ZW58MHx8fHwxNzk4NjYxMTE4fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1535056889777-5821f7c5b4ff?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8bWluaW1hbGlzdCUyMHdhbGwlMjBhcnR8ZW58MHx8fHwxNzk4NjYxMTE4fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 5184,
+   "h": 3456,
+   "color": "#d9d9d9",
+   "alt": "three green clipboards on wall",
+   "author": "Joyce Hankins",
+   "authorHandle": "@moonshadowpress",
+   "authorUrl": "https://unsplash.com/@moonshadowpress?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/three-green-clipboards-on-wall-kYUiv5oDzGI?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "Qj5vwUj2rK0",
+   "title": "갤러리 월 프레임 세트",
+   "cat": "wall",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "갤러리 월은 큰 작품 하나를 중심으로 작은 액자를 5~8cm 간격으로 배치하세요.",
+   "q": "원목 액자",
+   "img": "https://images.unsplash.com/photo-1683523946430-67cb2c6f8653?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8cGljdHVyZSUyMGZyYW1lJTIwd2FsbCUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExOXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1683523946430-67cb2c6f8653?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8cGljdHVyZSUyMGZyYW1lJTIwd2FsbCUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExOXww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3185,
+   "h": 4777,
+   "color": "#d9d9d9",
+   "alt": "a picture frame sitting on a table next to a potted plant",
+   "author": "Rado Rafidinjatovo",
+   "authorHandle": "@rado_r",
+   "authorUrl": "https://unsplash.com/@rado_r?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-picture-frame-sitting-on-a-table-next-to-a-potted-plant-Qj5vwUj2rK0?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "wAqjvrH1O4o",
+   "title": "아치형 벽 미러",
+   "cat": "wall",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "거울은 창 반대쪽 벽에 걸면 낮에도 공간이 밝아집니다.",
+   "q": "라운드 거울",
+   "img": "https://images.unsplash.com/photo-1748914826787-eb70f2bddb10?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8cm91bmQlMjBtaXJyb3IlMjB3YWxsJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTE5fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1748914826787-eb70f2bddb10?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8cm91bmQlMjBtaXJyb3IlMjB3YWxsJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTE5fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4000,
+   "h": 6000,
+   "color": "#0c4059",
+   "alt": "Decorative lamps and shelf reflected in a round mirror",
+   "author": "Alexandr Popadin",
+   "authorHandle": "@irrabagon",
+   "authorUrl": "https://unsplash.com/@irrabagon?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/decorative-lamps-and-shelf-reflected-in-a-round-mirror-wAqjvrH1O4o?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "hhUkMLJUTTE",
+   "title": "우드 톤 디스플레이 선반",
+   "cat": "wall",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "벽선반 위에는 책·화분·오브제를 3개 이하로 두면 깔끔합니다.",
+   "q": "벽걸이 선반",
+   "img": "https://images.unsplash.com/photo-1632489753406-52689c507a83?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8d2FsbCUyMHNoZWxmJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTIwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1632489753406-52689c507a83?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8d2FsbCUyMHNoZWxmJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTIwfDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4000,
+   "h": 6000,
+   "color": "#8c8c8c",
+   "alt": "a white shelf with books and pictures on it",
+   "author": "pure julia",
+   "authorHandle": "@purejulia",
+   "authorUrl": "https://unsplash.com/@purejulia?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-white-shelf-with-books-and-pictures-on-it-hhUkMLJUTTE?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "F15bs8uuo0I",
+   "title": "스툴 사이드 테이블",
+   "cat": "table",
+   "moods": [
+    "wood",
+    "modern"
+   ],
+   "tip": "사이드 테이블은 소파 팔걸이 높이와 비슷한 제품이 균형에 좋습니다.",
+   "q": "원목 사이드 테이블",
+   "img": "https://images.unsplash.com/photo-1762856490803-8e200418973a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8d29vZCUyMHNpZGUlMjB0YWJsZSUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTEyMXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1762856490803-8e200418973a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8d29vZCUyMHNpZGUlMjB0YWJsZSUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTEyMXww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3600,
+   "h": 1800,
+   "color": "#262626",
+   "alt": "A modern nightstand next to a sofa and potted plant",
+   "author": "Puscas Adryan",
+   "authorHandle": "@adryan_studio",
+   "authorUrl": "https://unsplash.com/@adryan_studio?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-modern-nightstand-next-to-a-sofa-and-potted-plant-F15bs8uuo0I?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "1KVNRSKRFDI",
+   "title": "코지 우드 티 테이블",
+   "cat": "table",
+   "moods": [
+    "wood"
+   ],
+   "tip": "선반은 '자주 쓰는 것·보여 주고 싶은 것·숨길 것'으로 3단 구분해 보세요.",
+   "q": "거실 테이블",
+   "img": "https://images.unsplash.com/photo-1778936317432-fead3b62c53b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8Y29mZmVlJTIwdGFibGUlMjBkZWNvciUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTIyfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1778936317432-fead3b62c53b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NHx8Y29mZmVlJTIwdGFibGUlMjBkZWNvciUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTIyfDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 6000,
+   "h": 4000,
+   "color": "#c0a68c",
+   "alt": "Decorated coffee table with vases and books",
+   "author": "Franco Debartolo",
+   "authorHandle": "@francotheshooter",
+   "authorUrl": "https://unsplash.com/@francotheshooter?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/decorated-coffee-table-with-vases-and-books-1KVNRSKRFDI?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "pPLhv9x-kdQ",
+   "title": "아이언 프레임 수납장",
+   "cat": "table",
+   "moods": [
+    "modern"
+   ],
+   "tip": "라탄 바스켓에 담요·잡지를 담으면 어수선함이 사라집니다.",
+   "q": "오픈 선반",
+   "img": "https://images.unsplash.com/photo-1782097551717-04a61d9973dd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTB8fHNoZWxmJTIwc3RvcmFnZSUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTEyM3ww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1782097551717-04a61d9973dd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTB8fHNoZWxmJTIwc3RvcmFnZSUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTEyM3ww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4128,
+   "h": 6192,
+   "color": "#595959",
+   "alt": "A metal shelf with a handwritten 'green' label",
+   "author": "arh Lee",
+   "authorHandle": "@arhlee_00",
+   "authorUrl": "https://unsplash.com/@arhlee_00?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-metal-shelf-with-a-handwritten-green-label-pPLhv9x-kdQ?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "dO3qTKxwik0",
+   "title": "스칸디 무드 테이블 램프",
+   "cat": "lamp",
+   "moods": [
+    "minimal",
+    "wood"
+   ],
+   "tip": "스탠드 조명은 소파 등받이 높이보다 살짝 높게 두면 빛이 부드럽게 퍼집니다.",
+   "q": "테이블 램프",
+   "img": "https://images.unsplash.com/photo-1506377295352-e3154d43ea9e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8dGFibGUlMjBsYW1wJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA3fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1506377295352-e3154d43ea9e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8dGFibGUlMjBsYW1wJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA3fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3825,
+   "h": 5737,
+   "color": "#c0c0c0",
+   "alt": "white study lamp on top of white wooden end table beside gray fabric sofa",
+   "author": "Becca Tapert",
+   "authorHandle": "@beccatapert",
+   "authorUrl": "https://unsplash.com/@beccatapert?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/white-study-lamp-on-top-of-white-wooden-end-table-beside-gray-fabric-sofa-dO3qTKxwik0?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "9j_SrI-lQ-0",
+   "title": "북유럽 플로어 스탠드",
+   "cat": "lamp",
+   "moods": [
+    "wood"
+   ],
+   "tip": "캔들 조명은 거울 앞에 두면 빛이 두 배로 반사돼 분위기가 살아납니다.",
+   "q": "플로어 스탠드 조명",
+   "img": "https://images.unsplash.com/photo-1797677390789-9b182582d1dc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTZ8fGZsb29yJTIwbGFtcCUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTA4fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1797677390789-9b182582d1dc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTZ8fGZsb29yJTIwbGFtcCUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTA4fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 8640,
+   "h": 5760,
+   "color": "#40260c",
+   "alt": "A floor lamp and a table lamp with a leopard print base in a wood-paneled room",
+   "author": "Andreas Conrad FrontRowSociety",
+   "authorHandle": "@frontrowsociety_net",
+   "authorUrl": "https://unsplash.com/@frontrowsociety_net?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/lamps-in-wood-paneled-room-9j_SrI-lQ-0?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "p7JeX532WWQ",
+   "title": "라탄 펜던트 램프",
+   "cat": "lamp",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "전구는 2700K 웜화이트로 맞추면 저녁 공간이 한결 부드러워집니다.",
+   "q": "펜던트 조명",
+   "img": "https://images.unsplash.com/photo-1690067324363-07947caa30c9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8cGVuZGFudCUyMGxpZ2h0JTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA5fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1690067324363-07947caa30c9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8cGVuZGFudCUyMGxpZ2h0JTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA5fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4000,
+   "h": 6000,
+   "color": "#262626",
+   "alt": "a lamp hanging from a ceiling next to a round window",
+   "author": "Chris Johnson",
+   "authorHandle": "@cj580",
+   "authorUrl": "https://unsplash.com/@cj580?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-lamp-hanging-from-a-ceiling-next-to-a-round-window-p7JeX532WWQ?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "smNzhFQRktg",
+   "title": "코지 캔들 조명",
+   "cat": "lamp",
+   "moods": [
+    "minimal",
+    "wood"
+   ],
+   "tip": "협탁 위 30cm 이하 미니 램프로 침실 코너에 은은한 포인트를 주세요.",
+   "q": "무드등",
+   "img": "https://images.unsplash.com/photo-1605651202774-7d573fd3f12d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8Y2FuZGxlJTIwY296eSUyMGRlY29yfGVufDB8fHx8MTc5ODY2MTEwOXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1605651202774-7d573fd3f12d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8Y2FuZGxlJTIwY296eSUyMGRlY29yfGVufDB8fHx8MTc5ODY2MTEwOXww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4000,
+   "h": 6000,
+   "color": "#a68c8c",
+   "alt": "white candle on brown wooden table",
+   "author": "Jessica Mangano",
+   "authorHandle": "@jfdelp",
+   "authorUrl": "https://unsplash.com/@jfdelp?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/white-candle-on-brown-wooden-table-smNzhFQRktg?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "lLDh9JppH2c",
+   "title": "모던 라운드 러그",
+   "cat": "rug",
+   "moods": [
+    "minimal",
+    "wood"
+   ],
+   "tip": "담요는 소파 팔걸이에 느슨하게 걸쳐 두면 코지한 느낌이 살아납니다.",
+   "q": "거실 러그",
+   "img": "https://images.unsplash.com/photo-1560184897-67f4a3f9a7fa?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8OXx8Y296eSUyMGxpdmluZyUyMHJvb20lMjBydWd8ZW58MHx8fHwxNzk4NjYxMTEwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1560184897-67f4a3f9a7fa?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8OXx8Y296eSUyMGxpdmluZyUyMHJvb20lMjBydWd8ZW58MHx8fHwxNzk4NjYxMTEwfDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4601,
+   "h": 3067,
+   "color": "#c0a68c",
+   "alt": "brown couch with two white throw pillows",
+   "author": "Francesca Tosolini",
+   "authorHandle": "@fromitaly",
+   "authorUrl": "https://unsplash.com/@fromitaly?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/brown-couch-with-two-white-throw-pillows-lLDh9JppH2c?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "MG4G0congO0",
+   "title": "차분한 베이지 블랭킷",
+   "cat": "rug",
+   "moods": [
+    "modern",
+    "cozy"
+   ],
+   "tip": "러그 아래 미끄럼 방지 패드를 깔면 밀림 없이 오래 사용할 수 있습니다.",
+   "q": "소파 담요",
+   "img": "https://images.unsplash.com/photo-1538577880403-f9998e75dd06?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8dGhyb3clMjBibGFua2V0JTIwc29mYXxlbnwwfHx8fDE3OTg2NjExMTF8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1538577880403-f9998e75dd06?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8dGhyb3clMjBibGFua2V0JTIwc29mYXxlbnwwfHx8fDE3OTg2NjExMTF8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3456,
+   "h": 5184,
+   "color": "#f3f3f3",
+   "alt": "assorted throw pillows on gray couch",
+   "author": "micheile henderson",
+   "authorHandle": "@micheile",
+   "authorUrl": "https://unsplash.com/@micheile?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/assorted-throw-pillows-on-gray-couch-MG4G0congO0?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "_peqvnRW7tc",
+   "title": "코지 벨벳 쿠션",
+   "cat": "rug",
+   "moods": [
+    "minimal",
+    "wood"
+   ],
+   "tip": "러그는 소파 앞다리가 10cm 정도 걸치게 깔면 거실이 넓어 보입니다.",
+   "q": "소파 쿠션",
+   "img": "https://images.unsplash.com/photo-1592789705501-f9ae4278a9c9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8Y3VzaGlvbiUyMHBpbGxvdyUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExMnww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1592789705501-f9ae4278a9c9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8Y3VzaGlvbiUyMHBpbGxvdyUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExMnww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 5472,
+   "h": 3648,
+   "color": "#f3f3f3",
+   "alt": "brown throw pillow on white and blue bed linen",
+   "author": "Jonathan Borba",
+   "authorHandle": "@jonathanborba",
+   "authorUrl": "https://unsplash.com/@jonathanborba?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/brown-throw-pillow-on-white-and-blue-bed-linen-_peqvnRW7tc?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "T0rKXaMBgpk",
+   "title": "코지 린넨 창 커튼",
+   "cat": "rug",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "무채색 벽에 베이지·아이보리 패브릭을 더하면 공간이 훨씬 따뜻해집니다.",
+   "q": "린넨 커튼",
+   "img": "https://images.unsplash.com/photo-1607113734643-7e78f2f19f2b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTR8fGxpbmVuJTIwY3VydGFpbiUyMHdpbmRvd3xlbnwwfHx8fDE3OTg2NjExMTN8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1607113734643-7e78f2f19f2b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTR8fGxpbmVuJTIwY3VydGFpbiUyMHdpbmRvd3xlbnwwfHx8fDE3OTg2NjExMTN8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3357,
+   "h": 5036,
+   "color": "#a6a6a6",
+   "alt": "white curtain near green plant",
+   "author": "Beth Stevenson",
+   "authorHandle": "@bthstvn",
+   "authorUrl": "https://unsplash.com/@bthstvn?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/white-curtain-near-green-plant-T0rKXaMBgpk?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "AWkMRde9BmU",
+   "title": "스톤웨어 화병",
+   "cat": "vase",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "화병 입구가 좁은 제품은 가지 수가 적어도 풍성해 보입니다.",
+   "q": "세라믹 화병",
+   "img": "https://images.unsplash.com/photo-1603252711728-c430e4cf5b36?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8Y2VyYW1pYyUyMHZhc2UlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTg2NjExMTR8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1603252711728-c430e4cf5b36?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8Y2VyYW1pYyUyMHZhc2UlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTg2NjExMTR8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3264,
+   "h": 4896,
+   "color": "#8c8ca6",
+   "alt": "white flowers in blue vase",
+   "author": "五玄土 ORIENTO",
+   "authorHandle": "@oriento",
+   "authorUrl": "https://unsplash.com/@oriento?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/white-flowers-in-blue-vase-AWkMRde9BmU?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "Dz5tnKtLgfY",
+   "title": "자작나무 드라이 화병",
+   "cat": "vase",
+   "moods": [
+    "wood"
+   ],
+   "tip": "오브제는 삼각 구도로 배치하면 시선이 자연스럽게 머뭅니다.",
+   "q": "드라이플라워",
+   "img": "https://images.unsplash.com/photo-1610790953079-aca4bf5a04b0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8ZHJpZWQlMjBmbG93ZXJzJTIwdmFzZXxlbnwwfHx8fDE3OTg2NjExMTV8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1610790953079-aca4bf5a04b0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8ZHJpZWQlMjBmbG93ZXJzJTIwdmFzZXxlbnwwfHx8fDE3OTg2NjExMTV8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 8256,
+   "h": 6192,
+   "color": "#c0c0c0",
+   "alt": "yellow flower on brown dried grass",
+   "author": "Annie Spratt",
+   "authorHandle": "@anniespratt",
+   "authorUrl": "https://unsplash.com/@anniespratt?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/yellow-flower-on-brown-dried-grass-Dz5tnKtLgfY?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "v3E6teZ_KUM",
+   "title": "스톤 오브제 세트",
+   "cat": "vase",
+   "moods": [
+    "modern"
+   ],
+   "tip": "화병은 꽃보다 먼저 빈 공간의 '선'을 정해 주는 오브제로 고르세요.",
+   "q": "인테리어 오브제",
+   "img": "https://images.unsplash.com/photo-1772567732993-c63fd77fa40b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTB8fHNjdWxwdHVyZSUyMGRlY29yJTIwc2hlbGZ8ZW58MHx8fHwxNzk4NjYxMTE2fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1772567732993-c63fd77fa40b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTB8fHNjdWxwdHVyZSUyMGRlY29yJTIwc2hlbGZ8ZW58MHx8fHwxNzk4NjYxMTE2fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 5968,
+   "h": 3979,
+   "color": "#c0c0c0",
+   "alt": "Modern shelving unit with decorative objects and vases",
+   "author": "Franco Debartolo",
+   "authorHandle": "@francotheshooter",
+   "authorUrl": "https://unsplash.com/@francotheshooter?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/modern-shelving-unit-with-decorative-objects-and-vases-v3E6teZ_KUM?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "0-acORrvmBI",
+   "title": "미니멀 캔들 홀더 세트",
+   "cat": "vase",
+   "moods": [
+    "cozy"
+   ],
+   "tip": "비슷한 톤의 화병 2~3개를 높낮이 있게 묶으면 선반이 화보처럼 보입니다.",
+   "q": "캔들 홀더",
+   "img": "https://images.unsplash.com/photo-1663457100966-9e4070823aa4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8Y2FuZGxlJTIwaG9sZGVyJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTE3fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1663457100966-9e4070823aa4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8Y2FuZGxlJTIwaG9sZGVyJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTE3fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4343,
+   "h": 3768,
+   "color": "#a68c73",
+   "alt": "a couple of candles on a table",
+   "author": "Kadarius Seegars",
+   "authorHandle": "@kseegars",
+   "authorUrl": "https://unsplash.com/@kseegars?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-couple-of-candles-on-a-table-0-acORrvmBI?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "C1XyNQ9U7QE",
+   "title": "우드 톤 풍경 포스터",
+   "cat": "wall",
+   "moods": [
+    "minimal",
+    "wood"
+   ],
+   "tip": "포스터는 여백이 넓은 프레임에 넣으면 집이 아니라 갤러리처럼 보입니다.",
+   "q": "인테리어 포스터",
+   "img": "https://images.unsplash.com/photo-1796152511405-75f2c08c72ec?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8bWluaW1hbGlzdCUyMHdhbGwlMjBhcnR8ZW58MHx8fHwxNzk4NjYxMTE4fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1796152511405-75f2c08c72ec?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8bWluaW1hbGlzdCUyMHdhbGwlMjBhcnR8ZW58MHx8fHwxNzk4NjYxMTE4fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3287,
+   "h": 4109,
+   "color": "#c0c0c0",
+   "alt": "A framed abstract painting with soft pink brushstrokes on a wood paneled wall",
+   "author": "Alef Morais",
+   "authorHandle": "@alef_visuals",
+   "authorUrl": "https://unsplash.com/@alef_visuals?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/framed-abstract-painting-on-wood-wall-C1XyNQ9U7QE?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "h_BlgQTu_F8",
+   "title": "우드 톤 포토 프레임",
+   "cat": "wall",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "원목 액자는 베이지 벽과 잘 어울려 따뜻한 분위기를 만듭니다.",
+   "q": "원목 액자",
+   "img": "https://images.unsplash.com/photo-1683523946422-64283e8af4d5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8cGljdHVyZSUyMGZyYW1lJTIwd2FsbCUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExOXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1683523946422-64283e8af4d5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8cGljdHVyZSUyMGZyYW1lJTIwd2FsbCUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExOXww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3509,
+   "h": 4679,
+   "color": "#d9d9d9",
+   "alt": "a plant in a vase next to a picture frame",
+   "author": "Rado Rafidinjatovo",
+   "authorHandle": "@rado_r",
+   "authorUrl": "https://unsplash.com/@rado_r?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-plant-in-a-vase-next-to-a-picture-frame-h_BlgQTu_F8?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "sZeESWCUYas",
+   "title": "우드 프레임 라운드 미러",
+   "cat": "wall",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "액자는 시선 높이(중심 145~150cm)에 맞추면 가장 편안해 보입니다.",
+   "q": "라운드 거울",
+   "img": "https://images.unsplash.com/photo-1784651859240-f24e499f9531?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8cm91bmQlMjBtaXJyb3IlMjB3YWxsJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTE5fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1784651859240-f24e499f9531?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8cm91bmQlMjBtaXJyb3IlMjB3YWxsJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTE5fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4480,
+   "h": 6720,
+   "color": "#c0a68c",
+   "alt": "Elegant vanity table, potted plant, and floral wall art",
+   "author": "McFollis",
+   "authorHandle": "@thisismcfollis",
+   "authorUrl": "https://unsplash.com/@thisismcfollis?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/elegant-vanity-table-potted-plant-and-floral-wall-art-sZeESWCUYas?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "_zdE3mHs92E",
+   "title": "코지 월 데코 선반",
+   "cat": "wall",
+   "moods": [
+    "wood"
+   ],
+   "tip": "갤러리 월은 큰 작품 하나를 중심으로 작은 액자를 5~8cm 간격으로 배치하세요.",
+   "q": "벽걸이 선반",
+   "img": "https://images.unsplash.com/photo-1787917142802-a7deb450ad17?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8d2FsbCUyMHNoZWxmJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTIwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1787917142802-a7deb450ad17?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8d2FsbCUyMHNoZWxmJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTIwfDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3000,
+   "h": 3000,
+   "color": "#595959",
+   "alt": "Wooden wall shelves with books, a mug, and a diffuser on a concrete wall",
+   "author": "Puscas Adryan",
+   "authorHandle": "@adryan_studio",
+   "authorUrl": "https://unsplash.com/@adryan_studio?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/wooden-wall-shelves-with-home-decor-_zdE3mHs92E?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "b0kpzPPXj1Y",
+   "title": "미니멀 협탁 테이블",
+   "cat": "table",
+   "moods": [
+    "minimal",
+    "wood"
+   ],
+   "tip": "테이블 위 트레이 하나면 소품이 정리되고 사진이 예뻐집니다.",
+   "q": "원목 사이드 테이블",
+   "img": "https://images.unsplash.com/photo-1625732867209-7c8afdb21d10?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8d29vZCUyMHNpZGUlMjB0YWJsZSUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTEyMXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1625732867209-7c8afdb21d10?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8d29vZCUyMHNpZGUlMjB0YWJsZSUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTEyMXww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4972,
+   "h": 2903,
+   "color": "#264040",
+   "alt": "white and green wooden table",
+   "author": "National Asian Culture Center",
+   "authorHandle": "@nationalasianculturecenter",
+   "authorUrl": "https://unsplash.com/@nationalasianculturecenter?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/white-and-green-wooden-table-b0kpzPPXj1Y?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "RZCD497M8TQ",
+   "title": "모던 슬림 거실 테이블",
+   "cat": "table",
+   "moods": [
+    "wood"
+   ],
+   "tip": "원목 가구는 밝은 오크·월넛을 섞어도 톤만 맞추면 잘 어울립니다.",
+   "q": "거실 테이블",
+   "img": "https://images.unsplash.com/photo-1725784466820-2075dc747815?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8Y29mZmVlJTIwdGFibGUlMjBkZWNvciUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTIyfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1725784466820-2075dc747815?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8NXx8Y29mZmVlJTIwdGFibGUlMjBkZWNvciUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTIyfDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4217,
+   "h": 2372,
+   "color": "#8c8c73",
+   "alt": "A living room with a couch and a coffee table",
+   "author": "Bhautik Patel",
+   "authorHandle": "@bhautik_patel3",
+   "authorUrl": "https://unsplash.com/@bhautik_patel3?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-living-room-with-a-couch-and-a-coffee-table-RZCD497M8TQ?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "u1nRUtBusAs",
+   "title": "코지 우드 오픈 선반",
+   "cat": "table",
+   "moods": [
+    "wood"
+   ],
+   "tip": "오픈 선반은 물건을 70%만 채워 여백을 남겨 두는 것이 포인트입니다.",
+   "q": "오픈 선반",
+   "img": "https://images.unsplash.com/photo-1769988057652-c7b274646557?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTJ8fHNoZWxmJTIwc3RvcmFnZSUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTEyM3ww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1769988057652-c7b274646557?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTJ8fHNoZWxmJTIwc3RvcmFnZSUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTEyM3ww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 7631,
+   "h": 10175,
+   "color": "#262626",
+   "alt": "Shelves stocked with coffee bags and jars",
+   "author": "Haberdoedas",
+   "authorHandle": "@haberdoedas",
+   "authorUrl": "https://unsplash.com/@haberdoedas?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/shelves-stocked-with-coffee-bags-and-jars-u1nRUtBusAs?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "VdrwI_63-Po",
+   "title": "앰버 글라스 테이블 램프",
+   "cat": "lamp",
+   "moods": [
+    "wood",
+    "modern"
+   ],
+   "tip": "펜던트는 식탁 중앙보다 60~80cm 낮게 달면 음식이 더 따뜻해 보입니다.",
+   "q": "테이블 램프",
+   "img": "https://images.unsplash.com/photo-1769255119650-f658d3dbc397?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8OHx8dGFibGUlMjBsYW1wJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA3fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1769255119650-f658d3dbc397?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8OHx8dGFibGUlMjBsYW1wJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA3fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3840,
+   "h": 2160,
+   "color": "#8c8c8c",
+   "alt": "A modern lamp with a wooden base glows softly",
+   "author": "Bhautik Patel",
+   "authorHandle": "@bhautik_patel3",
+   "authorUrl": "https://unsplash.com/@bhautik_patel3?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-modern-lamp-with-a-wooden-base-glows-softly-VdrwI_63-Po?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "crKHQNGg94c",
+   "title": "빈티지 폴 램프",
+   "cat": "lamp",
+   "moods": [
+    "cozy"
+   ],
+   "tip": "우드 가구 옆 브라스·앰버 소재 조명은 공간에 깊이를 더해 줍니다.",
+   "q": "플로어 스탠드 조명",
+   "img": "https://images.unsplash.com/photo-1783074388083-cac2476df8d1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTh8fGZsb29yJTIwbGFtcCUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTA4fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1783074388083-cac2476df8d1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTh8fGZsb29yJTIwbGFtcCUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTA4fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 6192,
+   "h": 4128,
+   "color": "#595959",
+   "alt": "An orange sofa, green chair, coffee table, and lamp",
+   "author": "The Grid Rooms",
+   "authorHandle": "@thegridrooms",
+   "authorUrl": "https://unsplash.com/@thegridrooms?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/an-orange-sofa-green-chair-coffee-table-and-lamp-crKHQNGg94c?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "CmRm091Kh9E",
+   "title": "미니멀 펜던트 라이트",
+   "cat": "lamp",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "스탠드 조명은 소파 등받이 높이보다 살짝 높게 두면 빛이 부드럽게 퍼집니다.",
+   "q": "펜던트 조명",
+   "img": "https://images.unsplash.com/photo-1642260550245-8c36a53b0cfa?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8cGVuZGFudCUyMGxpZ2h0JTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA5fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1642260550245-8c36a53b0cfa?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8cGVuZGFudCUyMGxpZ2h0JTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTA5fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3000,
+   "h": 4502,
+   "color": "#c0c0c0",
+   "alt": "a plant with a light bulb attached to it",
+   "author": "swabdesign",
+   "authorHandle": "@swabdesign_official",
+   "authorUrl": "https://unsplash.com/@swabdesign_official?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-plant-with-a-light-bulb-attached-to-it-CmRm091Kh9E?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "0vdLxhrb1Qw",
+   "title": "웜 화이트 무드등",
+   "cat": "lamp",
+   "moods": [
+    "minimal",
+    "modern"
+   ],
+   "tip": "캔들 조명은 거울 앞에 두면 빛이 두 배로 반사돼 분위기가 살아납니다.",
+   "q": "무드등",
+   "img": "https://images.unsplash.com/photo-1608085021802-e886468f5fc1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8Y2FuZGxlJTIwY296eSUyMGRlY29yfGVufDB8fHx8MTc5ODY2MTEwOXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1608085021802-e886468f5fc1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8Y2FuZGxlJTIwY296eSUyMGRlY29yfGVufDB8fHx8MTc5ODY2MTEwOXww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 5568,
+   "h": 3712,
+   "color": "#260c0c",
+   "alt": "white candle on black holder",
+   "author": "Kelly Sikkema",
+   "authorHandle": "@kellysikkema",
+   "authorUrl": "https://unsplash.com/@kellysikkema?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/white-candle-on-black-holder-0vdLxhrb1Qw?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "ucCsSBzYBQQ",
+   "title": "코지 울 러그",
+   "cat": "rug",
+   "moods": [
+    "wood",
+    "cozy"
+   ],
+   "tip": "쿠션은 2~3개를 색조 차이로 겹쳐 놓으면 셋의 무게감이 자연스럽습니다.",
+   "q": "거실 러그",
+   "img": "https://images.unsplash.com/photo-1631509824910-82791a0e43d1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTJ8fGNvenklMjBsaXZpbmclMjByb29tJTIwcnVnfGVufDB8fHx8MTc5ODY2MTExMHww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1631509824910-82791a0e43d1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTJ8fGNvenklMjBsaXZpbmclMjByb29tJTIwcnVnfGVufDB8fHx8MTc5ODY2MTExMHww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 5688,
+   "h": 4166,
+   "color": "#d9c0c0",
+   "alt": "green sofa chair near brown wooden table",
+   "author": "Spacejoy",
+   "authorHandle": "@spacejoy",
+   "authorUrl": "https://unsplash.com/@spacejoy?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/green-sofa-chair-near-brown-wooden-table-ucCsSBzYBQQ?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "264Q8kCUEic",
+   "title": "핸드메이드 태슬 담요",
+   "cat": "rug",
+   "moods": [
+    "cozy"
+   ],
+   "tip": "커튼은 창틀보다 15cm 넓게 설치하면 창이 더 커 보입니다.",
+   "q": "소파 담요",
+   "img": "https://images.unsplash.com/photo-1674475762498-75310193b4f4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTR8fHRocm93JTIwYmxhbmtldCUyMHNvZmF8ZW58MHx8fHwxNzk4NjYxMTExfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1674475762498-75310193b4f4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTR8fHRocm93JTIwYmxhbmtldCUyMHNvZmF8ZW58MHx8fHwxNzk4NjYxMTExfDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 5304,
+   "h": 7952,
+   "color": "#262626",
+   "alt": "a pile of blankets sitting on top of a couch",
+   "author": "Bearaby",
+   "authorHandle": "@mybearaby",
+   "authorUrl": "https://unsplash.com/@mybearaby?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-pile-of-blankets-sitting-on-top-of-a-couch-264Q8kCUEic?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "SQuY313aZyA",
+   "title": "미니멀 사각 쿠션",
+   "cat": "rug",
+   "moods": [
+    "minimal",
+    "modern"
+   ],
+   "tip": "담요는 소파 팔걸이에 느슨하게 걸쳐 두면 코지한 느낌이 살아납니다.",
+   "q": "소파 쿠션",
+   "img": "https://images.unsplash.com/photo-1531877025030-f7696a50770f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8Y3VzaGlvbiUyMHBpbGxvdyUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExMnww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1531877025030-f7696a50770f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8Y3VzaGlvbiUyMHBpbGxvdyUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExMnww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4272,
+   "h": 2848,
+   "color": "#d9d9d9",
+   "alt": "three throw pillows and one white fringed blanket placed on top of gray sofa",
+   "author": "DESIGNECOLOGIST",
+   "authorHandle": "@designecologist",
+   "authorUrl": "https://unsplash.com/@designecologist?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/three-throw-pillows-and-one-white-fringed-blanket-placed-on-top-of-gray-sofa-SQuY313aZyA?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "qiofWBtuQ5E",
+   "title": "화이트 쉬어 커튼",
+   "cat": "rug",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "러그 아래 미끄럼 방지 패드를 깔면 밀림 없이 오래 사용할 수 있습니다.",
+   "q": "린넨 커튼",
+   "img": "https://images.unsplash.com/photo-1743952200454-162dfd8c801a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTZ8fGxpbmVuJTIwY3VydGFpbiUyMHdpbmRvd3xlbnwwfHx8fDE3OTg2NjExMTN8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1743952200454-162dfd8c801a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTZ8fGxpbmVuJTIwY3VydGFpbiUyMHdpbmRvd3xlbnwwfHx8fDE3OTg2NjExMTN8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4000,
+   "h": 6000,
+   "color": "#a6d9f3",
+   "alt": "Plant and curtains frame a bright blue sky",
+   "author": "jo rhn",
+   "authorHandle": "@jo_rhn_2",
+   "authorUrl": "https://unsplash.com/@jo_rhn_2?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/plant-and-curtains-frame-a-bright-blue-sky-qiofWBtuQ5E?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "UzfYnsy_FxQ",
+   "title": "아이보리 세라믹 베이스",
+   "cat": "vase",
+   "moods": [
+    "wood",
+    "modern"
+   ],
+   "tip": "드라이플라워는 유칼립투스·포푸리처럼 색이 바래지 않는 소재가 좋습니다.",
+   "q": "세라믹 화병",
+   "img": "https://images.unsplash.com/photo-1607250589107-b8efff3a8d5a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8Y2VyYW1pYyUyMHZhc2UlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTg2NjExMTR8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1607250589107-b8efff3a8d5a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8Y2VyYW1pYyUyMHZhc2UlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTg2NjExMTR8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 2604,
+   "h": 3536,
+   "color": "#c0c0c0",
+   "alt": "brown tree branch on gray concrete pot",
+   "author": "Ash Hayes",
+   "authorHandle": "@ashley_hayes",
+   "authorUrl": "https://unsplash.com/@ashley_hayes?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/brown-tree-branch-on-gray-concrete-pot-UzfYnsy_FxQ?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "H83t0VX6AFA",
+   "title": "내추럴 드라이플라워 세트",
+   "cat": "vase",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "캔들 홀더는 트레이 위에 모아 두면 테이블이 단정해집니다.",
+   "q": "드라이플라워",
+   "img": "https://images.unsplash.com/photo-1646035343414-9843a57cbb57?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8OHx8ZHJpZWQlMjBmbG93ZXJzJTIwdmFzZXxlbnwwfHx8fDE3OTg2NjExMTV8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1646035343414-9843a57cbb57?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8OHx8ZHJpZWQlMjBmbG93ZXJzJTIwdmFzZXxlbnwwfHx8fDE3OTg2NjExMTV8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3750,
+   "h": 3750,
+   "color": "#c0c0c0",
+   "alt": "a pink vase filled with lots of pink flowers",
+   "author": "Giulia Losa Fiori",
+   "authorHandle": "@giulialosafiori",
+   "authorUrl": "https://unsplash.com/@giulialosafiori?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-pink-vase-filled-with-lots-of-pink-flowers-H83t0VX6AFA?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "DTJNCbutAmU",
+   "title": "빈티지 브라스 오브제",
+   "cat": "vase",
+   "moods": [
+    "wood",
+    "modern"
+   ],
+   "tip": "화병 입구가 좁은 제품은 가지 수가 적어도 풍성해 보입니다.",
+   "q": "인테리어 오브제",
+   "img": "https://images.unsplash.com/photo-1771904489870-e6402dcf91ba?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTd8fHNjdWxwdHVyZSUyMGRlY29yJTIwc2hlbGZ8ZW58MHx8fHwxNzk4NjYxMTE2fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1771904489870-e6402dcf91ba?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTd8fHNjdWxwdHVyZSUyMGRlY29yJTIwc2hlbGZ8ZW58MHx8fHwxNzk4NjYxMTE2fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4637,
+   "h": 7728,
+   "color": "#d9d9d9",
+   "alt": "Modern wall niches with decorative objects and natural objects",
+   "author": "Wesley Shen",
+   "authorHandle": "@wesleyshen",
+   "authorUrl": "https://unsplash.com/@wesleyshen?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/modern-wall-niches-with-decorative-objects-and-natural-objects-DTJNCbutAmU?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "kVpLr9U6F4s",
+   "title": "스톤 캔들 홀더",
+   "cat": "vase",
+   "moods": [
+    "cozy"
+   ],
+   "tip": "오브제는 삼각 구도로 배치하면 시선이 자연스럽게 머뭅니다.",
+   "q": "캔들 홀더",
+   "img": "https://images.unsplash.com/photo-1767116290804-de1237039897?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8Y2FuZGxlJTIwaG9sZGVyJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTE3fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1767116290804-de1237039897?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8Y2FuZGxlJTIwaG9sZGVyJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTE3fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 2922,
+   "h": 2922,
+   "color": "#f3c0a6",
+   "alt": "A melted candle in an ornate silver candlestick",
+   "author": "Babak Eshaghian",
+   "authorHandle": "@babak22ir",
+   "authorUrl": "https://unsplash.com/@babak22ir?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-melted-candle-in-an-ornate-silver-candlestick-kVpLr9U6F4s?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "HWUoNtc3TvE",
+   "title": "코지 보태니컬 포스터",
+   "cat": "wall",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "거울은 창 반대쪽 벽에 걸면 낮에도 공간이 밝아집니다.",
+   "q": "인테리어 포스터",
+   "img": "https://images.unsplash.com/photo-1798273320718-4b8017689ff3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8OXx8bWluaW1hbGlzdCUyMHdhbGwlMjBhcnR8ZW58MHx8fHwxNzk4NjYxMTE4fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1798273320718-4b8017689ff3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8OXx8bWluaW1hbGlzdCUyMHdhbGwlMjBhcnR8ZW58MHx8fHwxNzk4NjYxMTE4fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 8173,
+   "h": 5449,
+   "color": "#8c7359",
+   "alt": "A long hotel corridor with framed abstract art prints hanging on a beige wall",
+   "author": "Andreas Conrad FrontRowSociety",
+   "authorHandle": "@frontrowsociety_net",
+   "authorUrl": "https://unsplash.com/@frontrowsociety_net?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/framed-abstract-art-in-hotel-corridor-HWUoNtc3TvE?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "kKhSje7kcWo",
+   "title": "아이보리 우드 액자",
+   "cat": "wall",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "벽선반 위에는 책·화분·오브제를 3개 이하로 두면 깔끔합니다.",
+   "q": "원목 액자",
+   "img": "https://images.unsplash.com/photo-1765137138070-c5d86f578218?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8cGljdHVyZSUyMGZyYW1lJTIwd2FsbCUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExOXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1765137138070-c5d86f578218?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8cGljdHVyZSUyMGZyYW1lJTIwd2FsbCUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTExOXww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4608,
+   "h": 3456,
+   "color": "#8c8c73",
+   "alt": "Empty silver picture frame on a light surface",
+   "author": "Pict4life",
+   "authorHandle": "@pict4life",
+   "authorUrl": "https://unsplash.com/@pict4life?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/empty-silver-picture-frame-on-a-light-surface-kKhSje7kcWo?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "oZK9dNIlQcI",
+   "title": "슬림 벽면 거울",
+   "cat": "wall",
+   "moods": [
+    "modern"
+   ],
+   "tip": "포스터는 여백이 넓은 프레임에 넣으면 집이 아니라 갤러리처럼 보입니다.",
+   "q": "라운드 거울",
+   "img": "https://images.unsplash.com/photo-1774853098231-434593177d51?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8OHx8cm91bmQlMjBtaXJyb3IlMjB3YWxsJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTE5fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1774853098231-434593177d51?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8OHx8cm91bmQlMjBtaXJyb3IlMjB3YWxsJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4NjYxMTE5fDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3192,
+   "h": 2421,
+   "color": "#d9d9d9",
+   "alt": "Hallway with modern art and round mirror",
+   "author": "FlippingBook",
+   "authorHandle": "@flippingbook",
+   "authorUrl": "https://unsplash.com/@flippingbook?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/hallway-with-modern-art-and-round-mirror-oZK9dNIlQcI?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "32pY2OrGNXU",
+   "title": "원목 벽면 수납 선반",
+   "cat": "wall",
+   "moods": [
+    "wood"
+   ],
+   "tip": "원목 액자는 베이지 벽과 잘 어울려 따뜻한 분위기를 만듭니다.",
+   "q": "벽걸이 선반",
+   "img": "https://images.unsplash.com/photo-1787917142865-96ef50b136e9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8d2FsbCUyMHNoZWxmJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTIwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1787917142865-96ef50b136e9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8N3x8d2FsbCUyMHNoZWxmJTIwZGVjb3J8ZW58MHx8fHwxNzk4NjYxMTIwfDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3000,
+   "h": 3000,
+   "color": "#a6a68c",
+   "alt": "A wooden wall shelf with books, a mug, and a diffuser on a textured wall",
+   "author": "Puscas Adryan",
+   "authorHandle": "@adryan_studio",
+   "authorUrl": "https://unsplash.com/@adryan_studio?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/wooden-wall-shelf-with-home-decor-32pY2OrGNXU?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "4OWJVc8WruU",
+   "title": "빈티지 원목 보조 테이블",
+   "cat": "table",
+   "moods": [
+    "wood"
+   ],
+   "tip": "사이드 테이블은 소파 팔걸이 높이와 비슷한 제품이 균형에 좋습니다.",
+   "q": "원목 사이드 테이블",
+   "img": "https://images.unsplash.com/photo-1759171069660-98e3bdd0c441?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8OXx8d29vZCUyMHNpZGUlMjB0YWJsZSUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTEyMXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1759171069660-98e3bdd0c441?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8OXx8d29vZCUyMHNpZGUlMjB0YWJsZSUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTEyMXww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3456,
+   "h": 5184,
+   "color": "#8c7359",
+   "alt": "Antique cabinet with chair and small table",
+   "author": "Alina Bondar",
+   "authorHandle": "@alinabondar_ph",
+   "authorUrl": "https://unsplash.com/@alinabondar_ph?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/antique-cabinet-with-chair-and-small-table-4OWJVc8WruU?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "7oQGcEh_5Fs",
+   "title": "내추럴 우드 커피 테이블",
+   "cat": "table",
+   "moods": [
+    "wood"
+   ],
+   "tip": "선반은 '자주 쓰는 것·보여 주고 싶은 것·숨길 것'으로 3단 구분해 보세요.",
+   "q": "거실 테이블",
+   "img": "https://images.unsplash.com/photo-1702865071692-71c7dd801b79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8Y29mZmVlJTIwdGFibGUlMjBkZWNvciUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTIyfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1702865071692-71c7dd801b79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8Nnx8Y29mZmVlJTIwdGFibGUlMjBkZWNvciUyMGxpdmluZyUyMHJvb218ZW58MHx8fHwxNzk4NjYxMTIyfDA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4593,
+   "h": 6890,
+   "color": "#260c0c",
+   "alt": "a living room with a couch and a table",
+   "author": "Redd Francisco",
+   "authorHandle": "@reddfrancisco",
+   "authorUrl": "https://unsplash.com/@reddfrancisco?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-living-room-with-a-couch-and-a-table-7oQGcEh_5Fs?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "korSG95y8-A",
+   "title": "모던 코너 수납장",
+   "cat": "table",
+   "moods": [
+    "minimal"
+   ],
+   "tip": "라탄 바스켓에 담요·잡지를 담으면 어수선함이 사라집니다.",
+   "q": "오픈 선반",
+   "img": "https://images.unsplash.com/photo-1755696923242-f553fb29dbff?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTN8fHNoZWxmJTIwc3RvcmFnZSUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTEyM3ww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1755696923242-f553fb29dbff?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTN8fHNoZWxmJTIwc3RvcmFnZSUyMGludGVyaW9yfGVufDB8fHx8MTc5ODY2MTEyM3ww&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 4146,
+   "h": 5691,
+   "color": "#8c7359",
+   "alt": "White decorative objects on a bookshelf",
+   "author": "Caroline Badran",
+   "authorHandle": "@___atmos",
+   "authorUrl": "https://unsplash.com/@___atmos?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/white-decorative-objects-on-a-bookshelf-korSG95y8-A?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "OSJnF1ZZeyo",
+   "title": "코지 오크 원목 사이드 테이블",
+   "cat": "table",
+   "moods": [
+    "wood",
+    "modern"
+   ],
+   "tip": "테이블 위 트레이 하나면 소품이 정리되고 사진이 예뻐집니다.",
+   "q": "원목 사이드 테이블",
+   "img": "https://images.unsplash.com/photo-1791889785364-39e79a18cd41?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTJ8fHdvb2QlMjBzaWRlJTIwdGFibGUlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTg2NjExMjF8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1791889785364-39e79a18cd41?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTJ8fHdvb2QlMjBzaWRlJTIwdGFibGUlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTg2NjExMjF8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3400,
+   "h": 2267,
+   "color": "#260c0c",
+   "alt": "A book, a mug of coffee, and a coaster on a metallic side table beside a leather chair",
+   "author": "Clay Banks",
+   "authorHandle": "@claybanks",
+   "authorUrl": "https://unsplash.com/@claybanks?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/book-and-coffee-on-side-table-OSJnF1ZZeyo?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "3qlKV6BX6kI",
+   "title": "내추럴 오크 원목 사이드 테이블",
+   "cat": "table",
+   "moods": [
+    "wood",
+    "cozy"
+   ],
+   "tip": "원목 가구는 밝은 오크·월넛을 섞어도 톤만 맞추면 잘 어울립니다.",
+   "q": "원목 사이드 테이블",
+   "img": "https://images.unsplash.com/photo-1664369210144-90e51ddbbc30?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTN8fHdvb2QlMjBzaWRlJTIwdGFibGUlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTg2NjExMjF8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1664369210144-90e51ddbbc30?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTN8fHdvb2QlMjBzaWRlJTIwdGFibGUlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTg2NjExMjF8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 3500,
+   "h": 2333,
+   "color": "#59260c",
+   "alt": "a room with a bed and a table",
+   "author": "Clay Banks",
+   "authorHandle": "@claybanks",
+   "authorUrl": "https://unsplash.com/@claybanks?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-room-with-a-bed-and-a-table-3qlKV6BX6kI?utm_source=homepick_on&utm_medium=referral"
+  },
+  {
+   "id": "5IVx5mvURJw",
+   "title": "클래식 오크 원목 사이드 테이블",
+   "cat": "table",
+   "moods": [
+    "wood",
+    "modern"
+   ],
+   "tip": "오픈 선반은 물건을 70%만 채워 여백을 남겨 두는 것이 포인트입니다.",
+   "q": "원목 사이드 테이블",
+   "img": "https://images.unsplash.com/photo-1766928714376-3263576f7b73?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTV8fHdvb2QlMjBzaWRlJTIwdGFibGUlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTg2NjExMjF8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=homepick_on&utm_medium=referral",
+   "thumb": "https://images.unsplash.com/photo-1766928714376-3263576f7b73?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc2NTczfDB8MXxzZWFyY2h8MTV8fHdvb2QlMjBzaWRlJTIwdGFibGUlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTg2NjExMjF8MA&ixlib=rb-4.1.0&q=80&w=400&utm_source=homepick_on&utm_medium=referral",
+   "w": 2500,
+   "h": 2500,
+   "color": "#c0c0c0",
+   "alt": "A modern nightstand with a plant and lamp",
+   "author": "Puscas Adryan",
+   "authorHandle": "@adryan_studio",
+   "authorUrl": "https://unsplash.com/@adryan_studio?utm_source=homepick_on&utm_medium=referral",
+   "photoUrl": "https://unsplash.com/photos/a-modern-nightstand-with-a-plant-and-lamp-5IVx5mvURJw?utm_source=homepick_on&utm_medium=referral"
+  }
+ ]
+}
