@@ -1,7 +1,7 @@
 import { explodeHatch } from './hatch.js';
 
 /* =====================================================================
-   다온CAD — DXF 입출력 엔진 (외부 의존성 0, 100% 브라우저 로컬)
+   다온스페이스 — DXF 입출력 엔진 (외부 의존성 0, 100% 브라우저 로컬)
    - 지원 엔티티: LINE · LWPOLYLINE · POLYLINE/VERTEX · CIRCLE · ARC ·
      TEXT · MTEXT · DIMENSION · INSERT(블록 펼치기) · LAYER · ACI 색상
    - 내보내기: AC1021(2007) UTF-8 ASCII DXF (레이어·색상·선굵기·치수 포함)
@@ -517,7 +517,7 @@ export function exportDxf(doc) {
       add(50, fmt(g.angDeg));
       add(100, 'AcDbRotatedDimension');
     } else if (e.type === 'hatch') {
-      // 해칭은 채우기 선분을 LINE으로 펼쳐 내보낸다 (어떤 CAD 뷰어에서도 그대로 보임)
+      // 해칭은 채우기 선분을 LINE으로 펼쳐 내보낸다 (어떤 도면 뷰어에서도 그대로 보임)
       for (const s of explodeHatch(e)) {
         add(0, 'LINE'); hdr(e); add(100, 'AcDbLine');
         add(10, fmt(s.x1)); add(20, fmt(s.y1)); add(30, '0.0'); add(11, fmt(s.x2)); add(21, fmt(s.y2)); add(31, '0.0');

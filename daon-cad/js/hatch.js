@@ -1,5 +1,5 @@
 /* =====================================================================
-   다온CAD — v3.0 해칭(Hatch) 기하 엔진 (순수 함수 · 외부 의존성 0)
+   다온스페이스 — v3.0 해칭(Hatch) 기하 엔진 (순수 함수 · 외부 의존성 0)
    - 닫힌 폴리곤 내부 채우기: 빗금 45°(diag) · 격자(grid) · 콘크리트(점·삼각)
    - 2D 렌더·SVG·DXF·3D 공용: hatchSegments(hatch) → 선분/점/삼각 기본 도형
    - entity 형식: { type:'hatch', layer, color, lw, pattern, spacing, angle, pts:[{x,y}..] }

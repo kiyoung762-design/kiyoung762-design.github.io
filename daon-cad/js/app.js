@@ -1,5 +1,5 @@
 /* =====================================================================
-   다온CAD — 순수 웹 2D CAD (100% 로컬 · 외부 전송 0)
+   다온스페이스 — 순수 웹 2D 도면 (100% 로컬 · 외부 전송 0)
    선·폴리라인·사각형·원·호·문자·치수 / 이동·복사·회전·삭제 / 거리·면적
    레이어 · 속성 인스펙터 · DWG/DXF 열기·내보내기 · 3D 보기
    ===================================================================== */
@@ -2790,7 +2790,7 @@ async function onFilePicked(file) {
   try {
     if (ext === 'json') {
       const d = JSON.parse(await file.text());
-      if (!d || d.format !== 'daoncad') throw new Error('다온CAD 프로젝트 파일(.json)이 아닙니다');
+      if (!d || d.format !== 'daoncad') throw new Error('다온스페이스 프로젝트 파일(.json)이 아닙니다');
       loadProject(d); toast(`프로젝트 열기 완료 · ${S.name}`);
     } else if (ext === 'dxf') {
       const parsed = loadDxfText(decodeDxfBuffer(await file.arrayBuffer()), name);
@@ -2829,7 +2829,7 @@ function exportSVG() {
   const out = [];
   out.push('<?xml version="1.0" encoding="UTF-8"?>');
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${X(bb.x0 - pad)} ${Y(bb.y1 + pad)} ${fmtS(w)} ${fmtS(h)}" width="${Math.round(w / unit)}" height="${Math.round(h / unit)}">`);
-  out.push(`<title>${esc(S.name)} — 다온CAD</title>`);
+  out.push(`<title>${esc(S.name)} — 다온스페이스</title>`);
   out.push(`<rect x="${X(bb.x0 - pad)}" y="${Y(bb.y1 + pad)}" width="${fmtS(w)}" height="${fmtS(h)}" fill="#10141c"/>`);
   const FF = "'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif";
   for (const e of ents) {
@@ -3526,7 +3526,7 @@ async function parseDocFile(file) {
   const ext = (name.split('.').pop() || '').toLowerCase();
   if (ext === 'json') {
     const d = JSON.parse(await file.text());
-    if (!d || d.format !== 'daoncad') throw new Error('다온CAD 프로젝트(.json)가 아닙니다');
+    if (!d || d.format !== 'daoncad') throw new Error('다온스페이스 프로젝트(.json)가 아닙니다');
     const nd = normalizeDoc(d);
     return { name: nd.name, entities: nd.entities, layers: nd.layers };
   }
@@ -3671,7 +3671,7 @@ async function initShareFromHash() {
     $('shareDisclaimer').textContent = '읽기 전용 현장 뷰어 — ' + DISCLAIMER;
     fitView();
     setTimeout(() => { resizeCanvas(); fitView(); }, 60);
-    document.title = (S.name || '공유 도면') + ' — 다온CAD 현장 공유(읽기 전용)';
+    document.title = (S.name || '공유 도면') + ' — 다온스페이스 현장 공유(읽기 전용)';
     toast(`현장 공유 도면 열림 · 읽기 전용 · 객체 ${S.entities.length}개`);
     return true;
   } catch (err) {

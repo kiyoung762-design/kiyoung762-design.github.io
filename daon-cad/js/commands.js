@@ -1,7 +1,7 @@
 /* =====================================================================
-   다온CAD v3.1 — 명령어 커맨드라인 · 표준 CAD 단축 명령 46종 · 자동완성
+   다온스페이스 v3.1 — 명령어 커맨드라인 · 표준 도면 단축 명령 46종 · 자동완성
    - 영문 정식명 · 표준 약어 · 한글 명령 모두 지원
-   - 표준 CAD 흐름: Enter/Space=확정 · 빈 Enter=직전 명령 반복 · Esc=취소
+   - 표준 도면 명령 흐름: Enter/Space=확정 · 빈 Enter=직전 명령 반복 · Esc=취소
    - 좌표 입력: 절대 x,y · 상대 @dx,dy · 극좌표 @거리<각도
    - 외부 의존성 0
    ===================================================================== */
@@ -157,7 +157,7 @@ export function cheatSheetHTML() {
   html += `<div class="cheat-group"><div class="cheat-h" style="color:#c5d3e8"><i style="background:#c5d3e8"></i>표준 서브옵션 · 입력 예시</div><div class="cheat-grid">`;
   for (const [k, d] of optRows) html += `<div class="cheat-row"><div class="cheat-keys"><kbd>${escapeHtml(k)}</kbd></div><div class="cheat-desc">${escapeHtml(d)}</div></div>`;
   html += `</div></div></div>
-  <div class="cheat-foot">표준 2D CAD 명령 관행을 그대로 따릅니다 · <b>Enter/Space</b> = 확정 · 빈 <b>Enter/Space</b> = 직전 명령 반복 · <b>Esc</b> = 취소<br>
+  <div class="cheat-foot">표준 2D 도면 명령 관행을 그대로 따릅니다 · <b>Enter/Space</b> = 확정 · 빈 <b>Enter/Space</b> = 직전 명령 반복 · <b>Esc</b> = 취소<br>
   좌표: <kbd>0,0</kbd> 절대 · <kbd>@1000,0</kbd> 상대 · <kbd>@1200&lt;90</kbd> 극좌표 · 총 <b>${COMMANDS.length}개</b> 명령 · 약어 ${BY_TOKEN.size}개</div>`;
   return html;
 }

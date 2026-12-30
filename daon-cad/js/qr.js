@@ -1,5 +1,5 @@
 /* =====================================================================
-   다온CAD — v3.0 QR 코드 (100% 로컬 · 외부 QR API 전송 0)
+   다온스페이스 — v3.0 QR 코드 (100% 로컬 · 외부 QR API 전송 0)
    - vendor/qrcode/qrcode.js (MIT · Kazuhiko Arase)로 모듈 행렬을 만들고
      캔버스에 직접 그린다.
    - 공유 URL은 [접두 URL(Byte 모드)] + [Base45 payload(Alphanumeric 모드)]
