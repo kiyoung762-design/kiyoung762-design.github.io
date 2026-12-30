@@ -91,7 +91,7 @@ python3 homepick-on/scripts/fetch_interior.py --dry-run     # 쿼리 구성만 �
 - 쿼리 35개(기존 20 + 신규 3종 15) · 캐시 페이지 40개(2페이지 쿼리 5개: 원목 사이드 테이블·라탄 수납·소이 캔들·리드 디퓨저·인테리어 캔들).
   v2 확장에는 API **20회** 호출(신규 15쿼리 1페이지 + 기존 2쿼리 2페이지 + 향초 3쿼리 2페이지) — `X-Ratelimit-Remaining` 49 → 30.
 - `--min-remaining`(기본 5) 이하가 되면 API 호출을 스스로 멈추고, 남은 호출은 캐시로만 채운다.
-- 수동 검수 제외: v1 5장 + v2 31장(촛불·형광등·호박·기타·당구대·지폐·초음파 사진·Aesop 브랜드병·호박 캔들 등 — `EXCLUDE_IDS`).
+- 수동 검수 제외: v1 5장 + v2 38장(촛불·형광등·호박·기타·당구대·지폐·초음파 사진·Aesop 브랜드병·호박 캔들 등 — `EXCLUDE_IDS`).
 - 키는 환경변수 `UNSPLASH_ACCESS_KEY`에서만 읽고 파일에 저장하지 않는다.
 - 원본 응답은 `data/_raw/`에 캐시되며 **배포 폴더에는 넣지 않는다**.
 
@@ -102,7 +102,7 @@ LD_LIBRARY_PATH=$PWD/.sysroot/root/usr/lib/x86_64-linux-gnu python3 homepick-on/
 LD_LIBRARY_PATH=$PWD/.sysroot/root/usr/lib/x86_64-linux-gnu python3 homepick-on/tools/verify.py --live   # 라이브
 ```
 
-로컬 검증 **63/63 PASS** (v2 · 라이브도 동일):
+로컬 **63/63 PASS** · 라이브(https://kiyoung762-design.github.io/homepick-on/) **64/64 PASS** (v2):
 
 - 데이터: 336장 · 8개 카테고리(기존 5종 × 48 · 신규 3종 × 32) · 무드 4종 모두 50장 이상 · utm 포함 · 중복 ID 0 · API 키 유출 0
 - 이미지: 썸네일 336 + 원본 336 = 672 URL 전수 HTTP 200 (Unsplash CDN)
