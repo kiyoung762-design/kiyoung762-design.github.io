@@ -3,7 +3,8 @@
 기존 영상모음 앱 18종(사건파일 · 춤쌤 · 영화파일 · 홈런파일 · 먹방파일 · 꿀잼파일 · 여행파일 · 낚시파일 · 썰파일 · 농구쌤 · 야구쌤 · 불륜썰 · 명탐정파일 · 단편만화파일 · 사이다썰 · 어른의 상담실 · 탐정추적파일 · 웹툰파일)을 **하나로 묶은 다크 시네마틱 OTT 영상 앱**입니다.
 
 - 라이브: https://kiyoung762-design.github.io/daon-tv/
-- 저장소: https://github.com/kiyoung762-design/daon-tv
+- 배포 위치: `kiyoung762-design.github.io` 저장소의 `daon-tv/` 하위 폴더 (허브 Pages 루트 = 같은 URL)
+- 전용 저장소: `kiyoung762-design/daon-tv` (이 작업 폴더 `/workspace/daon-tv` 가 그대로 저장소 루트 — 저장소가 생성되면 `git remote add origin … && git push -u origin main`)
 
 기존 18개 저장소·데이터·자동 수집 스케줄은 **읽기만** 합니다(수정·삭제 없음). 각 앱이 매일 자동 수집을 마치면 `scripts/build_catalog.py` 한 번으로 이 앱에 자동 반영됩니다.
 
@@ -128,7 +129,8 @@ git add data && git commit -m "🔄 다온TV 카탈로그 갱신" && git push
 
 ## 배포
 
-- GitHub Pages: `main` 브랜치 `/` (루트) · `.nojekyll` 포함.
+- GitHub Pages: 허브 저장소 `kiyoung762-design/kiyoung762-design.github.io` 의 `main` 루트 → `https://kiyoung762-design.github.io/daon-tv/` (`.nojekyll` 포함).
+- 이 작업 폴더 `/workspace/daon-tv` 는 독립 git 저장소(커밋 `64bddf2`)로 준비돼 있어, 전용 저장소 `kiyoung762-design/daon-tv` 가 생기면 그대로 push 하면 같은 URL 로 서비스됩니다.
 - 앱 이름 변경: `index.html` 상단 `const APP_NAME = '다온TV';` 한 줄(브랜드·타이틀·푸터·공유 제목에 반영). `manifest.json` 의 `name`/`short_name` 도 함께 바꾸면 됩니다.
 
 ## 검증 요약 (2026-12-30, Playwright 390×844)
