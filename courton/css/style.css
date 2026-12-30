@@ -507,3 +507,61 @@ html.splash-skip #splash{display:none}
   .fv-thumb{width:112px}
   .fb-go{padding:6px 8px;font-size:11px}
 }
+
+/* ═══════════ v12: 네이티브 준비물 스트립(쿠팡 파트너스) & 자사 앱·AdMob 추천 슬롯 ═══════════ */
+.inline-slot{margin:0}
+.native-wrap{margin-bottom:12px}
+.promo-slot .promo{margin:0}
+
+/* 🏀 대회 전 체크 · 코트 필수템 / 🎥 경기 촬영·응원 장비 — 앱 톤에 녹인 가로 스와이프 스트립 */
+.gear-strip{position:relative;overflow:hidden;border-radius:20px;padding:12px 12px 10px;border:1px solid rgba(249,115,22,.30);
+  background:linear-gradient(135deg,#17253f 0%,#18223c 52%,#33210f 100%);box-shadow:var(--shadow)}
+.gear-strip::after{content:"";position:absolute;right:-32px;top:-40px;width:124px;height:124px;border-radius:50%;
+  background:radial-gradient(circle,rgba(249,115,22,.24),transparent 68%);pointer-events:none}
+.gs-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;position:relative;z-index:1}
+.gs-flag{display:inline-flex;align-items:center;font-size:10px;font-weight:900;letter-spacing:.2px;padding:2px 7px;border-radius:6px;
+  background:rgba(249,115,22,.16);border:1px solid rgba(249,115,22,.45);color:#fdba74;white-space:nowrap}
+.gs-title{font-size:14.5px;font-weight:900;letter-spacing:-.35px;line-height:1.3;display:flex;align-items:center;gap:4px;min-width:0}
+.gs-more{margin-left:auto;font-size:11px;font-weight:900;color:var(--orange2);background:rgba(10,18,32,.5);border:1px solid rgba(249,115,22,.4);
+  border-radius:999px;padding:4px 9px;white-space:nowrap;letter-spacing:-.1px}
+.gs-more:active{transform:scale(.95)}
+.gs-sub{font-size:11px;color:#a9bad8;font-weight:700;margin-top:3px;position:relative;z-index:1}
+.gs-rail{display:flex;gap:8px;overflow-x:auto;padding:9px 1px 4px;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;position:relative;z-index:1}
+.gs-rail::-webkit-scrollbar{display:none}
+.gs-card{flex:none;width:122px;scroll-snap-align:start;display:flex;flex-direction:column;background:rgba(10,18,32,.62);
+  border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 9px 9px;text-decoration:none;color:var(--tx);min-height:118px}
+.gs-card:active{transform:scale(.97);border-color:rgba(249,115,22,.55)}
+.gs-ico{font-size:23px;line-height:1}
+.gs-nm{font-size:12.5px;font-weight:900;margin-top:6px;letter-spacing:-.2px;line-height:1.25;word-break:keep-all}
+.gs-ds{font-size:10.5px;color:var(--sub);line-height:1.38;margin-top:2px;flex:1;word-break:keep-all}
+.gs-go{font-size:10.5px;font-weight:900;color:var(--orange2);margin-top:6px;white-space:nowrap}
+.gs-disc{font-size:10px;color:#7f93b3;line-height:1.5;margin-top:2px;position:relative;z-index:1;word-break:keep-all}
+
+/* 자사 앱 / AdMob 네이티브 추천 슬롯 — 작은 '추천' 배지 · 같은 카드 톤 */
+.native-slot{position:relative;overflow:hidden;border-radius:20px;padding:11px 12px 12px;border:1px solid var(--line);
+  background:linear-gradient(135deg,#131f37 0%,#152039 58%,#1b2c4d 100%);box-shadow:var(--shadow)}
+.native-slot::after{content:"";position:absolute;right:-40px;bottom:-52px;width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,rgba(56,189,248,.12),transparent 68%);pointer-events:none}
+.ns-head{display:flex;align-items:center;gap:6px;margin-bottom:8px;position:relative;z-index:1}
+.ns-flag{display:inline-flex;align-items:center;font-size:9.5px;font-weight:900;letter-spacing:.3px;padding:2px 7px;border-radius:6px;
+  background:var(--card2);border:1px solid var(--line);color:#b8c7e0;white-space:nowrap}
+.ns-title{font-size:13px;font-weight:900;letter-spacing:-.3px;color:#dbe6f8;min-width:0;word-break:keep-all}
+.ns-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;position:relative;z-index:1}
+.ns-card{display:flex;align-items:center;gap:7px;min-width:0;background:rgba(10,18,32,.55);border:1px solid rgba(255,255,255,.07);
+  border-radius:13px;padding:8px 8px;text-decoration:none;color:var(--tx)}
+.ns-card:active{transform:scale(.97);border-color:rgba(249,115,22,.5)}
+.ns-ico{flex:none;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;
+  background:var(--card2);border:1px solid var(--ac,var(--line));box-shadow:0 0 0 2px rgba(255,255,255,.02) inset}
+.ns-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ns-nm{font-size:12px;font-weight:900;letter-spacing:-.25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.ns-ds{font-style:normal;font-size:9.5px;color:var(--sub);line-height:1.32;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.ns-go{flex:none;font-size:13px;font-weight:900;color:var(--orange2);line-height:1}
+.ns-adbox{width:100%;position:relative;z-index:1}
+.ns-adbox ins{display:block;width:100%}
+
+@media (max-width:360px){
+  .gs-card{width:112px;min-height:112px}
+  .ns-title{font-size:12px}
+  .ns-nm{font-size:11.5px}
+  .ns-ds{font-size:9px}
+}

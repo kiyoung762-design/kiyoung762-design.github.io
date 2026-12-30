@@ -1,0 +1,130 @@
+{
+ "updated": "2026-12-31",
+ "partnerId": "AF1925764",
+ "disclosure": "쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.",
+ "note": "대회 목록·경기 영상·전력분석 사이에 자연스럽게 보이는 네이티브 준비물 스트립. 모든 링크는 쿠팡 파트너스 공식 딥링크(link.coupang.com/re/AFFSRP?pageKey=...&lptag=AF1925764)만 사용.",
+ "groups": [
+  {
+   "id": "court",
+   "kicker": "준비물",
+   "emoji": "🏀",
+   "title": "대회 전 체크 · 코트 필수템",
+   "sub": "출전 전에 챙기면 좋은 코트 기본템",
+   "items": [
+    {
+     "id": "shoes",
+     "emoji": "👟",
+     "name": "농구화",
+     "desc": "접지력·발목 지지, 실내외 구분",
+     "query": "농구화",
+     "link": "https://link.coupang.com/re/AFFSRP?pageKey=%EB%86%8D%EA%B5%AC%ED%99%94&lptag=AF1925764"
+    },
+    {
+     "id": "insole",
+     "emoji": "🦶",
+     "name": "쿠션 인솔",
+     "desc": "발바닥 충격 흡수·미끄럼 방지",
+     "query": "농구화 인솔",
+     "link": "https://link.coupang.com/re/AFFSRP?pageKey=%EB%86%8D%EA%B5%AC%ED%99%94%20%EC%9D%B8%EC%86%94&lptag=AF1925764"
+    },
+    {
+     "id": "tape",
+     "emoji": "🩹",
+     "name": "스포츠 테이핑",
+     "desc": "손목·발목·무릎 테이프",
+     "query": "스포츠 테이핑 테이프",
+     "link": "https://link.coupang.com/re/AFFSRP?pageKey=%EC%8A%A4%ED%8F%AC%EC%B8%A0%20%ED%85%8C%EC%9D%B4%ED%95%91%20%ED%85%8C%EC%9D%B4%ED%94%84&lptag=AF1925764"
+    },
+    {
+     "id": "guard",
+     "emoji": "🦵",
+     "name": "발목·무릎 보호대",
+     "desc": "접질림·충격 대비",
+     "query": "농구 무릎 보호대",
+     "link": "https://link.coupang.com/re/AFFSRP?pageKey=%EB%86%8D%EA%B5%AC%20%EB%AC%B4%EB%A6%8E%20%EB%B3%B4%ED%98%B8%EB%8C%80&lptag=AF1925764"
+    },
+    {
+     "id": "bag",
+     "emoji": "🎒",
+     "name": "대형 더플백",
+     "desc": "공·화·유니폼 한 번에",
+     "query": "대형 더플백",
+     "link": "https://link.coupang.com/re/AFFSRP?pageKey=%EB%8C%80%ED%98%95%20%EB%8D%94%ED%94%8C%EB%B0%B1&lptag=AF1925764"
+    },
+    {
+     "id": "towel",
+     "emoji": "🧺",
+     "name": "스포츠 타월",
+     "desc": "땀 닦는 흡수 타월 2장",
+     "query": "스포츠 타월",
+     "link": "https://link.coupang.com/re/AFFSRP?pageKey=%EC%8A%A4%ED%8F%AC%EC%B8%A0%20%ED%83%80%EC%9B%94&lptag=AF1925764"
+    },
+    {
+     "id": "bottle",
+     "emoji": "🥤",
+     "name": "물통·이온음료",
+     "desc": "1L 대용량 수분 보충",
+     "query": "스포츠 물통 1L",
+     "link": "https://link.coupang.com/re/AFFSRP?pageKey=%EC%8A%A4%ED%8F%AC%EC%B8%A0%20%EB%AC%BC%ED%86%B5%201L&lptag=AF1925764"
+    },
+    {
+     "id": "ice",
+     "emoji": "🧊",
+     "name": "아이스팩",
+     "desc": "냉·온 겸용 찜질팩",
+     "query": "스포츠 아이스팩",
+     "link": "https://link.coupang.com/re/AFFSRP?pageKey=%EC%8A%A4%ED%8F%AC%EC%B8%A0%20%EC%95%84%EC%9D%B4%EC%8A%A4%ED%8C%A9&lptag=AF1925764"
+    }
+   ]
+  },
+  {
+   "id": "shoot",
+   "kicker": "촬영·응원",
+   "emoji": "🎥",
+   "title": "경기 촬영·응원 장비",
+   "sub": "우리 아이 경기를 선명하게, 응원은 편하게",
+   "items": [
+    {
+     "id": "tripod",
+     "emoji": "📷",
+     "name": "스마트폰 삼각대",
+     "desc": "고정 촬영·원격 셔터",
+     "query": "스마트폰 삼각대",
+     "link": "https://link.coupang.com/re/AFFSRP?pageKey=%EC%8A%A4%EB%A7%88%ED%8A%B8%ED%8F%B0%20%EC%82%BC%EA%B0%81%EB%8C%80&lptag=AF1925764"
+    },
+    {
+     "id": "gimbal",
+     "emoji": "🎥",
+     "name": "핸드헬드 짐벌",
+     "desc": "흔들림 없는 경기 영상",
+     "query": "스마트폰 짐벌",
+     "link": "https://link.coupang.com/re/AFFSRP?pageKey=%EC%8A%A4%EB%A7%88%ED%8A%B8%ED%8F%B0%20%EC%A7%90%EB%B2%8C&lptag=AF1925764"
+    },
+    {
+     "id": "power",
+     "emoji": "🔋",
+     "name": "대용량 보조배터리",
+     "desc": "경기 내내 촬영·기록",
+     "query": "보조배터리 20000",
+     "link": "https://link.coupang.com/re/AFFSRP?pageKey=%EB%B3%B4%EC%A1%B0%EB%B0%B0%ED%84%B0%EB%A6%AC%2020000&lptag=AF1925764"
+    },
+    {
+     "id": "seat",
+     "emoji": "💺",
+     "name": "접이식 방석",
+     "desc": "관중석·벤치 응원용",
+     "query": "접이식 방석",
+     "link": "https://link.coupang.com/re/AFFSRP?pageKey=%EC%A0%91%EC%9D%B4%EC%8B%9D%20%EB%B0%A9%EC%84%9D&lptag=AF1925764"
+    },
+    {
+     "id": "banner",
+     "emoji": "📣",
+     "name": "응원 현수막",
+     "desc": "팀 응원 문구·피켓",
+     "query": "응원 현수막",
+     "link": "https://link.coupang.com/re/AFFSRP?pageKey=%EC%9D%91%EC%9B%90%20%ED%98%84%EC%88%98%EB%A7%89&lptag=AF1925764"
+    }
+   ]
+  }
+ ]
+}

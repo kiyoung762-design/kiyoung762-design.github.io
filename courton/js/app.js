@@ -2,8 +2,21 @@
 (function () {
   'use strict';
 
-  var AD_CONFIG = { enabled: false, publisherId: 'pub-7932532790006409', nativeOnly: true }; // 웹 광고 노출 0
-
+  /* 📢 광고·추천 설정 — js/ads-config.js 의 COURTON_AD_CONFIG 를 그대로 읽는다(파일이 없으면 안전 폴백: 웹 광고 0).
+     admob.enabled=false → 빈 박스·가짜 광고 없이 자사 앱(농구쌤·다온TV·오늘도 심장 ON·다온소프트) 하우스 추천만 표시. */
+  function readAdConfig() {
+    var c = (typeof window !== 'undefined' && window.COURTON_AD_CONFIG) ? window.COURTON_AD_CONFIG : null;
+    if (c && c.admob && c.house && c.house.apps) return c;
+    return {
+      version: 'fallback',
+      admob: { enabled: false, publisherId: 'pub-7932532790006409', client: 'ca-pub-7932532790006409', nativeUnitId: '', bannerUnitId: '', nativeOnly: true, layoutKey: '-fb+5w+4e-db+86' },
+      house: { srcUrl: '', timeoutMs: 2500, apps: [] }
+    };
+  }
+  var AD_CONFIG = readAdConfig();
+  var CP_AFF = 'AF1925764';
+  var CP_DISCLOSURE = '쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.';
+  var adsScriptLoaded = false;
   var PROMO_URL = 'https://kiyoung762-design.github.io/basketball-ssem/';
   var STORE = { fav: 'courton.favs.v1', checklist: 'courton.checklist.v1', board: 'courton.board.v1' };
   var REGION_LABELS = {
@@ -29,7 +42,7 @@
   var FINALS_YEARS = ['all', '2026', '2025', '2024', '2023', '2022', '2021', '2020'];
 
   var state = {
-    tournaments: [], hubs: [], shop: null, checklist: null, power: null,
+    tournaments: [], hubs: [], shop: null, checklist: null, power: null, gear: null, houseAds: null,
     finals: [], finalsByTour: {}, finalById: {}, finalsCat: 'all', finalsYear: 'all', finalCurrent: null,
     region: 'all', tag: 'all', status: 'all', query: '', favOnly: false,
     favs: new Set(), view: 'tournaments', powerGroup: 'all', teamLimit: 20,
@@ -186,6 +199,138 @@
       '<span class="p-sub">basketball-ssem 라이브 확인</span></div></section>';
   }
 
+  // ───────────── v12: 네이티브 준비물 스트립(쿠팡 파트너스) & 자사 앱/AdMob 추천 슬롯
+  function cpLink(q) {
+    return 'https://link.coupang.com/re/AFFSRP?pageKey=' + encodeURIComponent(String(q || '')) + '&lptag=' + CP_AFF;
+  }
+  function hexAccent(c) {
+    return /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(String(c || '')) ? c : '#f97316';
+  }
+  /* 🏀 대회 전 체크 · 코트 필수템 / 🎥 경기 촬영·응원 장비 — 데이터(data/gear.json)의
+     모든 링크는 link.coupang.com/re/AFFSRP?pageKey=...&lptag=AF1925764 공식 딥링크만 사용한다. */
+  function gearStripHTML(groupId) {
+    if (!state.gear || !state.gear.groups || !state.gear.groups.length) return '';
+    var gs = state.gear.groups, g = null;
+    for (var i = 0; i < gs.length; i++) if (gs[i].id === groupId) g = gs[i];
+    if (!g) g = gs[0];
+    if (!g || !g.items || !g.items.length) return '';
+    var disc = state.gear.disclosure || CP_DISCLOSURE;
+    var cards = g.items.map(function (it) {
+      var link = it.link || cpLink(it.query || it.name);
+      return '<a class="gs-card" href="' + esc(link) + '" target="_blank" rel="noopener nofollow sponsored">' +
+        '<span class="gs-ico" aria-hidden="true">' + (it.emoji || '🏀') + '</span>' +
+        '<span class="gs-nm">' + esc(it.name) + '</span>' +
+        '<span class="gs-ds">' + esc(it.desc || '') + '</span>' +
+        '<span class="gs-go">쿠팡에서 보기 ↗</span></a>';
+    }).join('');
+    return '<section class="gear-strip" data-gear="' + esc(g.id) + '" aria-label="' + esc(g.title) + '">' +
+      '<div class="gs-head">' +
+        '<span class="gs-flag">' + esc(g.kicker || '준비물') + '</span>' +
+        '<h3 class="gs-title"><span aria-hidden="true">' + (g.emoji || '🏀') + '</span> ' + esc(g.title) + '</h3>' +
+        '<button type="button" class="gs-more" data-open-checklist aria-label="대회 준비물 체크리스트 열기">체크리스트 →</button>' +
+      '</div>' +
+      (g.sub ? '<p class="gs-sub">' + esc(g.sub) + '</p>' : '') +
+      '<div class="gs-rail">' + cards + '</div>' +
+      '<p class="gs-disc">' + esc(disc) + '</p>' +
+    '</section>';
+  }
+
+  /* 자사 앱 하우스 추천 목록 — ads-config.js 기본값 + ads.json(중앙 스위치) 병합 결과 */
+  function activeHouseAds() {
+    var out = [], base = (AD_CONFIG.house && AD_CONFIG.house.apps) || [];
+    for (var i = 0; i < base.length; i++) {
+      var a = base[i];
+      if (a && a.enabled !== false && a.name && a.url) out.push(a);
+    }
+    return out;
+  }
+  function admobUnitId() {
+    var a = AD_CONFIG.admob || {};
+    if (!a.enabled) return '';
+    var id = String(a.nativeUnitId || (a.nativeOnly === false ? a.bannerUnitId : '') || '').trim();
+    return /^\d{6,}$/.test(id) ? id : '';
+  }
+  /* 추천 슬롯 — AdMob 단위 ID가 준비되면 실제 광고 유닛, 아니면 자사 앱 추천 카드(빈 박스 0). */
+  function nativeSlotHTML(slot, title) {
+    var unit = admobUnitId();
+    var label = title || '농구 볼 때 함께 쓰면 좋은 앱';
+    if (unit) {
+      var a = AD_CONFIG.admob || {};
+      return '<section class="native-slot admob-slot" data-native-slot="' + esc(slot) + '" aria-label="' + esc(label) + '">' +
+        '<div class="ns-head"><span class="ns-flag">추천</span><span class="ns-title">' + esc(label) + '</span></div>' +
+        '<div class="ns-adbox"><ins class="adsbygoogle" style="display:block" data-ad-client="' + esc(a.client || 'ca-pub-7932532790006409') + '" data-ad-slot="' + esc(unit) + '" data-ad-format="fluid" data-ad-layout-key="' + esc(a.layoutKey || '-fb+5w+4e-db+86') + '"></ins></div>' +
+      '</section>';
+    }
+    var apps = activeHouseAds();
+    if (!apps.length) return '';
+    var cards = apps.map(function (ad) {
+      var ac = hexAccent(ad.accent);
+      return '<a class="ns-card" href="' + esc(ad.url) + '" target="_blank" rel="noopener" style="--ac:' + ac + '">' +
+        '<span class="ns-ico" aria-hidden="true">' + (ad.icon || '🏀') + '</span>' +
+        '<span class="ns-tx"><b class="ns-nm">' + esc(ad.name) + '</b><i class="ns-ds">' + esc(ad.tagline || '') + '</i></span>' +
+        '<span class="ns-go" aria-hidden="true">›</span></a>';
+    }).join('');
+    return '<section class="native-slot" data-native-slot="' + esc(slot) + '" aria-label="' + esc(label) + '">' +
+      '<div class="ns-head"><span class="ns-flag">추천</span><span class="ns-title">' + esc(label) + '</span></div>' +
+      '<div class="ns-grid">' + cards + '</div>' +
+    '</section>';
+  }
+  function pushAdSlots() {
+    try {
+      if (!document.querySelector('.adsbygoogle')) return;
+      if (!adsScriptLoaded) {
+        adsScriptLoaded = true;
+        var s = document.createElement('script');
+        s.async = true; s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent((AD_CONFIG.admob && AD_CONFIG.admob.client) || 'ca-pub-7932532790006409');
+        document.head.appendChild(s);
+      }
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch (e) {}
+  }
+  /* 전력분석 하단 등 고정 위치의 추천 슬롯 */
+  function renderNativeSlots() {
+    var pw = $('#powerNative');
+    if (pw) pw.innerHTML = gearStripHTML('court') + nativeSlotHTML('power', '농구 볼 때 함께 쓰면 좋은 앱');
+    pushAdSlots();
+  }
+  /* ads.json 중앙 스위치(house_ads·apps.playLive) 동기화 — 실패해도 기본 4종 추천은 그대로 */
+  function loadHouseAds() {
+    var cfg = AD_CONFIG.house || {};
+    if (!cfg.srcUrl || typeof fetch !== 'function') return;
+    var done = false;
+    var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (done) return; done = true;
+      if (ctl) { try { ctl.abort(); } catch (e) {} }
+    }, cfg.timeoutMs || 2500);
+    fetch(cfg.srcUrl + '?t=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (done) return; done = true; clearTimeout(timer);
+        if (!j) return;
+        var h = j.house_ads || [], apps = j.apps || {}, changed = false;
+        activeHouseAds().forEach(function (a) {
+          for (var i = 0; i < h.length; i++) {
+            if (h[i] && (h[i].id === a.id || h[i].url === a.url)) {
+              if (h[i].name) a.name = h[i].name;
+              if (h[i].tagline) a.tagline = h[i].tagline;
+              if (h[i].icon) a.icon = h[i].icon;
+              if (h[i].accent) a.accent = h[i].accent;
+              if (h[i].badge) a.badge = h[i].badge;
+              changed = true;
+              break;
+            }
+          }
+          var ap = apps[a.appKey || a.id];
+          if (ap && ap.playLive === true && ap.playUrl && a.url !== ap.playUrl) { a.url = ap.playUrl; changed = true; }
+        });
+        state.houseAds = j;
+        if (changed) { renderList(); if (state.view === 'finals') renderFinalsList(); renderNativeSlots(); }
+      })
+      .catch(function () { if (done) return; done = true; clearTimeout(timer); });
+  }
+
   // ───────────── render: cards
   function resultsHTML(t) {
     var res = t.results || [];
@@ -257,15 +402,25 @@
     var list = filtered();
     var total = state.tournaments.length;
     var html = [];
+    var hasGear = false, hasHouse = false;
     list.forEach(function (t, i) {
       html.push(cardHTML(t));
+      if (i === 1) { html.push('<div class="inline-slot" data-inline="gear-court">' + gearStripHTML('court') + '</div>'); hasGear = true; }
       if (i === 2) html.push('<div class="promo-slot" id="promoInline">' + promoHTML() + '</div>');
+      if (i === 6) { html.push('<div class="inline-slot" data-inline="house-feed">' + nativeSlotHTML('feed') + '</div>'); hasHouse = true; }
+      if (i === 11) html.push('<div class="inline-slot" data-inline="gear-shoot">' + gearStripHTML('shoot') + '</div>');
+      if (i > 11 && (i - 11) % 18 === 0) html.push('<div class="inline-slot" data-inline="house-feed">' + nativeSlotHTML('feed') + '</div>');
     });
+    if (list.length) {
+      if (!hasGear) html.push('<div class="inline-slot" data-inline="gear-court">' + gearStripHTML('court') + '</div>');
+      if (!hasHouse) html.push('<div class="inline-slot" data-inline="house-feed">' + nativeSlotHTML('feed') + '</div>');
+    }
     if (list.length <= 2) html.push('<div class="promo-slot">' + promoHTML() + '</div>');
     if (!list.length) {
       html.push('<div class="panel" style="text-align:center"><p style="font-size:14px;font-weight:800">조건에 맞는 대회가 없습니다.</p><p class="p-note">검색어나 필터를 바꿔 보세요. <button type="button" class="chip on" id="resetFilters" style="margin-top:8px">필터 초기화</button></p></div>');
     }
     $('#cards').innerHTML = html.join('');
+    pushAdSlots();
     var lbl = list.length === total ? '전체 <b>' + total + '</b>개 대회' : '조건에 맞는 <b>' + list.length + '</b>개 · 전체 ' + total + '개';
     if (state.favOnly) lbl = '🔔 찜한 알림 <b>' + list.length + '</b>개';
     else if (state.query.trim()) lbl = '🔍 「' + esc(state.query.trim()) + '」 <b>' + list.length + '</b>건';
@@ -553,7 +708,24 @@
   function renderFinalsList() {
     var box = $('#finalsList'); if (!box) return;
     var list = finalsFiltered();
-    box.innerHTML = list.map(finalsCardHTML).join('') || '<div class="panel" style="text-align:center"><p style="font-size:14px;font-weight:800">조건에 맞는 경기 영상이 없습니다.</p><p class="p-note">필터를 바꿔 보세요.</p></div>';
+    var parts = [];
+    var hasGear = false, hasHouse = false;
+    list.forEach(function (v, i) {
+      parts.push(finalsCardHTML(v));
+      if (i === 1) { parts.push('<div class="inline-slot" data-inline="gear-shoot">' + gearStripHTML('shoot') + '</div>'); hasGear = true; }
+      if (i === 3) { parts.push('<div class="inline-slot" data-inline="house-finals">' + nativeSlotHTML('finals', '경기 볼 때 함께 쓰면 좋은 앱') + '</div>'); hasHouse = true; }
+      if (i > 3 && (i - 3) % 10 === 0) {
+        var n = (i - 3) / 10;
+        if (n % 2 === 0) parts.push('<div class="inline-slot" data-inline="house-finals">' + nativeSlotHTML('finals', '경기 볼 때 함께 쓰면 좋은 앱') + '</div>');
+        else parts.push('<div class="inline-slot" data-inline="gear-' + (n % 4 === 1 ? 'court' : 'shoot') + '">' + gearStripHTML(n % 4 === 1 ? 'court' : 'shoot') + '</div>');
+      }
+    });
+    if (list.length) {
+      if (!hasGear) parts.push('<div class="inline-slot" data-inline="gear-shoot">' + gearStripHTML('shoot') + '</div>');
+      if (!hasHouse) parts.push('<div class="inline-slot" data-inline="house-finals">' + nativeSlotHTML('finals', '경기 볼 때 함께 쓰면 좋은 앱') + '</div>');
+    }
+    box.innerHTML = parts.join('') || '<div class="panel" style="text-align:center"><p style="font-size:14px;font-weight:800">조건에 맞는 경기 영상이 없습니다.</p><p class="p-note">필터를 바꿔 보세요.</p></div>';
+    pushAdSlots();
     var lc = $('#finalsListCount');
     if (lc) lc.innerHTML = (state.finalsCat === 'all' && state.finalsYear === 'all' ? '전체 <b>' + list.length + '</b>편' : '조건에 맞는 <b>' + list.length + '</b>편 · 전체 ' + state.finals.length + '편') + ' · 최신 대회순';
     var fc = $('#finalsCount'); if (fc) fc.textContent = state.finals.length;
@@ -671,7 +843,8 @@
     });
     $all('.bn-item').forEach(function (b) { b.addEventListener('click', function () { showView(b.getAttribute('data-view')); }); });
     document.addEventListener('click', function (e) {
-      var g = e.target.closest('[data-goto]'); if (g) { e.preventDefault(); showView(g.getAttribute('data-goto')); }
+      var g = e.target.closest('[data-goto]'); if (g) { e.preventDefault(); showView(g.getAttribute('data-goto')); return; }
+      var ck = e.target.closest('[data-open-checklist]'); if (ck) { e.preventDefault(); openChecklist(); }
     });
     // checklist
     $('#openChecklist').addEventListener('click', openChecklist);
@@ -769,8 +942,8 @@
     renderSliders(); renderRadar(); renderGroupChips();
     setBoardLocked(true);
     bind();
-    var files = ['tournaments', 'hubs', 'shop', 'checklist', 'power', 'finals-videos'];
-    Promise.all(files.map(function (f) { return fetch('./data/' + f + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(f); return r.json(); }).catch(function () { return f === 'finals-videos' ? { items: [] } : Promise.reject(new Error(f)); }); }))
+    var files = ['tournaments', 'hubs', 'shop', 'checklist', 'power', 'finals-videos', 'gear'];
+    Promise.all(files.map(function (f) { return fetch('./data/' + f + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(f); return r.json(); }).catch(function () { if (f === 'finals-videos') return { items: [] }; if (f === 'gear') return { groups: [] }; return Promise.reject(new Error(f)); }); }))
       .then(function (res) {
         state.tournaments = res[0].items || [];
         state.hubs = res[1].items || [];
@@ -778,10 +951,13 @@
         state.checklist = res[3];
         state.power = res[4];
         state.finals = (res[5] && res[5].items) || [];
+        state.gear = res[6] || null;
         buildFinalsIndex();
-        countStats(); renderChips(); renderFinalsUI(); renderList(); renderShop(); renderHubs(); renderTeams(); renderRadar(); renderChecklist();
+        countStats(); renderChips(); renderFinalsUI(); renderList(); renderShop(); renderHubs(); renderTeams(); renderRadar(); renderChecklist(); renderNativeSlots();
+        loadHouseAds();
         showView(location.hash.replace('#', '') || 'tournaments');
-        try { window.__COURTON = { state: state, filtered: filtered, computeStatus: computeStatus, buildICS: buildICS, openFinal: openFinal, closeFinal: closeFinal }; } catch (e) {}
+        try { window.__COURTON = { state: state, filtered: filtered, computeStatus: computeStatus, buildICS: buildICS, openFinal: openFinal, closeFinal: closeFinal,
+          adState: function () { return { admobEnabled: !!(AD_CONFIG.admob && AD_CONFIG.admob.enabled), unitId: admobUnitId(), house: activeHouseAds().map(function (a) { return { id: a.id, name: a.name, url: a.url }; }) }; } }; } catch (e) {}
       })
       .catch(function (err) {
         $('#listCount').textContent = '대회 정보를 불러오지 못했습니다. 새로고침해 주세요. (' + err.message + ')';
