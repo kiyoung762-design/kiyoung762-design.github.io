@@ -90,12 +90,18 @@ def http_status(url, headers=None, method="GET"):
 
 
 # ───────────── 정적 데이터 검사 ─────────────
+TOTAL = len(ITEMS)
+TARGETS = {"lamp": 48, "rug": 48, "vase": 48, "wall": 48, "table": 48,
+           "plant": 32, "tableware": 32, "scent": 32}
+
+
 def data_checks():
-    check("데이터: 수록 사진 120장", len(ITEMS) == 120, len(ITEMS))
+    check("데이터: 수록 사진 336장", len(ITEMS) == 336, len(ITEMS))
     cat_counts = {}
     for it in ITEMS:
         cat_counts[it["cat"]] = cat_counts.get(it["cat"], 0) + 1
-    check("데이터: 6개 카테고리 균형 (전체 + 5종 각 24장)", all(cat_counts.get(c) == 24 for c in CATS), cat_counts)
+    check("데이터: 8개 카테고리 균형 (기존 5종 각 48장 · 신규 3종 각 32장)",
+          all(cat_counts.get(c) == n for c, n in TARGETS.items()) and len(cat_counts) == 8, cat_counts)
     check("데이터: 모든 사진 제목·팁·쿠팡 검색어·작가·출처 존재",
           all(it.get("title") and it.get("tip") and it.get("q") and it.get("author") and it.get("photoUrl") for it in ITEMS))
     check("데이터: 모든 이미지 URL에 utm_source=homepick_on 포함 (핫링크)",
@@ -105,12 +111,14 @@ def data_checks():
     check("데이터: Unsplash CDN(images.unsplash.com) 핫링크만 사용 · 로컬 복사 0건",
           all(it["img"].startswith("https://images.unsplash.com/") and it["thumb"].startswith("https://images.unsplash.com/") for it in ITEMS)
           and not os.path.isdir(os.path.join(ROOT, "assets")))
-    check("데이터: 카테고리 5종·무드 4종 정의", len(DB["cats"]) == 5 and len(DB["moods"]) == 4, (list(CATS.values()), list(MOODS.values())))
+    check("데이터: 카테고리 8종·무드 4종 정의 (신규: 식물·화분 / 식기·주방소품 / 향초·디퓨저)",
+          len(DB["cats"]) == 8 and len(DB["moods"]) == 4 and all(k in CATS for k in ("plant", "tableware", "scent")),
+          (list(CATS.values()), list(MOODS.values())))
     check("데이터: 공정위 문구 정확히 포함", DB["coupang_disclosure"] == "이 앱은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.")
     ids = [it["id"] for it in ITEMS]
     check("데이터: 중복 사진 ID 0건", len(ids) == len(set(ids)))
-    check("데이터: 무드 분포 (미니멀·우드·모던·코지 모두 20장 이상)",
-          all(sum(1 for it in ITEMS if m in it["moods"]) >= 20 for m in MOODS),
+    check("데이터: 무드 분포 (미니멀·우드·모던·코지 모두 50장 이상)",
+          all(sum(1 for it in ITEMS if m in it["moods"]) >= 50 for m in MOODS),
           {m: sum(1 for it in ITEMS if m in it["moods"]) for m in MOODS})
 
 
@@ -158,7 +166,7 @@ def image_urls_check():
         for u, st in ex.map(probe, urls):
             if st != 200:
                 bad.append((u[:80], st))
-    check("이미지: 썸네일 120 + 원본 120 = 240개 URL 전수 HTTP 200", not bad, bad[:5])
+    check("이미지: 썸네일 %d + 원본 %d = %d개 URL 전수 HTTP 200" % (TOTAL, TOTAL, TOTAL * 2), not bad, bad[:5])
 
 
 # ───────────── Playwright ─────────────
@@ -174,13 +182,13 @@ def warm_lazy(page):
     while y < h:
         y += 700
         page.evaluate("(y) => window.scrollTo(0, y)", y)
-        page.wait_for_timeout(90)
+        page.wait_for_timeout(60)
     page.wait_for_timeout(500)
     page.evaluate("() => window.scrollTo(0, 0)")
     page.wait_for_timeout(200)
 
 
-def wait_grid_images(page, timeout=45000):
+def wait_grid_images(page, timeout=120000):
     page.wait_for_function(
         "() => { const im = Array.from(document.querySelectorAll('#grid img')); return im.length > 0 && im.every(i => i.complete); }",
         timeout=timeout,
@@ -193,7 +201,7 @@ def run_mobile(browser, base, prefix):
     p = ctx.new_page()
     attach(p, bag)
     p.goto(base, wait_until="networkidle", timeout=60000)
-    p.wait_for_function("() => document.querySelectorAll('#grid .card').length === 120", timeout=30000)
+    p.wait_for_function("() => document.querySelectorAll('#grid .card').length === %d" % TOTAL, timeout=30000)
     p.wait_for_timeout(600)
 
     # 히어로·하우스 배너
@@ -210,6 +218,12 @@ def run_mobile(browser, base, prefix):
     hb = p.evaluate("() => ({hidden: document.querySelector('#houseBand').hidden, n: document.querySelectorAll('#houseTrack .hb-card').length})")
     check("모바일: 다온소프트 하우스 배너 노출 · 빈 박스 0 (ads.json 연동 카드)", (not hb["hidden"]) and hb["n"] >= 4, hb)
 
+    # 카테고리 칩 9종(전체 + 8종) · 카운트
+    chips = p.evaluate("() => Array.from(document.querySelectorAll('#catChips .chip')).map(c => ({cat: c.getAttribute('data-cat'), text: c.textContent}))")
+    check("모바일: 카테고리 칩 전체 + 8종(신규 3종 포함) · 카운트 일치",
+          len(chips) == 9 and chips[0]["text"].find(str(TOTAL)) >= 0 and all(any(ch["cat"] == k and str(v) in ch["text"] for ch in chips) for k, v in TARGETS.items()),
+          [(c["cat"], c["text"]) for c in chips])
+
     # 그리드 이미지 전수 로드
     warm_lazy(p)
     wait_grid_images(p)
@@ -217,7 +231,7 @@ def run_mobile(browser, base, prefix):
         id: i.closest('.card').getAttribute('data-id'), ok: i.complete && i.naturalWidth > 0, nw: i.naturalWidth, src: i.src
     }))""")
     bad_imgs = [x for x in imgs if not x["ok"]]
-    check("모바일: 그리드 이미지 120장 전수 로드 (naturalWidth > 0 · 깨진 이미지 0건)", len(imgs) == 120 and not bad_imgs, bad_imgs[:5])
+    check("모바일: 그리드 이미지 %d장 전수 로드 (naturalWidth > 0 · 깨진 이미지 0건)" % TOTAL, len(imgs) == TOTAL and not bad_imgs, bad_imgs[:5])
     check("모바일: 그리드 썸네일 모두 utm 포함 Unsplash CDN",
           all("utm_source=homepick_on" in x["src"] and "images.unsplash.com" in x["src"] for x in imgs))
 
@@ -225,9 +239,9 @@ def run_mobile(browser, base, prefix):
     p.click('[data-cat="lamp"]')
     p.wait_for_timeout(350)
     cats_now = p.evaluate("() => Array.from(document.querySelectorAll('#grid .card')).map(c => c.getAttribute('data-id'))")
-    check("모바일: 카테고리 필터 '조명' → 24장 전부 lamp",
-          len(cats_now) == 24 and all(BY_ID[i]["cat"] == "lamp" for i in cats_now), len(cats_now))
-    check("모바일: 목록 헤더 '조명 · 24개'", p.inner_text("#listTitle") == "조명" and p.inner_text("#listCount") == "24개",
+    check("모바일: 카테고리 필터 '조명' → 48장 전부 lamp",
+          len(cats_now) == 48 and all(BY_ID[i]["cat"] == "lamp" for i in cats_now), len(cats_now))
+    check("모바일: 목록 헤더 '조명 · 48개'", p.inner_text("#listTitle") == "조명" and p.inner_text("#listCount") == "48개",
           (p.inner_text("#listTitle"), p.inner_text("#listCount")))
 
     # 무드 필터
@@ -235,14 +249,43 @@ def run_mobile(browser, base, prefix):
     p.wait_for_timeout(350)
     ids_now = p.evaluate("() => Array.from(document.querySelectorAll('#grid .card')).map(c => c.getAttribute('data-id'))")
     check("모바일: 무드 필터 '우드·웜' 교차 적용",
-          0 < len(ids_now) < 24 and all(BY_ID[i]["cat"] == "lamp" and "wood" in BY_ID[i]["moods"] for i in ids_now), len(ids_now))
+          0 < len(ids_now) < 48 and all(BY_ID[i]["cat"] == "lamp" and "wood" in BY_ID[i]["moods"] for i in ids_now), len(ids_now))
 
     # 전체로 복귀
     p.click('[data-cat="all"]')
     p.click('[data-mood="all"]')
     p.wait_for_timeout(350)
     n_all = p.evaluate("() => document.querySelectorAll('#grid .card').length")
-    check("모바일: 필터 초기화 → 전체 120장", n_all == 120, n_all)
+    check("모바일: 필터 초기화 → 전체 %d장" % TOTAL, n_all == TOTAL, n_all)
+
+    # 신규 카테고리 3종 필터
+    for ncat, nname, ncount in (("plant", "식물·화분", 32), ("tableware", "식기·주방소품", 32), ("scent", "향초·디퓨저", 32)):
+        p.click('[data-cat="%s"]' % ncat)
+        p.wait_for_timeout(350)
+        nids = p.evaluate("() => Array.from(document.querySelectorAll('#grid .card')).map(c => c.getAttribute('data-id'))")
+        ok = len(nids) == ncount and all(BY_ID[i]["cat"] == ncat for i in nids)
+        hdr = (p.inner_text("#listTitle"), p.inner_text("#listCount"))
+        check("모바일: 신규 카테고리 '%s' 필터 → %d장 전부 %s · 헤더 '%s · %d개'" % (nname, ncount, ncat, nname, ncount),
+              ok and hdr == (nname, "%d개" % ncount), (len(nids), hdr))
+        p.click('[data-cat="all"]')
+        p.wait_for_timeout(250)
+
+    # 신규 카테고리(향초) 상세 모달 → AFFSRP 링크 정확성
+    p.click('[data-cat="scent"]')
+    p.wait_for_timeout(350)
+    scent_id = p.evaluate("() => document.querySelector('#grid .card').getAttribute('data-id')")
+    p.click('.card[data-id="%s"] .card-media' % scent_id)
+    p.wait_for_selector("#modal:not([hidden])")
+    p.wait_for_timeout(400)
+    smd = p.evaluate("() => ({buy: document.querySelector('#mBuy').href, q: document.querySelector('#mQuery').textContent, cat: document.querySelector('#mCat').textContent, title: document.querySelector('#mTitle').textContent})")
+    exp_s = BY_ID[scent_id]
+    check("모바일: 신규 '향초·디퓨저' 소품 모달 → AFFSRP 링크 정확 일치 · 카테고리 표시",
+          smd["q"] == exp_s["q"] and smd["buy"] == "https://link.coupang.com/re/AFFSRP?pageKey=" + urllib.parse.quote(exp_s["q"]) + "&lptag=" + PARTNER and "향초·디퓨저" in smd["cat"],
+          smd)
+    p.keyboard.press("Escape")
+    p.wait_for_timeout(250)
+    p.click('[data-cat="all"]')
+    p.wait_for_timeout(350)
 
     # 검색
     p.fill("#q", "램프")
@@ -257,7 +300,7 @@ def run_mobile(browser, base, prefix):
     check("모바일: 검색 결과 0 → 빈 상태 안내 노출", p.is_visible("#empty") and p.evaluate("() => document.querySelectorAll('#grid .card').length") == 0)
     p.click("#qClear")
     p.wait_for_timeout(400)
-    check("모바일: 검색어 지우기 → 120장 복귀", p.evaluate("() => document.querySelectorAll('#grid .card').length") == 120)
+    check("모바일: 검색어 지우기 → %d장 복귀" % TOTAL, p.evaluate("() => document.querySelectorAll('#grid .card').length") == TOTAL)
 
     # 찜
     first_id = p.evaluate("() => document.querySelector('#grid .card').getAttribute('data-id')")
@@ -277,7 +320,7 @@ def run_mobile(browser, base, prefix):
     check("모바일: '내 찜' 필터 → 찜한 1장만 표시", fav_ids == [first_id], fav_ids)
     p.click("#favBtn")
     p.wait_for_timeout(350)
-    check("모바일: '내 찜' 해제 → 전체 120장", p.evaluate("() => document.querySelectorAll('#grid .card').length") == 120)
+    check("모바일: '내 찜' 해제 → 전체 %d장" % TOTAL, p.evaluate("() => document.querySelectorAll('#grid .card').length") == TOTAL)
 
     # 상세 모달 — 그리드에서 첫 조명/아무거나 하나 클릭
     click_id = p.evaluate("() => document.querySelector('#grid .card').getAttribute('data-id')")
@@ -347,7 +390,7 @@ def run_mobile(browser, base, prefix):
     # 홈 스크린샷 — 상호작용으로 흔들린 상태를 지우고 새로고침해 첫 화면 그대로 캡처
     p.evaluate("() => { try { localStorage.removeItem('homepick.favorites.v1'); } catch(e){} }")
     p.reload(wait_until="networkidle", timeout=60000)
-    p.wait_for_function("() => document.querySelectorAll('#grid .card').length === 120", timeout=30000)
+    p.wait_for_function("() => document.querySelectorAll('#grid .card').length === %d" % TOTAL, timeout=30000)
     p.wait_for_function("() => { const i = document.querySelector('#heroImg'); return i.complete && i.naturalWidth > 0; }", timeout=20000)
     p.wait_for_function("() => { const i = document.querySelector('#grid img'); return i && i.complete && i.naturalWidth > 0; }", timeout=20000)
     p.evaluate("() => window.scrollTo(0, 0)")
@@ -380,13 +423,13 @@ def run_desktop(browser, base, prefix):
     p = ctx.new_page()
     attach(p, bag)
     p.goto(base, wait_until="networkidle", timeout=60000)
-    p.wait_for_function("() => document.querySelectorAll('#grid .card').length === 120", timeout=30000)
+    p.wait_for_function("() => document.querySelectorAll('#grid .card').length === %d" % TOTAL, timeout=30000)
     p.wait_for_function("() => { const i = document.querySelector('#heroImg'); return i.complete && i.naturalWidth > 0; }", timeout=20000)
     p.wait_for_timeout(600)
     warm_lazy(p)
     wait_grid_images(p)
     imgs = p.evaluate("""() => Array.from(document.querySelectorAll('#grid img')).map(i => i.complete && i.naturalWidth > 0)""")
-    check("데스크톱: 그리드 이미지 120장 전수 로드 (깨진 이미지 0건)", len(imgs) == 120 and all(imgs), len([x for x in imgs if not x]))
+    check("데스크톱: 그리드 이미지 %d장 전수 로드 (깨진 이미지 0건)" % TOTAL, len(imgs) == TOTAL and all(imgs), len([x for x in imgs if not x]))
     lay = p.evaluate("""() => {
         const g = getComputedStyle(document.querySelector('#grid'));
         const hc = document.querySelector('.hero-card').getBoundingClientRect();

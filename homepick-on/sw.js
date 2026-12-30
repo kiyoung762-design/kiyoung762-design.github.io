@@ -5,7 +5,7 @@
    · fetch    — HTML·.js·.css·.json·/data/ → 네트워크 우선(실패 시 캐시)
                그 밖의 같은 오리진 정적 파일 → 캐시 우선(없으면 네트워크)
    찜 목록은 이 기기의 localStorage에만 저장된다. */
-const CACHE = 'homepickon-shell-v1';
+const CACHE = 'homepickon-shell-v2';
 const FILES = [
   './',
   './index.html',
