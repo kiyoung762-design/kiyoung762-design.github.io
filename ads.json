@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-27",
-  "note": "영상모음 앱 광고 링크 중앙 스위치. playLive 를 true 로 바꾸면 해당 앱 광고 링크가 웹 주소 대신 playUrl(플레이 스토어)로 바뀐다. coupang.enabled 를 false 로 바꾸면 영상모음 18개 앱의 쿠팡 파트너스 한 줄 배너가 한 번에 꺼지고, genres[앱].label·query·link 로 앱별 문구·검색어·링크를 바꿀 수 있다. house_ads 는 영상모음 앱 목록·피드 사이에 번갈아 나오는 다온소프트 자체 앱(정예 7종) 하우스 배너 설정이다. 배열 순서대로 순환하고 enabled:false 를 넣으면 그 앱만 빠진다.",
+  "updated": "2026-12-30",
+  "note": "영상모음 앱 광고 링크 중앙 스위치. playLive 를 true 로 바꾸면 해당 앱 광고 링크가 웹 주소 대신 playUrl(플레이 스토어)로 바뀐다. coupang.enabled 를 false 로 바꾸면 영상모음 18개 앱의 쿠팡 파트너스 한 줄 배너가 한 번에 꺼지고, genres[앱].label·query·link 로 앱별 문구·검색어·링크를 바꿀 수 있다. house_ads 는 영상모음 앱 목록·피드 사이에 번갈아 나오는 다온소프트 자체 앱(정예 7종) 하우스 배너 설정이다. 배열 순서대로 순환하고 enabled:false 를 넣으면 그 앱만 빠진다. coupang.link 는 모바일 인앱 웹뷰에서도 바로 열리도록 쿠팡 웹 검색 주소(www.coupang.com/np/search?q={q}&lptag={partner_id}&src=1139000&spec=10799999&addtag=200)를 쓴다. link.coupang.com/re/AFFSRP 딥링크는 인앱 웹뷰가 coupang:// 스킴을 열지 못해 '연결할 수 없음' 오류가 난다.",
   "house_ads": [
     {
       "id": "seosikwang",
@@ -122,7 +122,7 @@
     "enabled": true,
     "partner_id": "AF1925764",
     "disclosure": "이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
-    "link": "https://link.coupang.com/re/AFFSRP?pageKey={q}&lptag={partner_id}",
+    "link": "https://www.coupang.com/np/search?q={q}&lptag={partner_id}&src=1139000&spec=10799999&addtag=200",
     "genres": {
       "danceshorts": {
         "name": "사건파일",
