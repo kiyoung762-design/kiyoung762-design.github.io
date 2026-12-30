@@ -25,6 +25,7 @@ export const DEFAULT_LAYERS = () => ([
   { name: '벽체', color: '#eef2f8', visible: true, locked: false, lw: 2.4 },
   { name: '문/창', color: '#5cc8ff', visible: true, locked: false, lw: 1.6 },
   { name: '설비', color: '#5fe0b0', visible: true, locked: false, lw: 1.6 },
+  { name: '가구', color: '#ffb38a', visible: true, locked: false, lw: 1.6 },
   { name: '치수', color: '#f0c46c', visible: true, locked: false, lw: 1.2 },
   { name: '문자', color: '#c9b8ff', visible: true, locked: false, lw: 1.2 }
 ]);

@@ -8,10 +8,13 @@
    - 궤도 회전 · 핀치/휠 줌 · 탑뷰/아이소/정면 프리셋 · OBJ 내보내기
    ===================================================================== */
 
+import { BLOCK_MAP, blockClosedShells, blockLocalShapes } from './blocks.js';
+
 const WALL_RGB = [203, 212, 226];
 const GLASS_RGB = [110, 200, 255];
 const EQUIP_RGB = [232, 178, 88];
 const PIPE_RGB = [205, 160, 80];
+const FURN_RGB = [222, 168, 122];
 const FLOOR = { walls: [205, 214, 228], glass: [120, 205, 255], equip: [231, 180, 92] };
 
 export function layerKind(name) {
@@ -19,6 +22,7 @@ export function layerKind(name) {
   if (/벽|wall/i.test(n)) return 'wall';
   if (/문|창|door|window|opening/i.test(n)) return 'opening';
   if (/설비|장비|기계|equip|mep|배관|pipe/i.test(n)) return 'equip';
+  if (/가구|furniture|비품/i.test(n)) return 'furniture';
   if (/치수|dim/i.test(n)) return 'dim';
   if (/문자|text/i.test(n)) return 'text';
   return 'other';
@@ -152,7 +156,7 @@ export function buildScene(entities, layers, opts = {}) {
   const layerMap = {};
   for (const l of layers) layerMap[l.name] = l;
   const b = makeBuilder();
-  const counts = { walls: 0, glass: 0, equip: 0, ground: 0 };
+  const counts = { walls: 0, glass: 0, equip: 0, furn: 0, ground: 0 };
   const ext = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
 
   const grow = (x, y) => { ext.x0 = Math.min(ext.x0, x); ext.y0 = Math.min(ext.y0, y); ext.x1 = Math.max(ext.x1, x); ext.y1 = Math.max(ext.y1, y); };
@@ -214,6 +218,55 @@ export function buildScene(entities, layers, opts = {}) {
     if (lay.visible === false) continue;
     const kind = layerKind(e.layer);
     const lrgb = hexToRgb(lay.color);
+
+    // ── 블록 배치: 블록 정의를 3D 입체로 자동 반영 ──
+    if (e.type === 'block') {
+      const def = BLOCK_MAP[e.name];
+      if (!def) continue;
+      const cat = kind === 'opening' ? 'glass' : kind === 'furniture' ? 'furn' : 'equip';
+      const rgb = cat === 'glass' ? GLASS_RGB : cat === 'furn' ? FURN_RGB : EQUIP_RGB;
+      const alpha = cat === 'glass' ? 0.42 : 1;
+      const group = cat === 'glass' ? 'glass' : cat === 'furn' ? 'furn' : 'equip';
+      let z0 = 0, z1 = Math.min(def.zh || 600, H);
+      if (def.zb === 'ceil') { z1 = H; z0 = Math.max(0, H - (def.zh || 300)); }
+      else if (def.zb === 'door') { z0 = 0; z1 = Math.min(2100, H); }
+      else if (def.zb === 'win') { z0 = Math.min(900, H * 0.35); z1 = Math.max(z0 + 150, Math.min(2100, H)); }
+      const r = (e.rot || 0) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+      const W = (x, y) => ({ x: e.x + x * c - y * s, y: e.y + x * s + y * c });
+      for (const sh of blockClosedShells(def)) {
+        if (sh.k === 'poly') {
+          const pts = sh.pts.map(p => W(p.x, p.y));
+          b.addPrism(pts, z0, z1, rgb, alpha, group);
+          pts.forEach(p => grow(p.x, p.y));
+          counts[cat]++;
+        } else if (sh.k === 'circle') {
+          const q = W(sh.cx, sh.cy);
+          b.addCylinder(q.x, q.y, sh.r, z0, z1, rgb, alpha, group);
+          grow(q.x - sh.r, q.y - sh.r); grow(q.x + sh.r, q.y + sh.r);
+          counts[cat]++;
+        }
+      }
+      for (const sh of blockLocalShapes(def)) {
+        if (sh.k === 'line') {
+          const p = W(sh.x1, sh.y1), q = W(sh.x2, sh.y2);
+          b.addGroundLine(p.x, p.y, q.x, q.y, lrgb); grow(p.x, p.y); grow(q.x, q.y); counts.ground++;
+        } else if (sh.k === 'arc') {
+          const sw = ((sh.a1 - sh.a0) % 360 + 360) % 360 || 360;
+          const seg = Math.max(4, Math.ceil(sw / 12));
+          const ctr = W(sh.cx, sh.cy);
+          let prev = null;
+          for (let i = 0; i <= seg; i++) {
+            const a = (sh.a0 + sw * i / seg + (e.rot || 0)) * Math.PI / 180;
+            const pt = { x: ctr.x + sh.r * Math.cos(a), y: ctr.y + sh.r * Math.sin(a) };
+            if (prev) { b.addGroundLine(prev.x, prev.y, pt.x, pt.y, lrgb); grow(pt.x, pt.y); counts.ground++; }
+            else grow(pt.x, pt.y);
+            prev = pt;
+          }
+        }
+      }
+      continue;
+    }
+
     let cat = 'ground';
     if (kind === 'wall') cat = 'wall';
     else if (kind === 'opening') cat = 'opening';
@@ -310,7 +363,7 @@ export class View3D {
   constructor(canvas, opts = {}) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
-    this.scene = { faces: [], lines: [], counts: { walls: 0, glass: 0, equip: 0, ground: 0 }, bbox: { x0: 0, y0: 0, x1: 1000, y1: 1000, z0: 0, z1: 2800 }, height: 2800 };
+    this.scene = { faces: [], lines: [], counts: { walls: 0, glass: 0, equip: 0, furn: 0, ground: 0 }, bbox: { x0: 0, y0: 0, x1: 1000, y1: 1000, z0: 0, z1: 2800 }, height: 2800 };
     this.yaw = -55; this.pitch = 32; this.dist = 20000;
     this.target = [0, 0, 0];
     this.active = false;
@@ -538,7 +591,7 @@ export class View3D {
       if (!groups.has(f.group)) groups.set(f.group, []);
       groups.get(f.group).push(f);
     }
-    const names = { walls: 'Walls', glass: 'Glass', equip: 'Equipment' };
+    const names = { walls: 'Walls', glass: 'Glass', equip: 'Equipment', furn: 'Furniture' };
     for (const [grp, faces] of groups) {
       out.push('o ' + (names[grp] || grp));
       const lines = [];

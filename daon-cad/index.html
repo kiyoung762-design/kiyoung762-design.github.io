@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>다온CAD — 웹 2D CAD · DWG/DXF 열기·작성·3D 보기</title>
-<meta name="description" content="다온CAD — 설치 없이 브라우저에서 바로 그리는 2D CAD. 선·폴리라인·원·호·치수 작성, 레이어 관리, DWG/DXF 열기·내보내기, 3D 입체 보기까지 100% 로컬 처리.">
+<title>다온CAD — 웹 2D CAD · DWG/DXF · 블록·물량·밑그림·도곽 PDF</title>
+<meta name="description" content="다온CAD v2.0 — 설치 없이 브라우저에서 바로 그리는 프로 2D CAD. 오프셋·트림·연장·미러·교차점 스냅, 건축·설비 블록 13종과 자동 물량 집계, 사진·PDF 밑그림 트레이싱과 2점 스케일 보정, A4/A3 도곽·축척 PDF 출력, DWG/DXF, 3D 입체 보기까지 100% 로컬 처리.">
 <meta name="theme-color" content="#10141c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,6 +13,7 @@
 <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/icon-192.png">
 <link rel="stylesheet" href="./css/app.css">
+<style id="printPageStyle"></style>
 </head>
 <body>
 <div id="app">
@@ -38,6 +39,18 @@
       <button class="tb" id="btnLayers" title="레이어 관리">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>
         <span>레이어</span>
+      </button>
+      <button class="tb pro" id="btnBlocks" title="블록 라이브러리 · 물량 집계" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>
+        <span>블록</span>
+      </button>
+      <button class="tb pro" id="btnUnderlay" title="밑그림 — 사진·PDF 트레이싱">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.2" r="1.6"/><path d="M21 16.5l-5-5-7.5 7.5"/></svg>
+        <span>밑그림</span>
+      </button>
+      <button class="tb pro" id="btnSheet" title="도곽 · 축척 PDF 출력">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V4h12v5"/><rect x="4" y="9" width="16" height="8" rx="1.6"/><path d="M7 15h10v5H7z"/></svg>
+        <span>출력</span>
       </button>
       <button class="tb compact" id="btnUndo" title="실행취소 (Ctrl+Z)" aria-label="실행취소">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 5 5v1"/></svg>
@@ -69,6 +82,7 @@
       <div id="promptBar">
         <span id="promptIcon" aria-hidden="true"></span>
         <span id="promptText">선택: 객체를 탭하세요</span>
+        <button id="optBtn" hidden type="button">모드: 대칭 복사</button>
         <button id="finishBtn" hidden type="button">완료</button>
         <div class="num-wrap">
           <input id="numInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="길이 mm" aria-label="직접 치수·좌표 입력">
@@ -109,6 +123,13 @@
         </div>
       </div>
 
+      <!-- 블록 배치 중 플로팅 바 -->
+      <div id="blockBar" hidden>
+        <span id="blockBarName">블록</span>
+        <button id="blockRotBtn" type="button" title="90° 회전 (R)">↻ 90°</button>
+        <button id="blockDoneBtn" type="button" class="primary">완료</button>
+      </div>
+
       <div id="toast" hidden></div>
     </main>
   </div>
@@ -142,6 +163,58 @@
   </div>
 </aside>
 
+<!-- ── 블록 라이브러리 · 물량 집계 드로어 ── -->
+<aside id="blockDrawer" hidden>
+  <div class="panel-head"><b>블록 라이브러리 · 물량 집계</b><button class="x" id="blockClose" type="button" aria-label="닫기">✕</button></div>
+  <div class="drawer-tabs" id="blockTabs" data-tab="lib" role="tablist">
+    <button type="button" data-btab="lib" class="on">블록 라이브러리</button>
+    <button type="button" data-btab="qty">물량 집계 <em id="qtyTabBadge">0</em></button>
+  </div>
+  <div class="drawer-scroll">
+    <section id="blockLibPane">
+      <div class="block-cats" id="blockCats"></div>
+      <div id="blockGrid"></div>
+      <div class="block-hint">블록을 탭한 뒤 도면을 탭하면 배치됩니다 · <b>R</b>=90° 회전 · Esc=취소</div>
+    </section>
+    <section id="qtyPane">
+      <div class="qty-head"><b>물량 집계</b><span id="qtyTotal" class="qty-badge"></span></div>
+      <div id="qtyTable"></div>
+      <div class="qty-actions">
+        <button type="button" id="qtyCsv">CSV 저장</button>
+        <button type="button" id="qtyCopy">클립보드 복사</button>
+      </div>
+    </section>
+  </div>
+</aside>
+
+<!-- ── 밑그림 패널 ── -->
+<aside id="underlayDrawer" hidden>
+  <div class="panel-head"><b>밑그림 트레이싱</b><button class="x" id="underlayClose" type="button" aria-label="닫기">✕</button></div>
+  <div id="underlayBody">
+    <div id="underlayEmpty">
+      <p class="ul-desc">도면 사진·스캔 이미지(.png/.jpg/.webp)나 <b>PDF 1페이지</b>를 배경에 깔고 그 위에 그대로 따라 그리세요. 파일은 기기 밖으로 나가지 않습니다.</p>
+      <button type="button" id="underlayPick" class="gold-btn">사진 · PDF 불러오기</button>
+    </div>
+    <div id="underlayInfo" hidden>
+      <div class="ul-name" id="ulName"></div>
+      <div class="ul-meta" id="ulMeta"></div>
+      <label class="ul-row"><span>투명도</span><input type="range" id="ulOpacity" min="10" max="100" step="5" value="55"><b id="ulOpacityVal">55%</b></label>
+      <label class="ul-row"><span>회전</span><input type="range" id="ulRot" min="-180" max="180" step="1" value="0"><b id="ulRotVal">0°</b></label>
+      <div class="ul-btns">
+        <button type="button" id="ulVis">👁 표시</button>
+        <button type="button" id="ulLock">🔒 잠금</button>
+        <button type="button" id="ulMove">✥ 이동</button>
+      </div>
+      <button type="button" id="ulCalib" class="gold-btn">↔ 2점 스케일 보정</button>
+      <div class="ul-btns">
+        <button type="button" id="ulReplace">다른 파일…</button>
+        <button type="button" id="ulRemove" class="danger">밑그림 제거</button>
+      </div>
+    </div>
+  </div>
+</aside>
+<input type="file" id="underlayInput" accept="image/png,image/jpeg,image/webp,application/pdf,.png,.jpg,.jpeg,.webp,.pdf" hidden>
+
 <!-- ── 파일 메뉴 ── -->
 <div id="fileMenu" hidden role="menu">
   <button type="button" data-act="new">새 도면</button>
@@ -158,6 +231,43 @@
   <a href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
   <div id="engineStatus" class="engine-status">DWG 변환 엔진: 대기 중 (로컬 WASM)</div>
 </div>
+
+<!-- ── 도곽 · 축척 출력 모달 ── -->
+<div id="sheetModal" hidden>
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <b>도곽 · 축척 PDF 출력</b>
+      <span id="sheetRatioChip" class="ratio-chip">1:100</span>
+      <div class="top-grow"></div>
+      <button class="x" id="sheetClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="sheet-form">
+        <div class="sf-row">
+          <label>용지<select id="shPaper"><option value="A4">A4 · 297×210</option><option value="A3">A3 · 420×297</option></select></label>
+          <label>방향<select id="shOrient"><option value="landscape">가로</option><option value="portrait">세로</option></select></label>
+        </div>
+        <label>축척<select id="shScale"><option value="auto">자동 맞춤</option><option value="50">1:50</option><option value="100">1:100</option><option value="200">1:200</option></select></label>
+        <label>도면명<input id="shTitle" type="text" maxlength="40" placeholder="도면 이름"></label>
+        <label>공사명<input id="shProject" type="text" maxlength="44" placeholder="공사명 (선택)"></label>
+        <div class="sf-row">
+          <label>설계자<input id="shDesigner" type="text" maxlength="20" value="다온소프트"></label>
+          <label>도면번호<input id="shNo" type="text" maxlength="12" value="A-01"></label>
+        </div>
+        <label>날짜<input id="shDate" type="text" maxlength="12"></label>
+        <div class="sf-note" id="shNote">미리보기는 실제 인쇄·PDF와 같은 배치입니다.</div>
+        <div class="sf-actions">
+          <button type="button" id="shPrint" class="primary">인쇄 / PDF 저장</button>
+          <button type="button" id="shPdf">PDF 다운로드</button>
+        </div>
+      </div>
+      <div class="sheet-preview-wrap"><canvas id="sheetCanvas" aria-label="도곽 미리보기"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 인쇄 전용 영역 (@media print) ── -->
+<div id="printArea" aria-hidden="true"><canvas id="printCanvas"></canvas></div>
 
 <!-- ── 문자 입력 모달 ── -->
 <div id="textModal" class="modal" hidden>

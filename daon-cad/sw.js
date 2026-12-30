@@ -1,11 +1,12 @@
-/* 다온CAD 서비스 워커 — network-first (daoncad-v1)
+/* 다온CAD 서비스 워커 — network-first (daoncad-v2)
  * 같은 출처의 HTML·스크립트·스타일·아이콘은 항상 네트워크를 먼저 확인하고,
  * 성공하면 캐시에 복사본을 둔다. 오프라인일 때만 캐시를 사용한다.
- * DWG 변환 WASM(대용량)은 첫 사용 시 런타임 캐시에만 담는다.
+ * DWG 변환 WASM·PDF 렌더러(대용량)는 첫 사용 시 런타임 캐시에만 담는다.
  */
-const CACHE = 'daoncad-v1';
+const CACHE = 'daoncad-v2';
 const CORE = [
   './', './index.html', './css/app.css', './js/app.js', './js/dxf.js', './js/samples.js', './js/view3d.js',
+  './js/geom.js', './js/blocks.js', './js/sheet.js',
   './manifest.json', './privacy.html', './assets/icon.svg', './assets/icon-192.png', './assets/icon-512.png'
 ];
 
