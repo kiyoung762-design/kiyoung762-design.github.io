@@ -1,0 +1,929 @@
+{
+ "app": "다온TV",
+ "generated": "2026-12-30T16:38:52+09:00",
+ "total_channels": 18,
+ "total_videos": 2302,
+ "source_total": 2306,
+ "duplicates_removed": 4,
+ "duplicates": [
+  {
+   "id": "XKmTFCQCL3I",
+   "kept": "love-file",
+   "dropped": "bullyun-file",
+   "title": "딸 상견례하러 미국에서 서울까지 왔더니 말도없이 최고급 코스요리시킨 예비사돈 \"내아들 회계사에요 이 정도는 낼수 있죠?\" 내 정체밝히자 반응이ㅋ"
+  },
+  {
+   "id": "hx1z3zo2-Qw",
+   "kept": "love-file",
+   "dropped": "bullyun-file",
+   "title": "남편과 이혼한다하자 빨리 이혼하고 재산 절반 주라는 시모 \"잘됐구나! 니 시동생 결혼시켜야 되니 돈 보내거라\" 다음날 시댁이 발칵 뒤집히는데ㅋ["
+  },
+  {
+   "id": "YW6H72GqdNA",
+   "kept": "movie-file",
+   "dropped": "detective-file",
+   "title": "지구 역사상 최고의 반전 영화를 감히 요약합니다"
+  },
+  {
+   "id": "HvSr7t9tstA",
+   "kept": "danceshorts",
+   "dropped": "detective-file",
+   "title": "'갑자기 전부 미쳐버렸다' 러시아 최대 산악 미스터리 '하마르 다반 사건'"
+  }
+ ],
+ "fetch_issues": [],
+ "channels": [
+  {
+   "id": "case",
+   "slug": "danceshorts",
+   "name": "사건파일",
+   "emoji": "🚨",
+   "cat": "story",
+   "accent": "#ff6b6b",
+   "tagline": "실화 범죄·미스터리",
+   "desc": "광고 없이 보는 실화 범죄·미스터리 영상",
+   "page": "https://kiyoung762-design.github.io/danceshorts/",
+   "data_url": "https://kiyoung762-design.github.io/danceshorts/data/videos.json",
+   "count": 285,
+   "source_count": 285,
+   "duplicates_removed": 0,
+   "with_views": 0,
+   "tags": [
+    {
+     "name": "해외 사건",
+     "count": 136
+    },
+    {
+     "name": "국내 사건",
+     "count": 82
+    },
+    {
+     "name": "미제사건",
+     "count": 44
+    },
+    {
+     "name": "미스터리",
+     "count": 18
+    },
+    {
+     "name": "실화 사건",
+     "count": 5
+    }
+   ],
+   "coupang": {
+    "label": "호신용품·블랙박스",
+    "q": "호신용품",
+    "url": "https://link.coupang.com/re/AFFSRP?pageKey=%ED%98%B8%EC%8B%A0%EC%9A%A9%ED%92%88&lptag=AF1925764"
+   },
+   "fetch": {
+    "mode": "live",
+    "http": 200,
+    "bytes": 112608
+   }
+  },
+  {
+   "id": "dance",
+   "slug": "chumssem",
+   "name": "춤쌤",
+   "emoji": "💃",
+   "cat": "life",
+   "accent": "#ff8ad1",
+   "tagline": "K-POP 안무·댄스 강의",
+   "desc": "K-POP 안무부터 힙합·셔플·라인댄스까지, 춤 강의 영상",
+   "page": "https://kiyoung762-design.github.io/chumssem/",
+   "data_url": "https://kiyoung762-design.github.io/chumssem/data/videos.json",
+   "count": 163,
+   "source_count": 163,
+   "duplicates_removed": 0,
+   "with_views": 50,
+   "tags": [
+    {
+     "name": "K-POP 안무",
+     "count": 38
+    },
+    {
+     "name": "힙합·스트릿",
+     "count": 27
+    },
+    {
+     "name": "기본기·아이솔레이션",
+     "count": 26
+    },
+    {
+     "name": "셔플·스텝",
+     "count": 20
+    },
+    {
+     "name": "줌바·다이어트",
+     "count": 20
+    },
+    {
+     "name": "라인댄스",
+     "count": 17
+    },
+    {
+     "name": "거울모드",
+     "count": 15
+    }
+   ],
+   "coupang": {
+    "label": "블루투스 스피커·요가매트·운동복",
+    "q": "블루투스 스피커",
+    "url": "https://link.coupang.com/re/AFFSRP?pageKey=%EB%B8%94%EB%A3%A8%ED%88%AC%EC%8A%A4%20%EC%8A%A4%ED%94%BC%EC%BB%A4&lptag=AF1925764"
+   },
+   "fetch": {
+    "mode": "live",
+    "http": 200,
+    "bytes": 61501
+   }
+  },
+  {
+   "id": "movie",
+   "slug": "movie-file",
+   "name": "영화파일",
+   "emoji": "🎬",
+   "cat": "story",
+   "accent": "#f0c46c",
+   "tagline": "영화 리뷰·결말 요약",
+   "desc": "영화 리뷰부터 결말 해설·명작 요약까지, 영화 이야기 영상",
+   "page": "https://kiyoung762-design.github.io/movie-file/",
+   "data_url": "https://kiyoung762-design.github.io/movie-file/data/videos.json",
+   "count": 186,
+   "source_count": 186,
+   "duplicates_removed": 0,
+   "with_views": 58,
+   "tags": [
+    {
+     "name": "스릴러·범죄",
+     "count": 49
+    },
+    {
+     "name": "결말 해설",
+     "count": 26
+    },
+    {
+     "name": "SF·판타지",
+     "count": 26
+    },
+    {
+     "name": "액션·전쟁",
+     "count": 26
+    },
+    {
+     "name": "영화 리뷰",
+     "count": 23
+    },
+    {
+     "name": "드라마·감동",
+     "count": 20
+    },
+    {
+     "name": "명작 요약",
+     "count": 16
+    }
+   ],
+   "coupang": {
+    "label": "빔프로젝터·팝콘·담요",
+    "q": "빔프로젝터",
+    "url": "https://link.coupang.com/re/AFFSRP?pageKey=%EB%B9%94%ED%94%84%EB%A1%9C%EC%A0%9D%ED%84%B0&lptag=AF1925764"
+   },
+   "fetch": {
+    "mode": "live",
+    "http": 200,
+    "bytes": 83101
+   }
+  },
+  {
+   "id": "homerun",
+   "slug": "homerun-file",
+   "name": "홈런파일",
+   "emoji": "⚾",
+   "cat": "sports",
+   "accent": "#5fd38d",
+   "tagline": "KBO 하이라이트",
+   "desc": "KBO·구단 공식 야구 하이라이트",
+   "page": "https://kiyoung762-design.github.io/homerun-file/",
+   "data_url": "https://kiyoung762-design.github.io/homerun-file/data/videos.json",
+   "count": 159,
+   "source_count": 159,
+   "duplicates_removed": 0,
+   "with_views": 0,
+   "tags": [
+    {
+     "name": "명장면",
+     "count": 81
+    },
+    {
+     "name": "정규시즌",
+     "count": 31
+    },
+    {
+     "name": "플레이오프",
+     "count": 21
+    },
+    {
+     "name": "국가대표",
+     "count": 18
+    },
+    {
+     "name": "한국시리즈",
+     "count": 8
+    }
+   ],
+   "coupang": {
+    "label": "야구 응원용품·스포츠 텀블러",
+    "q": "야구 응원용품",
+    "url": "https://link.coupang.com/re/AFFSRP?pageKey=%EC%95%BC%EA%B5%AC%20%EC%9D%91%EC%9B%90%EC%9A%A9%ED%92%88&lptag=AF1925764"
+   },
+   "fetch": {
+    "mode": "live",
+    "http": 200,
+    "bytes": 51768
+   }
+  },
+  {
+   "id": "mukbang",
+   "slug": "mukbang-file",
+   "name": "먹방파일",
+   "emoji": "🍳",
+   "cat": "life",
+   "accent": "#ffb057",
+   "tagline": "먹방·요리",
+   "desc": "먹방·요리 영상",
+   "page": "https://kiyoung762-design.github.io/mukbang-file/",
+   "data_url": "https://kiyoung762-design.github.io/mukbang-file/data/videos.json",
+   "count": 160,
+   "source_count": 160,
+   "duplicates_removed": 0,
+   "with_views": 0,
+   "tags": [
+    {
+     "name": "먹방",
+     "count": 93
+    },
+    {
+     "name": "리뷰",
+     "count": 41
+    },
+    {
+     "name": "요리",
+     "count": 14
+    },
+    {
+     "name": "레시피",
+     "count": 8
+    },
+    {
+     "name": "시장",
+     "count": 4
+    }
+   ],
+   "coupang": {
+    "label": "인기 밀키트·간식 세트",
+    "q": "밀키트",
+    "url": "https://link.coupang.com/re/AFFSRP?pageKey=%EB%B0%80%ED%82%A4%ED%8A%B8&lptag=AF1925764"
+   },
+   "fetch": {
+    "mode": "live",
+    "http": 200,
+    "bytes": 40928
+   }
+  },
+  {
+   "id": "fun",
+   "slug": "fun-file",
+   "name": "꿀잼파일",
+   "emoji": "😂",
+   "cat": "life",
+   "accent": "#ffd55a",
+   "tagline": "예능·웃긴 영상",
+   "desc": "예능·웃긴 영상",
+   "page": "https://kiyoung762-design.github.io/fun-file/",
+   "data_url": "https://kiyoung762-design.github.io/fun-file/data/videos.json",
+   "count": 138,
+   "source_count": 138,
+   "duplicates_removed": 0,
+   "with_views": 0,
+   "tags": [
+    {
+     "name": "인터뷰",
+     "count": 37
+    },
+    {
+     "name": "예능",
+     "count": 34
+    },
+    {
+     "name": "토크",
+     "count": 28
+    },
+    {
+     "name": "스케치",
+     "count": 27
+    },
+    {
+     "name": "코미디",
+     "count": 12
+    }
+   ],
+   "coupang": {
+    "label": "간식·안주·쿠션",
+    "q": "간식",
+    "url": "https://link.coupang.com/re/AFFSRP?pageKey=%EA%B0%84%EC%8B%9D&lptag=AF1925764"
+   },
+   "fetch": {
+    "mode": "live",
+    "http": 200,
+    "bytes": 41829
+   }
+  },
+  {
+   "id": "travel",
+   "slug": "travel-file",
+   "name": "여행파일",
+   "emoji": "🌍",
+   "cat": "life",
+   "accent": "#4fd1c5",
+   "tagline": "국내·해외 여행·풍경",
+   "desc": "국내·해외 여행과 풍경 영상",
+   "page": "https://kiyoung762-design.github.io/travel-file/",
+   "data_url": "https://kiyoung762-design.github.io/travel-file/data/videos.json",
+   "count": 148,
+   "source_count": 148,
+   "duplicates_removed": 0,
+   "with_views": 0,
+   "tags": [
+    {
+     "name": "국내",
+     "count": 44
+    },
+    {
+     "name": "해외",
+     "count": 38
+    },
+    {
+     "name": "풍경",
+     "count": 32
+    },
+    {
+     "name": "미식여행",
+     "count": 17
+    },
+    {
+     "name": "다큐",
+     "count": 17
+    }
+   ],
+   "coupang": {
+    "label": "여행용 캐리어·보조배터리·압축팩",
+    "q": "여행용 캐리어",
+    "url": "https://link.coupang.com/re/AFFSRP?pageKey=%EC%97%AC%ED%96%89%EC%9A%A9%20%EC%BA%90%EB%A6%AC%EC%96%B4&lptag=AF1925764"
+   },
+   "fetch": {
+    "mode": "live",
+    "http": 200,
+    "bytes": 61807
+   }
+  },
+  {
+   "id": "fishing",
+   "slug": "fishing-file",
+   "name": "낚시파일",
+   "emoji": "🎣",
+   "cat": "sports",
+   "accent": "#5aa2ff",
+   "tagline": "낚시·캠핑·아웃도어",
+   "desc": "낚시·캠핑·아웃도어 영상",
+   "page": "https://kiyoung762-design.github.io/fishing-file/",
+   "data_url": "https://kiyoung762-design.github.io/fishing-file/data/videos.json",
+   "count": 149,
+   "source_count": 149,
+   "duplicates_removed": 0,
+   "with_views": 0,
+   "tags": [
+    {
+     "name": "루어",
+     "count": 46
+    },
+    {
+     "name": "바다낚시",
+     "count": 40
+    },
+    {
+     "name": "캠핑",
+     "count": 34
+    },
+    {
+     "name": "아웃도어",
+     "count": 19
+    },
+    {
+     "name": "낚시캠핑",
+     "count": 10
+    }
+   ],
+   "coupang": {
+    "label": "낚시 장비·쿨러백·낚시의자",
+    "q": "낚시 장비",
+    "url": "https://link.coupang.com/re/AFFSRP?pageKey=%EB%82%9A%EC%8B%9C%20%EC%9E%A5%EB%B9%84&lptag=AF1925764"
+   },
+   "fetch": {
+    "mode": "live",
+    "http": 200,
+    "bytes": 51796
+   }
+  },
+  {
+   "id": "love",
+   "slug": "love-file",
+   "name": "썰파일",
+   "emoji": "🗣️",
+   "cat": "story",
+   "accent": "#c792ea",
+   "tagline": "사연·썰 스토리텔링",
+   "desc": "사연·썰 스토리텔링 영상",
+   "page": "https://kiyoung762-design.github.io/love-file/",
+   "data_url": "https://kiyoung762-design.github.io/love-file/data/videos.json",
+   "count": 149,
+   "source_count": 149,
+   "duplicates_removed": 0,
+   "with_views": 0,
+   "tags": [
+    {
+     "name": "가족",
+     "count": 81
+    },
+    {
+     "name": "부부",
+     "count": 49
+    },
+    {
+     "name": "연애 사연",
+     "count": 16
+    },
+    {
+     "name": "이웃",
+     "count": 2
+    },
+    {
+     "name": "직장",
+     "count": 1
+    }
+   ],
+   "coupang": {
+    "label": "이어폰·무드등·커피",
+    "q": "이어폰",
+    "url": "https://link.coupang.com/re/AFFSRP?pageKey=%EC%9D%B4%EC%96%B4%ED%8F%B0&lptag=AF1925764"
+   },
+   "fetch": {
+    "mode": "live",
+    "http": 200,
+    "bytes": 57842
+   }
+  },
+  {
+   "id": "basketball",
+   "slug": "basketball-ssem",
+   "name": "농구쌤",
+   "emoji": "🏀",
+   "cat": "sports",
+   "accent": "#ff8a4c",
+   "tagline": "농구 기술·스킬 트레이닝",
+   "desc": "드리블·슛폼·레이업·덩크까지 농구 기술 영상",
+   "page": "https://kiyoung762-design.github.io/basketball-ssem/",
+   "data_url": "https://kiyoung762-design.github.io/basketball-ssem/data/videos.json",
+   "count": 95,
+   "source_count": 95,
+   "duplicates_removed": 0,
+   "with_views": 95,
+   "tags": [
+    {
+     "name": "기초 체력",
+     "count": 15
+    },
+    {
+     "name": "슛폼",
+     "count": 14
+    },
+    {
+     "name": "레이업/스텝",
+     "count": 14
+    },
+    {
+     "name": "덩크/점프",
+     "count": 14
+    },
+    {
+     "name": "패스/수비",
+     "count": 14
+    },
+    {
+     "name": "드리블",
+     "count": 12
+    },
+    {
+     "name": "크로스오버",
+     "count": 12
+    }
+   ],
+   "coupang": {
+    "label": "농구공·농구화·농구복",
+    "q": "농구공",
+    "url": "https://link.coupang.com/re/AFFSRP?pageKey=%EB%86%8D%EA%B5%AC%EA%B3%B5&lptag=AF1925764"
+   },
+   "fetch": {
+    "mode": "live",
+    "http": 200,
+    "bytes": 36889
+   }
+  },
+  {
+   "id": "baseball",
+   "slug": "baseball-ssem",
+   "name": "야구쌤",
+   "emoji": "🧢",
+   "cat": "sports",
+   "accent": "#6ea8ff",
+   "tagline": "야구 기술·레슨",
+   "desc": "타격·투구·수비·주루까지 야구 기술 영상",
+   "page": "https://kiyoung762-design.github.io/baseball-ssem/",
+   "data_url": "https://kiyoung762-design.github.io/baseball-ssem/data/videos.json",
+   "count": 96,
+   "source_count": 96,
+   "duplicates_removed": 0,
+   "with_views": 96,
+   "tags": [
+    {
+     "name": "타격/스윙",
+     "count": 14
+    },
+    {
+     "name": "투구/제구",
+     "count": 14
+    },
+    {
+     "name": "외야 수비",
+     "count": 14
+    },
+    {
+     "name": "주루/번트",
+     "count": 14
+    },
+    {
+     "name": "기초 체력",
+     "count": 14
+    },
+    {
+     "name": "변화구",
+     "count": 13
+    },
+    {
+     "name": "내야 수비",
+     "count": 13
+    }
+   ],
+   "coupang": {
+    "label": "야구배트·글러브·야구공",
+    "q": "야구 글러브",
+    "url": "https://link.coupang.com/re/AFFSRP?pageKey=%EC%95%BC%EA%B5%AC%20%EA%B8%80%EB%9F%AC%EB%B8%8C&lptag=AF1925764"
+   },
+   "fetch": {
+    "mode": "live",
+    "http": 200,
+    "bytes": 39186
+   }
+  },
+  {
+   "id": "bullyun",
+   "slug": "bullyun-file",
+   "name": "불륜썰",
+   "emoji": "🔥",
+   "cat": "story",
+   "accent": "#ff6f91",
+   "tagline": "불륜·배신·이혼 사연",
+   "desc": "불륜·배신·이혼 사연과 변호사 상담, 드라마 요약",
+   "page": "https://kiyoung762-design.github.io/bullyun-file/",
+   "data_url": "https://kiyoung762-design.github.io/bullyun-file/data/videos.json",
+   "count": 74,
+   "source_count": 76,
+   "duplicates_removed": 2,
+   "with_views": 0,
+   "tags": [
+    {
+     "name": "변호사 상담",
+     "count": 19
+    },
+    {
+     "name": "드라마 요약",
+     "count": 19
+    },
+    {
+     "name": "현실 고민",
+     "count": 19
+    },
+    {
+     "name": "사이다 썰",
+     "count": 17
+    }
+   ],
+   "coupang": {
+    "label": "심리·연애 도서·힐링 차",
+    "q": "심리학 도서",
+    "url": "https://link.coupang.com/re/AFFSRP?pageKey=%EC%8B%AC%EB%A6%AC%ED%95%99%20%EB%8F%84%EC%84%9C&lptag=AF1925764"
+   },
+   "fetch": {
+    "mode": "live",
+    "http": 200,
+    "bytes": 23601
+   }
+  },
+  {
+   "id": "detective",
+   "slug": "detective-file",
+   "name": "명탐정파일",
+   "emoji": "🕵️",
+   "cat": "mystery",
+   "accent": "#8ab4ff",
+   "tagline": "미제사건·추리·미스터리",
+   "desc": "미제사건 추적부터 추리·반전 영화, 프로파일링, 세계 미스터리",
+   "page": "https://kiyoung762-design.github.io/detective-file/",
+   "data_url": "https://kiyoung762-design.github.io/detective-file/data/videos.json",
+   "count": 74,
+   "source_count": 76,
+   "duplicates_removed": 2,
+   "with_views": 0,
+   "tags": [
+    {
+     "name": "미제사건 추적",
+     "count": 19
+    },
+    {
+     "name": "프로파일링",
+     "count": 19
+    },
+    {
+     "name": "추리·반전 영화",
+     "count": 18
+    },
+    {
+     "name": "미스터리",
+     "count": 18
+    }
+   ],
+   "coupang": {
+    "label": "추리소설·추리 보드게임·무드등",
+    "q": "추리소설",
+    "url": "https://link.coupang.com/re/AFFSRP?pageKey=%EC%B6%94%EB%A6%AC%EC%86%8C%EC%84%A4&lptag=AF1925764"
+   },
+   "fetch": {
+    "mode": "live",
+    "http": 200,
+    "bytes": 27636
+   }
+  },
+  {
+   "id": "toon",
+   "slug": "short-toon",
+   "name": "단편만화파일",
+   "emoji": "📚",
+   "cat": "toon",
+   "accent": "#ffa8c8",
+   "tagline": "단편 애니·만화",
+   "desc": "짧은 애니메이션과 단편 만화",
+   "page": "https://kiyoung762-design.github.io/short-toon/",
+   "data_url": "https://kiyoung762-design.github.io/short-toon/data/videos.json",
+   "count": 76,
+   "source_count": 76,
+   "duplicates_removed": 0,
+   "with_views": 0,
+   "tags": [
+    {
+     "name": "감동·힐링",
+     "count": 19
+    },
+    {
+     "name": "개그·일상",
+     "count": 19
+    },
+    {
+     "name": "판타지·액션",
+     "count": 19
+    },
+    {
+     "name": "공포·미스터리",
+     "count": 19
+    }
+   ],
+   "coupang": {
+    "label": "만화책·드로잉북·태블릿 거치대",
+    "q": "만화책",
+    "url": "https://link.coupang.com/re/AFFSRP?pageKey=%EB%A7%8C%ED%99%94%EC%B1%85&lptag=AF1925764"
+   },
+   "fetch": {
+    "mode": "live",
+    "http": 200,
+    "bytes": 20250
+   }
+  },
+  {
+   "id": "cider",
+   "slug": "cider-file",
+   "name": "사이다썰",
+   "emoji": "🥤",
+   "cat": "story",
+   "accent": "#6ee7b7",
+   "tagline": "통쾌한 사이다 사연",
+   "desc": "직장 갑질 참교육부터 진상 역관광, 시댁·가족 사이다, 인생 역전·복수",
+   "page": "https://kiyoung762-design.github.io/cider-file/",
+   "data_url": "https://kiyoung762-design.github.io/cider-file/data/videos.json",
+   "count": 76,
+   "source_count": 76,
+   "duplicates_removed": 0,
+   "with_views": 0,
+   "tags": [
+    {
+     "name": "직장·갑질 참교육",
+     "count": 19
+    },
+    {
+     "name": "진상 역관광",
+     "count": 19
+    },
+    {
+     "name": "시댁·가족 사이다",
+     "count": 19
+    },
+    {
+     "name": "인생 역전·복수",
+     "count": 19
+    }
+   ],
+   "coupang": {
+    "label": "탄산수·스트레스볼·힐링 간식",
+    "q": "탄산수",
+    "url": "https://link.coupang.com/re/AFFSRP?pageKey=%ED%83%84%EC%82%B0%EC%88%98&lptag=AF1925764"
+   },
+   "fetch": {
+    "mode": "live",
+    "http": 200,
+    "bytes": 26107
+   }
+  },
+  {
+   "id": "adult",
+   "slug": "adult-counsel",
+   "name": "어른의 상담실",
+   "emoji": "💬",
+   "cat": "story",
+   "accent": "#d98cff",
+   "tagline": "성건강·부부·연애 심리",
+   "desc": "전문의 성건강부터 중년 활력·호르몬, 부부 소통·권태기, 연애 심리",
+   "page": "https://kiyoung762-design.github.io/adult-counsel/",
+   "data_url": "https://kiyoung762-design.github.io/adult-counsel/data/videos.json",
+   "count": 76,
+   "source_count": 76,
+   "duplicates_removed": 0,
+   "with_views": 0,
+   "tags": [
+    {
+     "name": "전문의 성건강",
+     "count": 19
+    },
+    {
+     "name": "중년 활력·호르몬",
+     "count": 19
+    },
+    {
+     "name": "부부 소통·권태기",
+     "count": 19
+    },
+    {
+     "name": "연애 심리·고민",
+     "count": 19
+    }
+   ],
+   "coupang": {
+    "label": "활력 영양제·부부 심리 도서·아로마",
+    "q": "부부 심리 도서",
+    "url": "https://link.coupang.com/re/AFFSRP?pageKey=%EB%B6%80%EB%B6%80%20%EC%8B%AC%EB%A6%AC%20%EB%8F%84%EC%84%9C&lptag=AF1925764"
+   },
+   "fetch": {
+    "mode": "live",
+    "http": 200,
+    "bytes": 31535
+   }
+  },
+  {
+   "id": "tracking",
+   "slug": "tracking-detective",
+   "name": "탐정추적파일",
+   "emoji": "🔎",
+   "cat": "mystery",
+   "accent": "#9fb4ff",
+   "tagline": "탐정·불륜 추적·증거",
+   "desc": "탐정 현장 썰·불륜·외도 추적·변호사 증거 가이드·사기·잠적 추적",
+   "page": "https://kiyoung762-design.github.io/tracking-detective/",
+   "data_url": "https://kiyoung762-design.github.io/tracking-detective/data/videos.json",
+   "count": 98,
+   "source_count": 98,
+   "duplicates_removed": 0,
+   "with_views": 98,
+   "tags": [
+    {
+     "name": "탐정 현장 썰",
+     "count": 14
+    },
+    {
+     "name": "불륜·외도 추적",
+     "count": 14
+    },
+    {
+     "name": "변호사 증거 가이드",
+     "count": 14
+    },
+    {
+     "name": "사기·잠적 추적",
+     "count": 14
+    },
+    {
+     "name": "흥신소 실화 토크",
+     "count": 14
+    },
+    {
+     "name": "수사 기법·주의사항",
+     "count": 14
+    },
+    {
+     "name": "레전드 추적 사연",
+     "count": 14
+    }
+   ],
+   "coupang": {
+    "label": "호신용품·블랙박스·도서",
+    "q": "호신용품",
+    "url": "https://link.coupang.com/re/AFFSRP?pageKey=%ED%98%B8%EC%8B%A0%EC%9A%A9%ED%92%88&lptag=AF1925764"
+   },
+   "fetch": {
+    "mode": "live",
+    "http": 200,
+    "bytes": 44647
+   }
+  },
+  {
+   "id": "webtoon",
+   "slug": "webtoon-file",
+   "name": "웹툰파일",
+   "emoji": "📖",
+   "cat": "toon",
+   "accent": "#f5c76a",
+   "tagline": "웹툰 리뷰·몰아보기",
+   "desc": "전편 몰아보기·결말포함 총정리·명작 리뷰·원작 애니",
+   "page": "https://kiyoung762-design.github.io/webtoon-file/",
+   "data_url": "https://kiyoung762-design.github.io/webtoon-file/data/videos.json",
+   "count": 100,
+   "source_count": 100,
+   "duplicates_removed": 0,
+   "with_views": 100,
+   "tags": [
+    {
+     "name": "전편 몰아보기",
+     "count": 25
+    },
+    {
+     "name": "결말포함 총정리",
+     "count": 16
+    },
+    {
+     "name": "사이다·복수 몰아보기",
+     "count": 13
+    },
+    {
+     "name": "로맨스·드라마·스릴러",
+     "count": 12
+    },
+    {
+     "name": "원작 애니·무빙툰",
+     "count": 12
+    },
+    {
+     "name": "명작·신작 리뷰",
+     "count": 11
+    },
+    {
+     "name": "액션·판타지·무협",
+     "count": 11
+    }
+   ],
+   "coupang": {
+    "label": "웹툰 단행본·태블릿 거치대·스타일러스",
+    "q": "웹툰 단행본",
+    "url": "https://link.coupang.com/re/AFFSRP?pageKey=%EC%9B%B9%ED%88%B0%20%EB%8B%A8%ED%96%89%EB%B3%B8&lptag=AF1925764"
+   },
+   "fetch": {
+    "mode": "live",
+    "http": 200,
+    "bytes": 42484
+   }
+  }
+ ]
+}
