@@ -13,7 +13,12 @@ const SHELL = [
 ];
 
 self.addEventListener('install', (ev) => {
-  ev.waitUntil(caches.open(VER).then((c) => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));
+  /* 한 파일이 실패해도 나머지는 캐시되도록 개별 add (addAll은 전체 취소됨) */
+  ev.waitUntil(
+    caches.open(VER)
+      .then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => false))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (ev) => {
