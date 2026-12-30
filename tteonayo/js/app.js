@@ -16,6 +16,8 @@
   var LS_RECENT = 'tteonayo.recent.v1';
   var LS_CHECK = 'tteonayo.checklist.v1';
   var LS_WCITY = 'tteonayo.wcity.v1';
+  var LS_MAPMODE = 'tteonayo.mapmode.v1';
+  var LS_WMGEO = 'tteonayo.wmgeo.v1';
 
   /* ☀️ 현지 날씨 도시 (Open-Meteo · 무료 · API 키 0) */
   var WEATHER_CITIES = [
@@ -99,6 +101,194 @@
     { key: 'etc', label: '기타', emoji: '🧭', countries: ['몽골', '인도'] }
   ];
 
+  /* 🌍 세계 지도 보조 도시 사전 — WEATHER_CITIES(66개)에 없는 인기 여행 도시 (한·영 검색 · Nominatim fallback 전 우선 조회) */
+  var WM_EXTRA_RAW = [
+    ['교토','일본','🇯🇵',35.0116,135.7681,'Kyoto|교토시'],
+    ['나라','일본','🇯🇵',34.6851,135.8048,'Nara'],
+    ['고베','일본','🇯🇵',34.6901,135.1955,'Kobe'],
+    ['요코하마','일본','🇯🇵',35.4437,139.6380,'Yokohama'],
+    ['가나자와','일본','🇯🇵',36.5613,136.6562,'Kanazawa'],
+    ['하코네','일본','🇯🇵',35.2324,139.1069,'Hakone'],
+    ['후지산','일본','🇯🇵',35.3606,138.7274,'Mt. Fuji|Fuji'],
+    ['센다이','일본','🇯🇵',38.2682,140.8694,'Sendai'],
+    ['도야마','일본','🇯🇵',36.6953,137.2113,'Toyama'],
+    ['마쓰모토','일본','🇯🇵',36.2380,137.9720,'Matsumoto'],
+    ['서울','대한민국','🇰🇷',37.5665,126.9780,'Seoul'],
+    ['인천','대한민국','🇰🇷',37.4563,126.7052,'Incheon'],
+    ['대구','대한민국','🇰🇷',35.8714,128.6014,'Daegu'],
+    ['대전','대한민국','🇰🇷',36.3504,127.3845,'Daejeon'],
+    ['광주','대한민국','🇰🇷',35.1595,126.8526,'Gwangju'],
+    ['수원','대한민국','🇰🇷',37.2636,127.0286,'Suwon'],
+    ['춘천','대한민국','🇰🇷',37.8813,127.7300,'Chuncheon'],
+    ['통영','대한민국','🇰🇷',34.8544,128.4333,'Tongyeong'],
+    ['거제','대한민국','🇰🇷',34.8806,128.6210,'Geoje'],
+    ['포항','대한민국','🇰🇷',36.0190,129.3435,'Pohang'],
+    ['안동','대한민국','🇰🇷',36.5684,128.7294,'Andong'],
+    ['울산','대한민국','🇰🇷',35.5384,129.3114,'Ulsan'],
+    ['시안','중국','🇨🇳',34.3416,108.9398,'Xian'],
+    ['항저우','중국','🇨🇳',30.2741,120.1551,'Hangzhou'],
+    ['쑤저우','중국','🇨🇳',31.2989,120.5853,'Suzhou'],
+    ['충칭','중국','🇨🇳',29.4316,106.9123,'Chongqing'],
+    ['다롄','중국','🇨🇳',38.9140,121.6147,'Dalian'],
+    ['하얼빈','중국','🇨🇳',45.8038,126.5349,'Harbin'],
+    ['광저우','중국','🇨🇳',23.1291,113.2644,'Guangzhou'],
+    ['구이린','중국','🇨🇳',25.2736,110.2900,'Guilin'],
+    ['타이중','대만','🇹🇼',24.1477,120.6736,'Taichung'],
+    ['타이난','대만','🇹🇼',22.9999,120.2270,'Tainan'],
+    ['화롄','대만','🇹🇼',23.9911,121.6112,'Hualien'],
+    ['호이안','베트남','🇻🇳',15.8801,108.3380,'Hoi An'],
+    ['후에','베트남','🇻🇳',16.4637,107.5909,'Hue'],
+    ['사파','베트남','🇻🇳',22.3364,103.8438,'Sapa'],
+    ['하롱','베트남','🇻🇳',20.9101,107.1839,'하롱베이|Ha Long'],
+    ['끄라비','태국','🇹🇭',8.0863,98.9063,'Krabi'],
+    ['사무이','태국','🇹🇭',9.5120,100.0136,'Koh Samui|Samui'],
+    ['자카르타','인도네시아','🇮🇩',-6.2088,106.8456,'Jakarta'],
+    ['쿠알라룸푸르','말레이시아','🇲🇾',3.1390,101.6869,'Kuala Lumpur|KL'],
+    ['페낭','말레이시아','🇲🇾',5.4141,100.3288,'Penang'],
+    ['양곤','미얀마','🇲🇲',16.8661,96.1951,'Yangon'],
+    ['루앙프라방','라오스','🇱🇦',19.8856,102.1347,'Luang Prabang'],
+    ['프놈펜','캄보디아','🇰🇭',11.5564,104.9282,'Phnom Penh'],
+    ['다바오','필리핀','🇵🇭',7.1907,125.4553,'Davao'],
+    ['두바이','아랍에미리트','🇦🇪',25.2048,55.2708,'Dubai'],
+    ['아부다비','아랍에미리트','🇦🇪',24.4539,54.3773,'Abu Dhabi'],
+    ['도하','카타르','🇶🇦',25.2854,51.5310,'Doha'],
+    ['카이로','이집트','🇪🇬',30.0444,31.2357,'Cairo'],
+    ['마라케시','모로코','🇲🇦',31.6295,-7.9811,'Marrakech'],
+    ['케이프타운','남아프리카공화국','🇿🇦',-33.9249,18.4241,'Cape Town'],
+    ['나이로비','케냐','🇰🇪',-1.2921,36.8219,'Nairobi'],
+    ['카파도키아','튀르키예','🇹🇷',38.6431,34.8289,'Cappadocia'],
+    ['암스테르담','네덜란드','🇳🇱',52.3676,4.9041,'Amsterdam'],
+    ['브뤼셀','벨기에','🇧🇪',50.8503,4.3517,'Brussels'],
+    ['베를린','독일','🇩🇪',52.5200,13.4050,'Berlin'],
+    ['뮌헨','독일','🇩🇪',48.1351,11.5820,'Munich'],
+    ['프랑크푸르트','독일','🇩🇪',50.1109,8.6821,'Frankfurt'],
+    ['밀라노','이탈리아','🇮🇹',45.4642,9.1900,'Milan'],
+    ['베네치아','이탈리아','🇮🇹',45.4408,12.3155,'Venice|베니스'],
+    ['피렌체','이탈리아','🇮🇹',43.7696,11.2558,'Florence'],
+    ['나폴리','이탈리아','🇮🇹',40.8518,14.2681,'Naples'],
+    ['마드리드','스페인','🇪🇸',40.4168,-3.7038,'Madrid'],
+    ['포르투','포르투갈','🇵🇹',41.1579,-8.6291,'Porto'],
+    ['리스본','포르투갈','🇵🇹',38.7223,-9.1393,'Lisbon'],
+    ['아테네','그리스','🇬🇷',37.9838,23.7275,'Athens'],
+    ['산토리니','그리스','🇬🇷',36.3932,25.4615,'Santorini'],
+    ['비엔나','오스트리아','🇦🇹',48.2082,16.3738,'Vienna'],
+    ['잘츠부르크','오스트리아','🇦🇹',47.8095,13.0550,'Salzburg'],
+    ['부다페스트','헝가리','🇭🇺',47.4979,19.0402,'Budapest'],
+    ['바르샤바','폴란드','🇵🇱',52.2297,21.0122,'Warsaw'],
+    ['크라쿠프','폴란드','🇵🇱',50.0647,19.9450,'Krakow'],
+    ['코펜하겐','덴마크','🇩🇰',55.6761,12.5683,'Copenhagen'],
+    ['스톡홀름','스웨덴','🇸🇪',59.3293,18.0686,'Stockholm'],
+    ['오슬로','노르웨이','🇳🇴',59.9139,10.7522,'Oslo'],
+    ['헬싱키','핀란드','🇫🇮',60.1699,24.9384,'Helsinki'],
+    ['레이캬비크','아이슬란드','🇮🇸',64.1466,-21.9426,'Reykjavik'],
+    ['모스크바','러시아','🇷🇺',55.7558,37.6173,'Moscow'],
+    ['에든버러','영국','🇬🇧',55.9533,-3.1883,'Edinburgh'],
+    ['더블린','아일랜드','🇮🇪',53.3498,-6.2603,'Dublin'],
+    ['맨체스터','영국','🇬🇧',53.4808,-2.2426,'Manchester'],
+    ['니스','프랑스','🇫🇷',43.7102,7.2620,'Nice'],
+    ['리옹','프랑스','🇫🇷',45.7640,4.8357,'Lyon'],
+    ['세비야','스페인','🇪🇸',37.3891,-5.9845,'Seville'],
+    ['두브로브니크','크로아티아','🇭🇷',42.6507,18.0944,'Dubrovnik'],
+    ['샌프란시스코','미국','🇺🇸',37.7749,-122.4194,'San Francisco'],
+    ['라스베가스','미국','🇺🇸',36.1699,-115.1398,'Las Vegas'],
+    ['시애틀','미국','🇺🇸',47.6062,-122.3321,'Seattle'],
+    ['시카고','미국','🇺🇸',41.8781,-87.6298,'Chicago'],
+    ['워싱턴','미국','🇺🇸',38.9072,-77.0369,'Washington'],
+    ['보스턴','미국','🇺🇸',42.3601,-71.0589,'Boston'],
+    ['마이애미','미국','🇺🇸',25.7617,-80.1918,'Miami'],
+    ['올랜도','미국','🇺🇸',28.5383,-81.3792,'Orlando'],
+    ['샌디에이고','미국','🇺🇸',32.7157,-117.1611,'San Diego'],
+    ['댈러스','미국','🇺🇸',32.7767,-96.7970,'Dallas'],
+    ['휴스턴','미국','🇺🇸',29.7604,-95.3698,'Houston'],
+    ['덴버','미국','🇺🇸',39.7392,-104.9903,'Denver'],
+    ['토론토','캐나다','🇨🇦',43.6532,-79.3832,'Toronto'],
+    ['몬트리올','캐나다','🇨🇦',45.5017,-73.5673,'Montreal'],
+    ['캘거리','캐나다','🇨🇦',51.0447,-114.0719,'Calgary'],
+    ['멕시코시티','멕시코','🇲🇽',19.4326,-99.1332,'Mexico City'],
+    ['칸쿤','멕시코','🇲🇽',21.1619,-86.8515,'Cancun'],
+    ['리우데자네이루','브라질','🇧🇷',-22.9068,-43.1729,'Rio de Janeiro|Rio'],
+    ['상파울루','브라질','🇧🇷',-23.5505,-46.6333,'Sao Paulo'],
+    ['부에노스아이레스','아르헨티나','🇦🇷',-34.6037,-58.3816,'Buenos Aires'],
+    ['리마','페루','🇵🇪',-12.0464,-77.0428,'Lima'],
+    ['쿠스코','페루','🇵🇪',-13.5320,-71.9675,'Cusco'],
+    ['산티아고','칠레','🇨🇱',-33.4489,-70.6693,'Santiago'],
+    ['보고타','콜롬비아','🇨🇴',4.7110,-74.0721,'Bogota'],
+    ['케언스','호주','🇦🇺',-16.9186,145.7781,'Cairns'],
+    ['퍼스','호주','🇦🇺',-31.9505,115.8605,'Perth'],
+    ['애들레이드','호주','🇦🇺',-34.9285,138.6007,'Adelaide'],
+    ['호바트','호주','🇦🇺',-42.8821,147.3272,'Hobart'],
+    ['크라이스트처치','뉴질랜드','🇳🇿',-43.5321,172.6362,'Christchurch'],
+    ['퀸스타운','뉴질랜드','🇳🇿',-45.0312,168.6626,'Queenstown'],
+    ['로토루아','뉴질랜드','🇳🇿',-38.1368,176.2497,'Rotorua'],
+    ['난디','피지','🇫🇯',-17.7765,177.4356,'Nadi'],
+    ['알마티','카자흐스탄','🇰🇿',43.2220,76.8512,'Almaty'],
+    ['타슈켄트','우즈베키스탄','🇺🇿',41.2995,69.2401,'Tashkent'],
+    ['아디스아바바','에티오피아','🇪🇹',8.9806,38.7578,'Addis Ababa'],
+    ['목포','대한민국','🇰🇷',34.8118,126.3922,'Mokpo'],
+    ['제천','대한민국','🇰🇷',37.1326,128.1910,'Jecheon'],
+    ['태백','대한민국','🇰🇷',37.1640,128.9856,'Taebaek'],
+    ['영주','대한민국','🇰🇷',36.8057,128.6244,'Yeongju'],
+    ['영월','대한민국','🇰🇷',37.1837,128.4614,'Yeongwol'],
+    ['철원','대한민국','🇰🇷',38.1469,127.3134,'Cheorwon'],
+    ['양양','대한민국','🇰🇷',38.0754,128.6190,'Yangyang'],
+    ['마나도','인도네시아','🇮🇩',1.4748,124.8421,'Manado'],
+    ['사가','일본','🇯🇵',33.2494,130.2988,'Saga'],
+    ['아오모리','일본','🇯🇵',40.8246,140.7406,'Aomori'],
+    ['오이타','일본','🇯🇵',33.2382,131.6126,'Oita'],
+    ['도쿠시마','일본','🇯🇵',34.0703,134.5548,'Tokushima'],
+    ['벳푸','일본','🇯🇵',33.2846,131.4911,'Beppu'],
+    ['요나고','일본','🇯🇵',35.4280,133.3510,'Yonago'],
+    ['샤먼','중국','🇨🇳',24.4798,118.0894,'Xiamen'],
+    ['쿤밍','중국','🇨🇳',24.8801,102.8329,'Kunming'],
+    ['난징','중국','🇨🇳',32.0603,118.7969,'Nanjing'],
+    ['리장','중국','🇨🇳',26.8721,100.2299,'Lijiang'],
+    ['연길','중국','🇨🇳',42.8913,129.5089,'Yanji'],
+    ['웨이하이','중국','🇨🇳',37.5131,122.1204,'Weihai'],
+    ['싼야','중국','🇨🇳',18.2528,109.5119,'Sanya|하이난'],
+    ['비엔티안','라오스','🇱🇦',17.9757,102.6331,'Vientiane'],
+    ['시엠립','캄보디아','🇰🇭',13.3671,103.8448,'Siem Reap|씨엠립'],
+    ['대마도','일본','🇯🇵',34.4161,129.3361,'Tsushima'],
+    ['라스베가스','미국','🇺🇸',36.1699,-115.1398,'Las Vegas|라스베이거스']
+  ];
+  var WM_EXTRA = WM_EXTRA_RAW.map(function (r) {
+    return { name: r[0], country: r[1], flag: r[2], lat: r[3], lng: r[4], aliases: [r[0]].concat((r[5] || '').split('|')) };
+  });
+  var WM_CITIES = WEATHER_CITIES.map(function (c) {
+    return { name: c.name, country: c.country, flag: c.flag, lat: c.lat, lng: c.lon, aliases: c.aliases || [] };
+  }).concat(WM_EXTRA);
+  /* 영문 도시명 → 한글 도시명 (내장 66개 도시) */
+  var WM_EN = {
+    'osaka':'오사카','tokyo':'도쿄','fukuoka':'후쿠오카','sapporo':'삿포로','okinawa':'오키나와','nagoya':'나고야',
+    'da nang':'다낭','danang':'다낭','hanoi':'하노이','ho chi minh':'호치민','saigon':'호치민','nha trang':'나트랑','phu quoc':'푸꾸옥',
+    'bangkok':'방콕','chiang mai':'치앙마이','phuket':'푸껫','cebu':'세부','bohol':'보홀','boracay':'보라카이','manila':'마닐라',
+    'bali':'발리','singapore':'싱가포르','kota kinabalu':'코타키나발루','taipei':'타이베이','hong kong':'홍콩','shanghai':'상하이',
+    'beijing':'베이징','qingdao':'칭다오','zhangjiajie':'장가계','paris':'파리','rome':'로마','barcelona':'바르셀로나',
+    'london':'런던','prague':'프라하','zurich':'취리히','istanbul':'이스탄불','guam':'괌','saipan':'사이판',
+    'honolulu':'호놀룰루','hawaii':'호놀룰루','new york':'뉴욕','los angeles':'로스앤젤레스','sydney':'시드니','auckland':'오클랜드',
+    'da lat':'달랏','dalat':'달랏','matsuyama':'마쓰야마','takamatsu':'다카마쓰','kagoshima':'가고시마','kumamoto':'구마모토',
+    'nagasaki':'나가사키','shizuoka':'시즈오카','hiroshima':'히로시마','hakodate':'하코다테','macau':'마카오','kaohsiung':'가오슝',
+    'chengdu':'청두','melbourne':'멜버른','gold coast':'골드코스트','brisbane':'브리즈번','vancouver':'밴쿠버','ulaanbaatar':'울란바토르',
+    'delhi':'델리','new delhi':'델리','seoul':'서울','busan':'부산','jeju':'제주','jeju island':'제주','incheon':'인천'
+  };
+  /* 표기 이형(마츠야마↔마쓰야마 등) */
+  var WM_ALIAS_FIX = { '마쓰야마': ['마츠야마'], '퀸스타운': ['퀸즈타운'], '구이린': ['계림'] };
+  /* 국가·권역 이름 — 상품 카드의 🗺️ 지도 버튼·검색에서 국가/권역 단위로 보여줄 때 */
+  var WM_REGIONS = [
+    ['일본', 36.5, 138.2, 5, '국가'], ['중국', 35.9, 104.2, 4, '국가'], ['대만', 23.7, 121.0, 7, '국가'],
+    ['스페인', 40.2, -3.6, 5, '국가'], ['이탈리아', 42.6, 12.6, 5, '국가'], ['프랑스', 46.6, 2.4, 5, '국가'],
+    ['캐나다', 56.1, -106.3, 4, '국가'], ['이집트', 26.8, 30.8, 5, '국가'], ['인도', 22.0, 78.9, 5, '국가'],
+    ['호주', -25.7, 134.5, 4, '국가'], ['피지', -17.7, 178.0, 6, '국가'], ['아이슬란드', 64.9, -18.6, 5, '국가'],
+    ['오스트리아', 47.5, 14.5, 6, '국가'], ['스위스', 46.8, 8.2, 7, '국가'], ['독일', 51.1, 10.4, 5, '국가'], ['영국', 54.0, -2.5, 5, '국가'],
+    ['서유럽', 47.5, 4.0, 4, '권역'], ['동유럽', 48.5, 23.0, 5, '권역'], ['북유럽', 62.0, 15.0, 4, '권역'],
+    ['지중해·유럽', 40.5, 15.0, 5, '권역'], ['미주·카리브', 22.0, -78.0, 4, '권역'], ['미주', 32.0, -95.0, 4, '권역'],
+    ['미서부', 37.0, -118.0, 5, '권역'], ['미동부', 39.5, -77.0, 5, '권역'], ['중남미', -15.0, -60.0, 3, '권역'],
+    ['중화권', 28.0, 115.0, 4, '권역'], ['동남아', 12.0, 105.0, 4, '권역'], ['한국·일본', 35.0, 132.0, 4, '권역'],
+    ['호주·뉴질랜드', -33.0, 150.0, 4, '권역'], ['남태평양', -18.0, 178.0, 4, '권역'], ['강원', 37.7, 128.5, 7, '지역']
+  ].map(function (r) { return { name: r[0], lat: r[1], lng: r[2], zoom: r[3], area: r[4], flag: '📍', aliases: [r[0]], region: true }; });
+  Object.keys(WM_ALIAS_FIX).forEach(function (n) {
+    for (var i = 0; i < WM_CITIES.length; i++) if (WM_CITIES[i].name === n) WM_CITIES[i].aliases = WM_CITIES[i].aliases.concat(WM_ALIAS_FIX[n]);
+  });
+
   var TYPE_META = {
     all: { label: '전체', emoji: '✨' },
     package: { label: '여행상품', emoji: '🧳' },
@@ -147,7 +337,7 @@
     checked: [], weatherCity: null, wcache: {}, wseq: 0, wRegion: 'all', wErr: false,
     currencies: null, emergency: null, maps: null,
     fx: null, fxCode: 'JPY', fxSide: 'fx', fxVal: '1000', fxLoading: false, fxErr: false,
-    emKey: 'japan', mapCity: null, mapPin: 0
+    emKey: 'japan', mapCity: null, mapPin: 0, mapMode: 'art'
   };
 
   // ───────── 유틸 ─────────
@@ -673,7 +863,8 @@
       '</div>' +
       '<div class="cbody">' +
         '<div class="src-row"><span class="src">' + esc(d.source) + '</span>' + (d.country && d.type !== 'cruise' ? '<span class="typetag">' + esc(d.country) + '</span>' : '') +
-          '<button type="button" class="wchip" data-act="weather" data-dest="' + esc(d.dest) + '" aria-label="' + esc(d.dest) + ' 현지 날씨 보기">☀️ 날씨</button></div>' +
+          '<button type="button" class="wchip" data-act="weather" data-dest="' + esc(d.dest) + '" aria-label="' + esc(d.dest) + ' 현지 날씨 보기">☀️ 날씨</button>' +
+          '<button type="button" class="wchip mchip" data-act="map" data-dest="' + esc(d.dest) + '" aria-label="' + esc(d.dest) + ' 세계 지도로 보기">🗺️ 지도</button></div>' +
         '<h3 class="ctitle">' + esc(d.title) + '</h3>' +
         '<div class="prow"><span class="price">' + num(d.price) + '<span class="won">원</span></span><span class="pnote">' + esc(d.priceNote || '') + '</span></div>' +
         '<p class="cmeta">' + esc(d.meta || '') + '</p>' +
@@ -1293,20 +1484,443 @@
       var on = c.key === S.mapCity;
       return '<button type="button" class="maptab' + (on ? ' is-on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-mapcity="' + esc(c.key) + '">' + ccBadge(c.cc) + ' ' + esc(c.name) + '</button>';
     }).join('');
+    /* 모달이 닫혀 있을 때는 수채화 WebP를 미리 넣지 않는다(첫 로딩 절약) — 모달을 열 때 renderMapModal()이 다시 그린다 */
+    var mmEl = $('#mapModal');
     var art = $('#mapArt');
-    if (art) art.innerHTML = (window.TTEONAYO_MAP_ART && window.TTEONAYO_MAP_ART[city.key]) || '';
-    var mn = $('#mapNote'); if (mn && d.meta) mn.textContent = d.meta.notice || '';
+    if (art && (!mmEl || !mmEl.hidden)) art.innerHTML = (window.TTEONAYO_MAP_ART && window.TTEONAYO_MAP_ART[city.key]) || '';
+    if (S.mapMode !== 'world') { var mn0 = $('#mapNote'); if (mn0 && d.meta) mn0.textContent = d.meta.notice || ''; }
     renderMapPins();
     renderMapCard(city);
   }
-  function openMapModal() {
-    if (S.maps && S.maps.meta) {
-      var sub = $('#mapSub'); if (sub) sub.textContent = S.maps.meta.sub || sub.textContent;
-    }
-    renderMapModal();
+  function openMapModal(opts) {
+    opts = (opts && typeof opts === 'object' && (opts.mode || opts.place || opts.query)) ? opts : {};
     openModal('#mapModal');
+    renderMapModal();
+    wmPreloadArt();
+    var mode = opts.mode || S.mapMode || 'art';
+    if (mode === 'world') {
+      var wopts = (opts.place || opts.query) ? opts : { place: WM.place || wmArtCityPlace(S.mapCity) };
+      setMapMode('world', wopts);
+    } else {
+      setMapMode('art');
+    }
+  }
+
+  // ───────── 🌍 세계 지도 — Leaflet + OpenStreetMap·CARTO 무료 타일 · Nominatim 검색 (API 키 0) ─────────
+  var MAP_SUB_ART = '도시를 고르고 핀을 누르면 명소 한 줄 설명과 구글 지도 길찾기가 열려요.';
+  var MAP_SUB_WORLD = '어느 도시든 검색해 실제 지도에서 확인하고, 구글 지도 길찾기와 특가까지 이어드려요.';
+  var MAP_NOTE_WORLD = '지도 타일 © Esri (Source: Esri, HERE, Garmin, © OpenStreetMap contributors) · 검색 © OpenStreetMap Nominatim — 무료 공개 API, API 키 0. 「구글 지도로 길찾기」는 구글 지도로 연결됩니다.';
+  var WM_TILES = {
+    esri: {
+      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      opts: {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a> — Source: Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+      }
+    },
+    osm: {
+      url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      opts: {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+      }
+    }
+  };
+  var WM = {
+    loading: null, map: null, base: null, baseKind: 'esri', errN: 0,
+    marker: null, dotLayer: null, dotCounts: null, countCache: {}, destCache: {},
+    place: null, results: [], seq: 0, lastQuery: '', geo: null
+  };
+  var WM_ART_PRELOADED = false;
+
+  function wmPreloadArt() {
+    if (WM_ART_PRELOADED) return;
+    WM_ART_PRELOADED = true;
+    try {
+      ((S.maps && S.maps.cities) || []).forEach(function (c) { var im = new Image(); im.src = 'assets/maps/' + c.key + '.webp'; });
+    } catch (e) {}
+  }
+  function wmCityByName(name) {
+    for (var i = 0; i < WM_CITIES.length; i++) if (WM_CITIES[i].name === name) return WM_CITIES[i];
+    return null;
+  }
+  /* 도시명·별칭·영문명으로 내장 사전에서 도시 찾기 (deals.json dest 매칭에도 사용) */
+  function wmFindCity(text) {
+    var t = String(text || '').trim();
+    if (!t) return null;
+    var tl = t.toLowerCase();
+    var i, j, c, c2;
+    for (i = 0; i < WM_CITIES.length; i++) {
+      c = WM_CITIES[i];
+      if (c.name === t) return c;
+      if (c.aliases && c.aliases.indexOf(t) >= 0) return c;
+    }
+    if (WM_EN[tl]) { c2 = wmCityByName(WM_EN[tl]); if (c2) return c2; }
+    for (i = 0; i < WM_CITIES.length; i++) {
+      c = WM_CITIES[i];
+      var list = c.aliases || [];
+      for (j = 0; j < list.length; j++) {
+        var a = String(list[j] || '').toLowerCase();
+        if (a.length >= 3 && (a === tl || tl.indexOf(a) >= 0)) return c;
+      }
+    }
+    // 3글자 이상 — 도시명이 검색어 안에 들어 있거나(예: '오사카 특가') 검색어가 도시명 일부인 경우
+    if (t.length >= 3) {
+      for (i = 0; i < WM_CITIES.length; i++) {
+        c = WM_CITIES[i];
+        if (c.name.indexOf(t) >= 0) return c;
+        var al = c.aliases || [];
+        for (j = 0; j < al.length; j++) {
+          var s = String(al[j] || '').toLowerCase();
+          if (s.length >= 3 && s.indexOf(tl) >= 0) return c;
+        }
+      }
+    }
+    // 국가·권역 이름 (예: '서유럽', '스페인', '미주·카리브')
+    for (i = 0; i < WM_REGIONS.length; i++) if (WM_REGIONS[i].name === t) return WM_REGIONS[i];
+    if (t.length >= 3) {
+      for (i = 0; i < WM_REGIONS.length; i++) if (t.indexOf(WM_REGIONS[i].name) >= 0) return WM_REGIONS[i];
+    }
+    return null;
+  }
+  function wmFindCityMemo(dest) {
+    var k = String(dest || '');
+    if (WM.destCache[k] === undefined) WM.destCache[k] = wmFindCity(k);
+    return WM.destCache[k];
+  }
+  /* 검색어 → 내장 사전에서 여러 도시 후보 (정확 → 부분 일치) */
+  function wmLocalMatches(q) {
+    var t = String(q || '').trim(), tl = t.toLowerCase();
+    var out = [], seen = {};
+    function push(c) { if (c && !seen[c.name]) { seen[c.name] = 1; out.push(c); } }
+    if (WM_EN[tl]) push(wmCityByName(WM_EN[tl]));
+    for (var i = 0; i < WM_CITIES.length; i++) {
+      var c = WM_CITIES[i];
+      if (c.name === t) push(c);
+      var list = c.aliases || [];
+      for (var j = 0; j < list.length; j++) {
+        var a = String(list[j] || '');
+        if (a === t || a.toLowerCase() === tl) { push(c); break; }
+      }
+    }
+    if (out.length) return out.slice(0, 6);
+    // 국가·권역 이름 정확 일치
+    for (var g = 0; g < WM_REGIONS.length; g++) if (WM_REGIONS[g].name === t || WM_REGIONS[g].name.toLowerCase() === tl) push(WM_REGIONS[g]);
+    if (out.length) return out.slice(0, 6);
+    if (t.length >= 2) {
+      for (var m = 0; m < WM_CITIES.length; m++) {
+        var c2 = WM_CITIES[m];
+        if (c2.name.indexOf(t) >= 0) { push(c2); continue; }
+        var al = c2.aliases || [];
+        for (var n = 0; n < al.length; n++) {
+          var s = String(al[n] || '');
+          if (s.length >= 3 && (s.indexOf(t) >= 0 || s.toLowerCase().indexOf(tl) >= 0)) { push(c2); break; }
+        }
+      }
+    }
+    if (!out.length && t.length >= 2) {
+      for (var q2 = 0; q2 < WM_REGIONS.length; q2++) if (WM_REGIONS[q2].name.indexOf(t) >= 0) push(WM_REGIONS[q2]);
+    }
+    return out.slice(0, 6);
+  }
+  function wmCityToPlace(c) {
+    if (!c) return null;
+    return { name: c.name, flag: c.flag || '📍', area: c.country || c.area || '', lat: c.lat, lng: c.lng, zoom: c.zoom || 11, city: !c.region };
+  }
+  /* 그림지도 도시(8곳)의 핀 평균 좌표 = 도시 중심 */
+  function wmArtCityPlace(key) {
+    var list = (S.maps && S.maps.cities) || [];
+    var c = null;
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) { c = list[i]; break; }
+    if (!c) c = list[0];
+    if (!c) return null;
+    var la = 0, ln = 0, n = c.pins.length || 1;
+    c.pins.forEach(function (p) { la += p.lat; ln += p.lng; });
+    return { name: c.name, flag: c.flag || '📍', area: c.country + ' · 그림지도 명소 ' + c.pins.length + '곳', lat: la / n, lng: ln / n, zoom: 12, city: false };
+  }
+  /* 도시 이름과 맞는 특가 건수 (dest 또는 제목에 도시명 포함) */
+  function wmCountDeals(name) {
+    if (WM.countCache[name] != null) return WM.countCache[name];
+    var n = 0, nm = String(name || '').toLowerCase();
+    (S.deals || []).forEach(function (d) {
+      var c = wmFindCityMemo(d.dest);
+      if (c) { if (c.name === name) { n++; return; } }
+      if (String(d.dest || '') === name || String(d.title || '').toLowerCase().indexOf(nm) >= 0) n++;
+    });
+    WM.countCache[name] = n;
+    return n;
+  }
+  function wmBuildDealsIndex() {
+    if (WM.dotCounts) return;
+    var dests = {};
+    (S.deals || []).forEach(function (d) { if (d.dest) dests[d.dest] = (dests[d.dest] || 0) + 1; });
+    var counts = {};
+    Object.keys(dests).forEach(function (k) {
+      var c = wmFindCityMemo(k);
+      if (c) counts[c.name] = (counts[c.name] || 0) + dests[k];
+    });
+    WM.dotCounts = counts;
+  }
+  function wmCoordText(lat, lng) {
+    return Math.abs(lat).toFixed(2) + '°' + (lat >= 0 ? 'N' : 'S') + ' · ' + Math.abs(lng).toFixed(2) + '°' + (lng >= 0 ? 'E' : 'W');
+  }
+  function wmPlaceCard(place) {
+    if (!place) return '';
+    var n = wmCountDeals(place.name);
+    var dir = ((S.maps && S.maps.meta && S.maps.meta.dirBase) || 'https://www.google.com/maps/dir/?api=1&destination=') + place.lat.toFixed(5) + ',' + place.lng.toFixed(5);
+    return '<div class="mc-head"><span class="mc-emo" aria-hidden="true">📍</span>' +
+        '<div class="mc-t"><div class="mc-name">' + esc(place.name) + '</div>' +
+        '<div class="mc-city">' + (place.cc ? ccBadge(place.cc) + ' ' : '') + esc(place.area || '세계 지도') + '</div></div></div>' +
+      '<p class="mc-desc">' + esc(wmCoordText(place.lat, place.lng)) + ' · 지도를 움직이거나 확대·축소해 주변을 둘러보세요.' + (place.osm ? ' <span class="wm-osm">OpenStreetMap 검색</span>' : '') + '</p>' +
+      '<div class="wm-acts">' +
+        '<a class="btn primary mc-go" href="' + esc(dir) + '" target="_blank" rel="noopener noreferrer">구글 지도로 길찾기 ↗</a>' +
+        (n > 0 ? '<button type="button" class="btn soft" data-wm-deals="' + esc(place.name) + '">이곳 특가 ' + num(n) + '건 보기 →</button>' : '') +
+      '</div>';
+  }
+  function wmMsg(text) {
+    var m = $('#wmMsg'); if (!m) return;
+    if (text) { m.hidden = false; m.textContent = text; } else { m.hidden = true; m.textContent = ''; }
+  }
+  function wmLoadLeaflet() {
+    if (window.L) return Promise.resolve();
+    if (WM.loading) return WM.loading;
+    WM.loading = new Promise(function (resolve, reject) {
+      if (!document.getElementById('wmLeafletCss')) {
+        var css = document.createElement('link');
+        css.id = 'wmLeafletCss'; css.rel = 'stylesheet'; css.href = 'vendor/leaflet/leaflet.css';
+        document.head.appendChild(css);
+      }
+      var s = document.createElement('script');
+      s.id = 'wmLeafletJs'; s.src = 'vendor/leaflet/leaflet.js'; s.async = true;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { WM.loading = null; reject(new Error('leaflet-load')); };
+      document.head.appendChild(s);
+    });
+    return WM.loading;
+  }
+  function wmPinIcon() {
+    return L.divIcon({ className: 'wm-pin-wrap', html: '<span class="wm-pin"></span>', iconSize: [30, 34], iconAnchor: [15, 32] });
+  }
+  function wmAddBase(kind) {
+    var map = WM.map, t = WM_TILES[kind];
+    var layer = L.tileLayer(t.url, t.opts);
+    WM.errN = 0;
+    layer.on('tileerror', function () {
+      WM.errN += 1;
+      if (WM.errN === 5 && WM.baseKind === 'esri') wmAddBase('osm');
+    });
+    layer.addTo(map);
+    if (WM.base) map.removeLayer(WM.base);
+    WM.base = layer; WM.baseKind = kind;
+  }
+  function wmEnsureMap() {
+    if (WM.map || !window.L) return WM.map;
+    var el = $('#wmMap'); if (!el) return null;
+    var map = L.map(el, { minZoom: 2, maxZoom: 19, zoomControl: true, attributionControl: true, worldCopyJump: true });
+    if (map.attributionControl && map.attributionControl.setPrefix) map.attributionControl.setPrefix(false);
+    map.setView([23, 118], 3);
+    WM.map = map;
+    wmAddBase('esri');
+    wmAddDots();
+    return map;
+  }
+  function wmAddDots() {
+    if (!WM.map || !window.L || WM.dotLayer) return;
+    wmBuildDealsIndex();
+    var layer = L.layerGroup();
+    WM_CITIES.forEach(function (c) {
+      var n = WM.dotCounts[c.name]; if (!n) return;
+      var cm = L.circleMarker([c.lat, c.lng], { radius: 5, color: '#ffffff', weight: 2, fillColor: '#ff5a3c', fillOpacity: 0.95, bubblingMouseEvents: false });
+      cm.bindTooltip(c.name + ' · 특가 ' + num(n) + '건', { direction: 'top', offset: [0, -4], opacity: 0.95, className: 'wm-tip' });
+      cm.on('click', function (e) { if (e && e.originalEvent) L.DomEvent.stopPropagation(e); wmSelect(wmCityToPlace(c)); });
+      cm.addTo(layer);
+    });
+    layer.addTo(WM.map);
+    WM.dotLayer = layer;
+  }
+  function wmSelect(place, opts) {
+    if (!place) return;
+    opts = opts || {};
+    WM.place = place;
+    wmMsg(null);
+    if (WM.map && window.L) {
+      var ll = [place.lat, place.lng];
+      if (!WM.marker) {
+        WM.marker = L.marker(ll, { icon: wmPinIcon(), zIndexOffset: 1000, keyboard: false, alt: place.name }).addTo(WM.map);
+      } else {
+        WM.marker.setLatLng(ll);
+      }
+      var z = place.zoom || 11;
+      if (opts.jump) WM.map.setView(ll, z, { animate: false });
+      else WM.map.flyTo(ll, z, { duration: 0.7 });
+    }
+    var card = $('#wmCard'); if (card) card.innerHTML = wmPlaceCard(place);
+    wmRenderResults();
+    var box = $('#wmChips');
+    if (box) $all('.wm-chip', box).forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-wmcity') === place.name); });
+  }
+  function wmRenderResults() {
+    var box = $('#wmResults'); if (!box) return;
+    if (!WM.results || WM.results.length <= 1) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = WM.results.map(function (p, i) {
+      var on = WM.place && WM.place.name === p.name && Math.abs((WM.place.lat || 0) - p.lat) < 0.0001;
+      return '<button type="button" class="wm-res' + (on ? ' is-on' : '') + '" data-wmres="' + i + '">' + esc(p.name) + '<small>' + esc(p.area || '') + '</small></button>';
+    }).join('');
+  }
+  function wmRenderChips() {
+    var box = $('#wmChips'); if (!box) return;
+    wmBuildDealsIndex();
+    var arr = WM_CITIES.filter(function (c) { return WM.dotCounts[c.name]; });
+    arr.sort(function (a, b) { return WM.dotCounts[b.name] - WM.dotCounts[a.name]; });
+    arr = arr.slice(0, 14);
+    box.innerHTML = arr.map(function (c) {
+      return '<button type="button" class="wm-chip" data-wmcity="' + esc(c.name) + '">' + esc(c.name) + ' <b>' + num(WM.dotCounts[c.name]) + '</b></button>';
+    }).join('');
+  }
+  function wmGeoToPlace(x) {
+    var lat = parseFloat(x.lat), lng = parseFloat(x.lon);
+    var bb = x.boundingbox || [];
+    var span = 0;
+    if (bb.length === 4) span = Math.max(Math.abs(parseFloat(bb[1]) - parseFloat(bb[0])), Math.abs(parseFloat(bb[3]) - parseFloat(bb[2])));
+    var zoom = span > 30 ? 3 : span > 10 ? 5 : span > 4 ? 6 : span > 1.5 ? 8 : span > 0.5 ? 10 : span > 0.15 ? 12 : 14;
+    var name = x.name || String(x.display_name || '').split(',')[0];
+    var addr = x.address || {};
+    var parts = [];
+    var cityA = addr.city || addr.town || addr.village || addr.municipality || '';
+    var stA = addr.province || addr.state || addr.county || '';
+    if (cityA && cityA !== name) parts.push(cityA);
+    if (stA && stA !== name && stA !== cityA) parts.push(stA);
+    if (addr.country && addr.country !== name) parts.push(addr.country);
+    var area = parts.join(' · ');
+    if (!area) area = String(x.display_name || '').split(',').slice(1, 4).join(',').trim();
+    var cc = String(addr.country_code || x.country_code || '').toLowerCase();
+    return { name: name, flag: '📍', cc: cc.length === 2 ? cc.toUpperCase() : '', area: area, lat: lat, lng: lng, zoom: zoom, osm: true };
+  }
+  function wmGeocode(q) {
+    var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=ko&addressdetails=1&q=' + encodeURIComponent(q);
+    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var tm = setTimeout(function () { if (ctl) try { ctl.abort(); } catch (e) {} }, 9000);
+    return fetch(url, { headers: { 'Accept': 'application/json' }, signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { clearTimeout(tm); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (arr) {
+        if (!Array.isArray(arr)) return [];
+        var list = arr.filter(function (x) { return x && x.lat && x.lon; });
+        // 도시·주·국가처럼 큰 행정 단위 우선 (place_rank 낮은 순 → 중요도 순)
+        list.sort(function (a, b) { return ((a.place_rank || 99) - (b.place_rank || 99)) || ((b.importance || 0) - (a.importance || 0)); });
+        return list.slice(0, 5).map(wmGeoToPlace);
+      });
+  }
+  function wmApplyGeo(list, seq) {
+    if (seq !== WM.seq) return;
+    if (!list || !list.length) {
+      WM.results = [];
+      wmRenderResults();
+      wmMsg('「' + WM.lastQuery + '」 검색 결과가 없어요. 다른 도시·지역 이름으로 검색해 보세요.');
+      return;
+    }
+    WM.results = list;
+    wmSelect(list[0]);
+  }
+  function wmSearch(raw) {
+    var q = String(raw || '').trim();
+    if (!q) { toast('도시 이름을 입력해 주세요'); var inp = $('#wmQuery'); if (inp) inp.focus(); return; }
+    WM.lastQuery = q;
+    var seq = ++WM.seq;
+    wmMsg(null);
+    // 1) 내장 도시 사전 우선 (한국어·영어·별칭)
+    var local = wmLocalMatches(q);
+    if (local.length) {
+      WM.results = local.map(wmCityToPlace);
+      wmSelect(WM.results[0]);
+      return;
+    }
+    // 2) Nominatim (무료 · 키 0) — 같은 검색어는 캐시
+    if (!WM.geo) WM.geo = loadLS(LS_WMGEO, {}) || {};
+    var ck = q.toLowerCase();
+    if (WM.geo[ck] && WM.geo[ck].length) { WM.results = WM.geo[ck]; wmSelect(WM.results[0]); return; }
+    wmMsg('「' + q + '」 찾는 중…');
+    wmGeocode(q).then(function (list) {
+      if (seq !== WM.seq) return;
+      if (list.length) {
+        WM.geo[ck] = list;
+        var ks = Object.keys(WM.geo);
+        if (ks.length > 40) delete WM.geo[ks[0]];
+        saveLS(LS_WMGEO, WM.geo);
+      }
+      wmApplyGeo(list, seq);
+    }).catch(function () {
+      if (seq !== WM.seq) return;
+      wmMsg('검색에 실패했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+    });
+  }
+  function wmOpen(opts) {
+    opts = opts || {};
+    wmRenderChips();
+    wmLoadLeaflet().then(function () {
+      var mmEl = $('#mapModal');
+      if (!mmEl || mmEl.hidden || S.mapMode !== 'world') return;
+      var map = wmEnsureMap();
+      if (!map) { wmMsg('지도를 초기화하지 못했어요. 잠시 후 다시 시도해 주세요.'); return; }
+      wmAddDots();
+      map.invalidateSize();
+      setTimeout(function () { if (WM.map) WM.map.invalidateSize(); }, 120);
+      if (opts.place) wmSelect(opts.place, { jump: true });
+      else if (opts.query) { var qi = $('#wmQuery'); if (qi) qi.value = opts.query; wmSearch(opts.query); }
+      else if (WM.place) wmSelect(WM.place, { jump: true });
+      else wmSelect(wmCityToPlace(wmFindCity('오사카')), { jump: true });
+    }).catch(function () {
+      wmMsg('지도를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+    });
+  }
+  function setMapMode(mode, opts) {
+    opts = opts || {};
+    var m = mode === 'world' ? 'world' : 'art';
+    S.mapMode = m;
+    saveLS(LS_MAPMODE, m);
+    var aBtn = $('#mapModeArt'), wBtn = $('#mapModeWorld');
+    if (aBtn) { aBtn.classList.toggle('is-on', m === 'art'); aBtn.setAttribute('aria-selected', m === 'art' ? 'true' : 'false'); }
+    if (wBtn) { wBtn.classList.toggle('is-on', m === 'world'); wBtn.setAttribute('aria-selected', m === 'world' ? 'true' : 'false'); }
+    var ap = $('#mapArtPane'), wp = $('#mapWorldPane');
+    if (ap) ap.hidden = m !== 'art';
+    if (wp) wp.hidden = m !== 'world';
+    var sub = $('#mapSub');
+    if (sub) sub.textContent = m === 'world' ? MAP_SUB_WORLD : ((S.maps && S.maps.meta && S.maps.meta.sub) || MAP_SUB_ART);
+    var mn = $('#mapNote');
+    if (mn) mn.textContent = m === 'world' ? MAP_NOTE_WORLD : ((S.maps && S.maps.meta && S.maps.meta.notice) || '');
+    if (m === 'world') wmOpen(opts);
+  }
+  /* 상품 카드의 🗺️ 지도 버튼 — 여행지 dest로 세계 지도 열기 (내장 사전 우선, 없으면 Nominatim 검색) */
+  function openWorldForDest(dest) {
+    var c = wmFindCity(dest);
+    $all('.modal').forEach(function (x) { if (!x.hidden) closeModal('#' + x.id); });
+    if (c) openMapModal({ mode: 'world', place: wmCityToPlace(c) });
+    else openMapModal({ mode: 'world', query: dest });
+  }
+  /* 세계 지도 카드의 「이 도시 특가 N건 보기」 — 검색어로 목록 이동 */
+  function wmShowDeals(name) {
+    closeModal('#mapModal');
+    S.region = 'all'; S.budget = 0; S.q = name;
+    var qi = $('#q'); if (qi) qi.value = name;
+    function cnt(t) {
+      var n = 0;
+      (S.deals || []).forEach(function (d) { if (d.type === t && matchQuery(d, name.toLowerCase())) n++; });
+      return n;
+    }
+    if (S.type === 'rental' || cnt(S.type) === 0) {
+      var bestT = null, bestN = 0;
+      TYPE_TABS.forEach(function (t) { var n = cnt(t); if (n > bestN) { bestN = n; bestT = t; } });
+      if (bestT) S.type = bestT;
+    }
+    renderChips();
+    if (S.view !== 'list') setView('list');
+    applyFilters();
+    syncTypeView();
+    var tb = $('#toolbar'); if (tb && tb.scrollIntoView) tb.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast('「' + name + '」 특가 ' + num(S.filtered.length) + '건');
   }
   function initTools() {
+    S.mapMode = loadLS(LS_MAPMODE, 'art') === 'world' ? 'world' : 'art';
     if (S.currencies && S.currencies.currencies && S.currencies.currencies.length) {
       var cur = fxCur(S.fxCode) || S.currencies.currencies[0];
       S.fxCode = cur.code; S.fxSide = 'fx'; S.fxVal = String(cur.default || 1000);
@@ -1379,6 +1993,8 @@
     $('#grid').addEventListener('click', function (e) {
       var wb = e.target.closest('[data-act="weather"]');
       if (wb) { e.preventDefault(); e.stopPropagation(); openWeatherForDest(wb.getAttribute('data-dest')); return; }
+      var mb = e.target.closest('[data-act="map"]');
+      if (mb) { e.preventDefault(); e.stopPropagation(); openWorldForDest(mb.getAttribute('data-dest')); return; }
       var heart = e.target.closest('[data-act="save"]');
       if (heart) { e.stopPropagation(); toggleSave(heart.closest('.card').getAttribute('data-id')); return; }
       var grp = e.target.closest('[data-act="group"]');
@@ -1501,6 +2117,36 @@
       S.mapPin = Number(b.getAttribute('data-mpin')) || 0;
       renderMapPins();
       var c = mapCity(S.mapCity); if (c) renderMapCard(c);
+    });
+    // 🗺️ 그림지도 ↔ 🌍 세계 지도 전환 · 검색 · 도시 칩 · 결과 · 카드
+    var mapModeBox = $('#mapMode');
+    if (mapModeBox) mapModeBox.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mapmode]'); if (!b) return;
+      var m = b.getAttribute('data-mapmode');
+      if (m === S.mapMode) return;
+      if (m === 'world') setMapMode('world', { place: wmArtCityPlace(S.mapCity) });
+      else setMapMode('art');
+    });
+    var mapReal = $('#mapRealBtn');
+    if (mapReal) mapReal.addEventListener('click', function () { setMapMode('world', { place: wmArtCityPlace(S.mapCity) }); });
+    var wmForm = $('#wmForm');
+    if (wmForm) wmForm.addEventListener('submit', function (e) { e.preventDefault(); wmSearch($('#wmQuery').value); });
+    var wmChips = $('#wmChips');
+    if (wmChips) wmChips.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-wmcity]'); if (!b) return;
+      var c = wmCityByName(b.getAttribute('data-wmcity')); if (!c) return;
+      WM.results = [];
+      wmSelect(wmCityToPlace(c));
+    });
+    var wmResults = $('#wmResults');
+    if (wmResults) wmResults.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-wmres]'); if (!b) return;
+      var p = WM.results[Number(b.getAttribute('data-wmres'))]; if (p) wmSelect(p);
+    });
+    var wmCard = $('#wmCard');
+    if (wmCard) wmCard.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-wm-deals]'); if (!b) return;
+      wmShowDeals(b.getAttribute('data-wm-deals'));
     });
     $('#cmpOpen').addEventListener('click', function () { renderCmpModal(); openModal('#cmpModal'); });
     $('#floatCmp').addEventListener('click', function () { renderCmpModal(); openModal('#cmpModal'); });

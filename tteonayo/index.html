@@ -612,21 +612,41 @@
   </div>
 </div>
 
-<!-- ─────────── 🗺️ 여행지 일러스트 그림지도 시트 ─────────── -->
+<!-- ─────────── 🗺️ 여행지 수채화 그림지도 · 🌍 세계 지도 시트 ─────────── -->
 <div class="modal" id="mapModal" hidden role="dialog" aria-modal="true" aria-labelledby="mapModalTitle">
   <div class="modal-scrim" data-close="mapModal"></div>
   <div class="modal-sheet map-sheet" role="document">
     <div class="sheet-head">
-      <h3 id="mapModalTitle">🗺️ 여행지 일러스트 그림지도</h3>
+      <h3 id="mapModalTitle">🗺️ 여행지 그림지도 · 세계 지도</h3>
       <button type="button" class="x-btn" data-close="mapModal" aria-label="닫기">✕</button>
     </div>
     <p class="sheet-sub" id="mapSub">도시를 고르고 핀을 누르면 명소 한 줄 설명과 구글 지도 길찾기가 열려요.</p>
-    <div class="map-tabs" id="mapTabs" role="tablist" aria-label="도시 선택"></div>
-    <div class="map-stage" id="mapStage">
-      <div class="map-art" id="mapArt" aria-hidden="true"></div>
-      <div class="map-pins" id="mapPins"></div>
+    <div class="map-mode" id="mapMode" role="tablist" aria-label="지도 종류">
+      <button type="button" class="mm-btn is-on" id="mapModeArt" data-mapmode="art" role="tab" aria-selected="true">🎨 일러스트 지도<small>인기 8도시</small></button>
+      <button type="button" class="mm-btn" id="mapModeWorld" data-mapmode="world" role="tab" aria-selected="false">🌍 세계 지도<small>어디든 검색</small></button>
     </div>
-    <div class="map-card" id="mapCard"></div>
+    <div id="mapArtPane">
+      <div class="map-tabs" id="mapTabs" role="tablist" aria-label="도시 선택"></div>
+      <div class="map-stage" id="mapStage">
+        <div class="map-art" id="mapArt" aria-hidden="true"></div>
+        <div class="map-pins" id="mapPins"></div>
+        <button type="button" class="map-real-btn" id="mapRealBtn" aria-label="이 도시를 실제 세계 지도로 보기">🌍 실제 지도로 보기</button>
+      </div>
+      <div class="map-card" id="mapCard"></div>
+    </div>
+    <div id="mapWorldPane" hidden>
+      <form class="wm-search" id="wmForm" role="search" autocomplete="off">
+        <input type="search" id="wmQuery" class="wm-input" placeholder="어느 도시든 검색 — 런던, 시드니, 뉴욕…" aria-label="도시·지역 검색" enterkeyhint="search" autocapitalize="off" spellcheck="false">
+        <button type="submit" class="wm-go" id="wmGo">검색</button>
+      </form>
+      <div class="wm-chips" id="wmChips" aria-label="특가 많은 도시 바로가기"></div>
+      <div class="wm-stage">
+        <div class="wm-map" id="wmMap" role="application" aria-label="세계 지도"></div>
+        <div class="wm-msg" id="wmMsg" hidden></div>
+      </div>
+      <div class="wm-results" id="wmResults" hidden></div>
+      <div class="map-card" id="wmCard"></div>
+    </div>
     <p class="map-note" id="mapNote"></p>
   </div>
 </div>

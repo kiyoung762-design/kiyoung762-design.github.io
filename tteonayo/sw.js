@@ -1,8 +1,11 @@
-/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v12: 12-30 오전 특가 재수집 — 항공 최저가 207개 노선 갱신·땡처리 상세/팝업 가격 재검증 3,213건) */
-const VER = 'tteonayo-v12';
+/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v13: 그림지도 8도시 AI 수채화 WebP 전면 교체 + Leaflet·OpenStreetMap 세계 지도·도시 검색) */
+const VER = 'tteonayo-v13';
 const SHELL = [
   './', './index.html', './css/style.css', './js/app.js', './js/map-art.js', './manifest.json',
   './logo.svg', './hero-900.webp', './hero.webp',
+  './assets/maps/osaka.webp', './assets/maps/tokyo.webp', './assets/maps/fukuoka.webp', './assets/maps/danang.webp',
+  './assets/maps/bangkok.webp', './assets/maps/taipei.webp', './assets/maps/paris.webp', './assets/maps/jeju.webp',
+  './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css',
   './assets/video/opening-jet.mp4', './assets/video/opening-poster.jpg', './assets/video/jet-flyby.mp3',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
   './data/deals.json', './data/hubs.json', './data/coupang.json', './data/rental.json', './data/checklist.json',
