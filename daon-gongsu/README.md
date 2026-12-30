@@ -50,8 +50,9 @@ daon-gongsu/
   js/store.js         localStorage 저장/검증 · 데모 데이터 생성
   js/app.js           화면 렌더 · 모달 · CSV · 인쇄 · 백업
   manifest.json       PWA 매니페스트
-  sw.js               서비스 워커 (network-first, 캐시 daongongsu-v1)
+  sw.js               서비스 워커 (network-first, 캐시 daongongsu-v2 · /assets/video/ 캐시 바이패스)
   assets/             icon.svg · icon-192.png · icon-512.png
+  assets/video/       daongongsu_cover_loop.mp4 (720×1280 · 30fps · 10초 무음 실사 표지 영상) · daongongsu_cover_poster.webp
   privacy.html        개인정보처리방침
   README.md
 ```
@@ -60,4 +61,5 @@ daon-gongsu/
 
 - 저장 키: `localStorage['daon-gongsu-v1']` → `{ version, sites[], workers[], entries[], settled{ 'YYYY-MM': { workerId: true } } }`
 - 라우팅·외부 라이브러리 없음(의존성 0), `js/calc.js` → `js/store.js` → `js/app.js` 순서로 로드
-- 변경 후 배포 시 `sw.js`의 `CACHE` 버전(`daongongsu-v1` → `v2` …)을 올려 주세요.
+- 첫 진입 **10초 실사 영상 표지**: 720×1280 · H.264 Main L3.1 · 30fps · yuv420p · 무음 · 10.0초 · faststart (~3.4MB). `sessionStorage['daongongsu_cover_v1']` 1회 재생, `?cover=1` 재시청, `prefers-reduced-motion: reduce`면 포스터 정지, 골드 CTA 「공수 기록하러 가기 ›」로 닫는다.
+- 변경 후 배포 시 `sw.js`의 `CACHE` 버전(`daongongsu-v2` → `v3` …)을 올려 주세요.

@@ -13,9 +13,59 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/icon-192.png">
+<script>/* 10초 실사 영상 표지 — 이미 본 세션이면 깜빡임 없이 건너뛴다 (?cover=1 재시청) */try{var _seen=sessionStorage.getItem('daongongsu_cover_v1')==='1';var _force=/(^|[?&])cover=1/.test(location.search);if(_seen&&!_force)document.documentElement.className+=' cover-skip';}catch(e){}</script>
 <link rel="stylesheet" href="./css/app.css">
 </head>
 <body>
+<!-- ═══ 첫 진입 10초 실사 영상 표지 — 공수 분쟁 끝 · 1초 기록 · 자동 정산 ═══ -->
+<div id="cover" class="cover" role="dialog" aria-modal="true" aria-label="다온공수 — 공수 분쟁 끝 · 1초 기록 · 자동 정산">
+  <video id="coverVideo" class="cover-video" autoplay muted loop playsinline preload="auto" poster="assets/video/daongongsu_cover_poster.webp" disablepictureinpicture aria-hidden="true" tabindex="-1">
+    <source src="assets/video/daongongsu_cover_loop.mp4" type="video/mp4">
+  </video>
+  <div class="cover-shade" aria-hidden="true"></div>
+  <div class="cover-copy">
+    <p class="cover-kicker"><i class="cover-kdot" aria-hidden="true"></i>현장 공수 달력 · 노임 자동 정산</p>
+    <p class="cover-title" aria-label="다온공수">다온<em>공수</em></p>
+    <i class="cover-rule" aria-hidden="true"></i>
+    <p class="cover-line">공수 분쟁 끝 · 1초 기록 · 자동 정산</p>
+    <button type="button" class="cover-cta" id="coverCta">공수 기록하러 가기 <span aria-hidden="true">›</span></button>
+  </div>
+</div>
+<script>/* 첫 진입 10초 실사 영상 표지 — 세션 1회 재생(?cover=1 재시청) · prefers-reduced-motion: reduce → 포스터 정지 · 「공수 기록하러 가기 ›」·Esc로 닫기 */
+(function(){
+  var el=document.getElementById('cover'); if(!el) return;
+  var root=document.documentElement;
+  if(root.classList.contains('cover-skip')){ el.remove(); return; }
+  try{ sessionStorage.setItem('daongongsu_cover_v1','1'); }catch(e){}
+  root.classList.add('cover-lock');
+  var v=document.getElementById('coverVideo');
+  var appEl=null;
+  function lockApp(){ appEl=document.getElementById('app'); if(appEl){ try{ appEl.setAttribute('inert',''); }catch(e){} } }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', lockApp); else lockApp();
+  var reduced=false; try{ reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  if(reduced){
+    el.classList.add('cover--still');
+    if(v){ try{ v.pause(); v.removeAttribute('autoplay'); v.setAttribute('preload','none'); var sc=v.querySelector('source'); if(sc) sc.remove(); }catch(e){} }
+  } else if(v){
+    try{ var p=v.play(); if(p && p.catch) p.catch(function(){}); }catch(e){}
+  }
+  var closed=false;
+  function close(){
+    if(closed) return; closed=true;
+    el.classList.add('cover--out');
+    root.classList.remove('cover-lock');
+    if(appEl) try{ appEl.removeAttribute('inert'); }catch(e){}
+    if(v){ try{ v.pause(); }catch(e){} }
+    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 280);
+    var cta=document.getElementById('coverCta');
+    if(cta && cta.focus){ try{ cta.blur(); }catch(e){} }
+  }
+  var cta=document.getElementById('coverCta');
+  if(cta) cta.addEventListener('click', close);
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') close(); });
+  window.daonGongsuCover={ close:close };
+})();
+</script>
 <div id="app">
   <!-- ── 상단 바 ── -->
   <header id="topbar">
