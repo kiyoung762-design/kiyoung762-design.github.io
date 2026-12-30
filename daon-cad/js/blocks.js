@@ -157,10 +157,15 @@ export function blockLocalShapes(def) {
   return shapes;
 }
 
-/* 블록 배치 엔티티 → 월드 좌표 기본 엔티티 목록 (2D 렌더·히트테스트·내보내기 공용) */
+/* 블록 배치 엔티티 → 월드 좌표 기본 엔티티 목록 (2D 렌더·히트테스트·내보내기 공용)
+   v3.1: 위치·회전·이름·레이어가 같으면 캐시된 결과 재사용 (대용량 블록 도면 고속화) */
+const BW_CACHE = new WeakMap();
 export function blockWorldEntities(e) {
   const def = e && BLOCK_MAP[e.name];
   if (!def) return [];
+  const key = `${e.name}|${e.x}|${e.y}|${e.rot || 0}|${e.layer || ''}|${e.color || ''}|${e.lw ?? ''}`;
+  const hit = BW_CACHE.get(e);
+  if (hit && hit.key === key) return hit.parts;
   const shapes = blockLocalShapes(def);
   const r = (e.rot || 0) * Math.PI / 180;
   const c = Math.cos(r), s = Math.sin(r);
@@ -183,6 +188,7 @@ export function blockWorldEntities(e) {
       out.push({ ...base, type: 'arc', cx: q.x, cy: q.y, r: sh.r, a0, a1: a0 + sweep });
     }
   }
+  BW_CACHE.set(e, { key, parts: out });
   return out;
 }
 

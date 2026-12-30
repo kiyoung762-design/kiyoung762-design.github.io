@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>다온CAD — 웹 2D CAD · 자동배관·견적·도면비교·해칭·QR공유</title>
-<meta name="description" content="다온CAD v3.0 — 설치 없이 브라우저에서 바로 그리는 올인원 2D CAD. 자동 배관·덕트 루팅과 관경·풍량 계산, 실시간 견적서·실행내역서(엑셀), 도면 신·구 비교, 자동 치수·해칭·배열, QR 현장 공유 링크, 프로 편집·블록·밑그림·도곽 PDF·3D 입체 보기까지 100% 로컬 처리.">
+<title>다온CAD v3.1 — 웹 2D CAD · 명령어 커맨드라인 · 대용량 고속모드</title>
+<meta name="description" content="다온CAD v3.1 — 설치 없이 브라우저에서 바로 그리는 올인원 2D CAD. 표준 CAD 단축 명령 46종 커맨드라인(자동완성·극좌표·서브옵션)과 대용량 도면(3만+ 객체) 공간 인덱스·LOD·고속모드, 자동 배관·덕트 루팅과 관경·풍량 계산, 실시간 견적서·실행내역서(엑셀), 도면 신·구 비교, 자동 치수·해칭·배열, QR 현장 공유 링크, 프로 편집·블록·밑그림·도곽 PDF·3D 입체 보기까지 100% 로컬 처리.">
 <meta name="theme-color" content="#10141c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -170,10 +170,29 @@
     </main>
   </div>
 
+  <!-- ── v3.1 명령어 커맨드라인 ── -->
+  <section id="cmdbar" aria-label="명령어 커맨드라인">
+    <div class="cmd-row">
+      <button id="cmdChev" class="cmd-chev" type="button" title="명령 로그 접기/펼치기" aria-label="명령 로그">▸</button>
+      <span id="cmdLabel" class="cmd-label">Command:</span>
+      <div class="cmd-field">
+        <input id="cmdInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="명령어 입력 · 예: L · REC · C · Z E · HELP" aria-label="명령어 입력">
+        <div id="cmdAuto" class="cmd-auto" role="listbox" hidden></div>
+      </div>
+      <button id="cmdRun" class="cmd-btn" type="button" title="실행 (Enter)">↵</button>
+      <button id="cmdHelp" class="cmd-btn" type="button" title="명령어 치트시트 (HELP)">?</button>
+      <button id="cmdFoldBtn" class="cmd-btn cmd-fold" type="button" title="명령어 창 접기" aria-label="명령어 창 접기">▾</button>
+    </div>
+    <div id="cmdHint" class="cmd-hint" hidden></div>
+    <div id="cmdLog" class="cmd-log" aria-label="최근 명령 로그"></div>
+  </section>
+  <button id="cmdFab" type="button" title="명령어 입력" aria-label="명령어 입력">⌨ 명령</button>
+
   <!-- ── 하단 상태 바 ── -->
   <footer id="statusbar">
     <button id="curLayerChip" type="button" title="레이어 관리 열기"><i id="curLayerDot"></i><span id="curLayerName">0</span></button>
     <span id="coord">X 0.0 · Y 0.0 mm</span>
+    <span id="perfBadge" class="perf-badge" hidden></span>
     <div class="status-grow"></div>
     <div class="status-toggles" role="group" aria-label="그리기 보조 토글">
       <button id="tgSnap" type="button" class="on" title="객체 스냅 + 그리드 스냅 (F3)">SNAP</button>
@@ -385,12 +404,46 @@
         <div class="share-meta" id="shareMeta"></div>
         <div class="share-actions">
           <button id="shareCopy" class="primary" type="button">링크 복사</button>
-          <button id="shareQrSave" type="button">QR 이미지 저장 (.png)</button>
+          <button id="shareQrSave" type="button">QR 저장</button>
           <button id="shareOpen" type="button">새 탭에서 열기</button>
         </div>
       </div>
     </div>
     <div class="share-disc">읽기 전용 현장 공유 — 실제 시공·발주 전 전문가 검토 및 현장 실측이 필요합니다.</div>
+  </div>
+</div>
+
+<!-- ── v3.1: 명령어 치트시트 모달 (HELP) ── -->
+<div id="helpModal" class="modal" hidden>
+  <div class="modal-card help-card">
+    <div class="help-head">
+      <div class="modal-title">⌨ 명령어 치트시트 — 표준 CAD 명령 46종</div>
+      <button class="x" id="helpClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div id="helpBody" class="help-body"></div>
+  </div>
+</div>
+
+<!-- ── v3.1: 객체 정보(LIST) 모달 ── -->
+<div id="infoModal" class="modal" hidden>
+  <div class="modal-card info-card">
+    <div class="help-head">
+      <div class="modal-title" id="infoTitle">📋 객체 정보 (LIST)</div>
+      <button class="x" id="infoClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div id="infoBody" class="info-body"></div>
+    <div class="modal-actions"><button id="infoOk" type="button" class="primary">확인</button></div>
+  </div>
+</div>
+
+<!-- ── v3.1: 대용량 도면 로딩·최적화 진행 오버레이 ── -->
+<div id="loadOverlay" hidden aria-live="polite">
+  <div class="lo-card">
+    <div class="lo-spin" aria-hidden="true"></div>
+    <div class="lo-title" id="loTitle">도면 최적화 중…</div>
+    <div class="lo-text" id="loText">0 / 0</div>
+    <div class="lo-bar"><i id="loBar"></i></div>
+    <div class="lo-note">공간 인덱스 · 뷰포트 컬링 · LOD 고속모드 준비</div>
   </div>
 </div>
 

@@ -580,6 +580,8 @@ export function ebbox(e) {
   let xs = [], ys = [];
   const push = (x, y) => { xs.push(x); ys.push(y); };
   if (e.type === 'line') { push(e.x1, e.y1); push(e.x2, e.y2); }
+  else if (e.type === 'point') { push(e.x, e.y); }
+  else if (e.type === 'xline') { return { x0: -1e9, y0: -1e9, x1: 1e9, y1: 1e9 }; }
   else if (e.type === 'poly') { for (const p of e.pts) push(p.x, p.y); }
   else if (e.type === 'circle') { push(e.cx - e.r, e.cy - e.r); push(e.cx + e.r, e.cy + e.r); }
   else if (e.type === 'arc') {

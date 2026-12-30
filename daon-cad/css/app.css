@@ -525,3 +525,106 @@ body.share-view #toast{bottom:44px}
   #shareModal{padding:8px}
   .share-card{max-height:100%}
 }
+
+/* ═════════ v3.1 — 명령어 커맨드라인 · 고속모드 배지 · 로딩 오버레이 · 치트시트 ═════════ */
+#cmdbar{flex:0 0 auto;background:#0c121d;border-top:1px solid #1f2d45;padding:4px 8px 5px;z-index:29;position:relative}
+.cmd-row{display:flex;align-items:center;gap:6px;height:30px}
+.cmd-chev{flex:0 0 22px;width:22px;height:22px;border-radius:6px;border:1px solid #223250;background:#111a2a;color:#8a99b3;font-size:10px;line-height:1;padding:0;transition:transform .15s}
+#cmdbar.log-hidden .cmd-chev{transform:rotate(-90deg)}
+.cmd-label{flex:0 0 auto;min-width:58px;font-family:ui-monospace,'SF Mono',Consolas,'Roboto Mono',monospace;font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.2px;white-space:nowrap}
+#cmdbar.active .cmd-label{color:#ffd98a}
+.cmd-field{flex:1;min-width:0;position:relative}
+#cmdInput{width:100%;height:28px;background:#080d17;border:1px solid #2a3a57;border-radius:7px;color:#f1f5fb;
+  font-family:ui-monospace,'SF Mono',Consolas,'Roboto Mono',monospace;font-size:12.5px;padding:0 9px;outline:none;letter-spacing:.1px}
+#cmdInput::placeholder{color:#54657f;font-family:inherit;font-size:11.5px;letter-spacing:-.1px}
+#cmdInput:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(240,196,108,.16);background:#0a111d}
+.cmd-btn{flex:0 0 auto;height:26px;min-width:28px;padding:0 8px;border-radius:7px;border:1px solid #2a3c5a;background:#17233a;color:#cfe0f7;font-size:11.5px;font-weight:800;line-height:1}
+.cmd-btn:hover{border-color:#42608e;color:#fff}
+.cmd-fold{padding:0 6px;color:#8a99b3}
+.cmd-hint{font-size:10.5px;color:#f0c46c;padding:3px 2px 0 30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmd-log{padding:2px 0 0 30px;display:flex;flex-direction:column;gap:1px;max-height:48px;overflow:hidden}
+#cmdbar.folded .cmd-hint,#cmdbar.folded .cmd-log,#cmdbar.log-hidden .cmd-log{display:none}
+.cmd-log-line{font-family:ui-monospace,'SF Mono',Consolas,monospace;font-size:10.8px;color:#7f90aa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.cmd-log-line.run{color:#cfe0f7}
+.cmd-log-line.err{color:#ff8f8f}
+.cmd-log-line.warn{color:#f0c46c}
+.cmd-auto{position:absolute;left:0;right:0;bottom:calc(100% + 6px);max-height:296px;overflow-y:auto;background:#131c2e;
+  border:1px solid #35507a;border-radius:11px;box-shadow:0 -14px 40px rgba(0,0,0,.55);padding:4px;z-index:60}
+.cmd-auto-item{display:grid;grid-template-columns:116px 88px 1fr;align-items:baseline;gap:10px;width:100%;text-align:left;
+  padding:6px 8px;border:none;border-radius:7px;background:transparent;color:#dbe6f5;font-size:11.5px}
+.cmd-auto-item:hover{background:#1a2740}
+.cmd-auto-item.on{background:rgba(240,196,108,.13);outline:1px solid rgba(240,196,108,.45)}
+.ca-alias{font-family:ui-monospace,Consolas,monospace;font-weight:800;color:var(--gold);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ca-ko{font-weight:800;color:#eef3fb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ca-desc{color:#8a99b3;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cmdFab{display:none}
+body.mode3d #cmdbar{display:none}
+body.share-view #cmdbar,body.share-view #cmdFab{display:none}
+
+.perf-badge{font-size:10px;padding:2px 8px;border-radius:999px;background:#131c2c;border:1px solid #263752;color:#9db0cb;white-space:nowrap;font-weight:700}
+.perf-badge.fast{color:#1c1506;background:linear-gradient(180deg,var(--gold),var(--gold2));border-color:var(--gold);
+  font-weight:800;box-shadow:0 0 10px rgba(240,196,108,.28)}
+
+#loadOverlay{position:fixed;inset:0;z-index:150;background:rgba(4,7,13,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;padding:18px}
+.lo-card{width:min(330px,100%);background:linear-gradient(180deg,#1b2436,#121927);border:1px solid #36507a;border-radius:16px;
+  padding:22px 20px 18px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.65)}
+.lo-spin{width:34px;height:34px;border-radius:50%;border:3px solid #2a3b58;border-top-color:var(--gold);margin:0 auto 13px;animation:lo-spin .8s linear infinite}
+@keyframes lo-spin{to{transform:rotate(360deg)}}
+.lo-title{font-size:14px;font-weight:800;color:#f5f8fd}
+.lo-text{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;font-weight:700;color:var(--gold);margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.lo-bar{height:6px;border-radius:99px;background:#0b111d;overflow:hidden;border:1px solid #1f2e47}
+.lo-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ff9d5c);transition:width .12s linear}
+.lo-note{font-size:10.5px;color:#7c8da8;margin-top:9px}
+
+/* ── HELP 치트시트 · LIST 정보 모달 ── */
+.help-card{width:min(840px,calc(100vw - 24px));max-height:min(88vh,780px);display:flex;flex-direction:column;padding:0;overflow:hidden}
+.info-card{width:min(480px,calc(100vw - 24px));max-height:84vh;display:flex;flex-direction:column;padding:0;overflow:hidden}
+.help-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px 10px 16px;border-bottom:1px solid #243350;flex:0 0 auto}
+.help-head .modal-title{margin:0}
+.help-head .x{width:28px;height:28px;border-radius:8px;border:1px solid #2e405f;background:#1a2740;color:#cfe0f7;font-size:12px;flex:0 0 auto}
+.help-body{overflow-y:auto;padding:12px 16px 6px;-webkit-overflow-scrolling:touch}
+.cheat-group{margin-bottom:13px}
+.cheat-h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;margin-bottom:6px;letter-spacing:-.1px}
+.cheat-h i{display:inline-block;width:8px;height:8px;border-radius:2px}
+.cheat-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
+.cheat-row{display:flex;align-items:baseline;gap:8px;padding:3px 0;border-bottom:1px dashed #1e2b43;min-width:0}
+.cheat-keys{flex:0 0 auto;max-width:150px;display:flex;flex-wrap:wrap;gap:2px}
+.cheat-row kbd,.cheat-foot kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:#0d1421;border:1px solid #2c3e5e;
+  color:var(--gold);font-family:ui-monospace,'SF Mono',Consolas,monospace;font-size:10.5px;font-weight:800;white-space:nowrap}
+.cheat-desc{color:#b9c8dd;font-size:11px;line-height:1.4;min-width:0}
+.cheat-desc b{color:#eef3fb}
+.cheat-foot{font-size:10.5px;color:#8a99b3;border-top:1px solid #243350;padding:9px 16px 12px;line-height:1.7;flex:0 0 auto}
+.info-body{overflow-y:auto;padding:12px 14px 4px;-webkit-overflow-scrolling:touch}
+.info-item{background:#0f1624;border:1px solid #243350;border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.info-head{display:flex;justify-content:space-between;gap:8px;color:var(--gold);font-size:12px;font-weight:800;margin-bottom:4px}
+.info-head span{color:#6e809b;font-family:ui-monospace,monospace;font-size:10.5px}
+.info-row{display:flex;justify-content:space-between;gap:12px;padding:2px 0;font-size:11px;color:#8a99b3;border-top:1px dashed #1b273c}
+.info-row:first-child{border-top:none}
+.info-row b{color:#e8edf6;font-weight:700;text-align:right;word-break:break-all}
+.info-card .modal-actions{margin:0;padding:8px 14px 13px;flex:0 0 auto}
+
+@media (max-width: 820px){
+  #cmdbar{display:none}
+  body.cmd-open #cmdbar{display:block;position:fixed;left:0;right:0;bottom:calc(86px + var(--safe-b));z-index:62;
+    border-top:1px solid rgba(240,196,108,.5);box-shadow:0 -10px 34px rgba(0,0,0,.55);padding:5px 7px 6px;max-height:44vh;overflow:hidden}
+  body.cmd-open #cmdbar .cmd-log{max-height:44px}
+  .cmd-label{min-width:0;font-size:11px}
+  #cmdInput{font-size:12px;height:30px}
+  .cmd-log{padding-left:8px}
+  .cmd-hint{padding-left:8px}
+  #cmdFab{display:inline-flex;align-items:center;gap:4px;position:fixed;right:10px;bottom:calc(94px + var(--safe-b));z-index:44;
+    height:34px;padding:0 13px;border-radius:999px;border:1px solid rgba(240,196,108,.6);
+    background:linear-gradient(180deg,#1e2a40,#141d2f);color:var(--gold);font-size:12px;font-weight:800;
+    box-shadow:0 6px 20px rgba(0,0,0,.45)}
+  body.cmd-open #cmdFab{display:none}
+  .cheat-grid{grid-template-columns:1fr}
+  .help-card{max-height:90vh;border-radius:14px}
+  .help-body{padding:10px 11px 4px}
+  .cheat-foot{padding:8px 12px 11px}
+  .perf-badge{font-size:9px;padding:1px 6px;max-width:118px;overflow:hidden;text-overflow:ellipsis}
+  #shareModal{padding:8px}
+}
+@media print{
+  #cmdbar,#cmdFab,#loadOverlay,#helpModal,#infoModal{display:none !important}
+}

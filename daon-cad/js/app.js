@@ -16,6 +16,8 @@ import { HATCH_PATTERNS, HATCH_DEFAULT_SPACING, hatchSegments, hatchHit, explode
 import { autoDimDrafts } from './autodim.js';
 import { encodeShare, decodeShare } from './share.js';
 import { renderQR } from './qr.js';
+import { SpatialIndex } from './spatial.js';
+import { COMMANDS, lookupCommand, suggestCommands, cheatSheetHTML, parsePolar, CommandBar } from './commands.js';
 
 /* ───────────────────── 공통 유틸 ───────────────────── */
 const $ = (id) => document.getElementById(id);
@@ -98,8 +100,9 @@ const TOOLS = [
   { group: 'hist', id: 'undo', label: '취소', key: 'Ctrl+Z', action: 'undo' },
   { group: 'hist', id: 'redo', label: '복구', key: 'Ctrl+Y', action: 'redo' }
 ];
-const CREATE_TOOLS = ['line', 'poly', 'rect', 'circle', 'arc', 'text', 'dim'];
-const TYPE_KO = { line: '선', poly: '폴리라인', circle: '원', arc: '호', text: '문자', dim: '치수', block: '블록', hatch: '해칭' };
+const CREATE_TOOLS = ['line', 'poly', 'rect', 'circle', 'arc', 'text', 'dim', 'polygon', 'ellipse', 'xline', 'point'];
+const TYPE_KO = { line: '선', poly: '폴리라인', circle: '원', arc: '호', text: '문자', dim: '치수', block: '블록', hatch: '해칭', point: '점', xline: '보조선' };
+const SELECT_TOOLS = ['move', 'copy', 'rotate', 'mirror', 'scale']; // 선택이 필요한 편집 도구
 
 /* ───────────────────── 상태 ───────────────────── */
 const S = {
@@ -115,6 +118,7 @@ const S = {
   nextId: 1,
   underlay: null, blockRot: 0, offsetDist: 100, blockCat: 'all',
   hatchPattern: 'diag', hatchSpacing: HATCH_DEFAULT_SPACING,
+  filletR: 0, chaD1: 0, chaD2: 0,
   estimate: { prices: {}, rates: {} },
   sheet: { paper: 'A4', orient: 'landscape', scale: 'auto', title: '', project: '', designer: '다온소프트', date: '', no: 'A-01' }
 };
@@ -134,6 +138,9 @@ let lastShareLink = '';
 let estTab = 'customer';
 let arrayMode = 'grid';
 let arraySel = [];
+let cmdBar = null;
+let lastCommand = null;
+let cmdHistorySeq = 0;
 const hatchCache = new WeakMap();
 const ptrs = new Map();
 const engine = { lib: null, promise: null };
@@ -143,6 +150,57 @@ const cvs = $('cad');
 const ctx = cvs.getContext('2d');
 let CW = 1, CH = 1, DPR = 1;
 let rafId = 0;
+
+/* ── v3.1 성능 계층: 공간 인덱스 · 팬/줌 비트맵 캐시 · LOD ── */
+const spatial = new SpatialIndex();
+const fastView = { bmp: null, view0: null, active: false, timer: 0 };
+let viewStack = [];
+let loadSeq = 0;
+const LOD = { tiny: 1.5, text: 6 };
+function captureFastView() {
+  if (fastView.active) return;
+  try {
+    if (!fastView.bmp) { fastView.bmp = document.createElement('canvas'); }
+    if (fastView.bmp.width !== cvs.width || fastView.bmp.height !== cvs.height) { fastView.bmp.width = cvs.width; fastView.bmp.height = cvs.height; }
+    const g = fastView.bmp.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, fastView.bmp.width, fastView.bmp.height);
+    g.drawImage(cvs, 0, 0);
+    fastView.view0 = { tx: S.view.tx, ty: S.view.ty, scale: S.view.scale, cw: CW, ch: CH };
+    fastView.active = true;
+  } catch (e) { fastView.active = false; }
+}
+function scheduleFastEnd(delay) {
+  clearTimeout(fastView.timer);
+  fastView.timer = setTimeout(() => {
+    if (!fastView.active) return;
+    fastView.active = false;
+    fastView.bmp = null;
+    invalidate();
+  }, delay == null ? 100 : delay);
+}
+function drawFast() {
+  const v0 = fastView.view0; if (!v0 || !fastView.bmp) { fastView.active = false; return; }
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = '#10141c'; ctx.fillRect(0, 0, CW, CH);
+  const k = S.view.scale / v0.scale;
+  const dx = S.view.tx - v0.tx * k;
+  const dy = S.view.ty - v0.ty * k;
+  if (k > 24 || k < 0.04) { fastView.active = false; return draw(); }
+  ctx.save();
+  ctx.translate(dx, dy); ctx.scale(k, k);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(fastView.bmp, 0, 0, v0.cw, v0.ch);
+  ctx.restore();
+  drawOverlays();
+}
+function pushViewHistory() {
+  const top = viewStack[viewStack.length - 1];
+  const cur = S.view;
+  if (top && Math.abs(top.tx - cur.tx) < 0.01 && Math.abs(top.ty - cur.ty) < 0.01 && Math.abs(top.scale - cur.scale) < 1e-9) return;
+  viewStack.push({ tx: cur.tx, ty: cur.ty, scale: cur.scale });
+  if (viewStack.length > 30) viewStack.shift();
+}
 
 function resizeCanvas() {
   const r = $('stage').getBoundingClientRect();
@@ -174,7 +232,7 @@ function contentBBox() {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   const grow = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
   for (const e of S.entities) {
-    if (!isVisible(e)) continue;
+    if (!isVisible(e) || e.type === 'xline') continue; // 무한 보조선은 전체 맞춤에서 제외
     const b = entBB(e);
     if (!b) continue;
     grow(b.x0, b.y0); grow(b.x1, b.y1);
@@ -189,6 +247,7 @@ function contentBBox() {
   return { x0, y0, x1, y1 };
 }
 function fitView() {
+  pushViewHistory();
   const b = contentBBox();
   if (!b) { S.view = { tx: CW * 0.5, ty: CH * 0.55, scale: 0.08 }; invalidate(); return; }
   const topPad = 62, bottomPad = IS_MOBILE() ? 70 : 56, sidePad = 18;
@@ -201,6 +260,7 @@ function fitView() {
   invalidate();
 }
 function zoomAt(sx, sy, factor) {
+  pushViewHistory();
   const ns = clamp(S.view.scale * factor, 0.0002, 120);
   const w = s2w(sx, sy);
   S.view.scale = ns;
@@ -217,6 +277,7 @@ const effLw = (e) => e.lw != null ? e.lw : ((layerOf(e.layer) || {}).lw || 1.2);
 const isVisible = (e) => { const L = layerOf(e.layer); return !L || L.visible !== false; };
 const isLocked = (e) => { const L = layerOf(e.layer); return !!(L && L.locked); };
 const entBB = (e) => (e && e.type === 'block') ? blockBBox(e) : ebbox(e);
+spatial.setBBoxFn(entBB);
 const selectedEntities = () => S.entities.filter(e => S.sel.has(e.id));
 const DEFAULT_LAYER_COLORS = { '설비': '#5fe0b0', '문/창': '#5cc8ff', '가구': '#ffb38a', '냉매배관': '#ff9248', '덕트': '#63c7ff' };
 function ensureLayer(name) {
@@ -233,6 +294,7 @@ function addEntity(e) {
   if (e.color === undefined) e.color = null;
   if (e.lw === undefined) e.lw = null;
   S.entities.push(e);
+  spatial.markDirty();
   return e;
 }
 function polyArea(pts) {
@@ -357,6 +419,8 @@ function normalizeDoc(d) {
 function setDoc(d, opts = {}) {
   S.nextId = 1;
   if (S.compare) exitCompare(true);
+  const rawN = d && Array.isArray(d.entities) ? d.entities.length : 0;
+  if (rawN > 4000 && !opts.sync) return setDocChunked(d, opts); // v3.1 대용량 비동기 최적화
   const nd = normalizeDoc(d);
   Object.assign(S, nd);
   if (nd.nextId) S.nextId = nd.nextId;
@@ -364,11 +428,119 @@ function setDoc(d, opts = {}) {
   S.sel.clear(); inspOpen = false; S.undoStack.length = 0; S.redoStack.length = 0;
   cmd = { tool: 'select', pts: [], result: null, hover: null };
   hideMeasureHud();
-  afterDocChange(); updateHistoryButtons();
-  fitView();
+  if (opts.view && Number.isFinite(opts.view.scale) && opts.view.scale > 0) {
+    afterDocChange(); updateHistoryButtons();
+    S.view = { tx: opts.view.tx, ty: opts.view.ty, scale: opts.view.scale };
+    if (mode3d) rebuild3D(true);
+    invalidate();
+  } else {
+    afterDocChange(); updateHistoryButtons();
+    fitView();
+  }
   if (opts.toast) toast(opts.toast);
 }
+
+/* ── v3.1 대용량 도면 비동기 로딩: 정규화·공간 인덱스 빌드를 청크로 나눠 UI 프리징 방지 ── */
+function showLoadOverlay(title, done, total, ratio) {
+  const el = $('loadOverlay'); if (!el) return;
+  el.hidden = false;
+  $('loTitle').textContent = title || '도면 최적화 중…';
+  $('loText').textContent = `${fmtNum(done || 0, 0)} / ${fmtNum(total || 0, 0)}`;
+  const bar = $('loBar'); if (bar) bar.style.width = `${clamp(Math.round((ratio || 0) * 100), 0, 100)}%`;
+}
+function hideLoadOverlay() { const el = $('loadOverlay'); if (el) el.hidden = true; }
+const tickUI = () => new Promise((r) => setTimeout(r, 0));
+
+async function normalizeDocAsync(d, onProg) {
+  let layers = (d.layers && d.layers.length ? d.layers : DEFAULT_LAYERS()).map(l => ({
+    name: String(l.name || '0'), color: (l.color || l.hex || '#e6edf7').toUpperCase(),
+    visible: l.visible !== false, locked: !!l.locked, lw: Number(l.lw) || 1.4
+  }));
+  const seenL = new Set();
+  layers = layers.filter(l => { if (seenL.has(l.name)) return false; seenL.add(l.name); return true; });
+  if (!layers.find(l => l.name === '0')) layers.unshift({ name: '0', color: '#E6EDF7', visible: true, locked: false, lw: 1.4 });
+  const names = new Set(layers.map(l => l.name));
+  const src = d.entities || [];
+  const ents = [];
+  let maxId = 0;
+  const usedIds = new Set();
+  const CHUNK = 3000;
+  for (let s = 0; s < src.length; s += CHUNK) {
+    const end = Math.min(src.length, s + CHUNK);
+    for (let i = s; i < end; i++) {
+      const e = src[i];
+      if (!e || !e.type) continue;
+      const ne = {
+        ...e, layer: names.has(e.layer) ? e.layer : '0',
+        color: e.color ? String(e.color).toUpperCase() : null,
+        lw: e.lw != null ? e.lw : null
+      };
+      if (ne.type === 'block') {
+        const def = BLOCK_MAP[ne.name];
+        if (!def) continue;
+        ne.x = Number(ne.x) || 0; ne.y = Number(ne.y) || 0; ne.rot = Number(ne.rot) || 0;
+      }
+      // id 정규화
+      const n = Number(ne.id);
+      if (Number.isFinite(n) && n > 0 && Number.isInteger(n) && !usedIds.has(n)) { ne.id = n; usedIds.add(n); if (n > maxId) maxId = n; }
+      else ne.id = 0;
+      ents.push(ne);
+    }
+    if (onProg) onProg(end, src.length, end / Math.max(1, src.length) * 0.35);
+    await tickUI();
+  }
+  for (const e of ents) if (!e.id) { e.id = ++maxId; usedIds.add(e.id); }
+  const sh = d.sheet && typeof d.sheet === 'object' ? { ...S.sheet, ...d.sheet } : S.sheet;
+  const est = d.estimate && typeof d.estimate === 'object' ? { prices: { ...(d.estimate.prices || {}) }, rates: { ...(d.estimate.rates || {}) } } : { prices: {}, rates: {} };
+  return {
+    name: d.name || '제목 없음', layers, entities: ents,
+    currentLayer: names.has(d.currentLayer) ? d.currentLayer : '0',
+    dimTextH: Number(d.dimTextH) || 180, textH: Number(d.textH) || 220, wallHeight: Number(d.wallHeight) || 2800,
+    sheet: sh, estimate: est, nextId: maxId + 1
+  };
+}
+
+async function setDocChunked(d, opts = {}) {
+  const seq = ++loadSeq;
+  const total = (d.entities || []).length;
+  const t0 = performance.now();
+  showLoadOverlay('도면 최적화 중…', 0, total, 0);
+  await tickUI();
+  let nd;
+  try {
+    nd = await normalizeDocAsync(d, (done, tot, r) => { if (seq === loadSeq) showLoadOverlay('도면 최적화 중…', done, tot, r); });
+    if (seq !== loadSeq) return null;
+    S.nextId = 1;
+    Object.assign(S, nd);
+    if (nd.nextId) S.nextId = nd.nextId;
+    if (!opts.keepUnderlay) S.underlay = null;
+    S.sel.clear(); inspOpen = false; S.undoStack.length = 0; S.redoStack.length = 0;
+    cmd = { tool: 'select', pts: [], result: null, hover: null };
+    hideMeasureHud();
+    // 공간 인덱스 청크 빌드 (진행률 35% → 100%)
+    spatial.markDirty();
+    await spatial.buildAsync(S.entities, (done, tot, r) => {
+      if (seq === loadSeq) showLoadOverlay('공간 인덱스 구축 중…', done, tot, 0.35 + r * 0.65);
+    });
+    if (seq !== loadSeq) return null;
+    afterDocChange(); updateHistoryButtons();
+    if (opts.view && Number.isFinite(opts.view.scale) && opts.view.scale > 0) S.view = { tx: opts.view.tx, ty: opts.view.ty, scale: opts.view.scale };
+    else fitView();
+    hideLoadOverlay();
+    const ms = Math.round(performance.now() - t0);
+    if (opts.toast) toast(opts.toast);
+    else toast(`대용량 도면 ${fmtNum(S.entities.length, 0)}개 · ⚡ 고속모드 최적화 ${ms}ms`);
+    return S.entities.length;
+  } catch (err) {
+    hideLoadOverlay();
+    console.error(err);
+    toast('대용량 도면 처리 실패: ' + (err && err.message ? err.message : err));
+    return null;
+  }
+}
 function afterDocChange() {
+  spatial.markDirty();
+  updatePerfBadge();
   updateDocName(); renderLayers(); renderInspector(); updateStatusLayerChip(); updateToolButtons(); updatePrompt(); updateHistoryButtons();
   renderBlockGrid(); renderQty(); updateUnderlayUI();
   if (!$('estimateDrawer').hidden) renderEstimate();
@@ -377,6 +549,16 @@ function afterDocChange() {
   invalidate();
 }
 function updateDocName() { $('docName').textContent = S.name || '제목 없음'; }
+function updatePerfBadge() {
+  const el = $('perfBadge'); if (!el) return;
+  const n = S.entities.length;
+  el.hidden = n === 0;
+  if (!n) return;
+  const fast = n >= 2000;
+  el.textContent = fast ? `${fmtNum(n, 0)}개 · ⚡ 고속모드` : `${fmtNum(n, 0)}개`;
+  el.classList.toggle('fast', fast);
+  el.title = fast ? 'v3.1 최적화: 공간 인덱스 + 뷰포트 컬링 + LOD + 패닝 비트맵 캐시' : '도면 엔티티 수';
+}
 function updateStatusLayerChip() {
   const L = curLayer();
   $('curLayerDot').style.background = L.color;
@@ -388,11 +570,11 @@ function traceBulge(g, p, q, bulge, v) {
   const pts = bulgeArc(p, q, bulge);
   for (const t of pts) { const s = w2sV(t.x, t.y, v); g.lineTo(s[0], s[1]); }
 }
-function drawEntity(e, preview, colOverride, g, v, lwAdd, lwMul) {
+function drawEntity(e, preview, colOverride, g, v, lwAdd, lwMul, lod) {
   g = g || ctx; v = v || S.view;
   if (e.type === 'block') {
     const parts = blockWorldEntities(e);
-    for (const p of parts) drawEntity(p, preview, colOverride, g, v, lwAdd, lwMul);
+    for (const p of parts) drawEntity(p, preview, colOverride, g, v, lwAdd, lwMul, lod);
     return;
   }
   const col = colOverride || effColor(e);
@@ -400,9 +582,38 @@ function drawEntity(e, preview, colOverride, g, v, lwAdd, lwMul) {
   g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round';
   const kind = layerKind(e.layer);
 
+  // ── v3.1 LOD: 화면상 초소형 도형은 스킵, 초소형 문자·해칭은 생략 (줌인 시 즉시 복원) ──
+  if (lod) {
+    const bb = spatial.bb(e);
+    if (bb) {
+      const scr = Math.max(bb.x1 - bb.x0, bb.y1 - bb.y0) * v.scale;
+      if (scr < LOD.tiny && e.type !== 'point' && e.type !== 'xline') return;
+      if (scr < LOD.text && (e.type === 'text' || e.type === 'hatch')) return;
+    }
+  }
+
   if (e.type === 'line') {
     const a = w2sV(e.x1, e.y1, v), b = w2sV(e.x2, e.y2, v);
     g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+  } else if (e.type === 'xline') {
+    // 무한 기준선 — 현재 뷰포트 양끝으로 잘라 그리기
+    const a = rad(e.ang || 0), dx = Math.cos(a), dy = Math.sin(a);
+    const wx0 = (0 - v.tx) / v.scale, wx1 = (CW - v.tx) / v.scale;
+    const wyT = v.ty / v.scale, wyB = (v.ty - CH) / v.scale;
+    let p1, p2;
+    if (Math.abs(dy) < 1e-9) { p1 = { x: wx0, y: e.y }; p2 = { x: wx1, y: e.y }; }
+    else if (Math.abs(dx) < 1e-9) { p1 = { x: e.x, y: wyB }; p2 = { x: e.x, y: wyT }; }
+    else {
+      const L = Math.hypot(wx1 - wx0, wyT - wyB) * 2 + Math.abs(e.x) + Math.abs(e.y) + 10;
+      p1 = { x: e.x - dx * L, y: e.y - dy * L }; p2 = { x: e.x + dx * L, y: e.y + dy * L };
+    }
+    const s1 = w2sV(p1.x, p1.y, v), s2 = w2sV(p2.x, p2.y, v);
+    g.save(); g.setLineDash([10, 5]); g.lineWidth = Math.max(0.8, lw * 0.8);
+    g.beginPath(); g.moveTo(s1[0], s1[1]); g.lineTo(s2[0], s2[1]); g.stroke(); g.restore();
+  } else if (e.type === 'point') {
+    const s = w2sV(e.x, e.y, v);
+    g.beginPath(); g.arc(s[0], s[1], 2.6, 0, Math.PI * 2); g.fillStyle = col; g.fill();
+    g.beginPath(); g.moveTo(s[0] - 6, s[1]); g.lineTo(s[0] + 6, s[1]); g.moveTo(s[0], s[1] - 6); g.lineTo(s[0], s[1] + 6); g.stroke();
   } else if (e.type === 'poly') {
     const pts = e.pts; if (!pts || !pts.length) return;
     g.beginPath();
@@ -431,7 +642,7 @@ function drawEntity(e, preview, colOverride, g, v, lwAdd, lwMul) {
     g.beginPath(); g.arc(c[0], c[1], rs, -rad(e.a0), -rad(e.a1), true); g.stroke();
   } else if (e.type === 'text') {
     const size = (e.h || 150) * v.scale;
-    if (size < 1.0) return;
+    if (size < (lod ? LOD.text : 1.0)) return;
     const s = w2sV(e.x, e.y, v);
     g.save(); g.translate(s[0], s[1]); g.rotate(-rad(e.rot || 0));
     g.font = `600 ${size}px "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif`;
@@ -581,6 +792,7 @@ function drawUnderlay() {
 
 function draw() {
   if (mode3d) return;
+  if (fastView.active) return drawFast();
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = '#10141c'; ctx.fillRect(0, 0, CW, CH);
   const v = S.view;
@@ -626,15 +838,31 @@ function draw() {
   if (S.compare) {
     drawCompareView();
   } else {
-  for (const e of S.entities) { if (!isVisible(e)) continue; drawEntity(e); }
+  // ── v3.1 뷰포트 컬링: 공간 인덱스로 현재 화면과 겹치는 객체만 렌더 ──
+  spatial.ensure(S.entities);
+  const padW = 32 / v.scale;
+  const vx0 = Math.min(tl.x, br.x) - padW, vx1 = Math.max(tl.x, br.x) + padW;
+  const vy0 = Math.min(tl.y, br.y) - padW, vy1 = Math.max(tl.y, br.y) + padW;
+  const cand = spatial.query(vx0, vy0, vx1, vy1);
+  const fullScan = cand.length >= S.entities.length;
+  for (let ci = 0; ci < cand.length; ci++) {
+    const e = S.entities[cand[ci]];
+    if (!e || !isVisible(e)) continue;
+    if (!fullScan) {
+      const b = spatial.bb(e);
+      if (b && (b.x1 < vx0 || b.x0 > vx1 || b.y1 < vy0 || b.y0 > vy1)) continue;
+    }
+    drawEntity(e, false, null, ctx, v, 0, 1, true);
+  }
 
   // ── 선택 강조 ──
   if (S.sel.size) {
+    const selList = selectedEntities();
     ctx.save(); ctx.shadowColor = 'rgba(77,163,255,0.85)'; ctx.shadowBlur = 9;
-    for (const e of S.entities) { if (!S.sel.has(e.id) || !isVisible(e)) continue; drawEntity(e, false, '#66b7ff'); }
+    for (const e of selList) { if (!isVisible(e)) continue; drawEntity(e, false, '#66b7ff'); }
     ctx.restore();
-    for (const e of S.entities) {
-      if (!S.sel.has(e.id) || !isVisible(e)) continue;
+    for (const e of selList) {
+      if (!isVisible(e)) continue;
       for (const p of gripPoints(e)) {
         const s = w2s(p.x, p.y);
         ctx.fillStyle = '#0f1522'; ctx.strokeStyle = '#7cc0ff'; ctx.lineWidth = 1.5;
@@ -883,6 +1111,40 @@ function drawOverlays() {
         drawEntity({ type: 'block', name: def.id, layer: def.layer, color: null, lw: null, x: c.x, y: c.y, rot: S.blockRot || 0 }, true, 'rgba(240,196,108,0.95)');
         labelBox(g, ...w2s(c.x, c.y), `${def.name} · ${Math.round(S.blockRot || 0)}°`, null, null, null, 20);
       }
+    } else if (t === 'polygon' && cmd.pts.length === 1 && cmd.sides) {
+      const a = cmd.pts[0]; const r = Math.hypot(c.x - a.x, c.y - a.y); const n = clamp(Math.round(cmd.sides), 3, 64);
+      const a0 = Math.atan2(c.y - a.y, c.x - a.x);
+      g.save(); g.strokeStyle = GOLD; g.lineWidth = 1.5; g.setLineDash([7, 5]); g.beginPath();
+      for (let i = 0; i <= n; i++) { const ang = a0 + i * Math.PI * 2 / n; const s = w2s(a.x + Math.cos(ang) * r, a.y + Math.sin(ang) * r); if (i === 0) g.moveTo(s[0], s[1]); else g.lineTo(s[0], s[1]); }
+      g.stroke(); g.restore();
+      labelBox(g, ...w2s(c.x, c.y), `정${n}각형 · R ${fmtNum(r, 1)} mm`, null, null, null, 20);
+    } else if (t === 'ellipse' && cmd.pts.length === 1) {
+      const a = cmd.pts[0];
+      const rx = cmd.elRx != null ? cmd.elRx : (Math.abs(c.x - a.x) > 1e-6 ? Math.abs(c.x - a.x) : Math.hypot(c.x - a.x, c.y - a.y));
+      const ry = cmd.elRx != null ? (Math.abs(c.y - a.y) > 1e-6 ? Math.abs(c.y - a.y) : Math.hypot(c.x - a.x, c.y - a.y)) : null;
+      g.save(); g.strokeStyle = GOLD; g.lineWidth = 1.5; g.setLineDash([7, 5]); g.beginPath();
+      const sc = w2s(a.x, a.y);
+      g.ellipse(sc[0], sc[1], rx * v.scale, Math.max(0.5, (ry == null ? rx : ry) * v.scale), 0, 0, Math.PI * 2); g.stroke(); g.restore();
+      labelBox(g, ...w2s(c.x, c.y), ry == null ? `가로 R ${fmtNum(rx, 1)} mm` : `타원 ${fmtNum(rx, 1)} × ${fmtNum(ry, 1)} mm`, null, null, null, 20);
+    } else if (t === 'xline') {
+      if (cmd.xlMode) {
+        const y = w2s(c.x, c.y)[1], x = w2s(c.x, c.y)[0];
+        g.save(); g.strokeStyle = 'rgba(240,196,108,0.8)'; g.lineWidth = 1.4; g.setLineDash([10, 5]); g.beginPath();
+        if (cmd.xlMode === 'H') { g.moveTo(0, y); g.lineTo(CW, y); } else { g.moveTo(x, 0); g.lineTo(x, CH); }
+        g.stroke(); g.restore();
+      } else if (cmd.pts.length === 1) {
+        const a = cmd.pts[0], s = w2s(a.x, a.y), e2 = w2s(c.x, c.y);
+        const dx = c.x - a.x, dy = c.y - a.y, L = Math.hypot(dx, dy) || 1;
+        const far = Math.max(CW, CH) * 2;
+        g.save(); g.strokeStyle = 'rgba(240,196,108,0.8)'; g.lineWidth = 1.4; g.setLineDash([10, 5]); g.beginPath();
+        g.moveTo(s[0] - dx / L * far, s[1] + dy / L * far); g.lineTo(s[0] + dx / L * far, s[1] - dy / L * far); g.stroke(); g.restore();
+        labelBox(g, e2[0], e2[1], `보조선 ${norm360(deg(Math.atan2(dy, dx))).toFixed(1)}°`, null, null, null, 20);
+      }
+    } else if (t === 'scale' && cmd.pts.length === 1) {
+      const a = cmd.pts[0];
+      const k = Math.hypot(c.x - a.x, c.y - a.y) / (cmd.refLen || 1000);
+      for (const e of selectedEntities()) { if (!isVisible(e) || isLocked(e)) continue; const cp = JSON.parse(JSON.stringify(e)); scaleEntity(cp, Math.max(k, 0.0001), a.x, a.y); drawEntity(cp, true, 'rgba(240,196,108,0.85)'); }
+      labelBox(g, ...w2s(c.x, c.y), `축척 ${k.toFixed(3)}× (1000mm 기준)`, null, null, null, 20);
     } else if (t === 'calib') {
       const cp = cmd.cursor || c;
       if (cmd.pts.length === 1) strokeSegPts(g, cmd.pts[0], cp, ACCENT, [8, 5], 1.8);
@@ -932,11 +1194,17 @@ function findOsnap(sx, sy, maxPx) {
     if (d < bestD) { bestD = d; best = { x, y, type }; }
   };
   const maxWorld = maxPx / v.scale; // 빠른 컷
-  for (const e of S.entities) {
-    if (!isVisible(e)) continue;
+  const wq = s2wV(sx, sy, v);
+  spatial.ensure(S.entities);
+  const near = spatial.query(wq.x - maxWorld, wq.y - maxWorld, wq.x + maxWorld, wq.y + maxWorld);
+  for (const i of near) {
+    const e = S.entities[i];
+    if (!e || !isVisible(e)) continue;
     if (e.type === 'line') {
       const mx = (e.x1 + e.x2) / 2, my = (e.y1 + e.y2) / 2;
       consider(e.x1, e.y1, 'end'); consider(e.x2, e.y2, 'end'); consider(mx, my, 'mid');
+    } else if (e.type === 'point') {
+      consider(e.x, e.y, 'end');
     } else if (e.type === 'poly') {
       const pts = e.pts, n = pts.length;
       for (let i = 0; i < n; i++) {
@@ -959,22 +1227,26 @@ function findOsnap(sx, sy, maxPx) {
       consider(e.x1, e.y1, 'end'); consider(e.x2, e.y2, 'end');
     }
   }
-  // ── 교차점 OSNAP (× 교차점): 커서 주변 두 객체의 실제 교차점 ──
-  if (S.entities.length <= 6000) {
-    const w = s2wV(sx, sy, v);
+  // ── 교차점 OSNAP (× 교차점): 공간 인덱스로 모은 커서 주변 소수 후보끼리만 교차 계산 ──
+  {
+    const w = wq;
     const pad = maxWorld;
     const cands = [];
-    for (const e of S.entities) {
-      if (!isVisible(e) || e.type === 'text' || e.type === 'dim' || e.type === 'block') continue;
-      const b = ebbox(e);
+    for (const i of near) {
+      const e = S.entities[i];
+      if (!e || !isVisible(e) || e.type === 'text' || e.type === 'dim' || e.type === 'block' || e.type === 'point' || e.type === 'xline') continue;
+      const b = spatial.bb(e);
       if (!b) continue;
       if (w.x < b.x0 - pad || w.x > b.x1 + pad || w.y < b.y0 - pad || w.y > b.y1 + pad) continue;
-      cands.push(e);
-      if (cands.length >= 28) break;
+      // 커서에 가까운 객체 우선
+      const dx = Math.max(b.x0 - w.x, 0, w.x - b.x1), dy = Math.max(b.y0 - w.y, 0, w.y - b.y1);
+      cands.push({ e, d: dx * dx + dy * dy });
     }
-    for (let i = 0; i < cands.length; i++) {
-      for (let j = i + 1; j < cands.length; j++) {
-        const pts = entityIntersections(cands[i], cands[j]);
+    cands.sort((a, b) => a.d - b.d);
+    const lim = Math.min(cands.length, 18);
+    for (let i = 0; i < lim; i++) {
+      for (let j = i + 1; j < lim; j++) {
+        const pts = entityIntersections(cands[i].e, cands[j].e);
         for (const p of pts) consider(p.x, p.y, 'int');
       }
     }
@@ -1058,9 +1330,12 @@ function hitEntity(e, x, y, tol) {
   return false;
 }
 function hitTest(wx, wy, tol) {
-  for (let i = S.entities.length - 1; i >= 0; i--) {
+  spatial.ensure(S.entities);
+  const cand = spatial.query(wx - tol, wy - tol, wx + tol, wy + tol);
+  cand.sort((a, b) => b - a); // 위에 그려진(배열 뒤쪽) 객체 우선
+  for (const i of cand) {
     const e = S.entities[i];
-    if (!isVisible(e) || isLocked(e)) continue;
+    if (!e || !isVisible(e) || isLocked(e)) continue;
     if (hitEntity(e, wx, wy, tol)) return e;
   }
   return null;
@@ -1131,13 +1406,14 @@ function setTool(id) {
     if (L.visible === false) { toast(`현재 레이어 '${L.name}'가 숨겨져 있습니다 — 표시하거나 다른 레이어를 선택하세요`); return; }
     if (L.locked) { toast(`현재 레이어 '${L.name}'가 잠겨 있습니다 — 잠금을 풀어 주세요`); return; }
   }
-  if (['move', 'copy', 'rotate', 'mirror'].includes(id) && S.sel.size === 0) {
-    toast(id === 'mirror' ? '먼저 [선택] 도구로 대칭할 객체를 탭하세요' : '먼저 [선택] 도구로 옮길 객체를 탭하세요');
+  if (SELECT_TOOLS.includes(id) && S.sel.size === 0) {
+    toast('먼저 [선택] 도구로 객체를 선택하세요 (또는 명령어에서 Enter)');
     return;
   }
   const prevCursor = cmd.cursor, prevPt = cmd.pt;
-  cmd = { tool: id, pts: [], result: null, cursor: prevCursor, pt: prevPt, lastDir: null, dist: S.offsetDist, targetId: null, mirrorMove: false, hatchPattern: S.hatchPattern, hatchSpacing: S.hatchSpacing };
-  if (CREATE_TOOLS.includes(id)) { S.sel.clear(); inspOpen = false; renderInspector(); }
+  cmd = { tool: id, pts: [], result: null, cursor: prevCursor, pt: prevPt, lastDir: null, dist: S.offsetDist, targetId: null, mirrorMove: false, hatchPattern: S.hatchPattern, hatchSpacing: S.hatchSpacing,
+    sides: null, elRx: null, xlMode: null, filletA: null, filletPending: false, chaPending: null, srcId: null, collecting: null, linePts: null, lineIds: null, refLen: 1000, zoomPrev: null, circleDiam: false };
+  if (CREATE_TOOLS.includes(id) || !SELECT_TOOLS.includes(id)) { S.sel.clear(); inspOpen = false; renderInspector(); }
   hideMeasureHud();
   lastTap = null;
   if (id !== 'block' && $('blockDrawer')) renderBlockGrid();
@@ -1151,6 +1427,7 @@ function deleteSelection() {
   const ids = new Set(sel.map(e => e.id));
   S.entities = S.entities.filter(e => !ids.has(e.id));
   S.sel.clear(); inspOpen = false;
+  spatial.markDirty(); updatePerfBadge();
   selectionChanged(); updatePrompt();
   toast(`${sel.length}개 객체를 삭제했습니다`);
 }
@@ -1158,11 +1435,11 @@ function deleteSelection() {
 function promptFor() {
   const t = cmd.tool, has = cmd.pts.length;
   switch (t) {
-    case 'select': return { txt: '객체를 탭해 선택 · 빈 곳 드래그 = 영역 선택', ph: '좌표 x,y' };
-    case 'line': return has ? { txt: '다음 점 탭 · 숫자=길이(mm) · Enter=끝', ph: '길이 mm' } : { txt: '선 시작점을 탭하세요 · 숫자=길이 직접 입력', ph: '길이 mm' };
-    case 'poly': return has ? { txt: `꼭짓점 ${cmd.pts.length}개 · 다음 점 탭 · Enter=완료 · C=닫기`, ph: '길이 mm' } : { txt: '폴리라인 시작점을 탭하세요', ph: '길이 mm' };
+    case 'select': return cmd.collecting ? { txt: `(${cmd.collecting.toUpperCase()}) 객체를 탭하거나 영역 드래그로 선택 · ALL=전체 · Enter=다음`, ph: 'x,y' } : { txt: '객체를 탭해 선택 · 빈 곳 드래그 = 영역 선택', ph: '좌표 x,y' };
+    case 'line': return has ? { txt: '다음 점 탭 · 숫자=길이(mm) · C=닫기 · U=직전 취소 · Enter=끝', ph: '길이 mm' } : { txt: '선 시작점을 탭하세요 · 숫자=길이 직접 입력', ph: '길이 mm' };
+    case 'poly': return has ? { txt: `꼭짓점 ${cmd.pts.length}개 · 다음 점 탭 · C=닫기 · U=취소 · Enter=완료`, ph: '길이 mm' } : { txt: '폴리라인 시작점을 탭하세요', ph: '길이 mm' };
     case 'rect': return has ? { txt: '반대쪽 모서리를 탭하세요 (숫자=정사각형 변)', ph: '변 길이 mm' } : { txt: '사각형 첫 모서리를 탭하세요', ph: 'x,y' };
-    case 'circle': return has ? { txt: '반지름 지점을 탭하거나 숫자 입력', ph: '반지름 mm' } : { txt: '원 중심점을 탭하세요', ph: '반지름 mm' };
+    case 'circle': return has ? { txt: cmd.circleDiam ? '지름 지점을 탭하거나 지름(mm) 숫자 입력 (D=반지름으로 전환)' : '반지름 지점을 탭하거나 숫자 입력 · D=지름 입력', ph: cmd.circleDiam ? '지름 mm' : '반지름 mm' } : { txt: '원 중심점을 탭하세요 (D=지름 모드)', ph: '중심 x,y' };
     case 'arc': return cmd.pts.length === 0 ? { txt: '호 시작점을 탭하세요', ph: 'x,y' } : cmd.pts.length === 1 ? { txt: '호가 지나는 중간점을 탭하세요', ph: 'x,y' } : { txt: '호 끝점을 탭하세요', ph: 'x,y' };
     case 'text': return { txt: '문자를 넣을 위치를 탭하세요', ph: 'x,y' };
     case 'dim': return cmd.pts.length === 0 ? { txt: '치수 첫 번째 점을 탭하세요', ph: 'x,y' } : cmd.pts.length === 1 ? { txt: '두 번째 점을 탭하세요', ph: 'x,y' } : { txt: '치수선 위치를 탭하세요', ph: 'x,y' };
@@ -1179,6 +1456,17 @@ function promptFor() {
     case 'block': { const d = BLOCK_MAP[cmd.block]; return { txt: d ? `[${d.name}] 배치 — 도면을 탭하세요 · R=90° 회전 · Esc=취소` : '블록을 선택하세요', ph: 'x,y' }; }
     case 'calib': return cmd.pts.length === 0 ? { txt: '밑그림 스케일 보정 — 기준점 ①을 탭하세요', ph: 'x,y' } : cmd.pts.length === 1 ? { txt: '밑그림 스케일 보정 — 기준점 ②를 탭하세요', ph: 'x,y' } : { txt: `실제 길이(mm)를 입력하고 Enter — 현재 ${fmtNum(Math.hypot(cmd.pts[1].x - cmd.pts[0].x, cmd.pts[1].y - cmd.pts[0].y), 0)} mm`, ph: '실제 길이 mm' };
     case 'umove': return { txt: '밑그림 이동 — 도면을 드래그하세요 · Esc=끝', ph: 'x,y' };
+    case 'polygon': return !cmd.sides ? { txt: '다각형 — 변 개수(3~64)를 숫자로 입력하세요', ph: '변 개수' } : !has ? { txt: `정${cmd.sides}각형 — 중심점을 탭하세요 (또는 x,y 입력)`, ph: '중심 x,y' } : { txt: `정${cmd.sides}각형 — 반지름 지점을 탭하거나 숫자 입력`, ph: '반지름 mm' };
+    case 'ellipse': return !has ? { txt: '타원 — 중심점을 탭하세요 (또는 x,y 입력)', ph: '중심 x,y' } : cmd.elRx == null ? { txt: '타원 — 가로 반지름(장축) 지점을 탭하거나 숫자 입력', ph: '가로 반지름 mm' } : { txt: `타원 — 세로 반지름(단축) 입력 · 가로 ${fmtNum(cmd.elRx, 0)} mm`, ph: '세로 반지름 mm' };
+    case 'xline': return cmd.xlMode ? { txt: `${cmd.xlMode === 'H' ? '수평' : '수직'} 보조선 — 기준점을 탭하세요`, ph: 'x,y' } : !has ? { txt: '보조선 — 기준점 탭 · H=수평 · V=수직 (또는 두 점으로 방향)', ph: 'x,y' } : { txt: '보조선 — 두 번째 점을 탭하세요', ph: 'x,y' };
+    case 'point': return { txt: '점 — 클릭 위치마다 점을 찍습니다 · Enter=끝', ph: 'x,y' };
+    case 'scale': return !has ? { txt: `축척(배율) — 기준점을 탭하세요 · 선택 ${S.sel.size}개`, ph: '기준점 x,y' } : { txt: '배율 숫자(예: 2 = 2배 · 0.5 = 절반)를 입력하거나 1000mm 기준 거리 클릭', ph: '배율' };
+    case 'fillet': return !cmd.filletA ? { txt: `필렛 — 반지름 R=${fmtNum(S.filletR || 0, 1)} (R=변경) · 첫 번째 선을 탭하세요`, ph: 'R=반지름' } : { txt: `필렛 R=${fmtNum(S.filletR || 0, 1)} — 두 번째 선을 탭하세요`, ph: 'x,y' };
+    case 'chamfer': return !cmd.filletA ? { txt: `모따기 — 거리 d1=${fmtNum(S.chaD1 || 0, 1)}, d2=${fmtNum(S.chaD2 || 0, 1)} (D=변경) · 첫 번째 선을 탭하세요`, ph: 'D=거리' } : { txt: `모따기 d1=${fmtNum(S.chaD1 || 0, 1)} · d2=${fmtNum(S.chaD2 || 0, 1)} — 두 번째 선을 탭하세요`, ph: 'x,y' };
+    case 'matchprop': return !cmd.srcId ? { txt: '특성복사 — 원본 객체(레이어·색·굵기 기준)를 탭하세요', ph: 'x,y' } : { txt: '특성복사 — 특성을 받을 대상을 탭하세요 · Enter=끝', ph: 'x,y' };
+    case 'list': return { txt: '정보(LIST) — 좌표·길이·면적을 볼 객체를 탭하세요', ph: 'x,y' };
+    case 'id': return { txt: '좌표(ID) — X,Y를 확인할 지점을 탭하세요', ph: 'x,y' };
+    case 'zoom': return { txt: 'ZOOM — E 전체 범위 · A 전체 보기 · P 이전 뷰 · + 확대 · − 축소 · 숫자=배율', ph: 'E / A / P / + / − / 배율' };
   }
   return { txt: '', ph: '' };
 }
@@ -1190,6 +1478,15 @@ function updatePrompt() {
   $('finishBtn').hidden = !((cmd.tool === 'poly' && cmd.pts.length >= 2) || (cmd.tool === 'area' && cmd.pts.length >= 3) || (cmd.tool === 'line' && cmd.pts.length >= 1) || (cmd.tool === 'measure' && cmd.pts.length >= 1));
   cvs.classList.toggle('tool-select', cmd.tool === 'select');
   cvs.classList.toggle('tool-place', cmd.tool === 'block' || cmd.tool === 'umove');
+  if (cmdBar) {
+    const active = cmd.tool !== 'select' || !!cmd.collecting;
+    let label = 'Command:';
+    if (cmd.collecting) label = `${String(cmd.collecting).toUpperCase()} ▸ 선택`;
+    else if (cmd.tool !== 'select') label = `${cmd.tool.toUpperCase()} ▸`;
+    cmdBar.setPrompt(label, active ? info.txt : '', active);
+    const inp = $('cmdInput');
+    if (inp) inp.placeholder = active && info.ph ? `입력: ${info.ph} · x,y · @dx,dy · @거리<각도` : '명령어 입력 · 예: L · REC · C · Z E · HELP';
+  }
   const bar = $('blockBar');
   if (bar) {
     const show = cmd.tool === 'block' && !!BLOCK_MAP[cmd.block];
@@ -1216,13 +1513,16 @@ function hideMeasureHud() { const el = $('measureHud'); if (el) el.hidden = true
 function handlePoint(p) {
   const t = cmd.tool, L = S.currentLayer;
   if (t === 'line') {
-    if (!cmd.pts.length) cmd.pts = [p];
+    if (!cmd.pts.length) { cmd.pts = [{ x: p.x, y: p.y }]; cmd.linePts = [{ x: p.x, y: p.y }]; cmd.lineIds = []; }
     else {
       const a = cmd.pts[cmd.pts.length - 1];
       if (Math.hypot(p.x - a.x, p.y - a.y) > 1e-6) {
         pushUndo();
-        addEntity({ type: 'line', layer: L, color: null, lw: null, x1: a.x, y1: a.y, x2: p.x, y2: p.y });
-        cmd.pts = [p];
+        const ne = addEntity({ type: 'line', layer: L, color: null, lw: null, x1: a.x, y1: a.y, x2: p.x, y2: p.y });
+        if (!cmd.linePts) cmd.linePts = [{ x: a.x, y: a.y }];
+        if (!cmd.lineIds) cmd.lineIds = [];
+        cmd.linePts.push({ x: p.x, y: p.y }); cmd.lineIds.push(ne.id);
+        cmd.pts = [{ x: p.x, y: p.y }];
       }
     }
   } else if (t === 'poly') {
@@ -1297,6 +1597,7 @@ function handlePoint(p) {
           }
         }
       }
+      spatial.markDirty(); updatePerfBadge();
       const pc = cmd.cursor, pp = cmd.pt;
       cmd = { tool: 'select', pts: [], result: null, cursor: pc, pt: pp, lastDir: null };
       updateToolButtons(); updatePrompt(); selectionChanged(); updateHistoryButtons(); invalidate();
@@ -1377,6 +1678,81 @@ function handlePoint(p) {
       updateToolButtons(); updatePrompt(); selectionChanged(); updateHistoryButtons(); afterDocChange();
       return;
     }
+  } else if (t === 'polygon') {
+    const n = clamp(Math.round(cmd.sides || 4), 3, 64);
+    if (!cmd.pts.length) cmd.pts = [{ x: p.x, y: p.y }];
+    else {
+      const c = cmd.pts[0], r = Math.hypot(p.x - c.x, p.y - c.y);
+      if (r > 1e-6) { pushUndo(); addPolygonEnt(c, r, n, Math.atan2(p.y - c.y, p.x - c.x)); cmd.pts = []; }
+    }
+  } else if (t === 'ellipse') {
+    if (!cmd.pts.length) { cmd.pts = [{ x: p.x, y: p.y }]; cmd.elRx = null; }
+    else if (cmd.elRx == null) {
+      const c = cmd.pts[0]; const rx = Math.abs(p.x - c.x) > 1e-6 ? Math.abs(p.x - c.x) : Math.hypot(p.x - c.x, p.y - c.y);
+      if (rx > 1e-6) cmd.elRx = rx;
+    } else {
+      const c = cmd.pts[0]; const ry = Math.abs(p.y - c.y) > 1e-6 ? Math.abs(p.y - c.y) : Math.hypot(p.x - c.x, p.y - c.y);
+      if (ry > 1e-6) { pushUndo(); addEllipseEnt(c, cmd.elRx, ry); cmd.pts = []; cmd.elRx = null; }
+    }
+  } else if (t === 'xline') {
+    if (cmd.xlMode) {
+      pushUndo(); addEntity({ type: 'xline', layer: L, color: null, lw: null, x: p.x, y: p.y, ang: cmd.xlMode === 'H' ? 0 : 90 }); cmd.xlMode = null;
+    } else if (!cmd.pts.length) cmd.pts = [{ x: p.x, y: p.y }];
+    else {
+      const a = cmd.pts[0]; const ang = deg(Math.atan2(p.y - a.y, p.x - a.x));
+      pushUndo(); addEntity({ type: 'xline', layer: L, color: null, lw: null, x: a.x, y: a.y, ang }); cmd.pts = [];
+    }
+  } else if (t === 'point') {
+    pushUndo(); addEntity({ type: 'point', layer: L, color: null, lw: null, x: p.x, y: p.y });
+  } else if (t === 'scale') {
+    if (!cmd.pts.length) { cmd.pts = [{ x: p.x, y: p.y }]; cmd.refLen = 1000; }
+    else { const b = cmd.pts[0]; applyScale(Math.hypot(p.x - b.x, p.y - b.y) / (cmd.refLen || 1000), b); return; }
+  } else if (t === 'fillet' || t === 'chamfer') {
+    const cp = (cmd.cursor && Number.isFinite(cmd.cursor.x)) ? cmd.cursor : p;
+    const tol = (IS_TOUCH ? 18 : 11) / S.view.scale;
+    const hit = hitTest(cp.x, cp.y, tol);
+    if (!hit || hit.type !== 'line') { toast('선분을 탭하세요 — 필렛·모따기는 선 두 개만 사용합니다'); return; }
+    if (!cmd.filletA) { cmd.filletA = hit.id; cmd.filletP = { x: cp.x, y: cp.y }; toast('첫 번째 선 선택 — 두 번째 선을 탭하세요'); return; }
+    if (hit.id === cmd.filletA) { toast('서로 다른 두 선을 선택하세요'); return; }
+    const a = S.entities.find(e => e.id === cmd.filletA);
+    const pick1 = cmd.filletP || cp;
+    cmd.filletA = null; cmd.filletP = null;
+    if (!a) { return; }
+    const res = t === 'fillet' ? filletTwoLines(a, pick1, hit, cp, S.filletR || 0) : chamferTwoLines(a, pick1, hit, cp, S.chaD1 || 0, S.chaD2 || 0);
+    if (!res) return;
+    if (res.error) { toast(res.error); return; }
+    pushUndo();
+    Object.assign(a, res.a); Object.assign(hit, res.b);
+    if (res.arc) addEntity(res.arc);
+    if (res.line) addEntity(res.line);
+    spatial.markDirty(); afterDocChange();
+    toast(t === 'fillet' ? ((S.filletR || 0) > 0 ? `필렛 R ${fmtNum(S.filletR, 1)} 완료` : '직각 코너 연결 완료') : '모따기 완료');
+  } else if (t === 'matchprop') {
+    const cp = (cmd.cursor && Number.isFinite(cmd.cursor.x)) ? cmd.cursor : p;
+    const tol = (IS_TOUCH ? 18 : 11) / S.view.scale;
+    const hit = hitTest(cp.x, cp.y, tol);
+    if (!hit) { toast('객체를 탭하세요'); return; }
+    if (!cmd.srcId) { cmd.srcId = hit.id; toast(`원본: ${TYPE_KO[hit.type] || '객체'} (${hit.layer}) — 특성을 받을 대상을 탭하세요`); return; }
+    const src = S.entities.find(e => e.id === cmd.srcId); if (!src) { cmd.srcId = null; return; }
+    if (hit.id === src.id) { toast('다른 대상을 탭하세요'); return; }
+    pushUndo();
+    hit.layer = src.layer; hit.color = src.color ?? null; hit.lw = src.lw ?? null;
+    spatial.markDirty(); afterDocChange();
+    toast(`특성 복사 — ${hit.layer} 레이어 · ${src.lw != null ? src.lw : '레이어 따름'} 굵기`);
+  } else if (t === 'list') {
+    const cp = (cmd.cursor && Number.isFinite(cmd.cursor.x)) ? cmd.cursor : p;
+    const tol = (IS_TOUCH ? 18 : 11) / S.view.scale;
+    const hit = hitTest(cp.x, cp.y, tol);
+    if (!hit) { toast('객체를 탭하세요'); return; }
+    showListInfo([hit]); setTool('select'); return;
+  } else if (t === 'id') {
+    const cp = (cmd.cursor && Number.isFinite(cmd.cursor.x)) ? cmd.cursor : p;
+    setTool('select');
+    cmd.result = null;
+    showMeasureHud(`📍 좌표 <b>X ${fmtNum(cp.x, 1)}</b> · <b>Y ${fmtNum(cp.y, 1)}</b> · Z 0.0 mm`);
+    toast(`ID — X ${fmtNum(cp.x, 1)} · Y ${fmtNum(cp.y, 1)} · Z 0.0 mm`);
+    cmdLog(`ID 좌표: X ${fmtNum(cp.x, 1)} Y ${fmtNum(cp.y, 1)} Z 0`);
+    return;
   } else if (t === 'block') {
     const def = BLOCK_MAP[cmd.block];
     if (!def) return;
@@ -1403,7 +1779,7 @@ function handlePoint(p) {
 }
 function applyRotate(d, base) {
   const sel = selectedEntities().filter(e => !isLocked(e));
-  if (sel.length && Math.abs(d) > 1e-6) { pushUndo(); sel.forEach(e => rotateEntity(e, d, base.x, base.y)); }
+  if (sel.length && Math.abs(d) > 1e-6) { pushUndo(); sel.forEach(e => rotateEntity(e, d, base.x, base.y)); spatial.markDirty(); }
   const pc = cmd.cursor, pp = cmd.pt;
   cmd = { tool: 'select', pts: [], result: null, cursor: pc, pt: pp, lastDir: null };
   updateToolButtons(); updatePrompt(); selectionChanged(); updateHistoryButtons(); invalidate();
@@ -1452,21 +1828,70 @@ function applyNumInput(raw) {
   if (!s) return false;
   const t = cmd.tool;
   if (t === 'select') { toast('도구를 먼저 선택하세요'); return false; }
-  if (s.includes(',')) {
-    const parts = s.replace('@', '').split(',').map(x => parseFloat(x));
-    if (parts.length < 2 || !Number.isFinite(parts[0]) || !Number.isFinite(parts[1])) { toast('좌표 형식: x,y 또는 @dx,dy'); return false; }
-    let wx = parts[0], wy = parts[1];
-    if (s.startsWith('@')) {
-      const base = cmd.pts.length ? cmd.pts[cmd.pts.length - 1] : null;
-      if (!base) { toast('기준점이 없습니다 — 먼저 점을 탭하세요'); return false; }
-      wx += base.x; wy += base.y;
+  // ── 좌표 입력: 절대 x,y · 상대 @dx,dy · 극좌표 @거리<각도 ──
+  if (s.includes(',') || s.includes('<')) {
+    const base = cmd.pts && cmd.pts.length ? cmd.pts[cmd.pts.length - 1] : null;
+    const cp = parsePolar(s, base);
+    if (!cp) {
+      if (s.startsWith('@') && !base) toast('기준점이 없습니다 — 먼저 점을 탭하거나 x,y로 입력하세요');
+      else toast('좌표 형식: x,y · @dx,dy · @거리<각도');
+      return false;
     }
-    handlePoint({ x: wx, y: wy, type: 'num' });
+    handlePoint({ x: cp.x, y: cp.y, type: 'num' });
     return true;
   }
-  if (t === 'poly' && s.toLowerCase() === 'c') { if (cmd.pts.length >= 3) { finishPoly(true); return true; } }
+  const up = s.toUpperCase();
+  // ── 표준 서브옵션 ──
+  if (t === 'line' && up === 'C') { closeLineLoop(); return true; }
+  if (t === 'line' && up === 'U') { undoLineSeg(); return true; }
+  if (t === 'poly' && up === 'C') { if (cmd.pts.length >= 3) { finishPoly(true); return true; } return false; }
+  if (t === 'poly' && up === 'U') { if (cmd.pts.length) { cmd.pts.pop(); toast('직전 꼭짓점 취소'); return true; } return false; }
+  if (t === 'circle' && up === 'D') { cmd.circleDiam = !cmd.circleDiam; updatePrompt(); toast(cmd.circleDiam ? '지름 모드 — 지름(mm) 입력' : '반지름 모드 — 반지름(mm) 입력'); return true; }
+  if (t === 'xline' && (up === 'H' || up === 'V')) { cmd.xlMode = up; updatePrompt(); toast(up === 'H' ? '수평 보조선 — 기준점을 탭하세요' : '수직 보조선 — 기준점을 탭하세요'); return true; }
+  if (t === 'fillet' && up === 'R') { cmd.filletPending = true; toast('필렛 반지름을 입력하세요 (0 = 직각 코너)'); return true; }
+  if (t === 'chamfer' && up === 'D') { cmd.chaPending = 'd1'; toast('첫 번째 모따기 거리 d1을 입력하세요'); return true; }
+  if (t === 'zoom') {
+    if (up === 'E' || up === 'A') { fitView(); finishZoom(); toast('전체 범위 보기'); return true; }
+    if (up === 'P') {
+      const pv = cmd.zoomPrev || viewStack[viewStack.length - 1];
+      if (pv) { S.view = { tx: pv.tx, ty: pv.ty, scale: pv.scale }; invalidate(); toast('이전 뷰'); }
+      else toast('이전 뷰가 없습니다');
+      finishZoom(); return true;
+    }
+    if (up === '+' || up === '=') { zoomAt(CW / 2, CH / 2, 1.25); finishZoom(); return true; }
+    if (up === '-' || up === '_') { zoomAt(CW / 2, CH / 2, 0.8); finishZoom(); return true; }
+  }
   const numv = parseFloat(s);
   if (!Number.isFinite(numv)) { toast('숫자를 입력하세요'); return false; }
+  if (t === 'zoom') { if (!(numv > 0)) { toast('0보다 큰 배율을 입력하세요'); return false; } zoomAt(CW / 2, CH / 2, numv); finishZoom(); return true; }
+  if (t === 'fillet' && cmd.filletPending) { if (numv < 0) return false; S.filletR = numv; cmd.filletPending = false; toast(`필렛 반지름 R=${fmtNum(numv, 1)} — 두 선을 차례로 탭하세요`); updatePrompt(); return true; }
+  if (t === 'chamfer' && cmd.chaPending) {
+    if (numv < 0) return false;
+    if (cmd.chaPending === 'd1') { S.chaD1 = numv; cmd.chaPending = 'd2'; toast(`d1=${fmtNum(numv, 1)} — 두 번째 거리 d2를 입력하세요`); }
+    else { S.chaD2 = numv; cmd.chaPending = null; toast(`모따기 거리 d1=${fmtNum(S.chaD1, 1)} · d2=${fmtNum(numv, 1)} — 두 선을 차례로 탭하세요`); }
+    updatePrompt(); return true;
+  }
+  if (t === 'polygon') {
+    if (!cmd.sides) {
+      if (numv < 3 || numv > 64) { toast('변 개수는 3~64 사이로 입력하세요'); return false; }
+      cmd.sides = Math.round(numv); updatePrompt(); toast(`정${cmd.sides}각형 — 중심점을 입력하세요`); return true;
+    }
+    if (!cmd.pts.length) { toast('먼저 중심점을 입력하세요 (x,y)'); return false; }
+    if (!(numv > 0)) return false;
+    // 숫자로 반지름을 입력하면 첫 꼭짓점은 오른쪽(0°) 기준 — 값이 재현 가능하도록 고정
+    pushUndo(); addPolygonEnt(cmd.pts[0], numv, cmd.sides, 0); cmd.pts = []; updatePrompt(); invalidate(); updateHistoryButtons(); return true;
+  }
+  if (t === 'ellipse') {
+    if (!cmd.pts.length) { toast('먼저 중심점을 입력하세요 (x,y)'); return false; }
+    if (!(numv > 0)) return false;
+    if (cmd.elRx == null) { cmd.elRx = numv; updatePrompt(); toast(`가로 반지름 ${fmtNum(numv, 0)} mm — 세로 반지름을 입력하세요`); return true; }
+    pushUndo(); addEllipseEnt(cmd.pts[0], cmd.elRx, numv); cmd.pts = []; cmd.elRx = null; updatePrompt(); invalidate(); updateHistoryButtons(); return true;
+  }
+  if (t === 'scale') {
+    if (!cmd.pts.length) { toast('먼저 기준점을 입력하세요 (x,y)'); return false; }
+    if (!(numv > 0)) { toast('0보다 큰 배율을 입력하세요'); return false; }
+    applyScale(numv, cmd.pts[0]); return true;
+  }
   if (t === 'offset') {
     if (!(numv > 0)) { toast('0보다 큰 거리를 입력하세요'); return false; }
     S.offsetDist = numv; cmd.dist = numv;
@@ -1518,8 +1943,8 @@ function applyNumInput(raw) {
   if (t === 'circle') {
     if (!cmd.pts.length) { toast('먼저 중심점을 탭하세요'); return false; }
     if (numv <= 0) return false;
-    const c = cmd.pts[0];
-    pushUndo(); addEntity({ type: 'circle', layer: S.currentLayer, color: null, lw: null, cx: c.x, cy: c.y, r: numv });
+    const c = cmd.pts[0]; const r = cmd.circleDiam ? numv / 2 : numv;
+    pushUndo(); addEntity({ type: 'circle', layer: S.currentLayer, color: null, lw: null, cx: c.x, cy: c.y, r });
     cmd.pts = []; updatePrompt(); invalidate(); updateHistoryButtons(); return true;
   }
   if (t === 'rect') {
@@ -1553,6 +1978,388 @@ function commitNumInput(forceFinish) {
   updatePrompt(); invalidate();
 }
 
+/* ═════════════════════ v3.1 신규 도형·편집 도구 헬퍼 ═════════════════════ */
+function closeLineLoop() {
+  if (!cmd.linePts || cmd.linePts.length < 3) { toast('닫으려면 점이 3개 이상 필요합니다'); return; }
+  const a = cmd.linePts[cmd.linePts.length - 1], b = cmd.linePts[0];
+  if (Math.hypot(a.x - b.x, a.y - b.y) > 1e-6) {
+    pushUndo();
+    addEntity({ type: 'line', layer: S.currentLayer, color: null, lw: null, x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+  }
+  cmd.pts = []; cmd.linePts = null; cmd.lineIds = null;
+  spatial.markDirty(); updatePerfBadge();
+  updatePrompt(); invalidate(); updateHistoryButtons();
+  toast('선 닫기 완료 (C)');
+  cmdLog('LINE — 닫기 완료 (C)');
+}
+function undoLineSeg() {
+  if (!cmd.linePts || cmd.linePts.length < 2) { toast('취소할 선분이 없습니다'); return; }
+  const id = cmd.lineIds && cmd.lineIds.pop();
+  if (id != null) S.entities = S.entities.filter(e => e.id !== id);
+  cmd.linePts.pop();
+  const prev = cmd.linePts[cmd.linePts.length - 1];
+  cmd.pts = [{ x: prev.x, y: prev.y }];
+  spatial.markDirty(); updatePerfBadge(); updatePrompt(); invalidate();
+  toast('직전 선분 취소 (U)');
+}
+function addPolygonEnt(c, r, sides, a0) {
+  const pts = [];
+  for (let i = 0; i < sides; i++) { const a = a0 + i * Math.PI * 2 / sides; pts.push({ x: c.x + Math.cos(a) * r, y: c.y + Math.sin(a) * r, bulge: 0 }); }
+  const e = addEntity({ type: 'poly', layer: S.currentLayer, color: null, lw: null, closed: true, pts, kind: 'polygon', sides });
+  toast(`정${sides}각형 생성 · 반지름 ${fmtNum(r, 1)} mm`);
+  return e;
+}
+function addEllipseEnt(c, rx, ry) {
+  const N = 72; const pts = [];
+  for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2; pts.push({ x: c.x + Math.cos(a) * rx, y: c.y + Math.sin(a) * ry, bulge: 0 }); }
+  addEntity({ type: 'poly', layer: S.currentLayer, color: null, lw: null, closed: true, pts, kind: 'ellipse', erx: rx, ery: ry });
+  toast(`타원 생성 · 가로 ${fmtNum(rx, 1)} × 세로 ${fmtNum(ry, 1)} mm`);
+}
+function scaleEntity(e, k, bx, by) {
+  const S2 = (x, y) => ({ x: bx + (x - bx) * k, y: by + (y - by) * k });
+  if (e.type === 'line') { const a = S2(e.x1, e.y1), b = S2(e.x2, e.y2); e.x1 = a.x; e.y1 = a.y; e.x2 = b.x; e.y2 = b.y; }
+  else if (e.type === 'poly') { e.pts.forEach(p => { const q = S2(p.x, p.y); p.x = q.x; p.y = q.y; }); }
+  else if (e.type === 'hatch') { (e.pts || []).forEach(p => { const q = S2(p.x, p.y); p.x = q.x; p.y = q.y; }); if (e.spacing) e.spacing *= k; hatchCache.delete(e); }
+  else if (e.type === 'circle' || e.type === 'arc') { const q = S2(e.cx, e.cy); e.cx = q.x; e.cy = q.y; e.r *= k; }
+  else if (e.type === 'text') { const q = S2(e.x, e.y); e.x = q.x; e.y = q.y; e.h = (e.h || S.textH) * k; }
+  else if (e.type === 'block') { const q = S2(e.x, e.y); e.x = q.x; e.y = q.y; }
+  else if (e.type === 'point' || e.type === 'xline') { const q = S2(e.x, e.y); e.x = q.x; e.y = q.y; }
+  else if (e.type === 'dim') { const a = S2(e.x1, e.y1), b = S2(e.x2, e.y2); e.x1 = a.x; e.y1 = a.y; e.x2 = b.x; e.y2 = b.y; e.off = (e.off || 0) * k; if (e.h) e.h *= k; }
+}
+function applyScale(k, base) {
+  const sel = selectedEntities().filter(e => !isLocked(e));
+  if (!sel.length) { toast('선택된 객체가 없습니다'); setTool('select'); return; }
+  if (!(k > 0)) { toast('0보다 큰 배율을 입력하세요'); return; }
+  pushUndo();
+  for (const e of sel) scaleEntity(e, k, base.x, base.y);
+  spatial.markDirty(); updatePerfBadge();
+  const pc = cmd.cursor, pp = cmd.pt;
+  cmd = { tool: 'select', pts: [], result: null, cursor: pc, pt: pp, lastDir: null };
+  toast(`축척 ${k.toFixed(3)}× 적용 · ${sel.length}개`);
+  updateToolButtons(); updatePrompt(); selectionChanged(); updateHistoryButtons(); invalidate();
+  if (mode3d) rebuild3D(true);
+}
+
+/* ── 필렛 · 모따기 기하 ── */
+function lineIntersectP(e1, e2) {
+  const d1x = e1.x2 - e1.x1, d1y = e1.y2 - e1.y1, d2x = e2.x2 - e2.x1, d2y = e2.y2 - e2.y1;
+  const den = d1x * d2y - d1y * d2x;
+  if (Math.abs(den) < 1e-9) return null;
+  const t = ((e2.x1 - e1.x1) * d2y - (e2.y1 - e1.y1) * d2x) / den;
+  return { x: e1.x1 + t * d1x, y: e1.y1 + t * d1y };
+}
+function prepareCorner(e, pick, P) {
+  const dx = e.x2 - e.x1, dy = e.y2 - e.y1, L = Math.hypot(dx, dy) || 1e-9;
+  const ux = dx / L, uy = dy / L;
+  const dot = (pick.x - P.x) * ux + (pick.y - P.y) * uy;
+  const sgn = dot >= 0 ? 1 : -1;
+  const u = { x: ux * sgn, y: uy * sgn };
+  const d1 = Math.hypot(pick.x - e.x1, pick.y - e.y1), d2 = Math.hypot(pick.x - e.x2, pick.y - e.y2);
+  return { u, far: d1 >= d2 ? '1' : '2' }; // 픽점에서 먼 끝점을 모서리/접점으로 교체
+}
+function cornerCoords(e, c, T) {
+  return c.far === '1' ? { x1: T.x, y1: T.y, x2: e.x2, y2: e.y2 } : { x1: e.x1, y1: e.y1, x2: T.x, y2: T.y };
+}
+function filletTwoLines(e1, p1, e2, p2, R) {
+  const P = lineIntersectP(e1, e2);
+  if (!P) return { error: '두 선이 평행해 모서리를 만들 수 없습니다' };
+  const c1 = prepareCorner(e1, p1, P), c2 = prepareCorner(e2, p2, P);
+  if (!(R > 0)) return { a: cornerCoords(e1, c1, P), b: cornerCoords(e2, c2, P), arc: null };
+  const dot = clamp(c1.u.x * c2.u.x + c1.u.y * c2.u.y, -1, 1);
+  const th = Math.acos(dot);
+  if (th < 0.01 || th > Math.PI - 0.01) return { error: '두 선이 평행하거나 일직선입니다' };
+  const t = R / Math.tan(th / 2);
+  const T1 = { x: P.x + c1.u.x * t, y: P.y + c1.u.y * t };
+  const T2 = { x: P.x + c2.u.x * t, y: P.y + c2.u.y * t };
+  let bx = c1.u.x + c2.u.x, by = c1.u.y + c2.u.y; const bl = Math.hypot(bx, by) || 1; bx /= bl; by /= bl;
+  const distC = R / Math.sin(th / 2);
+  const C = { x: P.x + bx * distC, y: P.y + by * distC };
+  const aA = norm360(deg(Math.atan2(T1.y - C.y, T1.x - C.x))), aB = norm360(deg(Math.atan2(T2.y - C.y, T2.x - C.x)));
+  let a0, a1;
+  if (norm360(aB - aA) <= 180) { a0 = aA; a1 = aB; } else { a0 = aB; a1 = aA; }
+  return {
+    a: cornerCoords(e1, c1, T1), b: cornerCoords(e2, c2, T2),
+    arc: { type: 'arc', layer: e1.layer, color: e1.color ?? null, lw: e1.lw ?? null, cx: C.x, cy: C.y, r: R, a0, a1 }
+  };
+}
+function chamferTwoLines(e1, p1, e2, p2, d1, d2) {
+  const P = lineIntersectP(e1, e2);
+  if (!P) return { error: '두 선이 평행해 모따기를 만들 수 없습니다' };
+  const c1 = prepareCorner(e1, p1, P), c2 = prepareCorner(e2, p2, P);
+  if (!(d1 > 0) && !(d2 > 0)) return { a: cornerCoords(e1, c1, P), b: cornerCoords(e2, c2, P), line: null };
+  const T1 = { x: P.x + c1.u.x * d1, y: P.y + c1.u.y * d1 };
+  const T2 = { x: P.x + c2.u.x * d2, y: P.y + c2.u.y * d2 };
+  return {
+    a: cornerCoords(e1, c1, T1), b: cornerCoords(e2, c2, T2),
+    line: { type: 'line', layer: e1.layer, color: e1.color ?? null, lw: e1.lw ?? null, x1: T1.x, y1: T1.y, x2: T2.x, y2: T2.y }
+  };
+}
+
+/* ── 분해 · 결합 · 정리 · 재생성 ── */
+function explodeSelection() {
+  const targets = selectedEntities().filter(e => !isLocked(e) && (e.type === 'block' || e.type === 'poly'));
+  if (!targets.length) { toast('분해할 블록·폴리선을 선택하세요'); return 0; }
+  pushUndo();
+  const ids = new Set(targets.map(e => e.id));
+  S.entities = S.entities.filter(e => !ids.has(e.id));
+  let made = 0;
+  for (const e of targets) {
+    if (e.type === 'block') {
+      for (const p of blockWorldEntities(e)) { addEntity({ ...p, layer: e.layer, color: e.color ?? p.color ?? null, lw: e.lw ?? p.lw ?? null }); made++; }
+    } else if (e.type === 'poly') {
+      const pts = e.pts, n = pts.length, lim = e.closed ? n : n - 1;
+      for (let i = 0; i < lim; i++) {
+        const p = pts[i], q = pts[(i + 1) % n];
+        if (p.bulge) {
+          const midArr = bulgeArc(p, q, p.bulge);
+          const mid = midArr[Math.floor(midArr.length / 2)];
+          const arc = arcFrom3(p, mid, q);
+          if (arc) { addEntity({ type: 'arc', layer: e.layer, color: e.color ?? null, lw: e.lw ?? null, ...arc }); made++; continue; }
+        }
+        addEntity({ type: 'line', layer: e.layer, color: e.color ?? null, lw: e.lw ?? null, x1: p.x, y1: p.y, x2: q.x, y2: q.y }); made++;
+      }
+    }
+  }
+  S.sel.clear(); spatial.markDirty(); afterDocChange(); updateHistoryButtons();
+  toast(`분해 완료 — ${targets.length}개 객체 → ${made}개 생성`);
+  cmdLog(`EXPLODE — ${targets.length}개 → ${made}개`);
+  return made;
+}
+function joinSelection() {
+  const lines = selectedEntities().filter(e => e.type === 'line' && !isLocked(e));
+  if (lines.length < 2) { toast('결합할 선분을 2개 이상 선택하세요'); return 0; }
+  const sb = selBounds(lines); const diag = sb ? Math.hypot(sb.x1 - sb.x0, sb.y1 - sb.y0) : 1000;
+  const eps = Math.max(0.5, diag * 1e-5);
+  const segs = lines.map(e => ({ e, a: { x: e.x1, y: e.y1 }, b: { x: e.x2, y: e.y2 }, used: false }));
+  const eq = (p, q) => Math.hypot(p.x - q.x, p.y - q.y) <= eps;
+  const chains = [];
+  for (let i = 0; i < segs.length; i++) {
+    if (segs[i].used) continue;
+    const pts = [segs[i].a, segs[i].b]; const used = [segs[i]]; segs[i].used = true;
+    let ext = true;
+    while (ext) {
+      ext = false;
+      for (const s of segs) {
+        if (s.used) continue;
+        const last = pts[pts.length - 1], first = pts[0];
+        if (eq(last, s.a)) { pts.push(s.b); s.used = true; used.push(s); ext = true; break; }
+        if (eq(last, s.b)) { pts.push(s.a); s.used = true; used.push(s); ext = true; break; }
+        if (eq(first, s.b)) { pts.unshift(s.a); s.used = true; used.push(s); ext = true; break; }
+        if (eq(first, s.a)) { pts.unshift(s.b); s.used = true; used.push(s); ext = true; break; }
+      }
+    }
+    const closed = pts.length > 3 && eq(pts[0], pts[pts.length - 1]);
+    if (closed) pts.pop();
+    chains.push({ pts, closed, used });
+  }
+  const good = chains.filter(c => c.used.length >= 2 && (c.pts.length >= 3 || c.closed));
+  if (!good.length) { toast('맞닿은 선분이 없어 결합할 수 없습니다'); return 0; }
+  pushUndo();
+  const removeIds = new Set(); for (const c of good) for (const s of c.used) removeIds.add(s.e.id);
+  S.entities = S.entities.filter(e => !removeIds.has(e.id));
+  const newIds = [];
+  for (const c of good) {
+    const first = c.used[0].e;
+    const ne = addEntity({ type: 'poly', layer: first.layer, color: first.color ?? null, lw: first.lw ?? null, closed: !!c.closed, pts: c.pts.map(p => ({ x: p.x, y: p.y, bulge: 0 })) });
+    newIds.push(ne.id);
+  }
+  S.sel = new Set(newIds);
+  spatial.markDirty(); afterDocChange(); updateHistoryButtons();
+  toast(`결합 완료 — 선분 ${removeIds.size}개 → 폴리선 ${newIds.length}개`);
+  cmdLog(`JOIN — ${removeIds.size} → ${newIds.length}`);
+  return newIds.length;
+}
+function purgeDoc() {
+  const seen = new Set(); const out = [];
+  let dup = 0, zero = 0, empty = 0;
+  for (const e of S.entities) {
+    if (e.type === 'line' && Math.hypot(e.x2 - e.x1, e.y2 - e.y1) < 1e-6) { zero++; continue; }
+    if (e.type === 'poly' && (!e.pts || e.pts.length < 2)) { empty++; continue; }
+    if (e.type === 'hatch' && (!e.pts || e.pts.length < 3)) { empty++; continue; }
+    if (e.type === 'text' && !String(e.text || '').trim()) { empty++; continue; }
+    const { id, ...rest } = e;
+    const key = e.type + ':' + JSON.stringify(rest);
+    if (seen.has(key)) { dup++; continue; }
+    seen.add(key); out.push(e);
+  }
+  if (!dup && !zero && !empty) { toast('정리할 중복·빈 객체가 없습니다'); return 0; }
+  pushUndo();
+  S.entities = out; S.sel.clear();
+  spatial.markDirty(); afterDocChange(); updateHistoryButtons();
+  toast(`정리 완료 — 중복 ${dup} · 길이 0 ${zero} · 빈 객체 ${empty} 제거 (${out.length}개 남음)`);
+  cmdLog(`PURGE — 중복 ${dup} · 길이 0 ${zero} · 빈 객체 ${empty} 제거`);
+  return dup + zero + empty;
+}
+function regenView() {
+  spatial.markDirty();
+  spatial.ensure(S.entities);
+  updatePerfBadge();
+  invalidate();
+  toast(`REGEN — 공간 인덱스 재작성 (${fmtNum(S.entities.length, 0)}개 · ${spatial.stats.lastBuildMs}ms)`);
+  cmdLog(`REGEN — ${fmtNum(S.entities.length, 0)}개 · 인덱스 ${spatial.stats.lastBuildMs}ms`);
+}
+
+/* ── 객체 정보 (LIST) ── */
+function fmtPt(p) { return `(${fmtNum(p.x, 1)}, ${fmtNum(p.y, 1)})`; }
+function entityInfoHTML(e) {
+  const L = layerOf(e.layer) || {};
+  const kind = e.kind === 'ellipse' ? '타원(폴리선 근사)' : e.kind === 'polygon' ? `정${e.sides || ''}각형(폴리선)` : (TYPE_KO[e.type] || e.type);
+  const rows = [['유형', kind], ['레이어', `${e.layer || '0'}${L.locked ? ' (잠금)' : ''}${L.visible === false ? ' (숨김)' : ''}`], ['색상', effColor(e)], ['선굵기', e.lw != null ? String(e.lw) : '레이어 따름']];
+  const add = (k, v) => rows.push([k, String(v)]);
+  if (e.type === 'line') { const len = Math.hypot(e.x2 - e.x1, e.y2 - e.y1); add('시작점', fmtPt({ x: e.x1, y: e.y1 })); add('끝점', fmtPt({ x: e.x2, y: e.y2 })); add('길이', `${fmtNum(len, 1)} mm`); add('각도', `${norm360(deg(Math.atan2(e.y2 - e.y1, e.x2 - e.x1))).toFixed(1)}°`); }
+  else if (e.type === 'poly') { const n = e.pts.length; add('꼭짓점', `${n}개 · ${e.closed ? '닫힘' : '열림'}`); add('길이', `${fmtNum(polyLen(e), 1)} mm`); if (e.closed) { const ar = Math.abs(polyArea(e.pts)); add('면적', `${(ar / 1e6).toFixed(3)} ㎡ (${fmtNum(ar, 0)} mm²)`); } add('첫 점', fmtPt(e.pts[0])); }
+  else if (e.type === 'circle') { add('중심', fmtPt(e)); add('반지름', `${fmtNum(e.r, 1)} mm`); add('지름', `${fmtNum(e.r * 2, 1)} mm`); add('둘레', `${fmtNum(2 * Math.PI * e.r, 1)} mm`); add('면적', `${(Math.PI * e.r * e.r / 1e6).toFixed(3)} ㎡`); }
+  else if (e.type === 'arc') { const sw = norm360(e.a1 - e.a0) || 360; add('중심', fmtPt(e)); add('반지름', `${fmtNum(e.r, 1)} mm`); add('시작→끝 각', `${norm360(e.a0).toFixed(1)}° → ${norm360(e.a1).toFixed(1)}° (${sw.toFixed(1)}°)`); add('호 길이', `${fmtNum(e.r * rad(sw), 1)} mm`); }
+  else if (e.type === 'text') { add('내용', String(e.text ?? '')); add('높이', `${fmtNum(e.h || S.textH, 1)} mm`); add('위치', fmtPt({ x: e.x, y: e.y })); add('회전', `${e.rot || 0}°`); }
+  else if (e.type === 'dim') { const dg = dimGeom(e); add('측정 길이', `${fmtNum(dg.len, 1)} mm`); add('점1', fmtPt({ x: e.x1, y: e.y1 })); add('점2', fmtPt({ x: e.x2, y: e.y2 })); add('오프셋', `${fmtNum(e.off || 0, 1)} mm`); }
+  else if (e.type === 'block') { const def = BLOCK_MAP[e.name]; add('블록', def ? def.name : e.name); add('위치', fmtPt({ x: e.x, y: e.y })); add('회전', `${e.rot || 0}°`); }
+  else if (e.type === 'hatch') { add('패턴', `${e.pattern || 'diag'} · 간격 ${fmtNum(e.spacing || 0, 0)} mm`); add('꼭짓점', `${(e.pts || []).length}개`); }
+  else if (e.type === 'point') { add('좌표', `X ${fmtNum(e.x, 1)} · Y ${fmtNum(e.y, 1)} · Z 0`); }
+  else if (e.type === 'xline') { add('기준점', fmtPt({ x: e.x, y: e.y })); add('방향', `${norm360(e.ang || 0).toFixed(1)}° (${Math.abs(e.ang || 0) < 1e-6 ? '수평' : Math.abs((e.ang || 0) - 90) < 1e-6 ? '수직' : '임의'})`); }
+  return `<div class="info-item"><div class="info-head"><b>${esc(kind)}</b><span>#${e.id}</span></div><div class="info-rows">${rows.map(([k, v]) => `<div class="info-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div></div>`;
+}
+function showListInfo(ents) {
+  if (!ents || !ents.length) { toast('객체가 없습니다'); return; }
+  $('infoTitle').textContent = `📋 객체 정보 (LIST) — ${ents.length}개`;
+  $('infoBody').innerHTML = ents.map(entityInfoHTML).join('');
+  $('infoModal').hidden = false;
+  cmdLog(`LIST — ${ents.length}개 객체 정보 표시`);
+}
+function openHelp() { $('helpBody').innerHTML = cheatSheetHTML(); $('helpModal').hidden = false; cmdLog('HELP — 명령어 치트시트'); }
+function closeHelp() { $('helpModal').hidden = true; }
+function closeInfo() { $('infoModal').hidden = true; }
+
+/* ═════════════════════ v3.1 명령어 커맨드라인 실행기 ═════════════════════ */
+function cmdLog(text, cls) { if (cmdBar) cmdBar.log(text, cls); }
+function enterCollect(id) {
+  cmd = { tool: 'select', pts: [], result: null, collecting: id, cursor: cmd.cursor, pt: cmd.pt };
+  toast('객체를 선택하고 Enter — 클릭/드래그 · ALL=전체');
+  updatePrompt(); updateToolButtons(); invalidate();
+}
+function transitionCollect() {
+  const c = cmd.collecting; if (!c) return;
+  if (!S.sel.size) { toast('객체를 먼저 선택하세요'); return; }
+  if (c === 'erase') { deleteSelection(); cmd.collecting = null; updatePrompt(); return; }
+  if (c === 'explode') { cmd.collecting = null; explodeSelection(); updatePrompt(); return; }
+  if (c === 'join') { cmd.collecting = null; joinSelection(); updatePrompt(); return; }
+  if (c === 'array') { cmd.collecting = null; openArrayModal(); updatePrompt(); return; }
+  startToolCommand(c);
+}
+function startToolCommand(id) {
+  if (mode3d && id !== 'zoom') toggle3D(false);
+  setTool(id);
+  if (cmd.tool !== id) return; // setTool 거부(레이어 숨김 등)
+  if (id === 'polygon') cmd.sides = null;
+  if (id === 'zoom') cmd.zoomPrev = { ...S.view };
+  const def = COMMANDS.find(c => c.id === id);
+  if (def) cmdLog(`▸ ${def.aliases.slice(0, 3).join(' / ')} — ${def.desc}`);
+  updatePrompt();
+}
+function finishZoom() { setTool('select'); updatePrompt(); }
+function finishActiveTool() {
+  const t = cmd.tool;
+  if (t === 'poly' && cmd.pts.length >= 2) finishPoly(false);
+  else if (t === 'area' && cmd.pts.length >= 3) finishArea();
+  if (cmd.tool !== 'select') setTool('select');
+  updatePrompt();
+  cmdLog('— 명령 종료 (Command:)');
+}
+function handleActiveToolInput(raw) {
+  const t = cmd.tool;
+  if (raw === '') { finishActiveTool(); return true; }
+  if (t === 'text') return false;
+  const up = raw.toUpperCase();
+  const isNum = /^[-+]?[\d.]/.test(raw) || raw.includes(',') || raw.includes('<');
+  const opt = ((t === 'line' || t === 'poly') && (up === 'C' || up === 'U')) || (t === 'circle' && up === 'D') ||
+    (t === 'xline' && (up === 'H' || up === 'V')) || (t === 'fillet' && up === 'R') || (t === 'chamfer' && up === 'D') ||
+    (t === 'zoom' && ['E', 'A', 'P', '+', '-', '='].includes(up));
+  if (!isNum && !opt) {
+    const def = lookupCommand(raw);
+    if (def) { runCommand(def); return true; }
+  }
+  if (applyNumInput(raw)) return true;
+  return false;
+}
+function runCommand(def) {
+  lastCommand = def;
+  const id = def.id;
+  if (S.compare && id !== 'diff') exitCompare(true);
+  if (mode3d && !['plot', 'est', 'diff', 'share', 'save', 'zoom', 'regen', 'layer', 'insert', 'help'].includes(id)) toggle3D(false);
+  cmdLog(`▸ ${def.aliases.slice(0, 3).join(' / ')} — ${def.ko}`, 'run');
+  switch (id) {
+    case 'erase': if (S.sel.size) deleteSelection(); else enterCollect('erase'); break;
+    case 'undo': undo(); break;
+    case 'redo': redo(); break;
+    case 'adim': autoDimension(); break;
+    case 'purge': purgeDoc(); break;
+    case 'regen': regenView(); break;
+    case 'help': openHelp(); break;
+    case 'layer': openLayers(); break;
+    case 'insert': openBlockDrawer(); break;
+    case 'plot': openSheet(); break;
+    case 'mep': runAutoMep(); break;
+    case 'est': openEstimateDrawer(); break;
+    case 'diff': openCompareModal(); break;
+    case 'share': openShareModal(); break;
+    case 'save': saveJSON(); break;
+    case 'list': if (S.sel.size) showListInfo(selectedEntities().filter(isVisible)); else startToolCommand('list'); break;
+    case 'explode': if (S.sel.size) explodeSelection(); else enterCollect('explode'); break;
+    case 'join': if (S.sel.size) joinSelection(); else enterCollect('join'); break;
+    case 'array': if (S.sel.size) openArrayModal(); else enterCollect('array'); break;
+    case 'move': case 'copy': case 'rotate': case 'mirror': case 'scale':
+      if (S.sel.size) startToolCommand(id); else enterCollect(id);
+      break;
+    default: startToolCommand(id);
+  }
+  updatePrompt();
+}
+function executeCommandLine(raw) {
+  const s = String(raw == null ? '' : raw).trim();
+  // 1) 객체 선택 대기 (collecting) 중
+  if (cmd.tool === 'select' && cmd.collecting) {
+    if (!s) { transitionCollect(); return; }
+    if (s.toUpperCase() === 'ALL') {
+      S.sel = new Set(S.entities.filter(e => isVisible(e) && !isLocked(e)).map(e => e.id));
+      selectionChanged(); updatePrompt();
+      toast(`${S.sel.size}개 전체 선택 — Enter로 계속`); cmdLog(`ALL — ${S.sel.size}개 선택`);
+      return;
+    }
+  }
+  // 2) 활성 도구 입력 (옵션 · 좌표 · 숫자)
+  if (cmd.tool !== 'select') {
+    if (handleActiveToolInput(s)) return;
+    const def2 = lookupCommand(s);
+    if (def2) { runCommand(def2); return; }
+    return;
+  }
+  // 3) 빈 Enter/Space = 직전 명령 반복
+  if (!s) {
+    if (lastCommand) { cmdLog(`↻ ${lastCommand.aliases[0]} — 직전 명령 반복`); runCommand(lastCommand); }
+    else cmdLog('명령어를 입력하세요 — HELP=전체 명령어');
+    return;
+  }
+  // 4) 명령 해석
+  const def = lookupCommand(s);
+  if (!def) {
+    toast(`알 수 없는 명령: ${s} — HELP로 명령어 목록을 보세요`);
+    cmdLog(`✗ 알 수 없는 명령: ${s} — HELP=명령어 목록`, 'err');
+    return;
+  }
+  runCommand(def);
+}
+function cancelCommandLine() {
+  if (cmd.tool !== 'select' || cmd.collecting) {
+    S.sel.clear();
+    cmd = { tool: 'select', pts: [], result: null, cursor: cmd.cursor, pt: cmd.pt };
+    selectionChanged(); updatePrompt();
+    cmdLog('Esc — 취소 (Command:)', 'warn');
+    return;
+  }
+  if (S.sel.size) { S.sel.clear(); inspOpen = false; selectionChanged(); cmdLog('Esc — 선택 해제', 'warn'); }
+  else cmdLog('Esc — 취소', 'warn');
+  updatePrompt();
+}
+
 /* ───────────────────── 포인터 이벤트 ───────────────────── */
 function updateCursorFromScreen(sx, sy) {
   cmd.screen = [sx, sy];
@@ -1571,9 +2378,12 @@ function doBoxSelect(b, shift) {
   const x0 = Math.min(a.x, c.x), x1 = Math.max(a.x, c.x), y0 = Math.min(a.y, c.y), y1 = Math.max(a.y, c.y);
   if (!shift) S.sel.clear();
   let n = 0;
-  for (const e of S.entities) {
-    if (!isVisible(e) || isLocked(e)) continue;
-    const bb = entBB(e); if (!bb) continue;
+  spatial.ensure(S.entities);
+  const cand = spatial.query(x0, y0, x1, y1);
+  for (const i of cand) {
+    const e = S.entities[i];
+    if (!e || !isVisible(e) || isLocked(e)) continue;
+    const bb = spatial.bb(e); if (!bb) continue;
     if (bb.x1 >= x0 && bb.x0 <= x1 && bb.y1 >= y0 && bb.y0 <= y1) { S.sel.add(e.id); n++; }
   }
   selectionChanged();
@@ -1597,8 +2407,9 @@ function handleCanvasClick(sx, sy, shift) {
     const hit = hitTest(raw.x, raw.y, tol);
     if (hit) {
       if (shift) { if (S.sel.has(hit.id)) S.sel.delete(hit.id); else S.sel.add(hit.id); }
+      else if (cmd.collecting) { S.sel.add(hit.id); }
       else { S.sel.clear(); S.sel.add(hit.id); }
-    } else if (!shift) S.sel.clear();
+    } else if (!shift && !cmd.collecting) S.sel.clear();
     if (!hit) inspOpen = false;
     selectionChanged();
     return;
@@ -1615,8 +2426,8 @@ cvs.addEventListener('pointerdown', (e) => {
   ptrs.set(e.pointerId, pos);
   if (ptrs.size === 1) {
     const panBtn = e.pointerType === 'mouse' && (e.button === 1 || (e.button === 0 && spaceDown));
-    if (panBtn) { gesture = { type: 'pan', sx: pos.x, sy: pos.y, tx: S.view.tx, ty: S.view.ty, moved: false }; cvs.classList.add('panning'); return; }
-    if (SHARE_VIEW && cmd.tool === 'select' && e.button === 0) { gesture = { type: 'pan', sx: pos.x, sy: pos.y, tx: S.view.tx, ty: S.view.ty, moved: false }; cvs.classList.add('panning'); return; }
+    if (panBtn) { captureFastView(); gesture = { type: 'pan', sx: pos.x, sy: pos.y, tx: S.view.tx, ty: S.view.ty, moved: false }; cvs.classList.add('panning'); return; }
+    if (SHARE_VIEW && cmd.tool === 'select' && e.button === 0) { captureFastView(); gesture = { type: 'pan', sx: pos.x, sy: pos.y, tx: S.view.tx, ty: S.view.ty, moved: false }; cvs.classList.add('panning'); return; }
     if (e.pointerType === 'mouse' && e.button === 2) { gesture = null; return; }
     if (cmd.tool === 'umove' && S.underlay && !S.underlay.locked) {
       pushUndo();
@@ -1626,6 +2437,7 @@ cvs.addEventListener('pointerdown', (e) => {
     gesture = { type: 'tap', id: e.pointerId, x0: pos.x, y0: pos.y, t: performance.now(), moved: false, box: null };
     updateCursorFromScreen(pos.x, pos.y);
   } else if (ptrs.size === 2) {
+    captureFastView();
     const [a, b] = [...ptrs.values()];
     gesture = { type: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, mid0: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, view0: { ...S.view } };
   }
@@ -1668,12 +2480,12 @@ cvs.addEventListener('pointerup', (e) => {
   const pos = { x: e.clientX - r.left, y: e.clientY - r.top };
   ptrs.delete(e.pointerId);
   if (!gesture) return;
-  if (gesture.type === 'pan') { cvs.classList.remove('panning'); gesture = null; return; }
-  if (gesture.type === 'pinch') { if (ptrs.size < 2) gesture = null; return; }
+  if (gesture.type === 'pan') { cvs.classList.remove('panning'); gesture = null; scheduleFastEnd(90); return; }
+  if (gesture.type === 'pinch') { if (ptrs.size < 2) { gesture = null; scheduleFastEnd(90); } return; }
   if (gesture.type === 'umove') { gesture = null; return; }
   if (gesture.type === 'tap' && gesture.id === e.pointerId) {
     const g0 = gesture; gesture = null;
-    if (cmd.tool === 'select' && g0.box) { doBoxSelect(g0.box, e.shiftKey); return; }
+    if (cmd.tool === 'select' && g0.box) { doBoxSelect(g0.box, e.shiftKey || !!cmd.collecting); return; }
     handleCanvasClick(pos.x, pos.y, e.shiftKey);
   }
 });
@@ -1692,8 +2504,10 @@ cvs.addEventListener('wheel', (e) => {
   const r = cvs.getBoundingClientRect();
   const sx = e.clientX - r.left, sy = e.clientY - r.top;
   const f = Math.exp(-e.deltaY * (e.ctrlKey ? 0.008 : 0.0014));
+  captureFastView();
   zoomAt(sx, sy, f);
   updateCursorFromScreen(sx, sy);
+  scheduleFastEnd(110);
 }, { passive: false });
 
 /* ───────────────────── 키보드 ───────────────────── */
@@ -1717,8 +2531,9 @@ document.addEventListener('keydown', (ev) => {
     if (!$('underlayDrawer').hidden) { closeUnderlayDrawer(); return; }
     if (inField) { ev.target.blur(); return; }
     if (mode3d) return;
+    if (cmd.collecting) { cmd.collecting = null; updatePrompt(); return; }
+    if (cmd.tool !== 'select') { S.sel.clear(); cmd.pts = []; setTool('select'); selectionChanged(); updatePrompt(); return; }
     if (cmd.pts.length || cmd.result) { resetCmd(); return; }
-    if (cmd.tool !== 'select') { setTool('select'); return; }
     if (S.sel.size) { S.sel.clear(); inspOpen = false; selectionChanged(); }
     return;
   }
@@ -1844,6 +2659,7 @@ function onInspectorChange(ev) {
       else if (['cx', 'cy', 'a0', 'a1', 'x', 'y', 'x1', 'y1', 'x2', 'y2'].includes(f)) single[f] = v;
     }
   }
+  spatial.markDirty();
   renderInspector(); updateHistoryButtons(); invalidate();
   if (mode3d) rebuild3D(true);
 }
@@ -1918,17 +2734,8 @@ function saveJSON() {
   toast('프로젝트(.json) 저장 완료');
 }
 function loadProject(d) {
-  S.nextId = 1;
-  const nd = normalizeDoc(d);
-  Object.assign(S, nd);
-  if (nd.nextId) S.nextId = nd.nextId;
-  S.sel.clear(); inspOpen = false; S.undoStack.length = 0; S.redoStack.length = 0;
-  S.underlay = null;
-  cmd = { tool: 'select', pts: [], result: null };
-  hideMeasureHud();
-  afterDocChange(); updateHistoryButtons();
-  if (d.view && Number.isFinite(d.view.scale) && d.view.scale > 0) { S.view = { tx: d.view.tx, ty: d.view.ty, scale: d.view.scale }; invalidate(); }
-  else fitView();
+  if (S.compare) exitCompare(true);
+  return setDoc(d, { view: d.view, keepUnderlay: false });
 }
 function loadDxfText(text, name) {
   const parsed = parseDxfText(text);
@@ -2407,14 +3214,27 @@ function downloadSheetPdf() {
 }
 
 /* ───────────────────── 3D 보기 ───────────────────── */
+let last3dLimited = { limited: 0, shown: 0 };
 function update3dHud(c) {
-  $('v3dHud').textContent = `벽 ${c.walls} · 유리 ${c.glass} · 설비 ${c.equip}${c.furn ? ' · 가구 ' + c.furn : ''}${c.pipe ? ' · 배관 ' + c.pipe + '동' : ''}${c.duct ? ' · 덕트 ' + c.duct + '동' : ''} · 바닥선 ${c.ground} — 드래그 회전 · 핀치/휠 줌`;
+  const lim = last3dLimited.limited ? ` · ⚡ 대용량 보호: 주요 레이어 ${fmtNum(last3dLimited.shown, 0)}개만 표시 (${fmtNum(last3dLimited.limited, 0)}개 생략)` : '';
+  $('v3dHud').textContent = `벽 ${c.walls} · 유리 ${c.glass} · 설비 ${c.equip}${c.furn ? ' · 가구 ' + c.furn : ''}${c.pipe ? ' · 배관 ' + c.pipe + '동' : ''}${c.duct ? ' · 덕트 ' + c.duct + '동' : ''} · 바닥선 ${c.ground}${lim} — 드래그 회전 · 핀치/휠 줌`;
 }
+const THREED_LIMIT = 8000;
 function rebuild3D(keepView) {
-  if (!v3d) return;
-  const scene = buildScene(S.entities, S.layers, { wallHeight: S.wallHeight });
+  if (!v3d) return 0;
+  let ents = S.entities, limited = 0;
+  if (ents.length > THREED_LIMIT) {
+    // v3.1 대용량 3D 보호: 벽체·유리·설비·배관·덕트·블록 등 주요 레이어 우선
+    const filtered = ents.filter(e => e.type === 'block' || ['wall', 'opening', 'equip', 'refpipe', 'duct'].includes(layerKind(e.layer)));
+    limited = ents.length - filtered.length;
+    ents = filtered;
+  }
+  const scene = buildScene(ents, S.layers, { wallHeight: S.wallHeight });
+  scene.limited = limited; scene.shown = ents.length;
+  last3dLimited = { limited, shown: ents.length };
   v3d.setScene(scene, keepView);
   if (v3d.active) { v3d.resize(); v3d.dirty = true; }
+  return limited;
 }
 function toggle3D(on) {
   if (!v3d) return;
@@ -2429,11 +3249,12 @@ function toggle3D(on) {
   if (mode3d) {
     $('wallHSlider').value = S.wallHeight;
     $('wallHVal').textContent = fmtNum(S.wallHeight, 0);
-    rebuild3D(false);
+    const lim = rebuild3D(false);
     v3d.setActive(true);
     v3d.setPreset('iso');
     v3d.resize(); v3d.draw();
     document.querySelectorAll('.v3d-presets button').forEach(b => b.classList.toggle('on', b.dataset.preset === 'iso'));
+    if (lim) toast(`대용량 3D 보호 — 주요 레이어 ${fmtNum(S.entities.length - lim, 0)}개만 입체 표시 (${fmtNum(lim, 0)}개 생략)`);
   } else {
     v3d.setActive(false);
     renderInspector(); updatePrompt(); updateToolButtons(); invalidate();
@@ -3112,9 +3933,33 @@ function wireUI() {
 function init() {
   buildToolbars();
   wireUI();
+  // v3.1 명령어 커맨드라인
+  cmdBar = new CommandBar({
+    root: $('cmdbar'), input: $('cmdInput'), auto: $('cmdAuto'), log: $('cmdLog'), label: $('cmdLabel'), hint: $('cmdHint'),
+    chev: $('cmdChev'), foldBtn: $('cmdFoldBtn'), fab: $('cmdFab'), runBtn: $('cmdRun'), helpBtn: $('cmdHelp'),
+    onRun: executeCommandLine, onCancel: cancelCommandLine,
+    isActive: () => cmd.tool !== 'select' || !!cmd.collecting,
+  });
+  $('helpClose').addEventListener('click', closeHelp);
+  $('helpModal').addEventListener('pointerdown', (e) => { if (e.target === $('helpModal')) closeHelp(); });
+  $('infoClose').addEventListener('click', closeInfo);
+  $('infoOk').addEventListener('click', closeInfo);
+  $('infoModal').addEventListener('pointerdown', (e) => { if (e.target === $('infoModal')) closeInfo(); });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') {
+      if (!$('helpModal').hidden) { closeHelp(); return; }
+      if (!$('infoModal').hidden) { closeInfo(); return; }
+    }
+    if (ev.key === '/' && !mode3d && !(ev.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ev.target.tagName))) {
+      ev.preventDefault();
+      if (window.matchMedia('(max-width: 820px)').matches) document.body.classList.add('cmd-open');
+      cmdBar.focus();
+    }
+  });
   resizeCanvas();
   v3d = new View3D($('gl3d'), { onHud: update3dHud });
   updateTogglesUI();
+  updatePerfBadge();
   setDoc(sampleApartment());
   if (location.hash && location.hash.startsWith('#d=')) initShareFromHash();
   requestAnimationFrame(() => { resizeCanvas(); fitView(); });
@@ -3144,5 +3989,13 @@ window.__daoncad = {
   autoDimension, applyHatchToShapes, applyHatchToSelection, openArrayModal, closeArrayModal, applyArray,
   openCompareModal, closeCompareModal, startCompare, startCompareDemo, exitCompare, diffEntities,
   openShareModal, closeShareModal, encodeShare, decodeShare, initShareFromHash, copyShareLink, saveShareQr,
-  computeEstimate, buildXlsx, DISCLAIMER
+  computeEstimate, buildXlsx, DISCLAIMER,
+  // v3.1 성능 · 명령어
+  spatial, executeCommandLine, runCommandText: executeCommandLine, cancelCommandLine, COMMANDS, lookupCommand, parsePolar,
+  get cmdBar() { return cmdBar; }, get lastCommand() { return lastCommand; },
+  addPolygonEnt, addEllipseEnt, scaleEntity, filletTwoLines, chamferTwoLines, purgeDoc, regenView,
+  explodeSelection, joinSelection, showListInfo, entityInfoHTML, openHelp, closeHelp, closeInfo,
+  get perf() { return { entities: S.entities.length, index: { ...spatial.stats, cell: spatial.cell, cells: spatial.cells.size, large: spatial.large.length, bbox: spatial.bbox } }; },
+  _drawNow: () => { rafId = 0; draw(); },
+  _renderOnce: () => { draw(); },
 };
