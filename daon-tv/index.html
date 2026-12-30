@@ -446,7 +446,7 @@ let state = { view: 'home', cat: 'all', ch: null, q: '' };
 let wish = new Set();
 let resume = [];     // [{i,t,d,at}] 이어보기
 let hist = [];       // [{i,at}] 최근 본 영상
-let heroList = [], heroIdx = 0, heroTimer = null;
+let heroList = [], heroIdx = 0, heroTimer = null, heroCache = {};
 let grids = {};
 
 /* ---------- utils ---------- */
@@ -565,7 +565,29 @@ function pickHeroes(){
   return picked.slice(0, 5);
 }
 
+// 대분류가 선택되면 그 대분류 채널들에서 히어로 5편을 뽑는다 (날짜 시드)
+function heroesFor(catId){
+  if (heroCache[catId]) return heroCache[catId];
+  const seed = hashStr(todayKey() + '|hero|' + catId);
+  const chs = DATA.channels.filter(c => c.cat === catId);
+  const first = [], extra = [];
+  for (const ch of chs){
+    const list = DATA.videos.filter(v => v.c === ch.id);
+    if (!list.length) continue;
+    const top = list.filter(v => v.v).sort((a, b) => b.v - a.v);
+    const src = top.length ? top : seededShuffle(list, seed ^ hashStr(ch.id));
+    first.push(src[0]);
+    for (let i = 1; i < Math.min(src.length, 4); i++) extra.push(src[i]);
+  }
+  const picked = seededShuffle(first, seed);
+  const rest = seededShuffle(extra, seed ^ 77);
+  while (picked.length < 5 && rest.length) picked.push(rest.shift());
+  heroCache[catId] = picked.slice(0, 5);
+  return heroCache[catId];
+}
+
 function paintHero(){
+  heroList = (state.view === 'home' && state.cat !== 'all') ? heroesFor(state.cat) : heroesFor('all');
   if (!heroList.length) return;
   heroIdx = ((heroIdx % heroList.length) + heroList.length) % heroList.length;
   const v = heroList[heroIdx], ch = chById.get(v.c);
@@ -795,6 +817,7 @@ function selectCat(id){
   if (!catsById.has(id)) return;
   closeSearchUI();
   state.cat = id; state.ch = null; state.view = 'home';
+  heroIdx = 0;
   renderHome();
   scrollTop();
 }
@@ -1135,7 +1158,7 @@ function bindEvents(){
     const dot = t.closest('.hero-dot');
     if (dot){ heroIdx = Number(dot.getAttribute('data-hi')) || 0; paintHero(); return; }
 
-    if (t.closest('#heroPlay')){ const v = heroList[heroIdx]; if (v) openPlayer(v.i, { list: heroList }); return; }
+    if (t.closest('#heroPlay')){ const v = heroList[heroIdx]; if (v) openPlayer(v.i); return; }
 
     if (t.closest('#continueClear')){ resume = []; saveJSON(LS_RESUME, resume); renderContinue(); renderRecent(); toast('이어보기 기록을 지웠어요'); return; }
 
@@ -1237,7 +1260,8 @@ async function init(){
   const gen = DATA.generated ? DATA.generated.slice(0, 10).replace(/-/g, '.') : '';
   $('#footMeta').textContent = '카탈로그 갱신 ' + gen + ' · 수록 ' + fmtNum(DATA.total) + '편 (채널 원본 ' + fmtNum(DATA.source_total || DATA.total) + '편 · 중복 ' + (DATA.duplicates_removed || 0) + '편 제거)';
 
-  heroList = pickHeroes();
+  heroCache.all = pickHeroes();
+  heroList = heroCache.all;
   heroIdx = 0;
 
   $('#boot').hidden = true;
