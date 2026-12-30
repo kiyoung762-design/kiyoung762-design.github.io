@@ -1,9 +1,10 @@
-/* 다온스페이스 서비스 워커 — network-first (daonspace-v3-2)
+/* 다온스페이스 서비스 워커 — network-first (daonspace-v3-3)
  * 같은 출처의 HTML·스크립트·스타일·아이콘은 항상 네트워크를 먼저 확인하고,
  * 성공하면 캐시에 복사본을 둔다. 오프라인일 때만 캐시를 사용한다.
  * DWG 변환 WASM·PDF 렌더러(대용량)는 첫 사용 시 런타임 캐시에만 담는다.
+ * 첫 진입 영상 표지(/assets/video/)는 프리캐시 제외, fetch 바이패스(Range 206 스트리밍 보존).
  */
-const CACHE = 'daonspace-v3-2';
+const CACHE = 'daonspace-v3-3';
 const CORE = [
   './', './index.html', './css/app.css', './js/app.js', './js/dxf.js', './js/samples.js', './js/view3d.js',
   './js/geom.js', './js/blocks.js', './js/sheet.js', './js/spatial.js', './js/commands.js',
@@ -34,6 +35,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.indexOf('/assets/video/') !== -1) return; // 표지 영상·포스터는 프리캐시 제외, Range 206 스트리밍 보존
 
   e.respondWith(
     fetch(req)

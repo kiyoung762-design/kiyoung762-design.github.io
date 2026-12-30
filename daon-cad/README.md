@@ -8,6 +8,14 @@ Install 없이 폰·태블릿·PC 브라우저에서 바로 그리는 **다크 �
 
 > ※ 자동 배관·관경·풍량·견적·비교 결과는 모두 **참고용 초안**입니다. 실제 시공·발주·인허가 전 전문가 검토 및 현장 실측이 필요합니다. (앱 패널·도곽 PDF·엑셀·공유 뷰어 하단에 항상 표시)
 
+## 🎬 첫 진입 10초 영상 표지 (v3.2)
+
+- 첫 화면에 **10초 시네마틱 영상 표지** — 어두운 그리드 위에 금빛·청백색 건축 평면도가 빛나며 그려지고 → 카메라가 틸트업하며 선들이 빛나는 와이어프레임으로 수직 돌출 → 콘크리트·통유리·우드 루버·앰버 조명의 럭셔리 건축물 3D 아이소로 완성 → 미니어처 스테이지 위에서 천천히 회전.
+- `assets/video/daonspace_cover_loop.mp4` — 720×1280 · H.264 Main L3.1 · 30fps · yuv420p · 무음 · 10.0초 · 3.23MB · faststart / `assets/video/daonspace_cover_poster.webp` 포스터.
+- 딥 네이비/로열 골드 비네트 + **다온스페이스** 타이틀 + 카피 「2D 설계 · 3D 아이소 · 물량·견적 한 번에」 + 골드 CTA 「설계 시작하기 ›」.
+- `sessionStorage['daonspace_cover_v1']` 세션 1회 재생, `?cover=1` 재시청, `prefers-reduced-motion: reduce`면 포스터 정지. CTA·Esc로 닫기.
+- `sw.js` `daonspace-v3-3` — 영상·포스터는 프리캐시 제외, `/assets/video/` 요청은 fetch 바이패스(Range 206 보존).
+
 ## 🆕 v3.1 — 대용량 고속모드 + 명령어 커맨드라인
 
 ### 1. ⚡ 대용량 도면 고속 렌더링 · 공간 인덱스 (`js/spatial.js`)
@@ -161,7 +169,8 @@ daon-cad/
 ├── vendor/pdfjs/           PDF 1페이지 로컬 렌더 렌더러 (Apache-2.0)
 ├── vendor/qrcode/          QR 코드 생성기 (MIT · Kazuhiko Arase)
 ├── assets/icon.svg|192|512 앱 아이콘
-├── manifest.json · sw.js   PWA (daonspace-v3-2, network-first)
+├── assets/video/           첫 진입 10초 영상 표지(daonspace_cover_loop.mp4 · daonspace_cover_poster.webp)
+├── manifest.json · sw.js   PWA (daonspace-v3-3, network-first)
 ├── privacy.html            개인정보처리방침 (외부 전송 0)
 └── THIRD_PARTY_LICENSES.md
 ```
