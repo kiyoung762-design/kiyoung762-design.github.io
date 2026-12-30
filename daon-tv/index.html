@@ -12,6 +12,7 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32">
 <link rel="icon" href="favicon-16.png" sizes="16x16">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>/* 10초 실사 영상 표지 — 이미 본 세션이면 깜빡임 없이 건너뛴다 (?cover=1 재시청) */try{var _seen=sessionStorage.getItem('daontv_cover_v1')==='1';var _force=/(^|[?&])cover=1/.test(location.search);if(_seen&&!_force)document.documentElement.className+=' cover-skip';}catch(e){}</script>
 <style>
 :root{
   --bg:#0d0e13; --bg2:#12141c; --panel:#161923; --panel2:#1d2130;
@@ -280,9 +281,114 @@ footer a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 #toast{position:fixed;left:50%;bottom:26px;z-index:200;transform:translate(-50%,14px);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;
   background:rgba(245,242,234,.96);color:#17130a;font-size:12.5px;font-weight:800;padding:10px 16px;border-radius:999px;white-space:nowrap;box-shadow:0 12px 34px rgba(0,0,0,.55);max-width:88vw;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ── 첫 진입 10초 실사 영상 표지 — 다크 네이비/골드 비네트 ── */
+html.cover-lock,html.cover-lock body{overflow:hidden;overscroll-behavior:none}
+.cover-skip .cover{display:none !important}
+.cover{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;
+  background:#070a14;overflow:hidden;isolation:isolate;opacity:1;transition:opacity .26s ease}
+.cover--out{opacity:0;pointer-events:none}
+.cover-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;z-index:-3;background:#070a14}
+.cover-shade{position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(130% 58% at 50% 112%,rgba(240,196,108,.30) 0%,rgba(240,196,108,.10) 36%,transparent 64%),
+    linear-gradient(180deg,rgba(7,10,20,.56) 0%,rgba(7,10,20,.10) 12%,rgba(7,10,20,0) 28%,rgba(7,10,20,.10) 46%,rgba(7,10,20,.70) 64%,rgba(7,10,20,.95) 82%,#070a14 100%),
+    radial-gradient(ellipse 92% 72% at 50% 44%,transparent 44%,rgba(3,5,12,.42) 82%,rgba(2,3,8,.80) 100%);
+  box-shadow:inset 0 0 0 1px rgba(240,196,108,.16),inset 0 0 110px rgba(0,0,0,.45)}
+.cover--still{background:#070a14 url("assets/video/daontv_cover_poster.webp") center/cover no-repeat}
+.cover--still .cover-video{display:none}
+.cover-copy{position:relative;z-index:1;width:100%;max-width:560px;margin:0 auto;
+  padding:0 22px calc(34px + env(safe-area-inset-bottom,0px));text-align:center;
+  display:flex;flex-direction:column;align-items:center;
+  animation:coverRise .8s .15s cubic-bezier(.2,.7,.2,1) both}
+@keyframes coverRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.cover-copy p{margin:0}
+.cover-kicker{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;border-radius:999px;
+  font-size:11.5px;font-weight:800;letter-spacing:.2px;color:#ffe3a0;
+  background:rgba(7,10,20,.55);border:1px solid rgba(240,196,108,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.cover-kdot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px rgba(240,196,108,.9);flex:0 0 auto}
+.cover-title{margin-top:12px;font-size:clamp(52px,16vw,76px);line-height:1.02;font-weight:900;letter-spacing:-.045em;
+  color:#fff;text-shadow:0 4px 26px rgba(0,0,0,.6)}
+.cover-title em{font-style:normal;color:var(--gold-hi);
+  background:linear-gradient(180deg,#ffe7b0 0%,#f0c46c 62%,#cf9a3a 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 4px 18px rgba(240,196,108,.35))}
+.cover-rule{display:block;width:64px;height:3px;margin:14px 0 12px;border-radius:99px;
+  background:linear-gradient(90deg,transparent,var(--gold-hi) 22%,var(--gold) 50%,var(--gold-hi) 78%,transparent);
+  box-shadow:0 0 14px rgba(240,196,108,.55)}
+.cover-line{font-size:clamp(14px,4vw,17px);font-weight:800;letter-spacing:-.15px;color:#eef1f8;text-shadow:0 2px 12px rgba(0,0,0,.75)}
+.cover-cta{margin-top:22px;width:min(340px,86vw);height:56px;border-radius:16px;border:1px solid #ffe7b0;
+  background:linear-gradient(180deg,#ffe7b0 0%,#f0c46c 52%,#d9a84e 100%);
+  color:#1b1405;font-size:16.5px;font-weight:900;letter-spacing:-.2px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  box-shadow:0 14px 34px rgba(240,196,108,.38),inset 0 2px 0 rgba(255,255,255,.35);
+  animation:coverPulse 2.2s ease-in-out infinite;transition:transform .08s ease,filter .12s ease}
+.cover-cta span{font-size:20px;line-height:1;margin-top:-2px}
+.cover-cta:hover{filter:brightness(1.05)}
+.cover-cta:active{transform:translateY(1px) scale(.99)}
+.cover-cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@keyframes coverPulse{0%,100%{box-shadow:0 14px 34px rgba(240,196,108,.38),0 0 0 0 rgba(240,196,108,.45),inset 0 2px 0 rgba(255,255,255,.35)}
+  50%{box-shadow:0 14px 34px rgba(240,196,108,.46),0 0 0 9px rgba(240,196,108,0),inset 0 2px 0 rgba(255,255,255,.35)}}
+@media (prefers-reduced-motion: reduce){
+  .cover-copy{animation:none}
+  .cover-cta{animation:none}
+  .cover{transition:none}
+}
+@media (min-width: 700px) and (min-height: 600px){
+  .cover-copy{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+}
+@media print{.cover{display:none !important}}
 </style>
 </head>
 <body>
+<!-- ═══ 첫 진입 10초 실사 영상 표지 — 18개 채널 · 2,300+편 · 한곳에 ═══ -->
+<div id="cover" class="cover" role="dialog" aria-modal="true" aria-label="다온TV — 18개 채널 · 2,300+편 · 한곳에">
+  <video id="coverVideo" class="cover-video" autoplay muted loop playsinline preload="auto" poster="assets/video/daontv_cover_poster.webp" disablepictureinpicture aria-hidden="true" tabindex="-1">
+    <source src="assets/video/daontv_cover_loop.mp4" type="video/mp4">
+  </video>
+  <div class="cover-shade" aria-hidden="true"></div>
+  <div class="cover-copy">
+    <p class="cover-kicker"><i class="cover-kdot" aria-hidden="true"></i>스포츠 · 영화 · 여행 · 요리 · 낚시 · 미스터리</p>
+    <p class="cover-title" aria-label="다온TV">다온<em>TV</em></p>
+    <i class="cover-rule" aria-hidden="true"></i>
+    <p class="cover-line">18개 채널 · 2,300+편 · 한곳에</p>
+    <button type="button" class="cover-cta" id="coverCta">영상 보러 가기 <span aria-hidden="true">›</span></button>
+  </div>
+</div>
+<script>/* 첫 진입 10초 실사 영상 표지 — 세션 1회 재생(?cover=1 재시청) · prefers-reduced-motion: reduce → 포스터 정지 · 「영상 보러 가기 ›」·Esc로 닫기 */
+(function(){
+  var el=document.getElementById('cover'); if(!el) return;
+  var root=document.documentElement;
+  if(root.classList.contains('cover-skip')){ el.remove(); return; }
+  try{ sessionStorage.setItem('daontv_cover_v1','1'); }catch(e){}
+  root.classList.add('cover-lock');
+  var v=document.getElementById('coverVideo');
+  function lockApp(){ ['boot','shell'].forEach(function(id){ var a=document.getElementById(id); if(a){ try{ a.setAttribute('inert',''); }catch(e){} } }); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', lockApp); else lockApp();
+  var reduced=false; try{ reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  if(reduced){
+    el.classList.add('cover--still');
+    if(v){ try{ v.pause(); v.removeAttribute('autoplay'); v.setAttribute('preload','none'); var sc=v.querySelector('source'); if(sc) sc.remove(); }catch(e){} }
+  } else if(v){
+    try{ var p=v.play(); if(p && p.catch) p.catch(function(){}); }catch(e){}
+  }
+  var closed=false;
+  function close(){
+    if(closed) return; closed=true;
+    el.classList.add('cover--out');
+    root.classList.remove('cover-lock');
+    ['boot','shell'].forEach(function(id){ var a=document.getElementById(id); if(a) try{ a.removeAttribute('inert'); }catch(e){} });
+    if(v){ try{ v.pause(); }catch(e){} }
+    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 280);
+    var cta=document.getElementById('coverCta');
+    if(cta && cta.blur){ try{ cta.blur(); }catch(e){} }
+  }
+  var cta=document.getElementById('coverCta');
+  if(cta) cta.addEventListener('click', close);
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') close(); });
+  window.daonTvCover={ close:close };
+})();
+</script>
 <div id="boot"><div class="ring"></div><div>다온TV 준비 중…</div></div>
 
 <div id="shell" hidden>

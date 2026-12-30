@@ -66,7 +66,8 @@
   - 재생 중 하단에 **자사 앱 추천 배너 1장**(플레이어를 열 때마다 다음 앱으로 로테이션 · `ads.json` `house_ads`)이 **관련 쿠팡 칩 1개** 바로 위에 — `https://link.coupang.com/re/AFFSRP?pageKey={q}&lptag=AF1925764` (채널별 검색어), 쿠팡 파트너스 고지 문구 포함
   - 딥링크 `?v={영상ID}` · 브라우저/안드로이드 뒤로가기로 모달 닫기
 - **자사 앱 하우스 배너**: `https://kiyoung762-design.github.io/ads.json`의 `house_ads`를 런타임에 읽어(실패·오프라인 시 `index.html`의 `HOUSE_ADS_FALLBACK` 7종 내장 폴백) 홈 롤링·그리드 중간·플레이어 하단 3곳에 배치. `enabled:false` 앱은 자동 제외, `apps[id].playLive` 가 true 면 링크가 플레이 스토어 주소로 바뀐다.
-- **PWA**: `manifest.json` · `sw.js`(`daontv-v2`, network-first) · `privacy.html` · 아이콘 6종
+- **첫 진입 10초 실사 영상 표지**: 720×1280 · H.264 Main L3.1 · 30fps · yuv420p · 무음 · 10.0초 · faststart (3.21MB). `sessionStorage['daontv_cover_v1']` 1회 재생, `?cover=1` 재시청, `prefers-reduced-motion: reduce`면 포스터 정지, 다크 네이비·골드 비네트 + `다온TV` 타이틀 + 「18개 채널 · 2,300+편 · 한곳에」 + 골드 CTA 「영상 보러 가기 ›」로 닫는다.
+- **PWA**: `manifest.json` · `sw.js`(`daontv-v3`, network-first, `/assets/video/` 캐시 바이패스) · `privacy.html` · 아이콘 6종
 - **광고·브랜드 원칙**: 쿠팡 공식 딥링크(`AFFSRP` + `AF1925764`)만 사용, `www.coupang.com/np/search` 0건, 제작 도구 표기 0건.
 
 ---
@@ -77,8 +78,9 @@
 daon-tv/
 ├── index.html              # 앱 본체 (CSS·JS 인라인, 카탈로그는 data/catalog.json 로드)
 ├── manifest.json           # PWA 매니페스트
-├── sw.js                   # 서비스 워커 daontv-v2 (network-first)
+├── sw.js                   # 서비스 워커 daontv-v3 (network-first)
 ├── privacy.html            # 개인정보처리방침
+├── assets/video/           # daontv_cover_loop.mp4 (720×1280 · 30fps · 10초 무음 실사 표지 영상) · daontv_cover_poster.webp
 ├── icon-192/512.png, icon-maskable-*.png, apple-touch-icon.png, favicon-*
 ├── data/
 │   ├── catalog.json        # 통합 인덱스 (채널 메타 + 2,302편, 756KB)
