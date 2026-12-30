@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>떠나YO — 전세계 최저가 여행 특가 비교 | 다온소프트</title>
 <meta name="description" content="떠나YO는 여행사가 아닙니다. 항공특가·숙소·패키지·크루즈·투어·티켓을 공식 페이지에서 확인한 실제 가격만 모아 여행사별 최저가를 한눈에 비교하고 공식 예약 페이지로 연결합니다. 여행사 커미션 0원.">
-<meta name="theme-color" content="#0a4b8f">
+<meta name="theme-color" content="#0f1520">
 <link rel="canonical" href="https://kiyoung762-design.github.io/tteonayo/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="떠나YO">
@@ -25,7 +25,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script>/* 오프닝(5초 비행기 부메랑 영상)을 이미 본 세션이면 깜빡임 없이 건너뛴다 */try{var _seen=sessionStorage.getItem('tteonayo_opening_v1')==='1';var _force=/(^|[?&])opening=1/.test(location.search);if(_seen&&!_force)document.documentElement.className+=' splash-skip';}catch(e){}</script>
 <link rel="preload" as="image" href="hero.webp" imagesrcset="hero-900.webp 900w, hero.webp 1600w" imagesizes="100vw">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body>
 <!-- ═══ 오프닝: 5초 실사 여객기 부메랑 풀스크린 영상 ═══ -->
@@ -34,6 +34,8 @@
     <source src="assets/video/opening-jet.mp4" type="video/mp4">
   </video>
   <!-- 오프닝 효과음: assets/video/jet-flyby.mp3 (5.00s · 44.1kHz 스테레오 · -15.3 LUFS · -2.2 dBTP) — Freesound 431206 "Airplane Flyby" by oscaraudiogeek (CC0 1.0) 원음 + DSP 도플러·터빈 휘슬·럼블 레이어 -->
+  <!-- 금박 나침반 · 지구본 경위선 회전 아우라 (영상 위 · 타이틀 뒤 · pointer-events none) -->
+  <div class="aura splash-aura" data-aura aria-hidden="true"></div>
   <div class="splash-vshade" aria-hidden="true"></div>
   <div class="splash-vtitle" aria-hidden="true">
     <div class="splash-emblem"><img src="logo.svg" alt=""></div>
@@ -284,6 +286,9 @@
   </div>
 </header>
 
+<!-- 홈 배경 고정 아우라 (본문 z-index 1 뒤 · pointer-events none) -->
+<div class="aura home-aura" data-aura aria-hidden="true"></div>
+
 <main>
 <!-- ─────────── 히어로 표지 ─────────── -->
 <section class="hero" id="hero" aria-label="떠나YO 표지">
@@ -291,6 +296,9 @@
     <img class="hero-img" src="hero.webp" srcset="hero-900.webp 900w, hero.webp 1600w" sizes="100vw" alt="에메랄드빛 바다와 황금빛 노을이 번지는 해안 마을" fetchpriority="high" decoding="async">
     <div class="hero-scrim" aria-hidden="true"></div>
   </div>
+
+  <!-- 금박 나침반 아우라 (바깥 22s 순회전 · 안쪽 30s 역회전 · 표지 글자·버튼 뒤) -->
+  <div class="aura hero-aura" data-aura aria-hidden="true"></div>
 
   <!-- 비행기 비행 애니메이션 (장식 · 클릭 방해 0) -->
   <svg class="hero-flight" viewBox="0 0 1440 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
@@ -534,6 +542,7 @@
 <div class="modal" id="dealModal" hidden role="dialog" aria-modal="true" aria-labelledby="dealModalTitle">
   <div class="modal-scrim" data-close="dealModal"></div>
   <div class="modal-sheet" role="document">
+    <div class="aura sheet-aura" data-aura aria-hidden="true"></div>
     <div class="sheet-head">
       <h3 id="dealModalTitle">딜 정보</h3>
       <button type="button" class="x-btn" data-close="dealModal" aria-label="닫기">✕</button>
@@ -616,6 +625,7 @@
 <div class="modal" id="mapModal" hidden role="dialog" aria-modal="true" aria-labelledby="mapModalTitle">
   <div class="modal-scrim" data-close="mapModal"></div>
   <div class="modal-sheet map-sheet" role="document">
+    <div class="aura sheet-aura" data-aura aria-hidden="true"></div>
     <div class="sheet-head">
       <h3 id="mapModalTitle">🗺️ 여행지 그림지도 · 세계 지도</h3>
       <button type="button" class="x-btn" data-close="mapModal" aria-label="닫기">✕</button>
@@ -657,8 +667,9 @@
 <div class="search-toast" id="searchToast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <noscript><p style="padding:24px;text-align:center">떠나YO를 보려면 JavaScript를 켜 주세요.</p></noscript>
-<script src="js/map-art.js" defer></script>
-<script src="js/app.js" defer></script>
+<script src="js/aura.js?v=14" defer></script>
+<script src="js/map-art.js?v=14" defer></script>
+<script src="js/app.js?v=14" defer></script>
 <!-- 🎞️ 첫 진입 특수기능 소개 슬라이드 배너 — 4.5초 자동 · 스와이프/드래그 · 점 4개 · ✕ 닫기 영구 저장(?banner=1 재노출) · prefers-reduced-motion이면 자동 전환 멈춤 -->
 <script>
 (function () {

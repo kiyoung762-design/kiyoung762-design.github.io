@@ -1,7 +1,7 @@
-/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v13: 그림지도 8도시 AI 수채화 WebP 전면 교체 + Leaflet·OpenStreetMap 세계 지도·도시 검색) */
-const VER = 'tteonayo-v13';
+/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v14: 금박 나침반·지구본 회전 아우라 + 퍼스트클래스 다크/럭셔리 여행지 톤) */
+const VER = 'tteonayo-v14';
 const SHELL = [
-  './', './index.html', './css/style.css', './js/app.js', './js/map-art.js', './manifest.json',
+  './', './index.html', './css/style.css', './js/app.js', './js/aura.js', './js/map-art.js', './manifest.json',
   './logo.svg', './hero-900.webp', './hero.webp',
   './assets/maps/osaka.webp', './assets/maps/tokyo.webp', './assets/maps/fukuoka.webp', './assets/maps/danang.webp',
   './assets/maps/bangkok.webp', './assets/maps/taipei.webp', './assets/maps/paris.webp', './assets/maps/jeju.webp',
