@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>다온CAD — 웹 2D CAD · DWG/DXF 열기·작성·3D 보기</title>
+<meta name="description" content="다온CAD — 설치 없이 브라우저에서 바로 그리는 2D CAD. 선·폴리라인·원·호·치수 작성, 레이어 관리, DWG/DXF 열기·내보내기, 3D 입체 보기까지 100% 로컬 처리.">
+<meta name="theme-color" content="#10141c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./assets/icon-192.png">
+<link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+<div id="app">
+  <!-- ── 상단 바 ── -->
+  <header id="topbar">
+    <div class="brand" id="brandHome" title="다온CAD">
+      <svg class="brand-logo" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="10" fill="#1a2334" stroke="#f0c46c" stroke-opacity=".55" stroke-width="1.4"/>
+        <path d="M9.5 28.5 L20 9.5 L30.5 28.5" fill="none" stroke="#f0c46c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M14 22.5 H26" stroke="#f0c46c" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="20" cy="9.5" r="2.3" fill="#f0c46c"/>
+        <path d="M9 32.5 H31" stroke="#4da3ff" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-name">다온<em>CAD</em></span>
+    </div>
+    <div class="doc-name" id="docName">제목 없음</div>
+    <div class="top-grow"></div>
+    <div class="top-actions">
+      <button class="tb" id="btnFile" title="파일 — 열기·저장·샘플" aria-haspopup="menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>파일</span>
+      </button>
+      <button class="tb" id="btnLayers" title="레이어 관리">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+        <span>레이어</span>
+      </button>
+      <button class="tb compact" id="btnUndo" title="실행취소 (Ctrl+Z)" aria-label="실행취소">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 5 5v1"/></svg>
+        <span>취소</span>
+      </button>
+      <button class="tb compact" id="btnRedo" title="다시실행 (Ctrl+Y)" aria-label="다시실행">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7l5 5-5 5"/><path d="M20 12H10a5 5 0 0 0-5 5v1"/></svg>
+        <span>복구</span>
+      </button>
+      <button class="tb compact" id="btnFit" title="전체 보기 (F)" aria-label="전체 보기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <span>전체</span>
+      </button>
+      <button class="tb" id="btn3D" title="3D 입체 보기 (2D 도면 자동 돌출)" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12L4 7.5M12 12v9"/></svg>
+        <span>3D</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ── 작업 영역 ── -->
+  <div id="workspace">
+    <nav id="toolbarDesktop" aria-label="도구 모음 (데스크톱)"></nav>
+    <main id="stage">
+      <canvas id="cad" aria-label="도면 캔버스"></canvas>
+      <canvas id="gl3d" hidden aria-label="3D 보기 캔버스"></canvas>
+
+      <!-- 명령·수치 입력 바 -->
+      <div id="promptBar">
+        <span id="promptIcon" aria-hidden="true"></span>
+        <span id="promptText">선택: 객체를 탭하세요</span>
+        <button id="finishBtn" hidden type="button">완료</button>
+        <div class="num-wrap">
+          <input id="numInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="길이 mm" aria-label="직접 치수·좌표 입력">
+          <button id="numGo" type="button" title="입력 적용" aria-label="입력 적용">↵</button>
+        </div>
+      </div>
+
+      <!-- 측정 결과 -->
+      <div id="measureHud" hidden></div>
+
+      <!-- 모바일 선택 바로가기 -->
+      <div id="selBar" hidden>
+        <span id="selBarText">1개 선택</span>
+        <button id="selBarProp" type="button">속성</button>
+        <button id="selBarDel" type="button">삭제</button>
+      </div>
+
+      <!-- 속성 인스펙터 -->
+      <aside id="inspector" hidden>
+        <div class="panel-head"><b id="inspTitle">속성</b><button class="x" id="inspClose" type="button" aria-label="닫기">✕</button></div>
+        <div id="inspBody"></div>
+      </aside>
+
+      <!-- 3D 컨트롤 -->
+      <div id="view3dUI" hidden>
+        <div class="v3d-hud" id="v3dHud">드래그: 회전 · 휠/핀치: 확대</div>
+        <div class="v3d-bar">
+          <div class="v3d-presets" role="group" aria-label="시점 프리셋">
+            <button type="button" data-preset="top">탑뷰</button>
+            <button type="button" data-preset="iso" class="on">아이소</button>
+            <button type="button" data-preset="front">정면</button>
+          </div>
+          <div class="v3d-height">
+            <label for="wallHSlider">층고 <b id="wallHVal">2,800</b>mm</label>
+            <input id="wallHSlider" type="range" min="1000" max="5000" step="100" value="2800">
+          </div>
+          <button id="btnObj" class="v3d-obj" type="button">.OBJ 저장</button>
+        </div>
+      </div>
+
+      <div id="toast" hidden></div>
+    </main>
+  </div>
+
+  <!-- ── 하단 상태 바 ── -->
+  <footer id="statusbar">
+    <button id="curLayerChip" type="button" title="레이어 관리 열기"><i id="curLayerDot"></i><span id="curLayerName">0</span></button>
+    <span id="coord">X 0.0 · Y 0.0 mm</span>
+    <div class="status-grow"></div>
+    <div class="status-toggles" role="group" aria-label="그리기 보조 토글">
+      <button id="tgSnap" type="button" class="on" title="객체 스냅 + 그리드 스냅 (F3)">SNAP</button>
+      <button id="tgOrtho" type="button" title="직교 모드 0°/90° (F8)">ORTHO</button>
+      <button id="tgGrid" type="button" class="on" title="모눈 그리드 표시 (F7)">GRID</button>
+    </div>
+  </footer>
+
+  <!-- ── 모바일 하단 툴바 ── -->
+  <nav id="toolbarMobile" aria-label="도구 모음 (모바일)"></nav>
+</div>
+
+<!-- ── 레이어 드로어 ── -->
+<div id="backdrop" hidden></div>
+<aside id="layerDrawer" hidden>
+  <div class="panel-head"><b>레이어</b><button class="x" id="layerClose" type="button" aria-label="닫기">✕</button></div>
+  <div class="layer-sub">행을 탭하면 <b>현재 레이어</b>로 지정됩니다 · 색상·표시·잠금을 바로 바꿀 수 있어요.</div>
+  <div id="layerList"></div>
+  <div class="layer-add">
+    <input id="newLayerName" type="text" placeholder="새 레이어 이름" maxlength="24" autocomplete="off">
+    <input id="newLayerColor" type="color" value="#ff9f5a" aria-label="새 레이어 색상">
+    <button id="addLayerBtn" type="button">+ 추가</button>
+  </div>
+</aside>
+
+<!-- ── 파일 메뉴 ── -->
+<div id="fileMenu" hidden role="menu">
+  <button type="button" data-act="new">새 도면</button>
+  <button type="button" data-act="open">열기… <span>DWG · DXF · JSON</span></button>
+  <div class="menu-sep"></div>
+  <button type="button" data-act="s1">샘플 ① 아파트 평면도</button>
+  <button type="button" data-act="s2">샘플 ② 기계·설비 배치</button>
+  <div class="menu-sep"></div>
+  <button type="button" data-act="dxf">DXF 내보내기 <span>.dxf</span></button>
+  <button type="button" data-act="svg">SVG 벡터 저장 <span>.svg</span></button>
+  <button type="button" data-act="png">PNG 이미지 저장 <span>.png · 고해상도</span></button>
+  <button type="button" data-act="json">프로젝트 저장 <span>.json</span></button>
+  <div class="menu-sep"></div>
+  <a href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
+  <div id="engineStatus" class="engine-status">DWG 변환 엔진: 대기 중 (로컬 WASM)</div>
+</div>
+
+<!-- ── 문자 입력 모달 ── -->
+<div id="textModal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-title">문자 입력</div>
+    <input id="textModalInput" type="text" placeholder="도면에 넣을 문자" maxlength="200" autocomplete="off">
+    <div class="modal-actions">
+      <button id="textCancel" type="button">취소</button>
+      <button id="textOk" type="button" class="primary">삽입</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept=".dwg,.dxf,.json,.DWG,.DXF,.JSON" hidden>
+
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>

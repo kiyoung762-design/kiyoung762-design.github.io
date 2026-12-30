@@ -1,0 +1,270 @@
+/* =====================================================================
+   다온CAD — 프로 엔지니어링 다크 UI
+   ===================================================================== */
+:root{
+  --bg:#10141c; --bg2:#0d121c; --panel:#161d2b; --panel2:#1a2334;
+  --line:#243049; --line2:#31425f; --ink:#e8edf6; --muted:#8a99b3; --dim:#63738e;
+  --gold:#f0c46c; --gold2:#d9a94f; --blue:#4da3ff; --green:#4fd1a1; --red:#ff6b6b;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Pretendard','Noto Sans KR','Malgun Gothic',sans-serif;
+  font-size:13px;line-height:1.35;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;width:100vw;overflow:hidden}
+
+/* ───────── 상단 바 ───────── */
+#topbar{flex:0 0 48px;height:48px;display:flex;align-items:center;gap:8px;padding:0 10px;
+  background:linear-gradient(180deg,#182031,#121826);border-bottom:1px solid #223049;z-index:30;position:relative}
+.brand{display:flex;align-items:center;gap:7px;flex:0 0 auto;user-select:none}
+.brand-logo{width:28px;height:28px;display:block;filter:drop-shadow(0 2px 6px rgba(240,196,108,.25))}
+.brand-name{font-size:16px;font-weight:800;letter-spacing:-.4px;color:#f5f8fd;white-space:nowrap}
+.brand-name em{font-style:normal;color:var(--gold);font-weight:800;margin-left:1px}
+.doc-name{font-size:11.5px;font-weight:600;color:#9db0cb;background:#141c2b;border:1px solid #243350;
+  padding:3px 10px;border-radius:999px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-grow{flex:1}
+.top-actions{display:flex;align-items:center;gap:5px}
+.tb{height:34px;padding:0 9px;display:inline-flex;align-items:center;gap:5px;border-radius:9px;
+  background:#1a2334;border:1px solid #283650;color:#c9d5e8;font-weight:700;font-size:11.5px;white-space:nowrap;
+  transition:background .12s,border-color .12s,color .12s}
+.tb svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.tb:hover{background:#202c42;border-color:#3b4f74;color:#fff}
+.tb:active{transform:translateY(1px)}
+.tb:disabled{opacity:.32;cursor:default;transform:none}
+.tb.on{background:rgba(240,196,108,.15);border-color:var(--gold);color:var(--gold);box-shadow:0 0 14px rgba(240,196,108,.18)}
+
+/* ───────── 작업 영역 ───────── */
+#workspace{flex:1 1 auto;min-height:0;display:flex;position:relative}
+#toolbarDesktop{flex:0 0 58px;width:58px;background:#121927;border-right:1px solid #202c42;
+  display:flex;flex-direction:column;align-items:center;padding:6px 0 10px;gap:1px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+#toolbarDesktop::-webkit-scrollbar{display:none}
+#stage{flex:1 1 auto;min-width:0;position:relative;overflow:hidden;background:var(--bg)}
+#cad,#gl3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#cad{cursor:crosshair}
+#cad.tool-select{cursor:default}
+#cad.panning{cursor:grabbing}
+#cad.spacepan{cursor:grab}
+body.mode3d #cad{visibility:hidden}
+#gl3d{cursor:grab}
+#gl3d:active{cursor:grabbing}
+
+.tool{flex:0 0 auto;width:48px;height:43px;border:1px solid transparent;background:transparent;color:#93a3bc;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:9px;
+  font-size:9.5px;font-weight:700;letter-spacing:-.2px;padding:0;transition:background .12s,color .12s,border-color .12s}
+.tool svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tool .tlabel{line-height:1;white-space:nowrap}
+.tool:hover{background:#1a2538;color:#dce6f5}
+.tool:active{transform:scale(.95)}
+.tool.active{background:rgba(240,196,108,.14);border-color:rgba(240,196,108,.6);color:var(--gold);box-shadow:0 0 0 1px rgba(240,196,108,.1) inset}
+.tool:disabled{opacity:.3;cursor:default}
+.tool-sep{flex:0 0 auto;width:30px;height:1px;background:#243149;margin:4px 0}
+
+/* ───────── 하단 상태 바 ───────── */
+#statusbar{flex:0 0 30px;height:30px;display:flex;align-items:center;gap:8px;padding:0 8px;
+  background:#0c111a;border-top:1px solid #1d283b;font-size:11px;z-index:30;position:relative}
+#curLayerChip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;
+  background:#141c2c;border:1px solid #233250;color:#bfcde2;font-size:10.5px;font-weight:700;white-space:nowrap;max-width:110px}
+#curLayerChip span{overflow:hidden;text-overflow:ellipsis}
+#curLayerDot{width:9px;height:9px;border-radius:3px;background:#e6edf7;flex:0 0 auto;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+#coord{font-family:ui-monospace,'SF Mono',Consolas,'Roboto Mono',monospace;font-size:11px;color:#9fb1cc;letter-spacing:.1px;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+.status-grow{flex:1}
+.status-toggles{display:flex;gap:3px}
+.status-toggles button{height:22px;padding:0 8px;border-radius:6px;border:1px solid #243250;background:#111827;
+  color:#687992;font-size:10px;font-weight:800;letter-spacing:.4px}
+.status-toggles button.on{color:#1c1506;background:linear-gradient(180deg,var(--gold),var(--gold2));border-color:var(--gold);box-shadow:0 0 10px rgba(240,196,108,.25)}
+.status-toggles button:not(.on):hover{color:#c5d3e8;border-color:#3a4e70}
+
+/* ───────── 모바일 하단 툴바 ───────── */
+#toolbarMobile{display:none}
+
+/* ───────── 명령·수치 바 ───────── */
+#promptBar{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 24px));height:38px;
+  display:flex;align-items:center;gap:6px;padding:0 5px 0 6px;z-index:15;
+  background:rgba(19,26,40,.94);border:1px solid #2a3a58;border-radius:11px;
+  box-shadow:0 8px 26px rgba(0,0,0,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#promptIcon{flex:0 0 26px;width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+  background:rgba(240,196,108,.14);border:1px solid rgba(240,196,108,.4);color:var(--gold)}
+#promptIcon svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#promptText{flex:1;min-width:0;font-size:11.5px;font-weight:600;color:#a9b9d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#finishBtn{flex:0 0 auto;height:26px;padding:0 10px;border-radius:7px;border:1px solid rgba(79,209,161,.6);
+  background:rgba(79,209,161,.14);color:#8ff0c9;font-size:11px;font-weight:800}
+.num-wrap{flex:0 0 auto;display:flex;align-items:center;height:28px;background:#0d1320;border:1px solid #2c3d5b;border-radius:8px;padding:0 2px 0 0}
+.num-wrap:focus-within{border-color:var(--gold);box-shadow:0 0 0 2px rgba(240,196,108,.18)}
+#numInput{width:86px;height:24px;background:transparent;border:none;outline:none;color:#f4f7fc;
+  font-family:ui-monospace,'SF Mono',Consolas,monospace;font-size:12px;text-align:right;padding:0 4px}
+#numInput::placeholder{color:#5b6c88;font-size:10px;font-family:inherit}
+#numGo{width:24px;height:24px;border-radius:6px;border:none;background:linear-gradient(180deg,var(--gold),var(--gold2));
+  color:#1b1405;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0}
+#numGo:active{transform:scale(.94)}
+
+/* ───────── 측정 HUD ───────── */
+#measureHud{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:14;
+  background:rgba(13,25,23,.94);border:1px solid rgba(79,209,161,.55);color:#a7f3d0;border-radius:10px;
+  padding:6px 13px;font-size:11.5px;font-weight:700;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#measureHud b{color:#eafff5;font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+
+/* ───────── 선택 바로가기 (모바일) ───────── */
+#selBar{display:none;position:absolute;left:8px;right:8px;bottom:10px;z-index:14;align-items:center;gap:6px;
+  background:rgba(19,27,42,.96);border:1px solid #36507c;border-radius:12px;padding:6px 7px 6px 12px;
+  box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#selBar span{flex:1;font-size:11.5px;font-weight:700;color:#cfe0f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#selBar button{height:30px;padding:0 12px;border-radius:8px;border:1px solid #33486c;background:#1c2a42;color:#d7e3f5;font-size:11.5px;font-weight:700}
+#selBar #selBarProp{border-color:rgba(240,196,108,.55);color:var(--gold);background:rgba(240,196,108,.1)}
+#selBar #selBarDel{border-color:rgba(255,107,107,.5);color:#ff9b9b;background:rgba(255,107,107,.08)}
+
+/* ───────── 속성 인스펙터 ───────── */
+#inspector{position:absolute;right:12px;top:56px;width:258px;z-index:16;max-height:calc(100% - 76px);overflow-y:auto;
+  background:linear-gradient(180deg,#192233,#131a28);border:1px solid #2c3d5b;border-radius:13px;
+  box-shadow:0 14px 38px rgba(0,0,0,.5);scrollbar-width:thin}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:9px 9px 9px 13px;border-bottom:1px solid #233149}
+.panel-head b{font-size:12.5px;color:var(--gold);font-weight:800;letter-spacing:-.1px}
+.x{width:26px;height:26px;border-radius:8px;border:1px solid #2b3c59;background:#1b2740;color:#9fb0ca;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+.x:hover{color:#fff;border-color:#47608a}
+#inspBody{padding:9px 11px 11px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:7px}
+.fgrid.three{grid-template-columns:1fr 1fr 1fr}
+.fgrid label,.fcol{display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:700;color:#7c8da8;letter-spacing:.1px;min-width:0}
+.fgrid input,.fgrid select,.frow select,.frow input[type=text],.frow input[type=number]{width:100%;height:28px;background:#0e1421;border:1px solid #2a3a57;border-radius:7px;color:#e8eef8;font-size:11.5px;padding:0 6px;outline:none;min-width:0}
+.fgrid input:focus,.fgrid select:focus,.frow input:focus,.frow select:focus{border-color:var(--gold)}
+.frow{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.frow .flabel{flex:0 0 50px;font-size:10px;font-weight:700;color:#7c8da8}
+.frow select,.frow input[type=text],.frow input[type=number]{flex:1}
+.frow input[type=color]{width:30px;height:28px;padding:0;border:1px solid #2a3a57;border-radius:7px;background:#0e1421}
+.chk{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:#9fb0ca;white-space:nowrap}
+.chk input{accent-color:var(--gold);width:13px;height:13px}
+.readout{font-size:11px;font-weight:700;color:#8ff0c9;background:rgba(79,209,161,.08);border:1px solid rgba(79,209,161,.25);
+  border-radius:8px;padding:5px 8px;margin-bottom:7px;font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;line-height:1.5}
+.insp-del{width:100%;height:30px;border-radius:8px;border:1px solid rgba(255,107,107,.48);background:rgba(255,107,107,.1);color:#ffa3a3;font-weight:800;font-size:11.5px;margin-top:2px}
+.insp-tip{font-size:10px;color:#6c7e9b;margin-top:6px;line-height:1.5}
+
+/* ───────── 레이어 드로어 ───────── */
+#backdrop{position:fixed;inset:0;background:rgba(4,7,13,.55);z-index:60;backdrop-filter:blur(2px)}
+#layerDrawer{position:fixed;top:48px;right:0;bottom:30px;width:336px;z-index:65;display:flex;flex-direction:column;
+  background:#141c2b;border-left:1px solid #2b3c5a;box-shadow:-12px 0 34px rgba(0,0,0,.45)}
+.layer-sub{padding:8px 13px;font-size:10.5px;color:#7d8fa9;border-bottom:1px solid #212e45;line-height:1.5}
+.layer-sub b{color:var(--gold)}
+#layerList{flex:1;overflow-y:auto;padding:4px 0}
+.layer-row{display:flex;align-items:center;gap:7px;padding:7px 10px 7px 12px;border-bottom:1px solid #1b2638;cursor:pointer}
+.layer-row:hover{background:#182334}
+.layer-row.current{background:linear-gradient(90deg,rgba(240,196,108,.12),rgba(240,196,108,.02));box-shadow:inset 3px 0 0 var(--gold)}
+.lcol{width:24px;height:24px;padding:0;border:1px solid #33456a;border-radius:7px;background:none;overflow:hidden;flex:0 0 auto}
+.lcol::-webkit-color-swatch-wrapper{padding:0}
+.lcol::-webkit-color-swatch{border:none;border-radius:5px}
+.lname{flex:1;font-size:12.5px;font-weight:700;color:#dbe6f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lcount{font-size:10px;color:#7084a1;font-family:ui-monospace,Consolas,monospace;background:#111927;border-radius:5px;padding:1px 6px}
+.lcur{font-size:9.5px;font-weight:800;color:#1b1405;background:var(--gold);border-radius:5px;padding:1px 5px}
+.lbtn{width:28px;height:28px;border-radius:7px;border:1px solid #26354f;background:#182338;color:#6f82a0;display:flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto}
+.lbtn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lbtn.on{color:#d6e3f6;border-color:#3a5078;background:#1e2c45}
+.lbtn.off{color:#4d5d78}
+.layer-add{display:flex;gap:6px;padding:10px;border-top:1px solid #223149;background:#101826}
+.layer-add input[type=text]{flex:1;min-width:0;height:34px;background:#0c1320;border:1px solid #2a3a58;border-radius:8px;color:#e8eef8;font-size:12px;padding:0 9px;outline:none}
+.layer-add input[type=text]:focus{border-color:var(--gold)}
+.layer-add input[type=color]{width:36px;height:34px;padding:0;border:1px solid #2a3a58;border-radius:8px;background:#0c1320}
+#addLayerBtn{height:34px;padding:0 11px;border-radius:8px;border:none;background:linear-gradient(180deg,var(--gold),var(--gold2));color:#1b1405;font-weight:800;font-size:12px;white-space:nowrap}
+
+/* ───────── 파일 메뉴 ───────── */
+#fileMenu{position:fixed;top:52px;left:10px;width:262px;z-index:80;display:flex;flex-direction:column;gap:1px;
+  background:linear-gradient(180deg,#1a2335,#141b29);border:1px solid #2e405e;border-radius:13px;padding:6px;
+  box-shadow:0 18px 46px rgba(0,0,0,.55)}
+#fileMenu button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;
+  padding:9px 10px;border-radius:8px;border:none;background:transparent;color:#dbe5f4;font-size:12.5px;font-weight:700}
+#fileMenu button span{color:#6f83a2;font-size:10px;font-weight:600;white-space:nowrap}
+#fileMenu button:hover{background:#223149;color:#fff}
+#fileMenu a{padding:8px 10px;border-radius:8px;color:#7fb8ff;font-size:12px;font-weight:700;text-decoration:none}
+#fileMenu a:hover{background:#223149}
+.menu-sep{height:1px;background:#263650;margin:5px 4px}
+.engine-status{padding:6px 10px 3px;font-size:10px;color:#7c8da8;line-height:1.4}
+.engine-status.ok{color:#5cd7ab}
+.engine-status.loading{color:var(--gold)}
+.engine-status.err{color:#ff9a9a}
+
+/* ───────── 3D 컨트롤 ───────── */
+#view3dUI{position:absolute;inset:0;z-index:18;pointer-events:none}
+#view3dUI > *{pointer-events:auto}
+.v3d-hud{position:absolute;left:10px;top:10px;max-width:calc(100% - 20px);font-size:10.5px;font-weight:600;color:#9fb2ce;
+  background:rgba(13,19,31,.82);border:1px solid #283a57;border-radius:9px;padding:5px 10px;line-height:1.45;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.v3d-bar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:calc(100% - 14px);
+  display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:7px 10px;
+  background:rgba(15,21,34,.93);border:1px solid #2d3f5e;border-radius:14px;
+  box-shadow:0 12px 32px rgba(0,0,0,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.v3d-presets{display:flex;gap:4px}
+.v3d-presets button{height:30px;padding:0 11px;border-radius:8px;border:1px solid #2c3d5b;background:#1a263b;color:#c2d0e5;font-size:11.5px;font-weight:700}
+.v3d-presets button.on{background:rgba(240,196,108,.16);border-color:var(--gold);color:var(--gold)}
+.v3d-height{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;color:#93a4bf;white-space:nowrap}
+.v3d-height b{color:var(--gold);font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.v3d-height input[type=range]{width:130px;accent-color:var(--gold);height:4px}
+.v3d-obj{height:30px;padding:0 12px;border-radius:8px;border:none;background:linear-gradient(180deg,var(--gold),var(--gold2));
+  color:#1b1405;font-weight:800;font-size:11.5px;box-shadow:0 4px 14px rgba(240,196,108,.25)}
+body.mode3d #toolbarDesktop,body.mode3d #toolbarMobile,body.mode3d #statusbar,
+body.mode3d #promptBar,body.mode3d #inspector,body.mode3d #selBar,body.mode3d #measureHud{display:none !important}
+
+/* ───────── 토스트 · 모달 ───────── */
+#toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:120;max-width:calc(100vw - 24px);
+  background:rgba(20,29,46,.97);border:1px solid #3d547d;color:#eaf1fb;padding:8px 15px;border-radius:11px;
+  font-size:12px;font-weight:700;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.5);pointer-events:none;line-height:1.45}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(4,7,13,.62);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.modal-card{width:min(340px,calc(100vw - 32px));background:linear-gradient(180deg,#1b2436,#141b29);border:1px solid #32445f;
+  border-radius:15px;padding:16px;box-shadow:0 22px 60px rgba(0,0,0,.6)}
+.modal-title{font-size:13.5px;font-weight:800;color:var(--gold);margin-bottom:10px}
+.modal-card input{width:100%;height:40px;background:#0d1421;border:1px solid #2d3f5e;border-radius:9px;color:#f1f5fb;font-size:14px;padding:0 11px;outline:none}
+.modal-card input:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(240,196,108,.18)}
+.modal-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:12px}
+.modal-actions button{height:34px;padding:0 15px;border-radius:9px;border:1px solid #2e405f;background:#1c2940;color:#cfdcee;font-size:12.5px;font-weight:700}
+.modal-actions button.primary{border:none;background:linear-gradient(180deg,var(--gold),var(--gold2));color:#1b1405;font-weight:800}
+
+/* ───────── 모바일 (≤ 820px) ───────── */
+@media (max-width: 820px){
+  #topbar{flex-basis:46px;height:46px;padding:0 7px;gap:5px}
+  .brand{gap:5px}
+  .brand-logo{width:25px;height:25px}
+  .brand-name{font-size:14px}
+  .doc-name{display:none}
+  .top-actions{gap:3px}
+  .tb{height:32px;padding:0 7px;font-size:10.5px;gap:3px;border-radius:8px}
+  .tb svg{width:13px;height:13px}
+  .tb.compact{padding:0;width:32px;justify-content:center}
+  .tb.compact span{display:none}
+  #toolbarDesktop{display:none}
+  #toolbarMobile{display:flex;flex:0 0 auto;align-items:center;gap:1px;height:58px;padding:2px 4px calc(2px + var(--safe-b));
+    background:#111827;border-top:1px solid #22314b;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;z-index:30;
+    -webkit-overflow-scrolling:touch}
+  #toolbarMobile::-webkit-scrollbar{display:none}
+  #toolbarMobile .tool{width:52px;height:50px;font-size:9.5px}
+  #toolbarMobile .tool svg{width:20px;height:20px}
+  #toolbarMobile .tool-sep{width:1px;height:30px;margin:0 3px}
+  #statusbar{flex-basis:28px;height:28px;padding:0 6px;gap:5px;font-size:10px}
+  #curLayerChip{max-width:78px;padding:0 6px;font-size:9.5px;height:20px}
+  #coord{font-size:9.8px;letter-spacing:-.2px}
+  .status-toggles button{height:20px;padding:0 6px;font-size:9px;letter-spacing:.2px}
+  #promptBar{top:7px;left:7px;right:7px;width:auto;transform:none;height:36px;padding:0 4px 0 5px}
+  #promptText{font-size:10.5px}
+  #numInput{width:66px;font-size:11px}
+  #measureHud{top:49px;left:7px;right:7px;transform:none;white-space:normal;text-align:center;font-size:10.5px;padding:5px 8px}
+  #inspector{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:58vh;z-index:72;border-radius:16px 16px 0 0;border-left:none;border-top:1px solid #2e405e;box-shadow:0 -14px 44px rgba(0,0,0,.6)}
+  #inspector .panel-head{padding:12px 12px 10px 16px}
+  #inspector .panel-head::before{content:'';position:absolute;left:50%;top:5px;transform:translateX(-50%);width:38px;height:4px;border-radius:99px;background:#31435f}
+  #inspector .panel-head{position:relative}
+  #selBar:not([hidden]){display:flex}
+  #layerDrawer{top:auto;left:0;right:0;bottom:0;width:auto;height:min(74vh,620px);border-left:none;border-top:1px solid #2f4261;border-radius:16px 16px 0 0;box-shadow:0 -14px 44px rgba(0,0,0,.55)}
+  #layerDrawer .panel-head{padding:13px 12px 11px 16px}
+  #fileMenu{top:50px;left:6px;width:calc(100vw - 12px);max-width:300px}
+  #toast{bottom:96px;font-size:11.5px;padding:7px 12px}
+  .v3d-bar{gap:7px;padding:6px 8px;bottom:10px;width:calc(100% - 20px);justify-content:space-between;row-gap:8px}
+  .v3d-presets button{height:28px;padding:0 9px;font-size:11px}
+  .v3d-height input[type=range]{width:96px}
+  .v3d-obj{height:28px;padding:0 10px;font-size:11px}
+  .v3d-hud{left:7px;top:7px;font-size:9.5px;padding:4px 8px;max-width:calc(100% - 14px)}
+}
+@media (max-width: 360px){
+  .brand-name{display:none}
+}
+@media (min-width: 821px) and (max-height: 560px){
+  #promptBar{top:6px}
+  #inspector{top:48px}
+}

@@ -1,0 +1,19 @@
+{
+  "name": "다온CAD — 웹 2D CAD",
+  "short_name": "다온CAD",
+  "description": "브라우저에서 바로 그리는 2D CAD — 선·폴리라인·원·호·치수·레이어, DWG/DXF 열기·내보내기, 3D 보기까지 100% 로컬 처리.",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#10141c",
+  "theme_color": "#10141c",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
