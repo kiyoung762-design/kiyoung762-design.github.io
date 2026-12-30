@@ -55,16 +55,18 @@
   - `🕘 최근 본 영상`
   - 대분류 칩 `전체 · 스포츠 · 스토리/썰 · 미스터리/추리 · 라이프/재미 · 만화/웹툰`
   - `📺 인기 채널` 가로 스크롤 레일(18개 채널 · 편수 뱃지 · 순위)
+  - `📱 다온소프트 대표 앱` 롤링 하우스 배너 — 중앙 `ads.json`의 `house_ads`(자사 앱 7종: 서식왕·세모판·운명·루미·모찌 캣 머지·별빛 용병단·스팟ON)를 그대로 연동. 가로 스와이프 + 4.5초 자동 회전 + 점 표시 + `바로 가기`
   - `🌟 오늘의 추천`(날짜 시드 — 매일 바뀜)
-  - `전체 영상` 2열 그리드(24편씩 무한 스크롤 + 더 보기, 총 2,302편)
+  - `전체 영상` 2열 그리드(24편씩 무한 스크롤 + 더 보기, 총 2,302편) — **영상 12편마다 자사 앱 홍보 카드 배너**(`PR` · `다온소프트` 배지, 골드 다크 톤, 편수에는 미포함)
 - **채널별 전체 보기**: 채널 카드를 누르면 채널 헤더(편수 뱃지)와 그 채널 전체 그리드.
 - **시청 플레이어 모달**
   - YouTube 공식 IFrame 임베드(`enablejsapi=1`, `autoplay=1`, `playsinline=1`, `rel=0`) — IFrame API 로 재생 상태를 읽어 **끝나면 다음 추천 자동 재생**
   - 찜 토글 · 공유(`navigator.share` → 클립보드 복사 폴백) · `⏮ 이전` / `⏭ 다음` · `📺 유튜브에서 열기` 폴백
   - 재생 전에는 썸네일 포스터, 6초 안에 재생이 시작되지 않거나 임베드 오류면 유튜브로 안내하는 폴백 오버레이
-  - 재생 중 하단에 **관련 쿠팡 칩 1개** — `https://link.coupang.com/re/AFFSRP?pageKey={q}&lptag=AF1925764` (채널별 검색어), 쿠팡 파트너스 고지 문구 포함
+  - 재생 중 하단에 **자사 앱 추천 배너 1장**(플레이어를 열 때마다 다음 앱으로 로테이션 · `ads.json` `house_ads`)이 **관련 쿠팡 칩 1개** 바로 위에 — `https://link.coupang.com/re/AFFSRP?pageKey={q}&lptag=AF1925764` (채널별 검색어), 쿠팡 파트너스 고지 문구 포함
   - 딥링크 `?v={영상ID}` · 브라우저/안드로이드 뒤로가기로 모달 닫기
-- **PWA**: `manifest.json` · `sw.js`(`daontv-v1`, network-first) · `privacy.html` · 아이콘 6종
+- **자사 앱 하우스 배너**: `https://kiyoung762-design.github.io/ads.json`의 `house_ads`를 런타임에 읽어(실패·오프라인 시 `index.html`의 `HOUSE_ADS_FALLBACK` 7종 내장 폴백) 홈 롤링·그리드 중간·플레이어 하단 3곳에 배치. `enabled:false` 앱은 자동 제외, `apps[id].playLive` 가 true 면 링크가 플레이 스토어 주소로 바뀐다.
+- **PWA**: `manifest.json` · `sw.js`(`daontv-v2`, network-first) · `privacy.html` · 아이콘 6종
 - **광고·브랜드 원칙**: 쿠팡 공식 딥링크(`AFFSRP` + `AF1925764`)만 사용, `www.coupang.com/np/search` 0건, 제작 도구 표기 0건.
 
 ---
@@ -75,7 +77,7 @@
 daon-tv/
 ├── index.html              # 앱 본체 (CSS·JS 인라인, 카탈로그는 data/catalog.json 로드)
 ├── manifest.json           # PWA 매니페스트
-├── sw.js                   # 서비스 워커 daontv-v1 (network-first)
+├── sw.js                   # 서비스 워커 daontv-v2 (network-first)
 ├── privacy.html            # 개인정보처리방침
 ├── icon-192/512.png, icon-maskable-*.png, apple-touch-icon.png, favicon-*
 ├── data/

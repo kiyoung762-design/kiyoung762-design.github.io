@@ -226,6 +226,56 @@ footer a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 .pnext .nt{font-size:12.5px;font-weight:700;line-height:1.36;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pnext .nc{font-size:10.5px;font-weight:700;color:var(--muted);margin-top:4px}
 
+/* ===== 다온소프트 하우스 배너 — 자사 앱 홍보 (다크 시네마 골드) ===== */
+/* 1) 홈 「다온소프트 대표 앱」 롤링 가로 슬라이드 (자동 회전 + 좌우 스와이프) */
+.hs-track{position:relative;display:flex;gap:10px;overflow-x:auto;padding:2px 14px 8px;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hs-track::-webkit-scrollbar{display:none}
+.hs-slide{position:relative;flex:0 0 85%;max-width:352px;scroll-snap-align:center;display:flex;flex-direction:column;gap:9px;overflow:hidden;text-decoration:none;color:var(--ivory);padding:14px 14px 13px 18px;border-radius:18px;
+  background:radial-gradient(130% 150% at 0% 0%,var(--hc-soft,rgba(240,196,108,.2)),transparent 62%),linear-gradient(155deg,#1d1a15,#0f0e12 72%);
+  border:1px solid rgba(240,196,108,.3);
+  box-shadow:0 14px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07)}
+.hs-slide::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#f8dc9c,var(--hc,var(--gold2)))}
+.hs-slide:active{transform:scale(.985)}
+.hs-head{display:flex;align-items:center;gap:11px;min-width:0}
+.hs-ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:23px;line-height:1;background:var(--hc-soft,rgba(240,196,108,.12));border:1px solid var(--hc-line,rgba(240,196,108,.3))}
+.hs-title{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hs-top{display:flex;align-items:center;gap:6px;min-width:0}
+.hs-badge{flex:none;font-size:9.5px;font-weight:900;letter-spacing:.2px;line-height:1.6;color:#1b1406;background:linear-gradient(135deg,#f8dc9c,#e3b25a);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.hs-pr{flex:none;font-size:9px;font-weight:900;letter-spacing:.6px;color:var(--gold);opacity:.78}
+.hs-name{font-size:17.5px;font-weight:900;letter-spacing:-.45px;line-height:1.2;color:var(--ivory);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hs-line{font-size:12px;font-weight:600;line-height:1.48;color:#cfc9b6;letter-spacing:-.1px;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.96em}
+.hs-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hs-src{font-size:10px;font-weight:800;letter-spacing:.5px;color:var(--dim);white-space:nowrap}
+.hs-cta{flex:none;display:inline-flex;align-items:center;gap:3px;height:36px;padding:0 14px;border-radius:11px;font-size:12.5px;font-weight:900;letter-spacing:-.2px;color:#1b1406;white-space:nowrap;
+  background:linear-gradient(135deg,#fbe3aa,#e9bb5f 55%,#cb983f);box-shadow:0 6px 16px rgba(240,196,108,.32),inset 0 1px 0 rgba(255,255,255,.5)}
+.hs-cta i{font-style:normal;font-size:15px;line-height:1;margin-top:-1px}
+.hs-dots{display:flex;justify-content:center;gap:5px;padding:0 0 4px}
+.hs-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.24);cursor:pointer;transition:all .25s}
+.hs-dot.on{width:18px;border-radius:3px;background:var(--gold)}
+
+/* 2) 그리드 중간·플레이어 하단 자사 앱 배너 (PR · 다온소프트) */
+.grid-ad,.p-house{position:relative;display:flex;align-items:center;gap:11px;overflow:hidden;text-decoration:none;color:var(--ivory);
+  padding:12px 13px 12px 16px;border-radius:15px;
+  background:radial-gradient(120% 160% at 0% 0%,var(--hc-soft,rgba(240,196,108,.16)),transparent 62%),linear-gradient(155deg,#1a1813,#0f0e12 74%);
+  border:1px solid rgba(240,196,108,.26);
+  box-shadow:0 8px 22px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.05)}
+.grid-ad{grid-column:1/-1}
+.grid-ad[hidden],.p-house[hidden]{display:none}
+.p-house{margin:0 0 10px}
+.grid-ad::before,.p-house::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#f8dc9c,var(--hc,var(--gold2)))}
+.grid-ad:active,.p-house:active{transform:scale(.988)}
+.ha-ic{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:22px;line-height:1;background:var(--hc-soft,rgba(240,196,108,.12));border:1px solid var(--hc-line,rgba(240,196,108,.3))}
+.ha-meta{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ha-top{display:flex;align-items:center;gap:5px;min-width:0}
+.ha-pr{flex:none;font-size:9px;font-weight:900;letter-spacing:.5px;line-height:1.65;color:#1b1406;background:linear-gradient(135deg,#f8dc9c,#e3b25a);border-radius:4px;padding:0 5px}
+.ha-src{flex:none;font-size:9px;font-weight:800;letter-spacing:.3px;color:var(--gold);opacity:.78;white-space:nowrap}
+.ha-badge{flex:0 1 auto;min-width:0;font-size:9px;font-weight:800;color:var(--muted);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:1px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ha-name{font-size:15.5px;font-weight:900;letter-spacing:-.35px;line-height:1.25;color:var(--ivory);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ha-line{font-size:11px;font-weight:600;line-height:1.45;color:#cfc9b6;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ha-cta{flex:none;display:inline-flex;align-items:center;gap:2px;height:34px;padding:0 11px;border-radius:10px;font-size:12px;font-weight:900;white-space:nowrap;color:#1b1406;
+  background:linear-gradient(135deg,#fbe3aa,#e9bb5f 55%,#cb983f);box-shadow:0 5px 14px rgba(240,196,108,.28),inset 0 1px 0 rgba(255,255,255,.5)}
+.ha-cta i{font-style:normal;font-size:14px;line-height:1;margin-top:-1px}
+
 /* toast */
 #toast{position:fixed;left:50%;bottom:26px;z-index:200;transform:translate(-50%,14px);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;
   background:rgba(245,242,234,.96);color:#17130a;font-size:12.5px;font-weight:800;padding:10px 16px;border-radius:999px;white-space:nowrap;box-shadow:0 12px 34px rgba(0,0,0,.55);max-width:88vw;overflow:hidden;text-overflow:ellipsis}
@@ -301,6 +351,12 @@ footer a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
       <section class="sec" id="channelsSec">
         <div class="sechead"><h2>📺 인기 채널</h2><span class="sub" id="channelCount"></span><span class="count" id="channelHint">채널 누르면 전체 보기 →</span></div>
         <div class="chrail" id="channelRail"></div>
+      </section>
+
+      <section class="sec" id="houseRollSec" aria-label="다온소프트 대표 앱">
+        <div class="sechead"><h2>📱 다온소프트 대표 앱</h2><span class="sub">직접 만든 앱·게임 바로 가기</span><span class="count" id="houseRollCount"></span></div>
+        <div class="hs-track" id="houseRollTrack" aria-label="다온소프트 대표 앱 가로 슬라이드"></div>
+        <div class="hs-dots" id="houseRollDots"></div>
       </section>
 
       <section class="sec" id="todaySec">
@@ -397,6 +453,7 @@ footer a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
         <button class="pact" id="pWish2" type="button" data-wish="">♡ 찜</button>
       </div>
       <a class="pytbtn" id="pYt" href="#" target="_blank" rel="noopener">📺 유튜브에서 열기</a>
+      <a class="p-house" id="pHouse" href="#" target="_blank" rel="noopener noreferrer" data-house-pos="player" hidden></a>
       <a class="coupang-chip" id="pCoupang" href="#" target="_blank" rel="sponsored noopener">
         <span class="cptag">쿠팡</span><span class="cptxt"></span><span class="cparr">→</span>
       </a>
@@ -448,6 +505,10 @@ let resume = [];     // [{i,t,d,at}] 이어보기
 let hist = [];       // [{i,at}] 최근 본 영상
 let heroList = [], heroIdx = 0, heroTimer = null, heroCache = {};
 let grids = {};
+let houseAds = null;                    // ads.json house_ads (null = 아직 못 읽음 → 내장 폴백)
+let houseRollIdx = 0, houseRollTimer = null, houseRollPauseUntil = 0;
+let houseGridN = 0;                     // 그리드 중간 카드 로테이션
+let housePlayerN = 0, housePlayerIdx = 0; // 플레이어 열 때마다 1씩 증가
 
 /* ---------- utils ---------- */
 function hashStr(s){ let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -720,11 +781,205 @@ function renderToday(cat){
   $('#todayRow').innerHTML = picks.map(v => hcardHTML(v, {})).join('');
 }
 
+/* ================= 다온소프트 자사 앱 하우스 배너 =================
+   중앙 스위치 https://kiyoung762-design.github.io/ads.json 의 house_ads(제목·부제·아이콘·링크·CTA)를
+   읽어 홈 롤링 배너 · 전체 영상 그리드 카드 · 플레이어 추천 배너에 그대로 연동한다.
+   못 읽으면(오프라인·실패) 아래 HOUSE_ADS_FALLBACK 으로 같은 배치를 그린다. */
+const ADS_JSON_URL = 'https://kiyoung762-design.github.io/ads.json';
+const HOUSE_ADS_FALLBACK = [
+  {"id":"seosikwang","name":"서식왕","tagline":"정부·은행 공식 서식 18,556종, 검색 한 번에 원본 그대로","badge":"인기 유틸","icon":"📄","cta":"열기","url":"https://kiyoung762-design.github.io/docuhub/","accent":"#f5b63f","enabled":true},
+  {"id":"semopan","name":"세모판","tagline":"판례·결정 124,862건을 만화와 말풍선으로 쉽게","badge":"추천 앱","icon":"⚖️","cta":"열기","url":"https://kiyoung762-design.github.io/panrye/","accent":"#5aa2ff","enabled":true},
+  {"id":"unmyeong","name":"운명","tagline":"4개국 사주팔자와 2027 정미년 총운, 무료로 풀어 보기","badge":"추천 앱","icon":"🔮","cta":"열기","url":"https://kiyoung762-design.github.io/saju-on/","accent":"#b68cff","enabled":true},
+  {"id":"lumi","name":"루미 LUMI","tagline":"100% 무료 필름·AI 카메라, 감성 사진 한 장","badge":"추천 앱","icon":"📸","cta":"열기","url":"https://kiyoung762-design.github.io/retroon/","accent":"#ff8a7a","enabled":true},
+  {"id":"mochi-cat-merge","name":"모찌 캣 머지","tagline":"20단계 귀여운 떡고양이를 합치는 머지 퍼즐","badge":"무료 게임","icon":"🍡","cta":"플레이","url":"https://kiyoung762-design.github.io/mochi-cat-merge/","accent":"#ff9ec4","enabled":true},
+  {"id":"starlight-brigade","name":"별빛 용병단","tagline":"SD 영웅 12종 합체, 머지 로그라이크 디펜스","badge":"무료 게임","icon":"⚔️","cta":"플레이","url":"https://kiyoung762-design.github.io/starlight-brigade/","accent":"#7fd8ff","enabled":true},
+  {"id":"spot-on","name":"스팟ON","tagline":"24스테이지 240곳, 두 그림에서 다른 곳을 찾아라","badge":"무료 게임","icon":"🔍","cta":"플레이","url":"https://kiyoung762-design.github.io/spot-on/","accent":"#4ade9a","enabled":true}
+];
+const HOUSE_ROLL_INTERVAL = 4500;
+const HOUSE_GRID_EVERY = 12;
+
+function activeHouseAds(){
+  const src = (houseAds !== null) ? houseAds : HOUSE_ADS_FALLBACK;
+  const out = [];
+  for (let i = 0; i < src.length; i++){
+    const a = src[i];
+    if (a && a.enabled !== false && a.name && a.url) out.push(a);
+  }
+  return out;
+}
+function houseAdAt(n){
+  const list = activeHouseAds();
+  return list.length ? list[((n % list.length) + list.length) % list.length] : null;
+}
+function hcRgba(hex, a){
+  let h = String(hex || '').replace('#', '');
+  if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  if (!/^[0-9a-fA-F]{6}$/.test(h)) return 'rgba(240,196,108,' + a + ')';
+  const n = parseInt(h, 16);
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+function hcDark(hex, f){
+  let h = String(hex || '').replace('#', '');
+  if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  if (!/^[0-9a-fA-F]{6}$/.test(h)) return hex || '#f0c46c';
+  const n = parseInt(h, 16);
+  const s = function(v){ return ('0' + v.toString(16)).slice(-2); };
+  return '#' + s(Math.round(((n >> 16) & 255) * (1 - f))) + s(Math.round(((n >> 8) & 255) * (1 - f))) + s(Math.round((n & 255) * (1 - f)));
+}
+function paintHouseVars(el, a){
+  const c = /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(String(a.accent || '')) ? a.accent : '#f0c46c';
+  el.style.setProperty('--hc', c);
+  el.style.setProperty('--hc-soft', hcRgba(c, .22));
+  el.style.setProperty('--hc-line', hcRgba(c, .36));
+  el.style.setProperty('--hc-dim', hcDark(c, .16));
+  el.setAttribute('data-house-id', a.id || '');
+}
+function fillHouseBanner(el, a, ctaOverride){
+  el.href = a.url;
+  paintHouseVars(el, a);
+  el.setAttribute('aria-label', '다온소프트 추천 앱 · ' + a.name + ' — ' + (a.tagline || '') + ' (새 창)');
+  const cta = ctaOverride || a.cta || '열기';
+  el.innerHTML =
+    '<span class="ha-ic" aria-hidden="true">' + esc(a.icon || '✨') + '</span>' +
+    '<span class="ha-meta">' +
+      '<span class="ha-top"><span class="ha-pr">PR</span><span class="ha-src">다온소프트</span><span class="ha-badge">' + esc(a.badge || '추천 앱') + '</span></span>' +
+      '<span class="ha-name">' + esc(a.name) + '</span>' +
+      '<span class="ha-line">' + esc(a.tagline || '') + '</span>' +
+    '</span>' +
+    '<span class="ha-cta">' + esc(cta) + '<i aria-hidden="true">›</i></span>';
+}
+function houseSlideHTML(a, idx){
+  const label = '다온소프트 대표 앱 · ' + a.name + ' — ' + (a.tagline || '') + ' (새 창)';
+  return '<a class="hs-slide" data-house-idx="' + idx + '" data-house-pos="roll" href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(label) + '">' +
+    '<span class="hs-head"><span class="hs-ic" aria-hidden="true">' + esc(a.icon || '✨') + '</span>' +
+    '<span class="hs-title"><span class="hs-top"><span class="hs-badge">' + esc(a.badge || '추천 앱') + '</span><span class="hs-pr">PR</span></span>' +
+    '<span class="hs-name">' + esc(a.name) + '</span></span></span>' +
+    '<span class="hs-line">' + esc(a.tagline || '') + '</span>' +
+    '<span class="hs-foot"><span class="hs-src">다온소프트</span><span class="hs-cta">바로 가기<i aria-hidden="true">›</i></span></span>' +
+  '</a>';
+}
+function scrollHouseRoll(idx, smooth){
+  const track = $('#houseRollTrack');
+  if (!track) return;
+  const slide = track.children[idx];
+  if (!slide) return;
+  const left = Math.max(0, slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2);
+  if (smooth === false) track.scrollLeft = left;
+  else if (typeof track.scrollTo === 'function') track.scrollTo({ left: left, behavior: 'smooth' });
+  else track.scrollLeft = left;
+}
+function renderHouseRoll(){
+  const sec = $('#houseRollSec'), track = $('#houseRollTrack'), dots = $('#houseRollDots');
+  if (!sec || !track || !dots) return;
+  const list = activeHouseAds();
+  if (!list.length){ sec.hidden = true; track.innerHTML = ''; dots.innerHTML = ''; return; }
+  sec.hidden = false;
+  const cnt = $('#houseRollCount'); if (cnt) cnt.textContent = list.length + '개 앱';
+  track.innerHTML = list.map(houseSlideHTML).join('');
+  Array.prototype.forEach.call(track.children, function(el, i){ paintHouseVars(el, list[i]); });
+  houseRollIdx = ((houseRollIdx % list.length) + list.length) % list.length;
+  dots.innerHTML = list.map(function(_, i){ return '<i class="hs-dot' + (i === houseRollIdx ? ' on' : '') + '" data-hi="' + i + '"></i>'; }).join('');
+  requestAnimationFrame(function(){ scrollHouseRoll(houseRollIdx, false); updateHouseRollDots(); });
+}
+function updateHouseRollDots(){
+  const track = $('#houseRollTrack');
+  if (!track || !track.children.length) return;
+  const mid = track.scrollLeft + track.clientWidth / 2;
+  let best = 0, bestD = Infinity;
+  for (let i = 0; i < track.children.length; i++){
+    const c = track.children[i];
+    const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
+    if (d < bestD){ bestD = d; best = i; }
+  }
+  houseRollIdx = best;
+  $$('#houseRollDots .hs-dot').forEach(function(dot, i){ dot.classList.toggle('on', i === best); });
+}
+function startHouseRollTimer(){
+  if (houseRollTimer) clearInterval(houseRollTimer);
+  houseRollTimer = setInterval(function(){
+    if (document.hidden) return;
+    if (state.view !== 'home') return;
+    if (!$('#playerModal').hidden) return;
+    if (Date.now() < houseRollPauseUntil) return;
+    const sec = $('#houseRollSec');
+    if (!sec || sec.hidden) return;
+    const r = sec.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) return;
+    const n = activeHouseAds().length;
+    if (n < 2) return;
+    const next = (houseRollIdx + 1) % n;
+    houseRollIdx = next;
+    scrollHouseRoll(next, true);
+    $$('#houseRollDots .hs-dot').forEach(function(dot, i){ dot.classList.toggle('on', i === next); });
+  }, HOUSE_ROLL_INTERVAL);
+}
+function fillPlayerHouse(){
+  const el = $('#pHouse');
+  if (!el) return;
+  const a = houseAdAt(housePlayerIdx);
+  if (!a){ el.hidden = true; return; }
+  el.hidden = false;
+  fillHouseBanner(el, a, a.cta || '열기');
+}
+function makeGridAdEl(){
+  if (!activeHouseAds().length) return null;
+  const n = houseGridN++;
+  const a = houseAdAt(n);
+  if (!a) return null;
+  const el = document.createElement('a');
+  el.className = 'grid-ad';
+  el.target = '_blank';
+  el.rel = 'noopener noreferrer';
+  el.setAttribute('data-house-idx', String(n));
+  el.setAttribute('data-house-pos', 'grid');
+  fillHouseBanner(el, a);
+  return el;
+}
+function refreshHouseUI(){
+  renderHouseRoll();
+  $$('.grid-ad[data-house-idx]').forEach(function(el){
+    const a = houseAdAt(Number(el.getAttribute('data-house-idx')) || 0);
+    if (a){ el.hidden = false; fillHouseBanner(el, a); } else { el.hidden = true; }
+  });
+  fillPlayerHouse();
+}
+function applyHouseAds(arr){
+  if (!arr || typeof arr.length !== 'number') return;
+  houseAds = arr;
+  refreshHouseUI();
+}
+function applyHousePlayLive(apps){
+  // ads.json apps[id].playLive === true 이면 그 자사 앱 배너 링크를 플레이 스토어 주소로 (지금은 전부 false)
+  if (!apps) return;
+  const src = (houseAds !== null) ? houseAds : HOUSE_ADS_FALLBACK;
+  let changed = false;
+  src.forEach(function(a){
+    const it = apps[a && a.id];
+    if (it && it.playLive === true && it.playUrl && a.url !== it.playUrl){ a.url = it.playUrl; changed = true; }
+  });
+  if (changed) refreshHouseUI();
+}
+function loadHouseAds(){
+  if (typeof fetch !== 'function') return;
+  const ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+  const timer = ctl ? setTimeout(function(){ ctl.abort(); }, 2500) : null;
+  fetch(ADS_JSON_URL + '?t=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){
+      if (timer) clearTimeout(timer);
+      if (j && Array.isArray(j.house_ads)) applyHouseAds(j.house_ads);
+      if (j && j.apps) applyHousePlayLive(j.apps);
+    })
+    .catch(function(){ if (timer) clearTimeout(timer); });
+}
+
 /* ---------- grids ---------- */
-function mountGrid(key, container, sentinel, moreBtn, list, onEnd){
+function mountGrid(key, container, sentinel, moreBtn, list, onEnd, opts){
   if (grids[key] && grids[key].observer) grids[key].observer.disconnect();
   container.innerHTML = '';
-  const g = { key: key, list: list, shown: 0, container: container, moreBtn: moreBtn, onEnd: onEnd || null, observer: null };
+  const withAds = !!(opts && opts.ads);
+  if (withAds) houseGridN = 0;
+  const g = { key: key, list: list, shown: 0, container: container, moreBtn: moreBtn, onEnd: onEnd || null, observer: null, withAds: withAds };
   grids[key] = g;
   if (!list.length){ moreBtn.hidden = true; return; }
   moreBtn.hidden = false;
@@ -744,7 +999,17 @@ function loadMore(key){
   const slice = g.list.slice(g.shown, g.shown + PAGE);
   const tpl = document.createElement('template');
   tpl.innerHTML = slice.map(cardHTML).join('');
-  g.container.appendChild(tpl.content);
+  const nodes = Array.prototype.slice.call(tpl.content.children);
+  let count = g.shown;
+  for (let i = 0; i < nodes.length; i++){
+    g.container.appendChild(nodes[i]);
+    count++;
+    // 전체 영상 그리드: 영상 12편마다 자사 앱 홍보 카드 배너 한 장 (편수에는 넣지 않음)
+    if (g.withAds && count % HOUSE_GRID_EVERY === 0 && count < g.list.length){
+      const ad = makeGridAdEl();
+      if (ad) g.container.appendChild(ad);
+    }
+  }
   g.shown += slice.length;
   if (g.shown >= g.list.length){
     g.moreBtn.hidden = true;
@@ -765,6 +1030,7 @@ function renderHome(){
   paintHero();
   renderContinue(); renderWish(); renderRecent();
   renderChannelsRail();
+  renderHouseRoll();
   const cat = catsById.get(state.cat) || DATA.cats[0];
   renderToday(cat);
   $('#allTitle').textContent = cat.id === 'all' ? '전체 영상' : cat.emoji + ' ' + cat.name;
@@ -772,7 +1038,7 @@ function renderHome(){
   const list = catList(cat.id);
   $('#allCount').textContent = fmtNum(list.length) + '편';
   $('#homeEnd').hidden = true;
-  mountGrid('home', $('#homeGrid'), $('#homeSentinel'), $('#homeMore'), list, () => { $('#homeEnd').hidden = false; });
+  mountGrid('home', $('#homeGrid'), $('#homeSentinel'), $('#homeMore'), list, () => { $('#homeEnd').hidden = false; }, { ads: true });
 }
 
 function renderChannel(){
@@ -789,7 +1055,7 @@ function renderChannel(){
   $('#chDesc').textContent = ch.desc || '';
   const list = channelList(ch.id);
   $('#chCount').textContent = fmtNum(list.length);
-  mountGrid('channel', $('#chGrid'), $('#chSentinel'), $('#chMore'), list, null);
+  mountGrid('channel', $('#chGrid'), $('#chSentinel'), $('#chMore'), list, null, { ads: true });
 }
 
 function renderSearch(){
@@ -1021,6 +1287,8 @@ function openPlayer(id, opts){
 
   fillPlayer(v);
   addHistory(id);
+  housePlayerIdx = housePlayerN++;
+  fillPlayerHouse();
 
   try {
     const url = '?v=' + encodeURIComponent(id);
@@ -1158,6 +1426,18 @@ function bindEvents(){
     const dot = t.closest('.hero-dot');
     if (dot){ heroIdx = Number(dot.getAttribute('data-hi')) || 0; paintHero(); return; }
 
+    const hdot = t.closest('#houseRollDots .hs-dot');
+    if (hdot){
+      const n = activeHouseAds().length;
+      if (n){
+        houseRollIdx = (Number(hdot.getAttribute('data-hi')) || 0) % n;
+        scrollHouseRoll(houseRollIdx, true);
+        $$('#houseRollDots .hs-dot').forEach(function(d, i){ d.classList.toggle('on', i === houseRollIdx); });
+        houseRollPauseUntil = Date.now() + 9000;
+      }
+      return;
+    }
+
     if (t.closest('#heroPlay')){ const v = heroList[heroIdx]; if (v) openPlayer(v.i); return; }
 
     if (t.closest('#continueClear')){ resume = []; saveJSON(LS_RESUME, resume); renderContinue(); renderRecent(); toast('이어보기 기록을 지웠어요'); return; }
@@ -1204,6 +1484,15 @@ function bindEvents(){
   si.addEventListener('keydown', function(e){
     if (e.key === 'Enter'){ e.preventDefault(); applySearch(si.value); si.blur(); }
   });
+
+  // 하우스 롤링 배너: 스와이프(가로 스크롤)하면 점 표시를 맞추고, 손으로 만진 동안 자동 회전을 잠시 멈춘다
+  const ht = $('#houseRollTrack');
+  if (ht){
+    ht.addEventListener('scroll', function(){ clearTimeout(ht._st); ht._st = setTimeout(updateHouseRollDots, 110); }, { passive: true });
+    ['pointerdown', 'touchstart', 'wheel'].forEach(function(ev){
+      ht.addEventListener(ev, function(){ houseRollPauseUntil = Date.now() + 9000; }, { passive: true });
+    });
+  }
 
   document.addEventListener('keydown', function(e){
     if (e.key === 'Escape'){
@@ -1270,6 +1559,8 @@ async function init(){
   renderHome();
   bindEvents();
   startHeroTimer();
+  startHouseRollTimer();
+  loadHouseAds();
 
   const p = new URLSearchParams(location.search);
   const v = p.get('v');
@@ -1309,6 +1600,21 @@ window.__daontv = {
   gridAll: function(key){ const g = grids[key]; if (!g) return 0; let n = 0; while (g.shown < g.list.length){ n += loadMore(key); } return n; },
   currentId: function(){ return currentId; },
   modalOpen: function(){ return modalOpen; },
+  house: function(){
+    const list = activeHouseAds();
+    const ph = document.querySelector('#pHouse');
+    return {
+      source: houseAds !== null ? 'ads.json' : 'fallback',
+      count: list.length,
+      items: list.map(function(a){ return { id: a.id, name: a.name, tagline: a.tagline, icon: a.icon, url: a.url, cta: a.cta }; }),
+      rollIdx: houseRollIdx,
+      playerIdx: housePlayerIdx,
+      rollSlides: document.querySelectorAll('#houseRollTrack .hs-slide').length,
+      gridAds: document.querySelectorAll('#homeGrid .grid-ad').length,
+      playerId: (ph && ph.getAttribute('data-house-id')) || '',
+      playerHidden: ph ? ph.hidden : true
+    };
+  },
   ytInfo: function(){
     let st = -1; try { st = player ? player.getPlayerState() : -1; } catch (e) { st = -2; }
     return { api: ytState, hasPlayer: !!player, state: st, ready: playerReady, playing: isPlaying, log: (window.__ytLog || []).slice(-14) };
