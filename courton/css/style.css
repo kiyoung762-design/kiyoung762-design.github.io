@@ -261,6 +261,22 @@ footer.site-legal .legal-note a{color:#9fc6ff}
 .board-foot .btn{flex:1;min-width:110px}
 .board-total{font-size:12px;color:var(--sub);font-weight:700;text-align:center;width:100%}
 .board-total b.a{color:var(--orange2)} .board-total b.b{color:#7dd3fc}
+/* 편집 잠금 v11: 기본은 보기 전용(터치해도 값이 안 바뀜) · ✏️ 수정하기 → ✅ 저장·잠금 */
+.board-lockbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:10px 11px;border-radius:14px;border:1px solid var(--line);background:var(--card2)}
+.board-lockbar .lk-info{display:flex;align-items:center;gap:7px;flex-wrap:wrap;flex:1;min-width:0}
+.board-lockbar .lk-badge{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:11.5px;font-weight:900;letter-spacing:-.1px;padding:4px 9px;border-radius:999px;border:1px solid rgba(148,163,184,.45);background:rgba(148,163,184,.14);color:#cfe0fb}
+.board-lockbar.unlocked{border-color:rgba(249,115,22,.6);background:linear-gradient(135deg,rgba(249,115,22,.12),rgba(249,115,22,.03))}
+.board-lockbar.unlocked .lk-badge{border-color:rgba(249,115,22,.6);background:rgba(249,115,22,.18);color:var(--orange2)}
+.board-lockbar .lk-sub{font-size:11px;font-weight:700;color:var(--sub);line-height:1.4;min-width:0}
+.board-lockbar .btn{flex:none;font-size:12px;padding:9px 12px}
+.btn-lock-edit{border-color:rgba(120,145,190,.6);color:#cfe0fb}
+.board-foot .lock-hint{flex:1;min-width:0;font-size:11px;font-weight:700;color:#7f93b3;line-height:1.45;text-align:center}
+#powerBoard.locked .board-side input,#powerBoard.locked .sl-pair input[type=range]{pointer-events:none;cursor:default}
+#powerBoard.locked .board-side input{border-style:dashed;background:transparent;opacity:.92}
+#powerBoard.locked .sl-pair input[type=range]{filter:grayscale(.7);opacity:.6}
+#powerBoard.locked .sl-top .va,#powerBoard.locked .sl-top .vb{opacity:.85}
+#powerBoard:not(.locked) .sl-row{border-color:rgba(249,115,22,.4)}
+#powerBoard:not(.locked) .sl-pair input[type=range]{cursor:pointer}
 
 /* shop view */
 .shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}

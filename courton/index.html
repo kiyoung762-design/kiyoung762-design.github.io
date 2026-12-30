@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="css/style.css?v=20261230v10">
+<link rel="stylesheet" href="css/style.css?v=20261230v11">
 </head>
 <body>
 
@@ -399,17 +399,25 @@
       <button type="button" class="power-toggle" id="teamMoreBtn">더 보기 ▾</button>
     </section>
 
-    <section class="panel" aria-labelledby="boardTitle">
+    <section class="panel locked" id="powerBoard" aria-labelledby="boardTitle">
       <h2 id="boardTitle">🎯 내 팀 vs 상대 팀 전력분석 보드</h2>
-      <p class="p-note">5개 항목을 1~10점으로 정하면 아래 정오각형 레이더 차트로 두 팀을 나란히 비교합니다. 입력값은 이 기기(localStorage)에만 자동 저장됩니다.</p>
+      <p class="p-note">5개 항목을 1~10점으로 정하면 아래 정오각형 레이더 차트로 두 팀을 나란히 비교합니다. 실수로 터치해도 값이 바뀌지 않도록 기본은 <b>🔒 잠금(보기 전용)</b>이고, <b>✏️ 수정하기</b>를 눌렀을 때만 편집됩니다. 입력값은 이 기기(localStorage)에만 저장됩니다.</p>
+      <div class="board-lockbar locked" id="boardLockBar">
+        <div class="lk-info">
+          <span class="lk-badge" id="boardLockBadge">🔒 편집 잠금 중</span>
+          <span class="lk-sub" id="boardLockSub">보기 전용 · 터치해도 값이 바뀌지 않아요</span>
+        </div>
+        <button type="button" class="btn btn-lock-edit" id="boardUnlock">✏️ 수정하기</button>
+        <button type="button" class="btn btn-apply" id="boardSave" hidden>✅ 저장·잠금</button>
+      </div>
       <div class="board-grid">
         <div class="board-side a">
           <label for="teamA">🟠 내 팀</label>
-          <input type="text" id="teamA" maxlength="20" placeholder="예: 성북 삼성" autocomplete="off">
+          <input type="text" id="teamA" maxlength="20" placeholder="예: 성북 삼성" autocomplete="off" disabled>
         </div>
         <div class="board-side b">
           <label for="teamB">🔵 상대 팀</label>
-          <input type="text" id="teamB" maxlength="20" placeholder="예: 아산 우리은행" autocomplete="off">
+          <input type="text" id="teamB" maxlength="20" placeholder="예: 아산 우리은행" autocomplete="off" disabled>
         </div>
       </div>
       <div class="sliders" id="sliders"></div>
@@ -422,7 +430,8 @@
       </div>
       <div class="board-total" id="boardTotal"></div>
       <div class="board-foot">
-        <button type="button" class="btn btn-ghost" id="boardReset">보드 초기화</button>
+        <button type="button" class="btn btn-ghost" id="boardReset" hidden>↺ 기본값 초기화</button>
+        <span class="lock-hint" id="boardLockHint">🔒 편집 잠금 중 — ✏️ 수정하기를 누르면 편집할 수 있어요</span>
       </div>
     </section>
   </section>
@@ -539,6 +548,6 @@
   </div>
 </div>
 
-<script src="js/app.js?v=20261230v10" defer></script>
+<script src="js/app.js?v=20261230v11" defer></script>
 </body>
 </html>

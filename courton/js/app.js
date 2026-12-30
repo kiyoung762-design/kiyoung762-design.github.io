@@ -33,7 +33,7 @@
     finals: [], finalsByTour: {}, finalById: {}, finalsCat: 'all', finalsYear: 'all', finalCurrent: null,
     region: 'all', tag: 'all', status: 'all', query: '', favOnly: false,
     favs: new Set(), view: 'tournaments', powerGroup: 'all', teamLimit: 20,
-    board: null, ckDone: {}
+    board: null, boardLocked: true, ckDone: {}
   };
 
   // ───────────── utils
@@ -417,11 +417,28 @@
     $('#sliders').innerHTML = AXES.map(function (ax, i) {
       var va = state.board.a.vals[i], vb = state.board.b.vals[i];
       return '<div class="sl-row"><div class="sl-top"><span>' + ax.em + '</span><span class="nm">' + ax.name + '</span><span class="va" id="va' + i + '">' + va + '</span><span style="color:#4b6390">vs</span><span class="vb" id="vb' + i + '">' + vb + '</span></div>' +
-        '<div class="sl-pair"><input type="range" min="1" max="10" step="1" value="' + va + '" data-side="a" data-axis="' + i + '" aria-label="내 팀 ' + ax.name + '">' +
-        '<input class="b" type="range" min="1" max="10" step="1" value="' + vb + '" data-side="b" data-axis="' + i + '" aria-label="상대 팀 ' + ax.name + '"></div></div>';
+        '<div class="sl-pair"><input type="range" min="1" max="10" step="1" value="' + va + '" data-side="a" data-axis="' + i + '" aria-label="내 팀 ' + ax.name + '"' + (state.boardLocked ? ' disabled' : '') + '>' +
+        '<input class="b" type="range" min="1" max="10" step="1" value="' + vb + '" data-side="b" data-axis="' + i + '" aria-label="상대 팀 ' + ax.name + '"' + (state.boardLocked ? ' disabled' : '') + '></div></div>';
     }).join('');
     $('#teamA').value = state.board.a.name;
     $('#teamB').value = state.board.b.name;
+    $('#teamA').disabled = state.boardLocked;
+    $('#teamB').disabled = state.boardLocked;
+  }
+  // 편집 잠금 v11: 기본은 보기 전용 · ✏️ 수정하기 → 편집 모드 → ✅ 저장·잠금
+  function setBoardLocked(locked) {
+    state.boardLocked = !!locked;
+    var panel = $('#powerBoard'); if (!panel) return;
+    panel.classList.toggle('locked', state.boardLocked);
+    var bar = $('#boardLockBar'); if (bar) bar.classList.toggle('unlocked', !state.boardLocked);
+    var badge = $('#boardLockBadge'); if (badge) badge.textContent = state.boardLocked ? '🔒 편집 잠금 중' : '✏️ 편집 중';
+    var sub = $('#boardLockSub'); if (sub) sub.textContent = state.boardLocked ? '보기 전용 · 터치해도 값이 바뀌지 않아요' : '슬라이더·팀명을 고친 뒤 ✅ 저장·잠금을 누르세요';
+    $all('#sliders input[type=range]').forEach(function (inp) { inp.disabled = state.boardLocked; });
+    ['#teamA', '#teamB'].forEach(function (sel) { var el = $(sel); if (el) el.disabled = state.boardLocked; });
+    var un = $('#boardUnlock'); if (un) un.hidden = !state.boardLocked;
+    var sv = $('#boardSave'); if (sv) sv.hidden = state.boardLocked;
+    var rs = $('#boardReset'); if (rs) rs.hidden = state.boardLocked;
+    var hint = $('#boardLockHint'); if (hint) hint.hidden = !state.boardLocked;
   }
   function radarPoints(vals, cx, cy, R) {
     return vals.map(function (v, i) {
@@ -692,16 +709,29 @@
     });
     var sl = $('#sliders');
     sl.addEventListener('input', function (e) {
+      if (state.boardLocked) return;
       var inp = e.target; if (inp.type !== 'range') return;
       var side = inp.getAttribute('data-side'), ax = +inp.getAttribute('data-axis'), v = +inp.value;
       state.board[side].vals[ax] = v;
       var el = $('#v' + side + ax); if (el) el.textContent = v;
       boardChanged();
     });
-    $('#teamA').addEventListener('input', function () { state.board.a.name = $('#teamA').value; boardChanged(); });
-    $('#teamB').addEventListener('input', function () { state.board.b.name = $('#teamB').value; boardChanged(); });
+    $('#teamA').addEventListener('input', function () { if (state.boardLocked) return; state.board.a.name = $('#teamA').value; boardChanged(); });
+    $('#teamB').addEventListener('input', function () { if (state.boardLocked) return; state.board.b.name = $('#teamB').value; boardChanged(); });
+    $('#boardUnlock').addEventListener('click', function () {
+      setBoardLocked(false);
+      toast('편집 모드 — 값을 바꾼 뒤 ✅ 저장·잠금을 누르세요');
+    });
+    $('#boardSave').addEventListener('click', function () {
+      save(STORE.board, state.board);
+      setBoardLocked(true);
+      renderRadar();
+      toast('저장하고 잠갔습니다 🔒');
+    });
     $('#boardReset').addEventListener('click', function () {
-      state.board = defaultBoard(); save(STORE.board, state.board); renderSliders(); renderRadar(); toast('전력분석 보드를 초기화했습니다');
+      if (!window.confirm('전력분석 보드를 기본값(모든 항목 5점 · 팀명 비움)으로 초기화할까요?')) return;
+      state.board = defaultBoard(); save(STORE.board, state.board); renderSliders(); renderRadar();
+      toast('전력분석 보드를 기본값으로 초기화했습니다');
     });
     // finals videos
     $('#finalsBanner').addEventListener('click', function () { showView('finals'); });
@@ -737,6 +767,7 @@
     if (state.board.a.vals.length !== 5) state.board.a.vals = [5, 5, 5, 5, 5];
     if (state.board.b.vals.length !== 5) state.board.b.vals = [5, 5, 5, 5, 5];
     renderSliders(); renderRadar(); renderGroupChips();
+    setBoardLocked(true);
     bind();
     var files = ['tournaments', 'hubs', 'shop', 'checklist', 'power', 'finals-videos'];
     Promise.all(files.map(function (f) { return fetch('./data/' + f + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(f); return r.json(); }).catch(function () { return f === 'finals-videos' ? { items: [] } : Promise.reject(new Error(f)); }); }))
