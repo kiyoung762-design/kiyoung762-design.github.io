@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="css/style.css?v=20261229v9">
+<link rel="stylesheet" href="css/style.css?v=20261230v10">
 </head>
 <body>
 
@@ -330,16 +330,16 @@
         <span class="stat"><b id="statSoon">–</b>예정</span>
         <span class="stat"><b id="statTotal">–</b>수록 대회</span>
         <span class="stat"><b id="statHubs">–</b>공식 허브</span>
-        <span class="stat gold"><b id="statFinals">–</b>결승 영상</span>
+        <span class="stat gold"><b id="statFinals">–</b>경기 영상</span>
       </div>
     </div>
 
-    <button type="button" class="finals-banner" id="finalsBanner" aria-label="결승·우승 경기 영상 모아보기">
+    <button type="button" class="finals-banner" id="finalsBanner" aria-label="결승·우승·경기 영상 모아보기">
       <span class="fb-ico" aria-hidden="true">🎬</span>
       <span class="fb-tx">
-        <span class="fb-kicker">🏆 결승·우승 경기 영상</span>
-        <span class="fb-title">전국 유소년 결승 경기 한눈에 모아보기</span>
-        <span class="fb-sub"><b id="finalsBannerCount">–</b>편 · 풀경기 · 하이라이트 · 결승일 중계</span>
+        <span class="fb-kicker">🏆 결승·우승·경기 영상</span>
+        <span class="fb-title">전국 유소년 농구 경기 영상 한눈에 모아보기</span>
+        <span class="fb-sub"><b id="finalsBannerCount">–</b>편 · 풀경기 · 하이라이트 · 3x3 · 선발전·평가전</span>
       </span>
       <span class="fb-go" aria-hidden="true">모아보기 ›</span>
     </button>
@@ -356,7 +356,7 @@
       <div class="chip-row" id="statusChips" aria-label="상태 필터"></div>
       <div class="row-sep"></div>
       <div class="chip-row" id="viewTools">
-        <button type="button" class="chip finals-chip" id="finalsChip">🎬 우승경기 <span class="n" id="finalsChipCount">0</span></button>
+        <button type="button" class="chip finals-chip" id="finalsChip">🎬 경기영상 <span class="n" id="finalsChipCount">0</span></button>
         <button type="button" class="chip" id="favChip" aria-pressed="false">🔔 내 알림 <span class="n" id="favCount">0</span></button>
         <button type="button" class="ics-btn" id="icsTop">📅 찜한 대회 달력(.ics) 저장</button>
       </div>
@@ -454,11 +454,11 @@
   </section>
 
   <!-- ══════════════ 5. 결승·우승 경기 영상 ══════════════ -->
-  <section class="view" id="view-finals" aria-label="결승·우승 경기 영상" hidden>
+  <section class="view" id="view-finals" aria-label="결승·경기 영상" hidden>
     <div class="finals-head">
       <button type="button" class="finals-back" id="finalsBack">← 대회 목록</button>
-      <h1>🎬 결승·우승 경기 영상</h1>
-      <p>전국 유소년 농구대회의 결승·우승 경기를 유튜브 공개 영상으로 모았습니다. 카드를 누르면 앱 안에서 바로 재생됩니다.</p>
+      <h1>🎬 결승·경기 영상</h1>
+      <p>전국 유소년 농구대회의 결승·우승 경기와 <b>맨투맨후니</b> 채널의 고등부·중등부 경기 영상을 유튜브 공개 영상으로 모았습니다. 카드를 누르면 앱 안에서 바로 재생됩니다.</p>
       <div class="finals-stats"><span><b id="finalsCount">0</b>편</span><span aria-hidden="true">·</span><span>대회 <b id="finalsTourCount">0</b>개 연결</span><span aria-hidden="true">·</span><span>유튜브 임베드 재생 검증 완료</span></div>
     </div>
     <div class="chip-row" id="finalsChips" aria-label="종별 필터"></div>
@@ -468,7 +468,7 @@
     </div>
     <div class="fv-list" id="finalsList" aria-live="polite"></div>
     <div class="disclaimer">
-      영상은 <b>유튜브 원저작권자의 공개 영상</b>입니다. 앱은 유튜브 공식 임베드(YouTube Embed)로 재생만 하며 영상을 다운로드·재업로드하지 않습니다. 재생이 안 되면 <b>유튜브에서 보기 ↗</b>를 눌러 주세요.
+      영상은 <b>유튜브 원저작권자의 공개 영상</b>(맨투맨후니 채널 포함)입니다. 앱은 유튜브 공식 임베드(YouTube Embed)로 재생만 하며 영상을 다운로드·재업로드하지 않습니다. 재생이 안 되면 <b>유튜브에서 보기 ↗</b>를 눌러 주세요.
     </div>
   </section>
 
@@ -519,7 +519,7 @@
   <div class="modal-back" id="fmBack"></div>
   <div class="modal-sheet finals-sheet">
     <div class="sheet-head">
-      <h2 id="fmTitle">🎬 결승 경기 영상</h2>
+      <h2 id="fmTitle">🎬 경기 영상</h2>
       <button type="button" class="sheet-close" id="fmClose" aria-label="닫기">✕</button>
     </div>
     <div class="fm-player"><div class="fm-frame" id="fmFrame"></div></div>
@@ -539,6 +539,6 @@
   </div>
 </div>
 
-<script src="js/app.js?v=20261229v9" defer></script>
+<script src="js/app.js?v=20261230v10" defer></script>
 </body>
 </html>

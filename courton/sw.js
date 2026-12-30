@@ -1,7 +1,7 @@
 /* 전국유소년농구대회 service worker — network-first (HTML·CSS·JS·data) / cache-first (이미지 등 정적 자산) + offline fallback
-   courton-v9: 결승·우승 경기 영상(data/finals-videos.json · YouTube 임베드 모달) 추가 · ?v=20261229v9 버전 쿼리 · network-first 유지 · 오프닝 /assets/opening/ 캐시 제외 유지 */
-const VER = 'courton-v9';
-const ASSET_VER = '20261229v9';
+   courton-v10: 맨투맨후니 채널 고등부 24편·중등부 44편 추가(97 → 165편) · ?v=20261230v10 버전 쿼리 · network-first 유지 · 오프닝 /assets/opening/ 캐시 제외 유지 */
+const VER = 'courton-v10';
+const ASSET_VER = '20261230v10';
 const SHELL = [
   './', './index.html',
   './css/style.css?v=' + ASSET_VER, './js/app.js?v=' + ASSET_VER,

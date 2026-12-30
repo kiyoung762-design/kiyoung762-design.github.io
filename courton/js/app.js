@@ -26,7 +26,7 @@
     { key: 'all', label: '전체' }, { key: '초등', label: '초등' }, { key: '중등', label: '중등' },
     { key: '고등', label: '고등' }, { key: '클럽', label: '클럽·유스' }, { key: '3x3', label: '3x3' }
   ];
-  var FINALS_YEARS = ['all', '2026', '2025', '2024'];
+  var FINALS_YEARS = ['all', '2026', '2025', '2024', '2023', '2022', '2021', '2020'];
 
   var state = {
     tournaments: [], hubs: [], shop: null, checklist: null, power: null,
@@ -210,7 +210,7 @@
     h += '<div class="card-top"><div class="grow"><span class="badge ' + st.cls + '">' + esc(st.label) + '</span>';
     h += '<span class="kind-tag">' + esc(t.kind || '대회') + '</span>';
     var fvs = state.finalsByTour[t.id] || [];
-    if (fvs.length) h += '<button type="button" class="finals-badge" data-final-open="' + esc(t.id) + '" aria-label="이 대회 결승 경기 영상 보기">▶ 결승 경기' + (fvs.length > 1 ? ' <span class="n">' + fvs.length + '</span>' : '') + '</button>';
+    if (fvs.length) h += '<button type="button" class="finals-badge" data-final-open="' + esc(t.id) + '" aria-label="이 대회 경기 영상 보기">▶ 경기 영상' + (fvs.length > 1 ? ' <span class="n">' + fvs.length + '</span>' : '') + '</button>';
     h += '</div>';
     h += '<button type="button" class="fav-btn' + (fav ? ' on' : '') + '" data-fav="' + esc(t.id) + '" aria-pressed="' + (fav ? 'true' : 'false') + '">' + (fav ? '🔔 알림 찜됨' : '🔔 접수 알림 찜') + '</button></div>';
     h += '<h3 class="card-title">' + esc(t.name) + '</h3>';
@@ -242,7 +242,7 @@
       h += '<a class="btn btn-ghost" href="https://map.kakao.com/link/search/' + encodeURIComponent(vq) + '" target="_blank" rel="noopener noreferrer">📍 카카오맵</a>';
       h += '<a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(vq) + '" target="_blank" rel="noopener noreferrer">🗺️ 구글맵</a>';
     }
-    if (fvs.length) h += '<button type="button" class="btn btn-finals" data-final-open="' + esc(t.id) + '">▶ 결승 영상 보기</button>';
+    if (fvs.length) h += '<button type="button" class="btn btn-finals" data-final-open="' + esc(t.id) + '">▶ 경기 영상 보기</button>';
     else h += '<a class="btn btn-ghost btn-ytsearch" href="' + esc(ytSearchUrl(t.name)) + '" target="_blank" rel="noopener noreferrer">🔍 유튜브에서 찾기</a>';
     h += '</div>';
     var srcs = (t.sources || []).slice(0, 3).map(function (s) {
@@ -536,7 +536,7 @@
   function renderFinalsList() {
     var box = $('#finalsList'); if (!box) return;
     var list = finalsFiltered();
-    box.innerHTML = list.map(finalsCardHTML).join('') || '<div class="panel" style="text-align:center"><p style="font-size:14px;font-weight:800">조건에 맞는 결승 영상이 없습니다.</p><p class="p-note">필터를 바꿔 보세요.</p></div>';
+    box.innerHTML = list.map(finalsCardHTML).join('') || '<div class="panel" style="text-align:center"><p style="font-size:14px;font-weight:800">조건에 맞는 경기 영상이 없습니다.</p><p class="p-note">필터를 바꿔 보세요.</p></div>';
     var lc = $('#finalsListCount');
     if (lc) lc.innerHTML = (state.finalsCat === 'all' && state.finalsYear === 'all' ? '전체 <b>' + list.length + '</b>편' : '조건에 맞는 <b>' + list.length + '</b>편 · 전체 ' + state.finals.length + '편') + ' · 최신 대회순';
     var fc = $('#finalsCount'); if (fc) fc.textContent = state.finals.length;
@@ -569,7 +569,7 @@
     var more = $('#fmMoreList'), items = $('#fmMoreItems');
     if (fvs.length > 1) {
       more.hidden = false;
-      $('#fmMoreTitle').textContent = '이 대회 결승 영상 더 보기 (' + fvs.length + '편)';
+      $('#fmMoreTitle').textContent = '이 대회 경기 영상 더 보기 (' + fvs.length + '편)';
       items.innerHTML = fvs.map(function (x) {
         return '<button type="button" class="fm-more-item' + (x.id === v.id ? ' on' : '') + '" data-fm-pick="' + esc(x.id) + '"><span class="em">▶</span><span class="tx"><b>' + esc(x.title) + '</b><i>' + esc(x.kind || '결승') + ' · ' + esc(x.channel || 'YouTube') + '</i></span></button>';
       }).join('');
