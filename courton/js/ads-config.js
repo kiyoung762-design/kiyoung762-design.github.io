@@ -42,7 +42,7 @@ window.COURTON_AD_CONFIG = {
         tagline: 'GPS 러닝 기록과 주간 랭킹', cta: '보기', appKey: 'simjangon',
         url: 'https://kiyoung762-design.github.io/running-log/' },
       { id: 'daonsoft', name: '다온소프트', icon: '🏢', accent: '#5b8cff', badge: '추천',
-        tagline: '거창하진 않습니다. 하지만 필요한 건 다 있습니다.', cta: '보기',
+        tagline: '도전하지 않으면, 결과도 없다.', cta: '보기',
         url: 'https://kiyoung762-design.github.io/daonsoft/' }
     ]
   }
