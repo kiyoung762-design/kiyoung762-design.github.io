@@ -1,5 +1,5 @@
-/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v11: 12-29 저녁 특가 재수집 — 땡처리닷컴 복구·판매중 685건만 반영 3,220건) */
-const VER = 'tteonayo-v11';
+/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v12: 12-30 오전 특가 재수집 — 항공 최저가 207개 노선 갱신·땡처리 상세/팝업 가격 재검증 3,213건) */
+const VER = 'tteonayo-v12';
 const SHELL = [
   './', './index.html', './css/style.css', './js/app.js', './js/map-art.js', './manifest.json',
   './logo.svg', './hero-900.webp', './hero.webp',
