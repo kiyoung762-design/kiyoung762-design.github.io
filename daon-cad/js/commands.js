@@ -1,5 +1,5 @@
 /* =====================================================================
-   다온스페이스 v3.1 — 명령어 커맨드라인 · 표준 도면 단축 명령 46종 · 자동완성
+   도면ON v3.1 — 명령어 커맨드라인 · 표준 도면 단축 명령 46종 · 자동완성
    - 영문 정식명 · 표준 약어 · 한글 명령 모두 지원
    - 표준 도면 명령 흐름: Enter/Space=확정 · 빈 Enter=직전 명령 반복 · Esc=취소
    - 좌표 입력: 절대 x,y · 상대 @dx,dy · 극좌표 @거리<각도
@@ -14,7 +14,7 @@ export const COMMANDS = [
   { id: 'rect',    group: 'draw',  ko: '사각형',   desc: '사각형 — 두 모서리 (숫자=정사각형 변)',               aliases: ['REC', 'RECTANG', 'RECTANGLE', '사각형'] },
   { id: 'circle',  group: 'draw',  ko: '원',       desc: '원 — 중심 → 반지름 (D=지름 입력)',                   aliases: ['C', 'CIRCLE', '원'] },
   { id: 'arc',     group: 'draw',  ko: '호',       desc: '3점 호 — 시작 · 중간 · 끝',                          aliases: ['A', 'ARC', '호'] },
-  { id: 'text',    group: 'draw',  ko: '문자',     desc: '문자 입력 — 위치 클릭 후 내용 입력',                  aliases: ['T', 'DT', 'MT', 'TEXT', 'MTEXT', '문자'] },
+  { id: 'text',    group: 'draw',  ko: '문자',     desc: '문자 입력 — 위치 클릭 후 내용 입력',                  aliases: ['T', 'DT', 'TEXT', '문자'] },
   { id: 'polygon', group: 'draw',  ko: '다각형',   desc: '정다각형 — 변 수 → 중심 → 반지름',                    aliases: ['POL', 'POLYGON', '다각형'] },
   { id: 'ellipse', group: 'draw',  ko: '타원',     desc: '타원 — 중심 → 가로 반지름 → 세로 반지름',             aliases: ['EL', 'ELLIPSE', '타원'] },
   { id: 'xline',   group: 'draw',  ko: '보조선',   desc: '무한 기준선 — H(수평)·V(수직) 또는 두 점 방향',        aliases: ['XL', 'XLINE', '보조선'] },
@@ -61,6 +61,23 @@ export const COMMANDS = [
   { id: 'share',  group: 'view', ko: '공유',   desc: '현장 공유 링크 · QR',                                   aliases: ['SHARE', '공유'] },
   { id: 'save',   group: 'view', ko: '저장',   desc: '프로젝트(.json) 저장',                                  aliases: ['SAVE', '저장'] },
   { id: 'help',   group: 'view', ko: '명령어', desc: '전체 명령어 · 서브옵션 치트시트',                        aliases: ['HELP', '?', '명령어', '도움말'] },
+
+  /* ── v4.0 프로 완전체 ── */
+  { id: 'properties', group: 'v4', ko: '속성 패널',  desc: '속성 인스펙터 — 레이어·색·선종류·굵이·좌표·길이·각도·반지름 직접 편집', aliases: ['PR', 'PROPERTIES', '속성', '특성'] },
+  { id: 'dimaligned', group: 'v4', ko: '정렬 치수',  desc: '정렬 치수 — 두 점 → 치수선 위치 (DAL)',                  aliases: ['DAL', 'DIMALIGNED', '정렬치수'] },
+  { id: 'dimradius',  group: 'v4', ko: '반지름 치수', desc: '반지름 치수 — 원·호 클릭 → 치수선 위치',                 aliases: ['DRA', 'DIMRADIUS', '반지름치수'] },
+  { id: 'dimdiameter',group: 'v4', ko: '지름 치수',  desc: '지름 치수 — 원·호 클릭 → 치수선 위치',                   aliases: ['DDI', 'DIMDIAMETER', '지름치수'] },
+  { id: 'dimangular', group: 'v4', ko: '각도 치수',  desc: '각도 치수 — 꼭짓점 → 두 변(선) → 호 위치',               aliases: ['DAN', 'DIMANGULAR', '각도치수'] },
+  { id: 'leader',     group: 'v4', ko: '지시선',    desc: '지시선(QLEADER) — 화살표점 → 꺾임점 → 문자 입력',         aliases: ['LE', 'QLEADER', 'LEADER', '지시선'] },
+  { id: 'dimcont',    group: 'v4', ko: '연쇄 치수',  desc: '연쇄 치수(DCO) — 직전 선형 치수에서 이어서 연속 치수',      aliases: ['DCO', 'DIMCONTINUE', '연쇄치수'] },
+  { id: 'dimstyle',   group: 'v4', ko: '치수 스타일', desc: '치수 화살표·문자 크기·소수점 자릿수 설정',                aliases: ['DST', 'DSTYLE', 'DIMSTYLE', '치수스타일'] },
+  { id: 'stretch',    group: 'v4', ko: '신축',      desc: '신축(STRETCH) — 선택 창 안의 꼭짓점만 이동',              aliases: ['S', 'STRETCH', '신축'] },
+  { id: 'break',      group: 'v4', ko: '끊기',      desc: '끊기(BREAK) — 객체 위 두 점 사이 구간 제거',              aliases: ['BR', 'BREAK', '끊기'] },
+  { id: 'align',      group: 'v4', ko: '정렬',      desc: '정렬(ALIGN) — 원본 두 점 → 목표 두 점 (이동·회전·축척)',    aliases: ['AL', 'ALIGN', '정렬'] },
+  { id: 'block',      group: 'v4', ko: '블록 정의',  desc: '선택 객체를 이름 있는 새 블록으로 정의 (B)',              aliases: ['B', 'BLOCK', '블록정의'] },
+  { id: 'mtext',      group: 'v4', ko: '멀티텍스트', desc: '여러 줄 문자 — 위치 클릭 후 줄바꿈 입력',                 aliases: ['MT', 'MTEXT', '멀티텍스트'] },
+  { id: 'table',      group: 'v4', ko: '표',        desc: '도면 내 표 삽입 — 실별 면적표·물량표·사용자 표',            aliases: ['TABLE', 'TB', '표'] },
+  { id: 'sheet',      group: 'v4', ko: '도곽 출',   desc: '도곽(타이틀 블록) 축척 PDF 출',                      aliases: ['SHEET', '도곽'] },
 ];
 
 const BY_TOKEN = new Map();
@@ -126,6 +143,7 @@ export function cheatSheetHTML() {
     ['draw', '그리기', '#5fe0b0'],
     ['edit', '수정', '#7cc0ff'],
     ['info', '측정 · 정보', '#f0c46c'],
+    ['v4', 'v4.0 고급 (속성 · 치수 · 편집 · 블록 · 표)', '#c9b8ff'],
     ['view', '화면 · 파일 · 관리', '#ff9d5c'],
   ];
   const optRows = [
@@ -143,7 +161,11 @@ export function cheatSheetHTML() {
     ['XL → H / V', '수평 / 수직 무한 기준선'],
     ['@1200<90', '상대 극좌표 — 현재 점에서 위로 1200'],
     ['@500,300', '상대 좌표 — ΔX 500, ΔY 300'],
-    ['F8 · F3 · F7', '직교(ORTHO) · 객체 스냅(OSNAP) · 그리드(GRID)'],
+    ['F3 · F7 · F8', '객체 스냅(OSNAP) · 그리드(GRID) · 직교(ORTHO)'],
+    ['F10 · F11', '극좌표 추적(POLAR) · 객체 스냅 추적(OTRACK)'],
+    ['드래그 방향', '좌→우 = 윈도우(파란·완전 포함) · 우→좌 = 크로싱(초록·걸침 포함)'],
+    ['객체 길게 누르기', '롱프레스 후 드래그 = 선택 객체 이동 (모바일·마우스)'],
+    ['PER · QUA · NEA · TAN', '스냅 확장 — 수직 · 사분점 · 최근접 · 접선'],
   ];
   let html = '<div class="cheat-wrap">';
   for (const [g, title, col] of groups) {

@@ -1,7 +1,9 @@
 import { explodeHatch } from './hatch.js';
+import { LINETYPES, LT_MAP, ltByName, lwToDxf, lwFromDxf, dxfDashArray } from './linetypes.js';
+import { advDimPrims, expandAdvDim } from './dimx.js';
 
 /* =====================================================================
-   다온스페이스 — DXF 입출력 엔진 (외부 의존성 0, 100% 브라우저 로컬)
+   도면ON — DXF 입출력 엔진 (외부 의존성 0, 100% 브라우저 로컬)
    - 지원 엔티티: LINE · LWPOLYLINE · POLYLINE/VERTEX · CIRCLE · ARC ·
      TEXT · MTEXT · DIMENSION · INSERT(블록 펼치기) · LAYER · ACI 색상
    - 내보내기: AC1021(2007) UTF-8 ASCII DXF (레이어·색상·선굵기·치수 포함)
@@ -173,6 +175,9 @@ export function parseDxfText(text) {
       if (Number.isFinite(c) && c !== 256 && c !== 0) e.color = aciHex(Math.abs(c));
     }
     if (g1(raw, 370) !== undefined) e.lw = lwFromDxf(parseInt(g1(raw, 370), 10));
+    // v4.0 선종류(6) — BYLAYER/BYBLOCK 은 레이어 따름(null)
+    const ltRaw = g1(raw, 6);
+    if (ltRaw !== undefined) { const ltN = String(ltRaw).trim().toUpperCase(); if (ltN && ltN !== 'BYLAYER' && ltN !== 'BYBLOCK') e.lt = ltByName(ltN); }
 
     if (t === 'LINE') {
       e.type = 'line'; e.x1 = gn(raw, 10, 0); e.y1 = gn(raw, 20, 0); e.x2 = gn(raw, 11, 0); e.y2 = gn(raw, 21, 0);
@@ -195,7 +200,8 @@ export function parseDxfText(text) {
       e.type = 'text'; e.x = gn(raw, 10, 0); e.y = gn(raw, 20, 0); e.h = gn(raw, 40, 120); e.rot = gn(raw, 50, 0); e.text = decodeEscapes(g1(raw, 1, ''));
     } else if (t === 'MTEXT') {
       let s = ''; for (const [c, v] of raw) if (c === 3) s += v; s += g1(raw, 1, '');
-      e.type = 'text'; e.x = gn(raw, 10, 0); e.y = gn(raw, 20, 0); e.h = gn(raw, 40, 120); e.rot = gn(raw, 50, 0); e.text = decodeEscapes(s);
+      e.type = 'text'; e.x = gn(raw, 10, 0); e.y = gn(raw, 20, 0); e.h = gn(raw, 40, 120); e.rot = gn(raw, 50, 0);
+      e.text = s.split(/\\P/i).map(x => decodeEscapes(x)).join('\n'); e.multi = s.indexOf('\\P') >= 0 || undefined;
     } else if (t === 'DIMENSION') {
       e.type = 'dim';
       e.x1 = gn(raw, 13, 0); e.y1 = gn(raw, 23, 0); e.x2 = gn(raw, 14, 0); e.y2 = gn(raw, 24, 0);
@@ -233,9 +239,15 @@ export function parseDxfText(text) {
           L.color = Math.abs(ci) || 7;
           L.flags = parseInt(g1(rec.raw, 70, '0'), 10) || 0;
           L.locked = (L.flags & 4) === 4;
+          L.frozen = (L.flags & 1) === 1;
           if (g1(rec.raw, 420) !== undefined) L.hex = hexOf(parseInt(g1(rec.raw, 420), 10));
           else L.hex = aciHex(L.color);
-          if (L.name) out.layers.push({ name: L.name, color: L.hex, visible: L.visible, locked: L.locked });
+          // v4.0 레이어 선종류(6) · 선가중치(370)
+          const ltN = String(g1(rec.raw, 6, 'CONTINUOUS')).trim();
+          L.lt = ltByName(ltN);
+          const lwRaw = g1(rec.raw, 370);
+          L.lw = lwRaw !== undefined ? lwFromDxf(parseInt(lwRaw, 10)) : null;
+          if (L.name) out.layers.push({ name: L.name, color: L.hex, visible: L.visible, locked: L.locked, frozen: L.frozen, lt: L.lt, lw: L.lw });
           i = rec.next; continue;
         }
         if (up === 'DIMSTYLE') {
@@ -368,19 +380,9 @@ export function parseDxfText(text) {
   return out;
 }
 
-function lwFromDxf(h) {
+function lwFromDxfLegacy(h) {
   if (!Number.isFinite(h)) return null;
-  const map = { 15: 1, 20: 1.2, 25: 1.6, 35: 2.4, 50: 3.5 };
-  let best = null, bd = 6;
-  for (const k in map) { const d = Math.abs(k - h); if (d < bd) { bd = d; best = map[k]; } }
-  return best;
-}
-function lwToDxf(lw) {
-  const map = { 1: 15, 1.2: 20, 1.6: 25, 2.4: 35, 3.5: 50 };
-  const n = Number(lw) || 1.6;
-  let best = 25, bd = Infinity;
-  for (const k in map) { const d = Math.abs(k - n); if (d < bd) { bd = d; best = map[k]; } }
-  return best;
+  return lwFromDxf(h);
 }
 
 /* ───────────────────── DXF 내보내기 (AC1021 · UTF-8) ───────────────────── */
@@ -420,10 +422,15 @@ export function exportDxf(doc) {
 
   // ── TABLES ──
   add(0, 'SECTION'); add(2, 'TABLES');
-  // LTYPE
-  add(0, 'TABLE'); add(2, 'LTYPE'); add(5, '10'); add(330, '0'); add(100, 'AcDbSymbolTable'); add(70, 1);
-  add(0, 'LTYPE'); add(5, '11'); add(330, '10'); add(100, 'AcDbSymbolTableRecord'); add(100, 'AcDbLinetypeTableRecord');
-  add(2, 'CONTINUOUS'); add(70, 0); add(3, 'Solid line'); add(72, 65); add(73, 0); add(40, '0.0');
+  // LTYPE — v4.0 실선·점선·중심선·은선
+  add(0, 'TABLE'); add(2, 'LTYPE'); add(5, '10'); add(330, '0'); add(100, 'AcDbSymbolTable'); add(70, LINETYPES.length);
+  for (const lt of LINETYPES) {
+    const segs = dxfDashArray(lt.id);
+    const tot = segs.reduce((a, v) => a + Math.abs(v), 0);
+    add(0, 'LTYPE'); add(5, H()); add(330, '10'); add(100, 'AcDbSymbolTableRecord'); add(100, 'AcDbLinetypeTableRecord');
+    add(2, lt.dxf); add(70, 0); add(3, lt.desc); add(72, 65); add(73, segs.length); add(40, fmt(tot));
+    for (const v of segs) add(49, fmt(v));
+  }
   add(0, 'ENDTAB');
   // LAYER
   add(0, 'TABLE'); add(2, 'LAYER'); add(5, '12'); add(330, '0'); add(100, 'AcDbSymbolTable'); add(70, layers.length);
@@ -431,12 +438,12 @@ export function exportDxf(doc) {
     const h = H();
     add(0, 'LAYER'); add(5, h); add(330, '12'); add(100, 'AcDbSymbolTableRecord'); add(100, 'AcDbLayerTableRecord');
     add(2, lay.name);
-    add(70, lay.locked ? 4 : 0);
+    add(70, (lay.frozen ? 1 : 0) | (lay.locked ? 4 : 0));
     const aci = hexToAci(lay.color);
     add(62, lay.visible === false ? -aci : aci);
     add(420, parseInt(String(lay.color || '#FFFFFF').replace('#', ''), 16) || 0);
-    add(6, 'CONTINUOUS');
-    add(370, lwToDxf(lay.lw));
+    add(6, (LT_MAP[lay.lt] || LT_MAP.solid).dxf);
+    add(370, lwToDxf(lay.lw || 0.25));
     add(390, 'F');
   }
   add(0, 'ENDTAB');
@@ -480,9 +487,13 @@ export function exportDxf(doc) {
   const hdr = (e) => {
     add(5, H()); add(330, modelRec); add(100, 'AcDbEntity'); add(8, e.layer || '0');
     if (e.color) { add(62, hexToAci(e.color)); add(420, parseInt(e.color.replace('#', ''), 16)); }
+    if (e.lt) add(6, (LT_MAP[e.lt] || LT_MAP.solid).dxf);
     if (e.lw != null) add(370, lwToDxf(e.lw));
   };
-  for (const e of entities) {
+  for (const e0 of entities) {
+    const list = (e0.type === 'dim' && e0.dimType && e0.dimType !== 'linear' && e0.dimType !== 'aligned')
+      ? expandAdvDim(e0, doc.dimStyle) : [e0];
+    for (const e of list) {
     if (e.type === 'line') {
       add(0, 'LINE'); hdr(e); add(100, 'AcDbLine');
       add(10, fmt(e.x1)); add(20, fmt(e.y1)); add(30, '0.0'); add(11, fmt(e.x2)); add(21, fmt(e.y2)); add(31, '0.0');
@@ -500,10 +511,16 @@ export function exportDxf(doc) {
       add(10, fmt(e.cx)); add(20, fmt(e.cy)); add(30, '0.0'); add(40, fmt(e.r));
       add(100, 'AcDbArc'); add(50, fmt(e.a0)); add(51, fmt(e.a1));
     } else if (e.type === 'text') {
-      add(0, 'TEXT'); hdr(e); add(100, 'AcDbText');
-      add(10, fmt(e.x)); add(20, fmt(e.y)); add(30, '0.0'); add(40, fmt(e.h || 150));
-      add(1, String(e.text == null ? '' : e.text).replace(/[\r\n]+/g, ' '));
-      add(50, fmt(e.rot || 0)); add(7, 'STANDARD');
+      if (String(e.text || '').includes('\n')) {
+        add(0, 'MTEXT'); hdr(e); add(100, 'AcDbMText');
+        add(10, fmt(e.x)); add(20, fmt(e.y)); add(30, '0.0'); add(40, fmt(e.h || 150)); add(71, 1); add(72, 1);
+        add(1, String(e.text).replace(/\r/g, '').replace(/\n/g, '\\P')); add(7, 'STANDARD'); add(50, fmt(e.rot || 0));
+      } else {
+        add(0, 'TEXT'); hdr(e); add(100, 'AcDbText');
+        add(10, fmt(e.x)); add(20, fmt(e.y)); add(30, '0.0'); add(40, fmt(e.h || 150));
+        add(1, String(e.text == null ? '' : e.text).replace(/[\r\n]+/g, ' '));
+        add(50, fmt(e.rot || 0)); add(7, 'STANDARD');
+      }
     } else if (e.type === 'dim') {
       const g = dimGeom(e);
       add(0, 'DIMENSION'); hdr(e); add(100, 'AcDbDimension');
@@ -522,6 +539,7 @@ export function exportDxf(doc) {
         add(0, 'LINE'); hdr(e); add(100, 'AcDbLine');
         add(10, fmt(s.x1)); add(20, fmt(s.y1)); add(30, '0.0'); add(11, fmt(s.x2)); add(21, fmt(s.y2)); add(31, '0.0');
       }
+    }
     }
   }
   add(0, 'ENDSEC');
@@ -565,6 +583,9 @@ export function dimGeom(e) {
   const off = e.off || 0;
   const d1 = { x: e.x1 + nx * off, y: e.y1 + ny * off };
   const d2 = { x: e.x2 + nx * off, y: e.y2 + ny * off };
+  // v4.0 선형 치수(ey1/ey2): 보조선 시작점은 실제 측정점
+  const p1 = { x: e.x1, y: e.ey1 != null ? e.ey1 : e.y1 };
+  const p2 = { x: e.x2, y: e.ey2 != null ? e.ey2 : e.y2 };
   const h = e.h || 180;
   let angDeg = Math.atan2(dy, dx) * 180 / Math.PI;
   let tw = ((angDeg % 360) + 360) % 360;
@@ -572,7 +593,7 @@ export function dimGeom(e) {
   const sign = off >= 0 ? 1 : -1;
   const mid = { x: (d1.x + d2.x) / 2, y: (d1.y + d2.y) / 2 };
   const tp = { x: mid.x + nx * sign * h * 0.35, y: mid.y + ny * sign * h * 0.35 };
-  return { d1, d2, nx, ny, ux, uy, len, angDeg, h, tp, mid, sign };
+  return { d1, d2, p1, p2, nx, ny, ux, uy, len, angDeg, h, tp, mid, sign };
 }
 
 export function ebbox(e) {
@@ -594,15 +615,23 @@ export function ebbox(e) {
     }
   }
   else if (e.type === 'text') {
-    const h = e.h || 150, w = h * 0.62 * Math.max(1, String(e.text || '').length);
+    const lines = String(e.text || '').split('\n');
+    const h = e.h || 150, lh = h * 1.45;
+    const w = h * 0.62 * Math.max(1, ...lines.map(l => l.length));
+    const H = lh * lines.length;
     const r = (e.rot || 0) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
-    for (const [lx, ly] of [[0, -h * 0.25], [w, -h * 0.25], [w, h * 0.95], [0, h * 0.95]]) push(e.x + lx * c - ly * s, e.y + lx * s + ly * c);
+    for (const [lx, ly] of [[0, -h * 0.25], [w, -h * 0.25], [w, H], [0, H]]) push(e.x + lx * c - ly * s, e.y + lx * s + ly * c);
   }
   else if (e.type === 'hatch') { for (const p of e.pts || []) push(p.x, p.y); }
   else if (e.type === 'dim') {
+    if (e.dimType && e.dimType !== 'linear' && e.dimType !== 'aligned') {
+      const b = advDimPrims(e, e._st || { dec: 1, arrow: 130, textH: 180 }).bbox;
+      if (!b) return null;
+      return b;
+    }
     const g = dimGeom(e);
     const ext = g.h * 1.4;
-    push(e.x1, e.y1); push(e.x2, e.y2); push(g.d1.x + g.nx * g.sign * ext, g.d1.y + g.ny * g.sign * ext); push(g.d2.x + g.nx * g.sign * ext, g.d2.y + g.ny * g.sign * ext);
+    push(e.x1, g.p1.y); push(e.x2, g.p2.y); push(g.d1.x + g.nx * g.sign * ext, g.d1.y + g.ny * g.sign * ext); push(g.d2.x + g.nx * g.sign * ext, g.d2.y + g.ny * g.sign * ext);
     push(g.d1.x - g.nx * g.sign * g.h, g.d1.y - g.ny * g.sign * g.h); push(g.d2.x - g.nx * g.sign * g.h, g.d2.y - g.ny * g.sign * g.h);
     push(g.tp.x, g.tp.y);
   } else return null;

@@ -1,5 +1,5 @@
 /* =====================================================================
-   다온스페이스 — 도곽(타이틀 블록) · 축척 출력 (A4/A3 · 인쇄용 캔버스 · PDF 저장)
+   도면ON — 도곽(타이틀 블록) · 축척 출력 (A4/A3 · 인쇄용 캔버스 · PDF 저장)
    - renderSheet(canvas, entities, opts, env): 흰 종이 + 표준 테두리 + 우하단 타이틀 블록
    - buildPdfFromJpeg(): 1페이지 PDF 직접 생성 (JPEG DCTDecode 내장 · 외부 라이브러리 0)
    ===================================================================== */
@@ -184,7 +184,7 @@ export function renderSheet(canvas, entities, opts, env) {
 
   // 4행: 소프트웨어 표기 + 페이지
   g.font = `800 ${M(3.2)}px ${FF}`; g.fillStyle = INK; g.textAlign = 'left'; g.textBaseline = 'middle';
-  g.fillText('다온스페이스', M(colX[0] + 2.4), M((rowY[3] + rowY[4]) / 2 + 0.1));
+  g.fillText('도면ON', M(colX[0] + 2.4), M((rowY[3] + rowY[4]) / 2 + 0.1));
   g.font = `600 ${M(2.2)}px ${FF}`; g.fillStyle = MUTED;
   g.fillText('웹 2D 도면 · 100% 로컬 처리', M(colX[0] + 27), M((rowY[3] + rowY[4]) / 2 + 0.2));
   text('페이지', (colX[2] + colX[3]) / 2, (rowY[3] + rowY[4]) / 2 + 0.9, 2.35, 700, MUTED, 'center');

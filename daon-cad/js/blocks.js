@@ -1,5 +1,5 @@
 /* =====================================================================
-   다온스페이스 — 건축·설비 블록 라이브러리 (무로고 · 도면 표준 탑뷰 벡터 13종)
+   도면ON — 건축·설비 블록 라이브러리 (무로고 · 도면 표준 탑뷰 벡터 13종)
    공조·환기 7종 / 문·창 2종 / 가구·위생 4종
    - 블록은 정의(로컬 mm 좌표)만 보관하고, 도면에는 {type:'block', name, x, y, rot}로 배치
    - 2D 렌더·히트테스트·DXF/SVG 내보내기·3D 입체 변환은 blockWorldEntities()로 펼쳐 사용
@@ -134,12 +134,24 @@ export const BLOCKS = [
 export const BLOCK_MAP = {};
 for (const b of BLOCKS) BLOCK_MAP[b.id] = b;
 
+/* ── v4.0 사용자 블록(B 명령으로 정의 · 도면별) ── */
+export const USER_BLOCKS = {};
+export function getUserBlocks() { return USER_BLOCKS; }
+export function setUserBlocks(obj) {
+  for (const k of Object.keys(USER_BLOCKS)) delete USER_BLOCKS[k];
+  if (obj && typeof obj === 'object') for (const k of Object.keys(obj)) { if (obj[k] && Array.isArray(obj[k].entities)) USER_BLOCKS[k] = obj[k]; }
+}
+export function registerUserBlock(def) { USER_BLOCKS[def.id] = def; return def; }
+export function deleteUserBlock(id) { delete USER_BLOCKS[id]; }
+export function blockDef(name) { return BLOCK_MAP[name] || USER_BLOCKS[name] || null; }
+export function allBlockDefs() { return [...BLOCKS, ...Object.values(USER_BLOCKS)]; }
+
 /* ───────────────────── 로컬 형상 컴파일 ───────────────────── */
 const SHAPE_CACHE = new Map();
 export function blockLocalShapes(def) {
   if (SHAPE_CACHE.has(def.id)) return SHAPE_CACHE.get(def.id);
   const shapes = [];
-  for (const p of def.prims) {
+  for (const p of (def.prims || [])) {
     if (p.t === 'rect') {
       const x = p.x, y = p.y, w = p.w, h = p.h;
       shapes.push({ k: 'poly', closed: true, pts: [{ x, y }, { x: x + w, y }, { x: x + w, y: y + h }, { x, y: y + h }] });
@@ -161,16 +173,62 @@ export function blockLocalShapes(def) {
    v3.1: 위치·회전·이름·레이어가 같으면 캐시된 결과 재사용 (대용량 블록 도면 고속화) */
 const BW_CACHE = new WeakMap();
 export function blockWorldEntities(e) {
-  const def = e && BLOCK_MAP[e.name];
+  const def = e && blockDef(e.name);
   if (!def) return [];
-  const key = `${e.name}|${e.x}|${e.y}|${e.rot || 0}|${e.layer || ''}|${e.color || ''}|${e.lw ?? ''}`;
+  const sx = Number.isFinite(e.sx) && e.sx !== 0 ? e.sx : 1;
+  const sy = Number.isFinite(e.sy) && e.sy !== 0 ? e.sy : 1;
+  const key = `${e.name}|${e.x}|${e.y}|${e.rot || 0}|${sx}|${sy}|${e.layer || ''}|${e.color || ''}|${e.lw ?? ''}`;
   const hit = BW_CACHE.get(e);
   if (hit && hit.key === key) return hit.parts;
-  const shapes = blockLocalShapes(def);
   const r = (e.rot || 0) * Math.PI / 180;
   const c = Math.cos(r), s = Math.sin(r);
-  const W = (x, y) => ({ x: e.x + x * c - y * s, y: e.y + x * s + y * c });
+  const W = (x, y) => ({ x: e.x + (x * sx) * c - (y * sy) * s, y: e.y + (x * sx) * s + (y * sy) * c });
   const out = [];
+  if (def.user && Array.isArray(def.entities)) {
+    // v4.0 사용자 블록 — 로컬 엔티티를 축척·회전·이동 변환해 펼침
+    const uni = Math.abs(Math.abs(sx) - Math.abs(sy)) < 1e-9;
+    const sc = Math.abs(sx) || 1;
+    const base = { layer: e.layer, color: e.color ?? null, lw: e.lw ?? null };
+    for (const le of def.entities) {
+      if (!le || !le.type) continue;
+      const lb = { ...base, color: e.color != null ? e.color : (le.color ?? null), lw: e.lw != null ? e.lw : (le.lw ?? null) };
+      if (le.type === 'line') {
+        const p = W(le.x1, le.y1), q = W(le.x2, le.y2);
+        out.push({ ...lb, type: 'line', x1: p.x, y1: p.y, x2: q.x, y2: q.y });
+      } else if (le.type === 'poly') {
+        out.push({ ...lb, type: 'poly', closed: !!le.closed, pts: le.pts.map(p => { const q = W(p.x, p.y); return { x: q.x, y: q.y, bulge: uni ? (p.bulge || 0) : 0 }; }) });
+      } else if (le.type === 'circle') {
+        const q = W(le.cx, le.cy);
+        if (uni) out.push({ ...lb, type: 'circle', cx: q.x, cy: q.y, r: le.r * sc });
+        else {
+          const pts = []; for (let k = 0; k < 48; k++) { const a = k / 48 * Math.PI * 2; pts.push({ ...W(le.cx + le.r * Math.cos(a), le.cy + le.r * Math.sin(a)), bulge: 0 }); }
+          out.push({ ...lb, type: 'poly', closed: true, pts });
+        }
+      } else if (le.type === 'arc') {
+        const q = W(le.cx, le.cy);
+        const sweep = ((le.a1 - le.a0) % 360 + 360) % 360 || 360;
+        if (uni) { const a0 = le.a0 + (e.rot || 0); out.push({ ...lb, type: 'arc', cx: q.x, cy: q.y, r: le.r * sc, a0, a1: a0 + sweep }); }
+        else {
+          const pts = []; const N = Math.max(6, Math.ceil(sweep / 7.5));
+          for (let k = 0; k <= N; k++) { const a = (le.a0 + sweep * k / N) * Math.PI / 180; pts.push({ ...W(le.cx + le.r * Math.cos(a), le.cy + le.r * Math.sin(a)), bulge: 0 }); }
+          out.push({ ...lb, type: 'poly', closed: false, pts });
+        }
+      } else if (le.type === 'text') {
+        const q = W(le.x, le.y);
+        out.push({ ...lb, type: 'text', x: q.x, y: q.y, text: le.text, h: (le.h || 150) * sc, rot: (le.rot || 0) + (e.rot || 0) });
+      } else if (le.type === 'hatch') {
+        out.push({ ...lb, type: 'hatch', pattern: le.pattern, spacing: (le.spacing || 100) * sc, angle: le.angle || 0, pts: (le.pts || []).map(p => { const q = W(p.x, p.y); return { x: q.x, y: q.y }; }) });
+      } else if (le.type === 'point') {
+        const q = W(le.x, le.y); out.push({ ...lb, type: 'point', x: q.x, y: q.y });
+      } else if (le.type === 'dim' && (!le.dimType || le.dimType === 'linear' || le.dimType === 'aligned')) {
+        const p = W(le.x1, le.y1), q = W(le.x2, le.y2);
+        out.push({ ...lb, type: 'dim', x1: p.x, y1: p.y, x2: q.x, y2: q.y, off: (le.off || 0) * sc, text: le.text || null, h: (le.h || 180) * sc });
+      }
+    }
+    BW_CACHE.set(e, { key, parts: out });
+    return out;
+  }
+  const shapes = blockLocalShapes(def);
   for (const sh of shapes) {
     const base = { layer: e.layer, color: e.color ?? null, lw: e.lw ?? null };
     if (sh.k === 'line') {
@@ -180,12 +238,12 @@ export function blockWorldEntities(e) {
       out.push({ ...base, type: 'poly', closed: sh.closed !== false, pts: sh.pts.map(p => ({ ...W(p.x, p.y), bulge: 0 })) });
     } else if (sh.k === 'circle') {
       const q = W(sh.cx, sh.cy);
-      out.push({ ...base, type: 'circle', cx: q.x, cy: q.y, r: sh.r });
+      out.push({ ...base, type: 'circle', cx: q.x, cy: q.y, r: sh.r * Math.abs(sx) });
     } else if (sh.k === 'arc') {
       const q = W(sh.cx, sh.cy);
       const sweep = ((sh.a1 - sh.a0) % 360 + 360) % 360 || 360;
       const a0 = sh.a0 + (e.rot || 0);
-      out.push({ ...base, type: 'arc', cx: q.x, cy: q.y, r: sh.r, a0, a1: a0 + sweep });
+      out.push({ ...base, type: 'arc', cx: q.x, cy: q.y, r: sh.r * Math.abs(sx), a0, a1: a0 + sweep });
     }
   }
   BW_CACHE.set(e, { key, parts: out });

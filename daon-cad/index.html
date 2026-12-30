@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>다온스페이스 v3.1 — 웹 2D 도면 · 명령어 커맨드라인 · 대용량 고속모드</title>
-<meta name="description" content="다온스페이스 v3.1 — 설치 없이 브라우저에서 바로 그리는 올인원 2D 도면 설계. 표준 도면 단축 명령 46종 커맨드라인(자동완성·극좌표·서브옵션)과 대용량 도면(3만+ 객체) 공간 인덱스·LOD·고속모드, 자동 배관·덕트 루팅과 관경·풍량 계산, 실시간 견적서·실행내역서(엑셀), 도면 신·구 비교, 자동 치수·해칭·배열, QR 현장 공유 링크, 프로 편집·블록·밑그림·도곽 PDF·3D 입체 보기까지 100% 로컬 처리.">
+<title>도면ON v4.0 — 상용급 2D 도면 설계 · 명령어 61종 · 플롯 PDF · DWG/DXF 열기</title>
+<meta name="description" content="도면ON v4.0 — 설치 없이 브라우저에서 바로 그리는 상용급 2D 도면 설계. 윈도우/크로싱 선택·속성 패널, 레이어 선종류·선가중치, 고급 치수 6종, 신축·끊기·정렬·배열, 사용자 블록·멀티텍스트·표, 극좌표·스냅 추적, 플롯 PDF, 명령어 61종 커맨드라인, 대용량 고속모드, 자동 배관·덕트, 견적·실행내역서(엑셀), 도면 비교, QR 공유, DWG/DXF 열기·저장, 3D 보기까지 100% 로컬 처리. 홈 화면에 설치하면 .dwg/.dxf 파일을 도면ON으로 바로 열 수 있습니다.">
 <meta name="theme-color" content="#10141c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -76,14 +76,14 @@ html.cover-lock,html.cover-lock body{overflow:hidden;overscroll-behavior:none}
 </head>
 <body>
 <!-- ═══ 첫 진입 10초 영상 표지 — 건축 평면도 → 3D 아이소 ═══ -->
-<div id="cover" class="cover" role="dialog" aria-modal="true" aria-label="다온스페이스 — 2D 설계 · 3D 아이소 · 물량·견적 한 번에">
+<div id="cover" class="cover" role="dialog" aria-modal="true" aria-label="도면ON — 2D 설계 · 3D 아이소 · 물량·견적 한 번에">
   <video id="coverVideo" class="cover-video" autoplay muted loop playsinline preload="auto" poster="assets/video/daonspace_cover_poster.webp" disablepictureinpicture aria-hidden="true" tabindex="-1">
     <source src="assets/video/daonspace_cover_loop.mp4" type="video/mp4">
   </video>
   <div class="cover-shade" aria-hidden="true"></div>
   <div class="cover-copy">
     <p class="cover-kicker"><i class="cover-kdot" aria-hidden="true"></i>2D 설계 · 3D 아이소 · 물량·견적</p>
-    <p class="cover-title" aria-label="다온스페이스">다온<em>스페이스</em></p>
+    <p class="cover-title" aria-label="도면ON">도면<em>ON</em></p>
     <i class="cover-rule" aria-hidden="true"></i>
     <p class="cover-line">2D 설계 · 3D 아이소 · 물량·견적 한 번에</p>
     <button type="button" class="cover-cta" id="coverCta">설계 시작하기 <span aria-hidden="true">›</span></button>
@@ -126,7 +126,7 @@ html.cover-lock,html.cover-lock body{overflow:hidden;overscroll-behavior:none}
 <div id="app">
   <!-- ── 상단 바 ── -->
   <header id="topbar">
-    <div class="brand" id="brandHome" title="다온스페이스">
+    <div class="brand" id="brandHome" title="도면ON">
       <svg class="brand-logo" viewBox="0 0 40 40" aria-hidden="true">
         <rect x="1" y="1" width="38" height="38" rx="10" fill="#1a2334" stroke="#f0c46c" stroke-opacity=".55" stroke-width="1.4"/>
         <path d="M9.5 28.5 L20 9.5 L30.5 28.5" fill="none" stroke="#f0c46c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
@@ -134,7 +134,7 @@ html.cover-lock,html.cover-lock body{overflow:hidden;overscroll-behavior:none}
         <circle cx="20" cy="9.5" r="2.3" fill="#f0c46c"/>
         <path d="M9 32.5 H31" stroke="#4da3ff" stroke-width="2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-name">다온<em>스페이스</em></span>
+      <span class="brand-name">도면<em>ON</em></span>
     </div>
     <div class="doc-name" id="docName">제목 없음</div>
     <div id="shareBar" hidden>
@@ -302,8 +302,10 @@ html.cover-lock,html.cover-lock body{overflow:hidden;overscroll-behavior:none}
     <span id="perfBadge" class="perf-badge" hidden></span>
     <div class="status-grow"></div>
     <div class="status-toggles" role="group" aria-label="그리기 보조 토글">
-      <button id="tgSnap" type="button" class="on" title="객체 스냅 + 그리드 스냅 (F3)">SNAP</button>
+      <button id="tgSnap" type="button" class="on" title="객체 스냅(끝점·중점·중심·교차·수직·사분·최근접·접선) + 그리드 스냅 (F3)">SNAP</button>
       <button id="tgOrtho" type="button" title="직교 모드 0°/90° (F8)">ORTHO</button>
+      <button id="tgPolar" type="button" title="극좌표 추적 15°/30°/45°/90° (F10 — 누를 때마다 증분 변경)">POLAR</button>
+      <button id="tgTrack" type="button" title="객체 스냅 추적 — 스냅점 추적선 (F11)">OTRK</button>
       <button id="tgGrid" type="button" class="on" title="모눈 그리드 표시 (F7)">GRID</button>
     </div>
   </footer>
@@ -318,7 +320,7 @@ html.cover-lock,html.cover-lock body{overflow:hidden;overscroll-behavior:none}
 <div id="backdrop" hidden></div>
 <aside id="layerDrawer" hidden>
   <div class="panel-head"><b>레이어</b><button class="x" id="layerClose" type="button" aria-label="닫기">✕</button></div>
-  <div class="layer-sub">행을 탭하면 <b>현재 레이어</b>로 지정됩니다 · 색상·표시·잠금을 바로 바꿀 수 있어요.</div>
+  <div class="layer-sub">행을 탭하면 <b>현재 레이어</b>로 지정 · 색상·표시(👁)·잠금(🔒)·동결(❄) · 아래 줄에서 <b>선종류</b>(실선·점선·중심선·은선)와 <b>선가중치</b>(0.05~2.0mm)·이름(✎)·삭제(🗑)를 바꿉니다.</div>
   <div id="layerList"></div>
   <div class="layer-add">
     <input id="newLayerName" type="text" placeholder="새 레이어 이름" maxlength="24" autocomplete="off">
@@ -387,6 +389,7 @@ html.cover-lock,html.cover-lock body{overflow:hidden;overscroll-behavior:none}
   <button type="button" data-act="s1">샘플 ① 아파트 평면도</button>
   <button type="button" data-act="s2">샘플 ② 기계·설비 배치</button>
   <div class="menu-sep"></div>
+  <button type="button" data-act="plot">플롯 · PDF 저장 <span>PLOT</span></button>
   <button type="button" data-act="dxf">DXF 내보내기 <span>.dxf</span></button>
   <button type="button" data-act="svg">SVG 벡터 저장 <span>.svg</span></button>
   <button type="button" data-act="png">PNG 이미지 저장 <span>.png · 고해상도</span></button>
@@ -394,6 +397,7 @@ html.cover-lock,html.cover-lock body{overflow:hidden;overscroll-behavior:none}
   <div class="menu-sep"></div>
   <a href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
   <div id="engineStatus" class="engine-status">DWG 변환 엔진: 대기 중 (로컬 WASM)</div>
+  <div class="fh-hint" id="fileHandlerHint">💡 홈 화면에 설치(PWA)하면 .dwg/.dxf 파일을 도면ON으로 바로 열 수 있습니다.</div>
 </div>
 
 <!-- ── 도곽 · 축척 출력 모달 ── -->
@@ -524,7 +528,7 @@ html.cover-lock,html.cover-lock body{overflow:hidden;overscroll-behavior:none}
 <div id="helpModal" class="modal" hidden>
   <div class="modal-card help-card">
     <div class="help-head">
-      <div class="modal-title">⌨ 명령어 치트시트 — 표준 도면 명령 46종</div>
+      <div class="modal-title">⌨ 명령어 치트시트 — 도면 명령 61종</div>
       <button class="x" id="helpClose" type="button" aria-label="닫기">✕</button>
     </div>
     <div id="helpBody" class="help-body"></div>
@@ -562,6 +566,105 @@ html.cover-lock,html.cover-lock body{overflow:hidden;overscroll-behavior:none}
     <div class="modal-actions">
       <button id="textCancel" type="button">취소</button>
       <button id="textOk" type="button" class="primary">삽입</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── v4.0: 치수 스타일(DST) ── -->
+<div id="dimStyleModal" class="modal" hidden>
+  <div class="modal-card v4-card">
+    <div class="modal-title">📏 치수 스타일 (DST)</div>
+    <div class="fgrid three">
+      <label>화살표 크기(mm)<input id="dsArrow" type="number" min="10" step="5" value="130"></label>
+      <label>문자 높이(mm)<input id="dsTextH" type="number" min="20" step="10" value="180"></label>
+      <label>소수점 자릿수<select id="dsDec"><option value="0">0자리</option><option value="1">1자리</option><option value="2">2자리</option><option value="3">3자리</option></select></label>
+    </div>
+    <div class="v4-note">치수선 화살표·문자 크기와 측정값 소수점 자릿수를 모든 치수(선형·정렬·반지름·지름·각도)에 적용합니다.</div>
+    <div class="modal-actions"><button id="dsCancel" type="button">취소</button><button id="dsOk" type="button" class="primary">적용</button></div>
+  </div>
+</div>
+
+<!-- ── v4.0: 사용자 블록 정의(B) ── -->
+<div id="blockDefModal" class="modal" hidden>
+  <div class="modal-card v4-card">
+    <div class="modal-title">🧱 새 블록 정의 (B)</div>
+    <div id="bdInfo" class="v4-note"></div>
+    <div class="fgrid"><label>블록 이름<input id="bdName" type="text" maxlength="24" placeholder="예: 우리회사 창호"></label><div></div></div>
+    <div class="fgrid"><label>기준점 X(mm)<input id="bdBaseX" type="number" step="10"></label><label>기준점 Y(mm)<input id="bdBaseY" type="number" step="10"></label></div>
+    <div class="modal-actions"><button id="bdCancel" type="button">취소</button><button id="bdOk" type="button" class="primary">블록 정의</button></div>
+  </div>
+</div>
+
+<!-- ── v4.0: 블록 삽입(I) ── -->
+<div id="insertModal" class="modal" hidden>
+  <div class="modal-card v4-card">
+    <div class="modal-title">📦 블록 삽입 (I)</div>
+    <label class="v4-field">블록<select id="insBlock"></select></label>
+    <div class="fgrid three">
+      <label>축척 X<input id="insSx" type="number" step="0.1" value="1" min="0.01"></label>
+      <label>축척 Y<input id="insSy" type="number" step="0.1" value="1" min="0.01"></label>
+      <label>회전 °<input id="insRot" type="number" step="15" value="0"></label>
+    </div>
+    <div class="v4-note">사용자 블록(B로 정의)과 라이브러리 13종을 원하는 축척·회전각으로 삽입합니다 · 분해는 X.</div>
+    <div class="modal-actions"><button id="insCancel" type="button">취소</button><button id="insOk" type="button" class="primary">삽입 → 도면 클릭</button></div>
+  </div>
+</div>
+
+<!-- ── v4.0: 멀티라인 텍스트(MT) ── -->
+<div id="mtextModal" class="modal" hidden>
+  <div class="modal-card v4-card">
+    <div class="modal-title">📝 멀티라인 텍스트 (MT)</div>
+    <label class="v4-field">내용 (줄바꿈으로 여러 줄)<textarea id="mtextInput" rows="5" placeholder="예: 거실 / 침실1 / 주방&#10;두 번째 줄"></textarea></label>
+    <div class="fgrid"><label>문자 높이(mm)<input id="mtextH" type="number" min="10" step="10" value="220"></label><div></div></div>
+    <div class="modal-actions"><button id="mtCancel" type="button">취소</button><button id="mtOk" type="button" class="primary">삽입</button></div>
+  </div>
+</div>
+
+<!-- ── v4.0: 도면 내 표(TABLE) ── -->
+<div id="tableModal" class="modal" hidden>
+  <div class="modal-card v4-card">
+    <div class="modal-title">▦ 도면 내 표 (TABLE)</div>
+    <label class="v4-field">표 종류<select id="tblPreset">
+      <option value="area">실별 면적표 — 닫힌 폴리라인 자동 집계</option>
+      <option value="qty">물량표 — 블록·설비·배관 집계</option>
+      <option value="custom">사용자 표 — 직접 입력</option>
+    </select></label>
+    <label class="v4-field">사용자 표 내용 (한 줄 = 한 행 · "|" 로 열 구분)<textarea id="tblCustom" rows="4" spellcheck="false"></textarea></label>
+    <div class="fgrid"><label>문자 높이(mm)<input id="tblTextH" type="number" min="20" step="10" value="140"></label><label>행 높이(mm)<input id="tblRowH" type="number" min="40" step="20" value="320"></label></div>
+    <div class="v4-note">확인을 누른 뒤 도면에서 표의 <b>좌상단</b> 위치를 탭하면 격자선·셀이 삽입됩니다(편집·이동 가능한 도면 객체).</div>
+    <div class="modal-actions"><button id="tblCancel" type="button">취소</button><button id="tblOk" type="button" class="primary">삽입 → 위치 클릭</button></div>
+  </div>
+</div>
+
+<!-- ── v4.0: 플롯(PLOT) · 인쇄 설정 ── -->
+<div id="plotModal" hidden>
+  <div class="plot-card">
+    <div class="sheet-head">
+      <b>🖨 플롯 · 인쇄 설정 (PLOT)</b>
+      <span id="pltRatioChip" class="ratio-chip">1:100</span>
+      <div class="top-grow"></div>
+      <button class="x" id="pltClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="plot-body">
+      <div class="plot-form">
+        <div class="fgrid"><label>용지<select id="pltPaper">
+          <option value="A4">A4 · 297×210</option><option value="A3">A3 · 420×297</option>
+          <option value="A2">A2 · 594×420</option><option value="A1">A1 · 841×594</option>
+        </select></label><label>방향<select id="pltOrient"><option value="landscape">가로</option><option value="portrait">세로</option></select></label></div>
+        <div class="fgrid"><label>축척<select id="pltScale">
+          <option value="fit">맞춤 (자동)</option><option value="1">1:1</option><option value="2">1:2</option><option value="5">1:5</option><option value="10">1:10</option>
+          <option value="20">1:20</option><option value="50">1:50</option><option value="100">1:100</option><option value="200">1:200</option>
+        </select></label><label>색상<select id="pltColor"><option value="color">컬러</option><option value="mono">흑백 (CTB)</option></select></label></div>
+        <div class="fgrid"><label>영역<select id="pltArea"><option value="all">전체 도면</option><option value="window">윈도우 (지정 영역)</option></select></label>
+          <label>&nbsp;<button id="pltWinPick" type="button" class="plt-winbtn">◎ 영역 지정 (도면에서 2점)</button></label></div>
+        <div id="pltWinInfo" class="v4-note"></div>
+        <div class="sf-note" id="pltNote"></div>
+        <div class="sf-actions">
+          <button type="button" id="pltPdf" class="primary">PDF 저장 (.pdf)</button>
+          <button type="button" id="pltPrint">인쇄 / PDF 인쇄 대화상자</button>
+        </div>
+      </div>
+      <div class="sheet-preview-wrap"><canvas id="plotCanvas" aria-label="플롯 미리보기"></canvas></div>
     </div>
   </div>
 </div>

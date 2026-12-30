@@ -1,5 +1,5 @@
 /* =====================================================================
-   다온스페이스 — 프로 엔지니어링 다크 UI
+   도면ON — 프로 엔지니어링 다크 UI
    ===================================================================== */
 :root{
   --bg:#10141c; --bg2:#0d121c; --panel:#161d2b; --panel2:#1a2334;
@@ -628,3 +628,67 @@ body.share-view #cmdbar,body.share-view #cmdFab{display:none}
 @media print{
   #cmdbar,#cmdFab,#loadOverlay,#helpModal,#infoModal{display:none !important}
 }
+
+/* ═════════ v4.0 프로 완전체 — 속성·레이어·치수·표·플롯 ═════════ */
+/* 속성 인스펙터 확장 */
+#inspector textarea{width:100%;min-height:54px;background:#0e1421;border:1px solid #2a3a57;border-radius:7px;color:#e8eef8;font-size:11.5px;padding:5px 6px;outline:none;resize:vertical;font-family:inherit;line-height:1.4}
+#inspector textarea:focus{border-color:var(--gold)}
+.frow-multi{align-items:flex-start}
+.frow-multi .flabel{margin-top:5px}
+
+/* 레이어 드로어 v4.0 — 선종류·선가중치·이름변경·삭제·동결 */
+#layerDrawer{width:372px}
+.layer-row.frozen{opacity:.62}
+.layer-row.frozen .lname{text-decoration:line-through;text-decoration-color:#5d7191}
+.lbtn.on.frz{color:#8fd7ff;border-color:#3f6b9e;background:#17304f}
+.lrename{flex:1;min-width:0;height:26px;background:#0c1320;border:1px solid var(--gold);border-radius:6px;color:#e8eef8;font-size:12px;font-weight:700;padding:0 6px;outline:none}
+.layer-opts{display:flex;align-items:center;gap:5px;padding:4px 10px 7px 12px;border-bottom:1px solid #1b2638;background:#111a29}
+.layer-opts .lo-lab{font-size:9.5px;font-weight:700;color:#6f82a0;flex:0 0 auto}
+.layer-opts select{height:24px;min-width:0;background:#0c1320;border:1px solid #263650;border-radius:6px;color:#c9d6ea;font-size:10.5px;font-weight:700;padding:0 4px;outline:none}
+.layer-opts select.llt{flex:1 1 82px}
+.layer-opts select.llw{flex:1 1 64px}
+.layer-opts select:focus{border-color:var(--gold)}
+.lbtn.lmini{width:24px;height:24px;font-size:11px;color:#a9bad4}
+
+/* 파일 메뉴 PWA 파일 연결 안내 */
+.fh-hint{padding:6px 10px 4px;font-size:10px;line-height:1.45;color:#8ea4c4;border-top:1px solid #263650;margin-top:3px}
+
+/* v4.0 모달 공통 */
+.v4-card{width:min(470px,calc(100vw - 28px))}
+.v4-note{font-size:10.5px;color:#7f91ad;line-height:1.55;margin:2px 0 9px}
+.v4-field{display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:700;color:#7c8da8;margin-bottom:8px}
+.v4-field select,.v4-field textarea{width:100%;background:#0e1421;border:1px solid #2a3a57;border-radius:8px;color:#e8eef8;font-size:12px;padding:6px 8px;outline:none;font-family:inherit}
+.v4-field select{height:34px;padding:0 8px}
+.v4-field textarea{min-height:86px;resize:vertical;line-height:1.45}
+.v4-field select:focus,.v4-field textarea:focus{border-color:var(--gold)}
+.modal-card .fgrid label{font-size:10px}
+.modal-card .fgrid input,.modal-card .fgrid select{height:32px;background:#0e1421;border:1px solid #2a3a57;border-radius:7px;color:#e8eef8;font-size:12px;padding:0 7px;width:100%;outline:none}
+
+/* 플롯 모달 */
+#plotModal{position:fixed;inset:0;z-index:112;background:rgba(4,7,13,.72);display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(4px)}
+.plot-card{width:min(1160px,100%);height:min(720px,100%);display:flex;flex-direction:column;overflow:hidden;
+  background:linear-gradient(180deg,#182132,#111827);border:1px solid #32445f;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.65)}
+.plot-body{flex:1;min-height:0;display:flex}
+.plot-form{flex:0 0 290px;padding:12px 14px;overflow-y:auto;border-right:1px solid #243350;display:flex;flex-direction:column;gap:4px}
+.plot-form .fgrid label{display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:700;color:#7c8da8;min-width:0}
+.plot-form .fgrid input,.plot-form .fgrid select{width:100%;height:31px;background:#0e1421;border:1px solid #2a3a57;border-radius:8px;color:#e8eef8;font-size:12px;padding:0 8px;outline:none;min-width:0}
+.plot-form .fgrid input:focus,.plot-form .fgrid select:focus{border-color:var(--gold)}
+.plt-winbtn{width:100%;height:31px;border-radius:8px;border:1px solid rgba(240,196,108,.5);background:rgba(240,196,108,.1);color:var(--gold);font-size:11px;font-weight:800;white-space:nowrap}
+#plotCanvas{max-width:100%;max-height:100%;width:auto;height:auto;background:#fff;border-radius:3px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+#cad.moving{cursor:grabbing}
+@media print{
+  #plotModal,#dimStyleModal,#blockDefModal,#insertModal,#mtextModal,#tableModal{display:none !important}
+}
+@media (max-width: 820px){
+  #layerDrawer{width:auto}
+  .plot-card{height:100%;border-radius:14px}
+  .plot-body{flex-direction:column}
+  .plot-form{flex:0 0 auto;max-height:44vh;border-right:none;border-bottom:1px solid #243350;padding:9px 11px}
+  #plotModal{padding:8px}
+  .status-toggles button{padding:0 4px;font-size:8.4px;letter-spacing:0}
+  #coord{display:none}
+  #inspector .fgrid.three{gap:4px}
+  .v4-card{max-height:86vh;overflow-y:auto}
+}
+
+@media (min-width: 821px){ body.layers-open #inspector{right:392px} }

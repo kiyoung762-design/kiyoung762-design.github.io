@@ -1,4 +1,4 @@
-# 📐 다온스페이스 (DAON SPACE) — 순수 웹 2D 도면 (v3.1)
+# 📐 도면ON (DOMYEON ON) — 상용급 웹 2D 도면 설계 (v4.0)
 
 Install 없이 폰·태블릿·PC 브라우저에서 바로 그리는 **다크 테마 전문가급 2D 도면 설계 앱**.
 모든 도면·사진·PDF 처리는 **100% 기기 안에서만** 이뤄지며 외부 서버로 아무것도 전송하지 않습니다.
@@ -12,9 +12,62 @@ Install 없이 폰·태블릿·PC 브라우저에서 바로 그리는 **다크 �
 
 - 첫 화면에 **10초 시네마틱 영상 표지** — 어두운 그리드 위에 금빛·청백색 건축 평면도가 빛나며 그려지고 → 카메라가 틸트업하며 선들이 빛나는 와이어프레임으로 수직 돌출 → 콘크리트·통유리·우드 루버·앰버 조명의 럭셔리 건축물 3D 아이소로 완성 → 미니어처 스테이지 위에서 천천히 회전.
 - `assets/video/daonspace_cover_loop.mp4` — 720×1280 · H.264 Main L3.1 · 30fps · yuv420p · 무음 · 10.0초 · 3.23MB · faststart / `assets/video/daonspace_cover_poster.webp` 포스터.
-- 딥 네이비/로열 골드 비네트 + **다온스페이스** 타이틀 + 카피 「2D 설계 · 3D 아이소 · 물량·견적 한 번에」 + 골드 CTA 「설계 시작하기 ›」.
+- 딥 네이비/로열 골드 비네트 + **도면ON** 타이틀 + 카피 「2D 설계 · 3D 아이소 · 물량·견적 한 번에」 + 골드 CTA 「설계 시작하기 ›」.
 - `sessionStorage['daonspace_cover_v1']` 세션 1회 재생, `?cover=1` 재시청, `prefers-reduced-motion: reduce`면 포스터 정지. CTA·Esc로 닫기.
-- `sw.js` `daonspace-v3-3` — 영상·포스터는 프리캐시 제외, `/assets/video/` 요청은 fetch 바이패스(Range 206 보존).
+- `sw.js` `domyeonon-v4-0` — 영상·포스터는 프리캐시 제외, `/assets/video/` 요청은 fetch 바이패스(Range 206 보존).
+
+## 🆕 v4.0 — 상용급 2D 설계 프로 완전체 (도면ON 브랜드 확정)
+
+> v3.1 리브랜딩 이후 확정된 앱 이름 **`도면ON` (DOMYEON ON)** — 타이틀·헤더·영상 표지(「도면」 흰색 + 「ON」 로열 골드 그라디언트)·매니페스트·도곽·플롯·공유 뷰어·README 전면 반영. (배포 URL `/daon-cad/` 는 링크·북마크 호환을 위해 그대로 유지)
+
+### 1. 🖱 드래그 방향 선택 & 속성 패널 (`PR` / `PROPERTIES`)
+- **좌→우 드래그 = 파란 윈도우 선택** (사각형 안에 **완전히 포함**된 객체만)
+- **우→좌 드래그 = 초록 크로싱 선택** (경계에 **걸친** 객체까지 — 선분·원·호 실제 교차 판정)
+- **속성 인스펙터(우측 도킹 · 모바일 바텀시트)**: 레이어 · 색상 · **선종류(실선·점선·중심선·은선)** · **선가중치(0.05~2.0mm)** · 좌표(X,Y) · **길이·각도** · 반지름 · 문자 내용/높이 · 치수 오프셋/문자 · 블록 축척/회전을 숫자로 고치면 캔버스에 즉시 반영 (다중 선택 일괄 변경 지원)
+
+### 2. 🗂 레이어 풀패키지 (`LA`)
+- 레이어 **추가 · 삭제(객체는 '0'으로 이동) · 이름 변경 · 색상 · 선종류(실선·점선·중심선·은선) · 선가중치(0.05~2.0mm) · 켜기/끄기 · 잠금 · 동결(❄) · 현재 레이어 전환**
+- 캔버스 렌더에 `setLineDash` 선종류 패턴과 선가중치 반영 · **DXF 입출력에서 LTYPE 테이블·레이어 6/370 그룹코드·객체 선종류/굵기 100% 왕복**
+- 잠금·동결 레이어 객체는 선택·수정·롱프레스 이동 차단
+
+### 3. 📏 고급 치수 6종 & 스타일 (`DLI` `DAL` `DRA` `DDI` `DAN` `LE` + `DCO` · `DST`)
+- **선형(DLI, 수평/수직 자동 판별)** · **정렬(DAL)** · **반지름(DRA)** · **지름(DDI)** · **각도(DAN)** · **지시선(LE/QLEADER)** · **연쇄 치수(DCO)**
+- **치수 스타일(DST)**: 화살표 크기(mm) · 문자 높이(mm) · **소수점 자릿수(0~3)** — 모든 치수에 적용
+
+### 4. ✂ 고급 편집 · 100단계 Undo/Redo
+- **신축(`S`/`STRETCH`)** — 선택 창 안의 꼭짓점만 이동 · **끊기(`BR`/`BREAK`)** — 두 점 사이 구간 제거(선·원·호·열린 폴리선) · **정렬(`AL`/`ALIGN`)** — 원본 2점 → 목표 2점(이동·회전·축척) · **배열(`AR`/`ARRAY`)** 직사각형/원형
+- `O` `TR` `EX` `MI` `F` `CHA` `SC` `RO` `X` `J` `MA` 모두 연동 · **Undo/Redo 스택 100단계**
+
+### 5. 🧱 사용자 블록(`B`/`I`) · 멀티텍스트(`MT`) · 도면 내 표(`TABLE`)
+- 선택 객체를 이름 있는 **새 블록 정의(`B`)** → 좌표·축척 X/Y·회전각을 지정해 **삽입(`I`)** → 분해(`X`)
+- **멀티라인 텍스트(`MT`)** — 줄바꿈 여러 줄 · 인스펙터에서 편집 · DXF MTEXT 왕복
+- **도면 내 표(`TABLE`)** — 실별 면적표(닫힌 폴리라인 자동 집계) · 물량표 · 사용자 표(격자선+셀 문자가 편집 가능한 도면 객체로 삽입)
+
+### 6. 🧲 스냅 확장 · 극좌표 추적(`F10`) · 객체 스냅 추적(`F11`) · 플롯(`PLOT`)
+- OSNAP 확장: 끝점·중점·중심·교차점 + **수직(PER)·사분점(QUA)·최근접(NEA)·접선(TAN)**
+- **`F10` 극좌표 추적**: 15°/30°/45°/90° 가이드라인(상태바 `POLAR` — 누를 때마다 증분 순환) · **`F11` 스냅 추적(`OTRK`)**: 스냅점 습득 → 수평/수직 추적선 정렬 스냅
+- **`PLOT` / 인쇄 설정창**: 용지 **A4/A3/A2/A1** · 방향 · 축척 **1:1~1:200/맞춤** · **흑백(CTB) vs 컬러** · 영역 **전체/윈도우(도면에서 2점 지정)** · 실시간 미리보기 · **PDF 실제 저장(`.pdf`)** · 인쇄
+
+### 7. ✋ 롱프레스 드래그 이동 (모바일 터치 · 마우스 공통)
+- 선택 도구에서 객체 위를 **약 350ms 길게 누르면**(8px 이내 흔들림 허용) 짧은 진동(`vibrate(15)`)과 함께 **황금빛 하이라이트·「이동 중」 배지** 표시 → 손을 떼지 않고 끌면 **다중 선택 포함 실시간 이동**(OSNAP·ORTHO·극좌표 추적 그대로 적용, 자기 자신은 스냅 제외)
+- 손을 떼면 최종 위치에 확정되며 **Undo 히스토리 1단계**에 기록 · `Esc` 로 취소
+- 충돌 방지: 빈 곳 드래그는 윈도우/크로싱 선택 유지 · **2손가락 터치 = 핀치 줌(롱프레스 즉시 취소)** · **잠긴 레이어 객체는 이동 차단 + 토스트 안내**
+
+### 8. 📎 PWA 파일 연결 — `.dwg/.dxf` 를 도면ON 으로 바로 열기
+- `manifest.json` **`file_handlers`** 등록: `.dwg`(`application/acad`, `application/x-dwg`, `application/dwg`, `image/vnd.dwg`, `application/octet-stream`) · `.dxf`(`application/dxf`, `application/x-dxf`, `image/vnd.dxf`) · `launch_handler.client_mode = single-client`
+- `js/app.js` **`window.launchQueue.setConsumer(...)`**: `launchParams.files` → `fileHandle.getFile()` → 기존 DWG/DXF 열기 자동 실행 · **영상 표지가 아직 열려 있으면 자동으로 닫고 도면 표시** · 완료 토스트 `📎 {파일명} 불러오기 완료`
+- 파일 메뉴 하단 안내: `💡 홈 화면에 설치(PWA)하면 .dwg/.dxf 파일을 도면ON으로 바로 열 수 있습니다.`
+
+### 9. 🧩 v4.0 신규 모듈 (순수 함수 분리 · 외부 의존성 0)
+| 파일 | 역할 |
+|---|---|
+| `js/linetypes.js` | 선종류 4종(LTYPE·setLineDash 패턴) · 선가중치 0.05~2.0mm · DXF 370 변환 |
+| `js/snapx.js` | 수직(PER)·사분점(QUA)·최근접(NEA)·접선(TAN) 후보점 · 극좌표 스냅 |
+| `js/dimx.js` | 반지름·지름·각도·지시선 치수 프리미티브(렌더·바운딩박스·DXF/SVG 내보내기) · 치수값 서식 |
+| `js/editx.js` | 신축(STRETCH) 점 이동 · 끊기(BREAK) 조각 분할 · 표(TABLE) 격자/셀 생성 |
+| `js/plot.js` | 플롯 레이아웃(A4~A1·축척/맞춤·영역) · 흰 종이 캔버스 렌더(흑백/컬러) |
+
+- 명령어 **46종 → 61종**(v4.0 신규 15종: `PR` `DAL` `DRA` `DDI` `DAN` `LE` `DCO` `DST` `S` `BR` `AL` `B` `MT` `TABLE` `SHEET`) · 도구 모음 21개 아이콘·기존 30,000객체 고속모드·3D·DWG/DXF·배관·견적·비교·공유·도곽 100% 보존
 
 ## 🆕 v3.1 — 대용량 고속모드 + 명령어 커맨드라인
 
@@ -35,7 +88,7 @@ Install 없이 폰·태블릿·PC 브라우저에서 바로 그리는 **다크 �
 | OSNAP 응답 | 3.95 ms | **0.1 ms** |
 | 전체 보기(fit) 1프레임 | 48.4 ms | 54.2 ms (전체 객체 표시) |
 
-### 2. ⌨ 명령어 커맨드라인 · 표준 도면 단축 명령 46종 (`js/commands.js`)
+### 2. ⌨ 명령어 커맨드라인 · 표준 도면 단축 명령 46종 (`js/commands.js`, v4.0에서 61종으로 확장)
 - 하단 고정 **`Command:`** 입력창 (모바일은 `⌨ 명령` 버튼으로 펼침) · **실시간 자동완성**(약어 + 한글 설명) · **↑/↓ 히스토리** · **최근 3줄 실행 로그** · **`Esc` 취소**
 - **`Enter` / `Space` = 확정 · 빈 `Enter`/`Space` = 직전 명령 반복 · `Esc` = 취소 + 선택 해제**
 - 좌표: 절대 `x,y` · 상대 `@dx,dy` · **극좌표 `@1200<90`**
@@ -112,7 +165,7 @@ Install 없이 폰·태블릿·PC 브라우저에서 바로 그리는 **다크 �
 |---|---|---|
 | 열기 | `.dwg` | LibreDWG WASM으로 브라우저 안에서 `DWG → DXF` 자동 변환 후 열기 |
 | 열기 | `.dxf` | 자체 ASCII DXF 파서 (LINE · LWPOLYLINE · POLYLINE · CIRCLE · ARC · TEXT · MTEXT · DIMENSION · INSERT 블록 펼치기 · LAYER · ACI/트루컬러 · EUC-KR 코드페이지) |
-| 열기 | `.json` | 다온스페이스 프로젝트 파일 |
+| 열기 | `.json` | 도면ON 프로젝트 파일 |
 | 내보내기 | `.dxf` | AC1021(2007) UTF-8 — 블록 배치는 기본 엔티티로 펼쳐 내보냄 |
 | 내보내기 | `.svg` | 벡터 저장 (배경·텍스트·치수·블록 포함) |
 | 내보내기 | `.png` | 고해상도 이미지 |
@@ -161,16 +214,21 @@ daon-cad/
 ├── js/diff.js              v3 도면 신·구 비교(Rev1 vs Rev2) + 데모 Rev2
 ├── js/hatch.js             v3 해칭 패턴(빗금·격자·콘크리트) 벡터 엔진
 ├── js/autodim.js           v3 자동 치수 기입
+├── js/linetypes.js         v4.0 선종류 4종·선가중치(mm)·DXF 370 변환
+├── js/snapx.js             v4.0 확장 스냅(PER·QUA·NEA·TAN)·극좌표 스냅
+├── js/dimx.js              v4.0 고급 치수(반지름·지름·각도·지시선) 프리미티브
+├── js/editx.js             v4.0 신축·끊기·표(TABLE) 기하
+├── js/plot.js              v4.0 플롯(A4~A1·축척·흑백/컬러·영역) 렌더러
 ├── js/share.js             v3 공유 링크 압축 인코딩( Base45 + deflate-raw )
 ├── js/qr.js                v3 QR 코드 캔버스 렌더 (로컬 vendor/qrcode)
 ├── js/spatial.js           v3.1 공간 인덱스(AABB 캐시·균일 그리드·비동기 빌드)
-├── js/commands.js          v3.1 명령어 46종 정의·자동완성·치트시트·커맨드라인 UI
+├── js/commands.js          명령어 61종 정의·자동완성·치트시트·커맨드라인 UI
 ├── vendor/libredwg/        DWG → DXF 로컬 WASM (GPL-3.0)
 ├── vendor/pdfjs/           PDF 1페이지 로컬 렌더 렌더러 (Apache-2.0)
 ├── vendor/qrcode/          QR 코드 생성기 (MIT · Kazuhiko Arase)
 ├── assets/icon.svg|192|512 앱 아이콘
 ├── assets/video/           첫 진입 10초 영상 표지(daonspace_cover_loop.mp4 · daonspace_cover_poster.webp)
-├── manifest.json · sw.js   PWA (daonspace-v3-3, network-first)
+├── manifest.json · sw.js   PWA (domyeonon-v4-0, network-first · file_handlers로 .dwg/.dxf 열기)
 ├── privacy.html            개인정보처리방침 (외부 전송 0)
 └── THIRD_PARTY_LICENSES.md
 ```

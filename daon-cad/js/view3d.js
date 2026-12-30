@@ -1,5 +1,5 @@
 /* =====================================================================
-   다온스페이스 — 3D 보기 (순수 Canvas 2D 소프트웨어 렌더러 · 외부 라이브러리 0)
+   도면ON — 3D 보기 (순수 Canvas 2D 소프트웨어 렌더러 · 외부 라이브러리 0)
    - 2D 도면을 레이어 규칙으로 자동 돌출:
        벽체 계열 → 층고(기본 2,800mm, 1,000~5,000 조절)
        문/창     → 반투명 유리 (문 2,100mm · 창 900~2,100mm)
@@ -199,6 +199,7 @@ export function buildScene(entities, layers, opts = {}) {
       counts.ground++;
     }
     else if (e.type === 'dim') {
+      if (e.dimType && e.dimType !== 'linear' && e.dimType !== 'aligned') { if (e.cx != null) grow(e.cx, e.cy); else { grow(e.x1, e.y1); grow(e.x2, e.y2); } return; } // v4.0 고급 치수는 3D 바닥선 생략
       const dx = e.x2 - e.x1, dy = e.y2 - e.y1, L = Math.hypot(dx, dy) || 1;
       const nx = -dy / L, ny = dx / L, off = e.off || 0, h = e.h || 180;
       const d1x = e.x1 + nx * off, d1y = e.y1 + ny * off, d2x = e.x2 + nx * off, d2y = e.y2 + ny * off;
@@ -614,7 +615,7 @@ export class View3D {
 
   exportOBJ() {
     const out = [];
-    out.push('# 다온스페이스 3D — OBJ 내보내기');
+    out.push('# 도면ON 3D — OBJ 내보내기');
     out.push('# 단위: mm · 층고 ' + this.scene.height + 'mm');
     out.push('');
     let vi = 1;

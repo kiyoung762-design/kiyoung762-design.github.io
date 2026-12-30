@@ -1,5 +1,5 @@
 /* =====================================================================
-   다온스페이스 — 내장 샘플 도면 2종
+   도면ON — 내장 샘플 도면 2종
    ① 아파트 평면도 샘플 (벽체·문/창·설비·치수·문자·가구)
    ② 기계·설비 배치 샘플 (공조기·냉동기·펌프·수조·배관·치수)
    ===================================================================== */
@@ -21,13 +21,13 @@ const text = (layer, x, y, str, h, extra) => ({ type: 'text', layer, color: null
 const dim = (layer, x1, y1, x2, y2, off, h) => ({ type: 'dim', layer, color: null, lw: null, x1, y1, x2, y2, off, text: null, h: h || 180 });
 
 export const DEFAULT_LAYERS = () => ([
-  { name: '0', color: '#e6edf7', visible: true, locked: false, lw: 1.2 },
-  { name: '벽체', color: '#eef2f8', visible: true, locked: false, lw: 2.4 },
-  { name: '문/창', color: '#5cc8ff', visible: true, locked: false, lw: 1.6 },
-  { name: '설비', color: '#5fe0b0', visible: true, locked: false, lw: 1.6 },
-  { name: '가구', color: '#ffb38a', visible: true, locked: false, lw: 1.6 },
-  { name: '치수', color: '#f0c46c', visible: true, locked: false, lw: 1.2 },
-  { name: '문자', color: '#c9b8ff', visible: true, locked: false, lw: 1.2 }
+  { name: '0', color: '#e6edf7', visible: true, locked: false, frozen: false, lt: 'solid', lw: 0.25 },
+  { name: '벽체', color: '#eef2f8', visible: true, locked: false, frozen: false, lt: 'solid', lw: 0.6 },
+  { name: '문/창', color: '#5cc8ff', visible: true, locked: false, frozen: false, lt: 'solid', lw: 0.35 },
+  { name: '설비', color: '#5fe0b0', visible: true, locked: false, frozen: false, lt: 'solid', lw: 0.35 },
+  { name: '가구', color: '#ffb38a', visible: true, locked: false, frozen: false, lt: 'solid', lw: 0.35 },
+  { name: '치수', color: '#f0c46c', visible: true, locked: false, frozen: false, lt: 'solid', lw: 0.25 },
+  { name: '문자', color: '#c9b8ff', visible: true, locked: false, frozen: false, lt: 'solid', lw: 0.25 }
 ]);
 
 /* ───────────────────── ① 아파트 평면도 샘플 ───────────────────── */
@@ -117,7 +117,7 @@ export function sampleApartment() {
 
   // ── 문자 (문자 레이어) ──
   E.push(text('문자', 0, 10350, '아파트 평면도 · 84㎡형', 340));
-  E.push(text('문자', 0, 9950, '단위: mm · 다온스페이스 샘플 도면', 150));
+  E.push(text('문자', 0, 9950, '단위: mm · 도면ON 샘플 도면', 150));
   E.push(text('문자', 1600, 4300, '거실', 260));
   E.push(text('문자', 1600, 4010, '34.8㎡', 150));
   E.push(text('문자', 8100, 3100, '주방', 260));
@@ -203,7 +203,7 @@ export function sampleMech() {
 
   // ── 문자 ──
   E.push(text('문자', 0, 8250, '기계·설비 배치도', 340));
-  E.push(text('문자', 0, 7860, '단위: mm · 다온스페이스 샘플 도면', 150));
+  E.push(text('문자', 0, 7860, '단위: mm · 도면ON 샘플 도면', 150));
   E.push(text('문자', 1450, 5930, '공조기 AHU-1', 180));
   E.push(text('문자', 1450, 3030, '공조기 AHU-2', 180));
   E.push(text('문자', 6900, 6150, '냉동기 CH-1', 170));
