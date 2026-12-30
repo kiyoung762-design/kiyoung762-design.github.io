@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>다온CAD — 웹 2D CAD · DWG/DXF · 블록·물량·밑그림·도곽 PDF</title>
-<meta name="description" content="다온CAD v2.0 — 설치 없이 브라우저에서 바로 그리는 프로 2D CAD. 오프셋·트림·연장·미러·교차점 스냅, 건축·설비 블록 13종과 자동 물량 집계, 사진·PDF 밑그림 트레이싱과 2점 스케일 보정, A4/A3 도곽·축척 PDF 출력, DWG/DXF, 3D 입체 보기까지 100% 로컬 처리.">
+<title>다온CAD — 웹 2D CAD · 자동배관·견적·도면비교·해칭·QR공유</title>
+<meta name="description" content="다온CAD v3.0 — 설치 없이 브라우저에서 바로 그리는 올인원 2D CAD. 자동 배관·덕트 루팅과 관경·풍량 계산, 실시간 견적서·실행내역서(엑셀), 도면 신·구 비교, 자동 치수·해칭·배열, QR 현장 공유 링크, 프로 편집·블록·밑그림·도곽 PDF·3D 입체 보기까지 100% 로컬 처리.">
 <meta name="theme-color" content="#10141c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -30,6 +30,14 @@
       <span class="brand-name">다온<em>CAD</em></span>
     </div>
     <div class="doc-name" id="docName">제목 없음</div>
+    <div id="shareBar" hidden>
+      <span class="share-badge">읽기 전용 현장 뷰어</span>
+      <span class="share-name" id="shareDocName"></span>
+      <div class="top-grow"></div>
+      <button class="tb" id="shFit" type="button" title="전체 보기">전체</button>
+      <button class="tb" id="shMeasure" type="button" title="두 점 실측 거리">📏 2점 실측</button>
+      <button class="tb" id="sh3D" type="button" title="3D 입체 보기">3D</button>
+    </div>
     <div class="top-grow"></div>
     <div class="top-actions">
       <button class="tb" id="btnFile" title="파일 — 열기·저장·샘플" aria-haspopup="menu">
@@ -51,6 +59,22 @@
       <button class="tb pro" id="btnSheet" title="도곽 · 축척 PDF 출력">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V4h12v5"/><rect x="4" y="9" width="16" height="8" rx="1.6"/><path d="M7 15h10v5H7z"/></svg>
         <span>출력</span>
+      </button>
+      <button class="tb pro v3" id="btnMep" title="자동 배관·덕트 루팅 + 관경·풍량 계산">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h5v-7h5V5h6"/><circle cx="4" cy="19" r="1.6"/><circle cx="16" cy="12" r="1.6"/><circle cx="20" cy="5" r="1.6"/></svg>
+        <span>배관</span>
+      </button>
+      <button class="tb pro v3" id="btnEstimate" title="실시간 견적서 · 내부 실행내역서 · 엑셀">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l6 8 6-8M6 11h12M6 15h12M12 12v8M8.5 20h7"/></svg>
+        <span>견적</span>
+      </button>
+      <button class="tb pro v3" id="btnCompare" title="도면 신·구 비교 (Rev1 vs Rev2)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="8" height="14" rx="1.5"/><rect x="13" y="5" width="8" height="14" rx="1.5" stroke-dasharray="2.5 2.2"/><path d="M10 12h4"/></svg>
+        <span>비교</span>
+      </button>
+      <button class="tb pro v3" id="btnShare" title="현장 공유 링크 · QR">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.3"/><circle cx="17" cy="6" r="2.3"/><circle cx="17" cy="18" r="2.3"/><path d="M8.2 11l6.6-3.8M8.2 13l6.6 3.8"/></svg>
+        <span>공유</span>
       </button>
       <button class="tb compact" id="btnUndo" title="실행취소 (Ctrl+Z)" aria-label="실행취소">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 5 5v1"/></svg>
@@ -131,6 +155,18 @@
       </div>
 
       <div id="toast" hidden></div>
+
+      <!-- v3.0 자동 배관·덕트 계산 요약 -->
+      <aside id="mepPanel" hidden aria-label="자동 배관·덕트 계산 결과">
+        <div class="mep-head"><b>⚡ 자동 배관·덕트 계산</b><button class="x" id="mepHeadClose" type="button" aria-label="닫기">✕</button></div>
+        <div id="mepBody"></div>
+        <div class="mep-actions">
+          <button type="button" id="mepUndo">↶ 실행취소</button>
+          <button type="button" id="mepToEst" class="primary">견적서 열기</button>
+          <button type="button" id="mepClose">닫기</button>
+        </div>
+        <div class="mep-disc" id="mepDisc"></div>
+      </aside>
     </main>
   </div>
 
@@ -145,6 +181,8 @@
       <button id="tgGrid" type="button" class="on" title="모눈 그리드 표시 (F7)">GRID</button>
     </div>
   </footer>
+
+  <div id="shareDisclaimer" hidden></div>
 
   <!-- ── 모바일 하단 툴바 ── -->
   <nav id="toolbarMobile" aria-label="도구 모음 (모바일)"></nav>
@@ -269,7 +307,94 @@
 <!-- ── 인쇄 전용 영역 (@media print) ── -->
 <div id="printArea" aria-hidden="true"><canvas id="printCanvas"></canvas></div>
 
-<!-- ── 문자 입력 모달 ── -->
+<!-- ── v3.0 실시간 견적서 · 실행내역서 드로어 ── -->
+<aside id="estimateDrawer" hidden>
+  <div class="panel-head"><b>💰 견적서 · 실행내역</b><span class="est-dochip" id="estDocName"></span><button class="x" id="estClose" type="button" aria-label="닫기">✕</button></div>
+  <div class="drawer-tabs est-tabs" id="estTabs" role="tablist">
+    <button type="button" data-etab="customer" class="on">고객용 견적서</button>
+    <button type="button" data-etab="internal">내부 실행내역서</button>
+    <button type="button" data-etab="qty">물량산출표</button>
+  </div>
+  <div class="drawer-scroll"><div id="estBody"></div><div class="est-disc" id="estDisc"></div></div>
+  <div class="est-foot">
+    <div class="est-totals" id="estTotals"></div>
+    <div class="est-actions">
+      <button type="button" id="estXlsx" class="primary">엑셀(.xlsx) 다운로드</button>
+      <button type="button" id="estCsv">CSV 복사</button>
+    </div>
+  </div>
+</aside>
+
+<!-- ── v3.0 도면 신·구 비교 (Rev1 vs Rev2) ── -->
+<div id="compareModal" class="modal" hidden>
+  <div class="modal-card compare-card">
+    <div class="modal-title">🔍 도면 신·구 비교 (Rev1 vs Rev2)</div>
+    <p class="cmp-desc">현재 도면을 <b>기준(Rev1)</b>으로 두고, 새로 불러온 파일 <b>Rev2</b>와 비교합니다.<br>추가 = <b class="c-add">초록</b> · 삭제 = <b class="c-del">빨강</b> · 변경 = <b class="c-chg">노랑</b> · 동일 = 회색</p>
+    <div class="cmp-actions">
+      <button id="cmpPickRev2" class="primary" type="button">Rev2 파일 불러오기 (.dxf · .dwg · .json)</button>
+      <button id="cmpDemo" type="button">데모 비교 (1클릭 체험)</button>
+    </div>
+    <div class="cmp-note">파일은 기기 안에서만 처리되며 현재 도면은 바뀌지 않습니다.</div>
+    <div class="modal-actions"><button id="cmpCancel" type="button">닫기</button></div>
+  </div>
+</div>
+<input type="file" id="compareFile" accept=".dxf,.dwg,.json,.DXF,.DWG,.JSON" hidden>
+<div id="compareBar" hidden>
+  <span class="cmp-title">🔍 비교 모드</span>
+  <span class="cmp-chip c-same">= 동일 <b id="cmpSame">0</b></span>
+  <span class="cmp-chip c-add">+ 추가 <b id="cmpAdd">0</b></span>
+  <span class="cmp-chip c-del">− 삭제 <b id="cmpDel">0</b></span>
+  <span class="cmp-chip c-chg">~ 변경 <b id="cmpChg">0</b></span>
+  <span class="cmp-rev" id="cmpRevName">Rev2</span>
+  <button id="cmpExit" type="button">비교 종료 (원본 복원)</button>
+</div>
+
+<!-- ── v3.0 배열(Array) 모달 ── -->
+<div id="arrayModal" class="modal" hidden>
+  <div class="modal-card array-card">
+    <div class="modal-title" id="arrayTitle">▦ 배열 (Array)</div>
+    <div class="array-tabs" id="arrayTabs">
+      <button type="button" data-atab="grid" class="on">직사각형 배열 (행×열)</button>
+      <button type="button" data-atab="polar">원형 배열 (개수)</button>
+    </div>
+    <div id="arrayGridPane">
+      <div class="fgrid three"><label>행 (m)<input id="arrRows" type="number" min="1" max="30" value="2"></label><label>열 (n)<input id="arrCols" type="number" min="1" max="30" value="3"></label><label>간격 단위<input value="mm" disabled></label></div>
+      <div class="fgrid"><label>열 간격 X (mm)<input id="arrDx" type="number" step="50"></label><label>행 간격 Y (mm)<input id="arrDy" type="number" step="50"></label></div>
+    </div>
+    <div id="arrayPolarPane" hidden>
+      <div class="fgrid three"><label>개수 (n)<input id="arrCount" type="number" min="2" max="72" value="6"></label><label>총 각도 °<input id="arrAngle" type="number" min="1" max="360" value="360"></label><label>중심 X<input id="arrCx" type="number"></label></div>
+      <div class="fgrid"><label>중심 Y<input id="arrCy" type="number"></label><label>회전 방향<input value="반시계 (+)" disabled></label></div>
+    </div>
+    <div class="array-note" id="arrayNote"></div>
+    <div class="modal-actions"><button id="arrayCancel" type="button">취소</button><button id="arrayOk" type="button" class="primary">배열 복제</button></div>
+  </div>
+</div>
+
+<!-- ── v3.0 현장 공유 링크 · QR 모달 ── -->
+<div id="shareModal" hidden>
+  <div class="share-card">
+    <div class="share-head"><b>🔗 현장 공유 링크 · QR</b><button class="x" id="shareClose" type="button" aria-label="닫기">✕</button></div>
+    <div class="share-body">
+      <div class="share-qr-wrap">
+        <canvas id="shareQr" width="480" height="480" aria-label="도면 공유 링크 QR 코드"></canvas>
+        <div id="shareQrNote" class="share-qr-note"></div>
+      </div>
+      <div class="share-info">
+        <div class="share-hint">도면 데이터를 링크 안에 압축해 담습니다 · <b>서버 전송 0</b> · 링크를 열면 <b>읽기 전용 현장 뷰어</b>(확대·축소 · 2점 실측 · 3D)가 바로 열립니다.</div>
+        <textarea id="shareLink" readonly rows="3" spellcheck="false" aria-label="공유 링크"></textarea>
+        <div class="share-meta" id="shareMeta"></div>
+        <div class="share-actions">
+          <button id="shareCopy" class="primary" type="button">링크 복사</button>
+          <button id="shareQrSave" type="button">QR 이미지 저장 (.png)</button>
+          <button id="shareOpen" type="button">새 탭에서 열기</button>
+        </div>
+      </div>
+    </div>
+    <div class="share-disc">읽기 전용 현장 공유 — 실제 시공·발주 전 전문가 검토 및 현장 실측이 필요합니다.</div>
+  </div>
+</div>
+
+<!-- ── v3.0: 문자 입력 모달 ── -->
 <div id="textModal" class="modal" hidden>
   <div class="modal-card">
     <div class="modal-title">문자 입력</div>
@@ -283,6 +408,7 @@
 
 <input type="file" id="fileInput" accept=".dwg,.dxf,.json,.DWG,.DXF,.JSON" hidden>
 
+<script src="./vendor/qrcode/qrcode.js"></script>
 <script type="module" src="./js/app.js"></script>
 </body>
 </html>

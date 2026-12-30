@@ -1,3 +1,5 @@
+import { explodeHatch } from './hatch.js';
+
 /* =====================================================================
    다온CAD — DXF 입출력 엔진 (외부 의존성 0, 100% 브라우저 로컬)
    - 지원 엔티티: LINE · LWPOLYLINE · POLYLINE/VERTEX · CIRCLE · ARC ·
@@ -514,6 +516,12 @@ export function exportDxf(doc) {
       add(14, fmt(e.x2)); add(24, fmt(e.y2)); add(34, '0.0');
       add(50, fmt(g.angDeg));
       add(100, 'AcDbRotatedDimension');
+    } else if (e.type === 'hatch') {
+      // 해칭은 채우기 선분을 LINE으로 펼쳐 내보낸다 (어떤 CAD 뷰어에서도 그대로 보임)
+      for (const s of explodeHatch(e)) {
+        add(0, 'LINE'); hdr(e); add(100, 'AcDbLine');
+        add(10, fmt(s.x1)); add(20, fmt(s.y1)); add(30, '0.0'); add(11, fmt(s.x2)); add(21, fmt(s.y2)); add(31, '0.0');
+      }
     }
   }
   add(0, 'ENDSEC');
@@ -588,6 +596,7 @@ export function ebbox(e) {
     const r = (e.rot || 0) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
     for (const [lx, ly] of [[0, -h * 0.25], [w, -h * 0.25], [w, h * 0.95], [0, h * 0.95]]) push(e.x + lx * c - ly * s, e.y + lx * s + ly * c);
   }
+  else if (e.type === 'hatch') { for (const p of e.pts || []) push(p.x, p.y); }
   else if (e.type === 'dim') {
     const g = dimGeom(e);
     const ext = g.h * 1.4;

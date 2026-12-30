@@ -330,6 +330,8 @@ export function mirrorEntity(e, a, b) {
     out.x1 = p.x; out.y1 = p.y; out.x2 = q.x; out.y2 = q.y;
   } else if (out.type === 'poly') {
     out.pts = out.pts.map(p => { const q = mp(p.x, p.y); return { x: q.x, y: q.y, bulge: -(p.bulge || 0) }; });
+  } else if (out.type === 'hatch') {
+    out.pts = (out.pts || []).map(p => { const q = mp(p.x, p.y); return { x: q.x, y: q.y }; });
   } else if (out.type === 'circle') {
     const q = mp(out.cx, out.cy); out.cx = q.x; out.cy = q.y;
   } else if (out.type === 'arc') {

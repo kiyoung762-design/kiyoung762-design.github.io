@@ -197,6 +197,10 @@ export function renderSheet(canvas, entities, opts, env) {
     g.fillText('※ 현재 축척에서 도면 일부가 도면 영역을 벗어납니다', M(L.area.x1 - 2), M(L.area.y0 + 3.6));
   }
 
+  // 면책 문구 (도곽 하단 고정 — 인쇄·PDF 항상 포함)
+  g.font = `600 ${M(2.15)}px ${FF}`; g.fillStyle = MUTED; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillText('※ 참고용 초안이며 실제 시공·발주·인허가 전 전문가 검토 및 현장 실측이 필요합니다.', M((L.frame.x0 + L.frame.x1) / 2), M(L.ph - 3.9));
+
   return L;
 }
 

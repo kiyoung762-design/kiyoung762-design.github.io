@@ -9,6 +9,13 @@ import { View3D, buildScene, layerKind } from './view3d.js';
 import { entityIntersections, offsetEntity, trimEntity, extendEntity, mirrorEntity, norm360 } from './geom.js';
 import { BLOCKS, BLOCK_MAP, BLOCK_CATS, blockWorldEntities, blockBBox, blockSvg, expandBlocksForExport } from './blocks.js';
 import { renderSheet, buildPdfFromJpeg } from './sheet.js';
+import { routeMep, analyzeMep, hasMepBlocks, REF_LAYER, DUCT_LAYER, REF_COLOR, DUCT_COLOR, INDOOR_SPEC as MEP_INDOOR_SPEC } from './mep.js';
+import { ITEM_TABLE, ITEM_MAP, DISCLAIMER, computeEstimate, buildXlsx, estimateCsv } from './estimate.js';
+import { diffEntities, makeDemoRev2 } from './diff.js';
+import { HATCH_PATTERNS, HATCH_DEFAULT_SPACING, hatchSegments, hatchHit, explodeHatch } from './hatch.js';
+import { autoDimDrafts } from './autodim.js';
+import { encodeShare, decodeShare } from './share.js';
+import { renderQR } from './qr.js';
 
 /* ───────────────────── 공통 유틸 ───────────────────── */
 const $ = (id) => document.getElementById(id);
@@ -55,7 +62,14 @@ const ICONS = {
   block: '<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
   underlay: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.2" r="1.6"/><path d="M21 16.5l-5-5-7.5 7.5"/>',
   print: '<path d="M6 9V4h12v5"/><rect x="4" y="9" width="16" height="8" rx="1.6"/><path d="M7 15h10v5H7z"/>',
-  calib: '<path d="M4 16L16 4l4 4L8 20z"/><path d="M8 12l1.8 1.8M11 9l1.8 1.8M14 6l1.8 1.8"/>'
+  calib: '<path d="M4 16L16 4l4 4L8 20z"/><path d="M8 12l1.8 1.8M11 9l1.8 1.8M14 6l1.8 1.8"/>',
+  pipe: '<path d="M4 19h5v-7h5V5h6"/><circle cx="4" cy="19" r="1.6"/><circle cx="16" cy="12" r="1.6"/><circle cx="20" cy="5" r="1.6"/>',
+  estimate: '<path d="M6 4l6 8 6-8M6 11h12M6 15h12M12 12v8M8.5 20h7"/>',
+  compare: '<rect x="3" y="5" width="8" height="14" rx="1.5"/><rect x="13" y="5" width="8" height="14" rx="1.5" stroke-dasharray="2.5 2.2"/><path d="M10 12h4"/>',
+  share: '<circle cx="6" cy="12" r="2.3"/><circle cx="17" cy="6" r="2.3"/><circle cx="17" cy="18" r="2.3"/><path d="M8.2 11l6.6-3.8M8.2 13l6.6 3.8"/>',
+  autodim: '<path d="M4 6v4M20 6v4M4 8h16M7 4.5L4 8l3 3.5M17 4.5l3 3.5-3 3.5"/><path d="M4 18h16" stroke-dasharray="2 2"/><path d="M9 14l3 5 3-5"/>',
+  hatch: '<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M5 15L15 5M8 19L19 8M13 19l6-6"/>',
+  array: '<rect x="3.5" y="3.5" width="5" height="5" rx="1"/><rect x="10.5" y="3.5" width="5" height="5" rx="1"/><rect x="17" y="3.5" width="4" height="5" rx="1"/><rect x="3.5" y="10.5" width="5" height="5" rx="1"/><rect x="10.5" y="10.5" width="5" height="5" rx="1"/><rect x="17" y="10.5" width="4" height="5" rx="1"/><path d="M3.5 18.5h17"/>'
 };
 const svgIcon = (id) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id] || ICONS.select}</svg>`;
 
@@ -76,13 +90,16 @@ const TOOLS = [
   { group: 'pro', id: 'trim', label: '트림', key: 'X' },
   { group: 'pro', id: 'extend', label: '연장', key: 'J' },
   { group: 'pro', id: 'mirror', label: '미러', key: 'I' },
+  { group: 'v3', id: 'autodim', label: '자동치수', key: 'U' },
+  { group: 'v3', id: 'hatch', label: '해칭', key: 'H' },
+  { group: 'v3', id: 'array', label: '배열', key: 'Y' },
   { group: 'measure', id: 'measure', label: '거리', key: 'E' },
   { group: 'measure', id: 'area', label: '면적', key: 'G' },
   { group: 'hist', id: 'undo', label: '취소', key: 'Ctrl+Z', action: 'undo' },
   { group: 'hist', id: 'redo', label: '복구', key: 'Ctrl+Y', action: 'redo' }
 ];
 const CREATE_TOOLS = ['line', 'poly', 'rect', 'circle', 'arc', 'text', 'dim'];
-const TYPE_KO = { line: '선', poly: '폴리라인', circle: '원', arc: '호', text: '문자', dim: '치수', block: '블록' };
+const TYPE_KO = { line: '선', poly: '폴리라인', circle: '원', arc: '호', text: '문자', dim: '치수', block: '블록', hatch: '해칭' };
 
 /* ───────────────────── 상태 ───────────────────── */
 const S = {
@@ -97,6 +114,8 @@ const S = {
   undoStack: [], redoStack: [],
   nextId: 1,
   underlay: null, blockRot: 0, offsetDist: 100, blockCat: 'all',
+  hatchPattern: 'diag', hatchSpacing: HATCH_DEFAULT_SPACING,
+  estimate: { prices: {}, rates: {} },
   sheet: { paper: 'A4', orient: 'landscape', scale: 'auto', title: '', project: '', designer: '다온소프트', date: '', no: 'A-01' }
 };
 let cmd = { tool: 'select', pts: [], result: null, pt: null, cursor: null, screen: null, lastDir: null };
@@ -110,6 +129,12 @@ let inspOpen = false;
 let mode3d = false;
 let textPlacePos = null;
 let v3d = null;
+let SHARE_VIEW = false;
+let lastShareLink = '';
+let estTab = 'customer';
+let arrayMode = 'grid';
+let arraySel = [];
+const hatchCache = new WeakMap();
 const ptrs = new Map();
 const engine = { lib: null, promise: null };
 
@@ -154,6 +179,9 @@ function contentBBox() {
     if (!b) continue;
     grow(b.x0, b.y0); grow(b.x1, b.y1);
   }
+  if (S.compare && S.compare.rev2Entities) {
+    for (const e of S.compare.rev2Entities) { const b = entBB(e); if (b) { grow(b.x0, b.y0); grow(b.x1, b.y1); } }
+  }
   if (S.underlay && S.underlay.visible !== false) {
     for (const p of underlayCorners()) grow(p.x, p.y);
   }
@@ -190,7 +218,7 @@ const isVisible = (e) => { const L = layerOf(e.layer); return !L || L.visible !=
 const isLocked = (e) => { const L = layerOf(e.layer); return !!(L && L.locked); };
 const entBB = (e) => (e && e.type === 'block') ? blockBBox(e) : ebbox(e);
 const selectedEntities = () => S.entities.filter(e => S.sel.has(e.id));
-const DEFAULT_LAYER_COLORS = { '설비': '#5fe0b0', '문/창': '#5cc8ff', '가구': '#ffb38a' };
+const DEFAULT_LAYER_COLORS = { '설비': '#5fe0b0', '문/창': '#5cc8ff', '가구': '#ffb38a', '냉매배관': '#ff9248', '덕트': '#63c7ff' };
 function ensureLayer(name) {
   let L = S.layers.find(l => l.name === name);
   if (!L) {
@@ -240,7 +268,7 @@ function arcFrom3(a, b, c) {
 function snapshot() {
   let u = null;
   if (S.underlay) { const { img, ...meta } = S.underlay; u = meta; }
-  return JSON.stringify({ name: S.name, entities: S.entities, layers: S.layers, currentLayer: S.currentLayer, dimTextH: S.dimTextH, textH: S.textH, wallHeight: S.wallHeight, underlay: u });
+  return JSON.stringify({ name: S.name, entities: S.entities, layers: S.layers, currentLayer: S.currentLayer, dimTextH: S.dimTextH, textH: S.textH, wallHeight: S.wallHeight, underlay: u, estimate: S.estimate });
 }
 function pushUndo() {
   S.undoStack.push(snapshot());
@@ -253,6 +281,7 @@ function applySnapshot(str) {
   const prevU = S.underlay;
   S.name = d.name; S.entities = d.entities; S.layers = d.layers; S.currentLayer = d.currentLayer;
   S.dimTextH = d.dimTextH || 180; S.textH = d.textH || 220; S.wallHeight = d.wallHeight || 2800;
+  if (d.estimate && typeof d.estimate === 'object') S.estimate = { prices: { ...(d.estimate.prices || {}) }, rates: { ...(d.estimate.rates || {}) } };
   if (d.underlay) {
     const img = prevU && prevU.img ? prevU.img : null;
     S.underlay = { ...d.underlay, img };
@@ -264,6 +293,7 @@ function applySnapshot(str) {
   afterDocChange();
 }
 function undo() {
+  if (S.compare) exitCompare(true);
   if (!S.undoStack.length) { toast('되돌릴 작업이 없습니다'); return; }
   S.redoStack.push(snapshot());
   applySnapshot(S.undoStack.pop());
@@ -271,6 +301,7 @@ function undo() {
   updateHistoryButtons();
 }
 function redo() {
+  if (S.compare) exitCompare(true);
   if (!S.redoStack.length) { toast('다시 실행할 작업이 없습니다'); return; }
   S.undoStack.push(snapshot());
   applySnapshot(S.redoStack.pop());
@@ -305,18 +336,30 @@ function normalizeDoc(d) {
     e.x = Number(e.x) || 0; e.y = Number(e.y) || 0; e.rot = Number(e.rot) || 0;
     return true;
   });
+  // 엔티티 id 정규화 — 불러온 도면(샘플·DXF·JSON)에도 반드시 고유 id 부여 (선택·편집 정확도)
+  let maxId = 0;
+  for (const e of ents) { const n = Number(e.id); if (Number.isFinite(n) && n > 0 && Number.isInteger(n)) { e.id = n; if (n > maxId) maxId = n; } else e.id = 0; }
+  const usedIds = new Set();
+  for (const e of ents) {
+    if (e.id && usedIds.has(e.id)) e.id = 0;
+    if (e.id) usedIds.add(e.id);
+  }
+  for (const e of ents) if (!e.id) { e.id = ++maxId; usedIds.add(e.id); }
   const sh = d.sheet && typeof d.sheet === 'object' ? { ...S.sheet, ...d.sheet } : S.sheet;
+  const est = d.estimate && typeof d.estimate === 'object' ? { prices: { ...(d.estimate.prices || {}) }, rates: { ...(d.estimate.rates || {}) } } : { prices: {}, rates: {} };
   return {
     name: d.name || '제목 없음', layers, entities: ents,
     currentLayer: names.has(d.currentLayer) ? d.currentLayer : '0',
     dimTextH: Number(d.dimTextH) || 180, textH: Number(d.textH) || 220, wallHeight: Number(d.wallHeight) || 2800,
-    sheet: sh
+    sheet: sh, estimate: est, nextId: maxId + 1
   };
 }
 function setDoc(d, opts = {}) {
   S.nextId = 1;
+  if (S.compare) exitCompare(true);
   const nd = normalizeDoc(d);
   Object.assign(S, nd);
+  if (nd.nextId) S.nextId = nd.nextId;
   if (!opts.keepUnderlay) S.underlay = null;
   S.sel.clear(); inspOpen = false; S.undoStack.length = 0; S.redoStack.length = 0;
   cmd = { tool: 'select', pts: [], result: null, hover: null };
@@ -328,6 +371,8 @@ function setDoc(d, opts = {}) {
 function afterDocChange() {
   updateDocName(); renderLayers(); renderInspector(); updateStatusLayerChip(); updateToolButtons(); updatePrompt(); updateHistoryButtons();
   renderBlockGrid(); renderQty(); updateUnderlayUI();
+  if (!$('estimateDrawer').hidden) renderEstimate();
+  if (!$('mepPanel').hidden) renderMepPanel();
   if (mode3d) rebuild3D(true);
   invalidate();
 }
@@ -393,9 +438,56 @@ function drawEntity(e, preview, colOverride, g, v, lwAdd, lwMul) {
     g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = col;
     g.fillText(String(e.text == null ? '' : e.text), 0, 0);
     g.restore();
+  } else if (e.type === 'hatch') {
+    drawHatchEntity(g, e, col, v, lw);
   } else if (e.type === 'dim') {
     drawDim(g, e, col, v, preview);
   }
+}
+
+/* ── 해칭(벡터 패턴) 렌더 ── */
+function hatchSegsCached(e) {
+  let segs = hatchCache.get(e);
+  if (!segs) { segs = hatchSegments(e); hatchCache.set(e, segs); }
+  return segs;
+}
+function drawHatchEntity(g, e, col, v, lw) {
+  const segs = hatchSegsCached(e);
+  if (!segs.length) return;
+  g.save();
+  g.strokeStyle = col; g.fillStyle = col;
+  g.lineWidth = Math.max(0.55, (lw || 1) * 0.7); g.lineCap = 'butt';
+  g.beginPath();
+  for (const s of segs) {
+    if (s.k !== 'seg') continue;
+    const a = w2sV(s.x1, s.y1, v), b = w2sV(s.x2, s.y2, v);
+    g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]);
+  }
+  g.stroke();
+  for (const s of segs) {
+    if (s.k === 'dot') {
+      const c = w2sV(s.x, s.y, v); const rs = Math.max(0.8, s.r * v.scale);
+      g.beginPath(); g.arc(c[0], c[1], rs, 0, Math.PI * 2); g.fill();
+    } else if (s.k === 'tri') {
+      const pts = [0, 120, 240].map(d => {
+        const a = s.a + d * Math.PI / 180;
+        return w2sV(s.x + Math.cos(a) * s.s, s.y + Math.sin(a) * s.s, v);
+      });
+      g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); g.lineTo(pts[1][0], pts[1][1]); g.lineTo(pts[2][0], pts[2][1]); g.closePath(); g.fill();
+    }
+  }
+  g.restore();
+}
+
+/* ── 비교 모드(Rev1 vs Rev2) 오버레이 렌더 ── */
+function drawCompareView() {
+  const c = S.compare; if (!c) return;
+  const g = ctx, v = S.view;
+  for (const e of c.same) drawEntity(e, false, 'rgba(150,164,188,0.32)', g, v, -0.5);
+  for (const e of c.removed) drawEntity(e, false, '#ff5b5b', g, v, 1.0, 1.3);
+  for (const ch of c.changed) drawEntity(ch.from, false, 'rgba(255,210,74,0.36)', g, v, 0.0);
+  for (const ch of c.changed) drawEntity(ch.to, false, '#ffd24a', g, v, 1.0, 1.35);
+  for (const e of c.added) drawEntity(e, false, '#48e09e', g, v, 1.0, 1.35);
 }
 
 function rr(g, x, y, w, h, r) {
@@ -531,6 +623,9 @@ function draw() {
   drawUnderlay();
 
   // ── 엔티티 ──
+  if (S.compare) {
+    drawCompareView();
+  } else {
   for (const e of S.entities) { if (!isVisible(e)) continue; drawEntity(e); }
 
   // ── 선택 강조 ──
@@ -547,12 +642,14 @@ function draw() {
       }
     }
   }
+  }
 
   drawOverlays();
 }
 
 function gripPoints(e) {
   if (e.type === 'block') return [{ x: e.x, y: e.y }];
+  if (e.type === 'hatch') return (e.pts || []).map(p => ({ x: p.x, y: p.y }));
   if (e.type === 'line') return [{ x: e.x1, y: e.y1 }, { x: (e.x1 + e.x2) / 2, y: (e.y1 + e.y2) / 2 }, { x: e.x2, y: e.y2 }];
   if (e.type === 'poly') return e.pts.map(p => ({ x: p.x, y: p.y }));
   if (e.type === 'circle') return [{ x: e.cx, y: e.cy }, { x: e.cx + e.r, y: e.cy }, { x: e.cx - e.r, y: e.cy }, { x: e.cx, y: e.cy + e.r }, { x: e.cx, y: e.cy - e.r }];
@@ -949,6 +1046,7 @@ function hitEntity(e, x, y, tol) {
     const da = ((ang - e.a0) % 360 + 360) % 360;
     return da <= sw + 2;
   }
+  if (e.type === 'hatch') return hatchHit(e, x, y, tol);
   if (e.type === 'text') { const b = ebbox(e); return b && x >= b.x0 - tol && x <= b.x1 + tol && y >= b.y0 - tol && y <= b.y1 + tol; }
   if (e.type === 'dim') {
     const dg = dimGeom(e);
@@ -975,6 +1073,7 @@ function translateEntity(e, dx, dy) {
   else if (e.type === 'circle' || e.type === 'arc') { e.cx += dx; e.cy += dy; }
   else if (e.type === 'text') { e.x += dx; e.y += dy; }
   else if (e.type === 'block') { e.x += dx; e.y += dy; }
+  else if (e.type === 'hatch') { e.pts.forEach(p => { p.x += dx; p.y += dy; }); hatchCache.delete(e); }
   else if (e.type === 'dim') { e.x1 += dx; e.y1 += dy; e.x2 += dx; e.y2 += dy; }
 }
 function rotatePoint(x, y, bx, by, a) {
@@ -989,6 +1088,7 @@ function rotateEntity(e, d, bx, by) {
   else if (e.type === 'arc') { const q = rotatePoint(e.cx, e.cy, bx, by, a); e.cx = q.x; e.cy = q.y; e.a0 = ((e.a0 + d) % 360 + 360) % 360; e.a1 = ((e.a1 + d) % 360 + 360) % 360; }
   else if (e.type === 'text') { const q = rotatePoint(e.x, e.y, bx, by, a); e.x = q.x; e.y = q.y; e.rot = (e.rot || 0) + d; }
   else if (e.type === 'block') { const q = rotatePoint(e.x, e.y, bx, by, a); e.x = q.x; e.y = q.y; e.rot = norm360((e.rot || 0) + d); }
+  else if (e.type === 'hatch') { e.pts = e.pts.map(p => { const q = rotatePoint(p.x, p.y, bx, by, a); return { x: q.x, y: q.y }; }); hatchCache.delete(e); }
   else if (e.type === 'dim') { const p = rotatePoint(e.x1, e.y1, bx, by, a), q = rotatePoint(e.x2, e.y2, bx, by, a); e.x1 = p.x; e.y1 = p.y; e.x2 = q.x; e.y2 = q.y; }
 }
 
@@ -1001,9 +1101,10 @@ function resetCmd() {
 function updateToolButtons() {
   document.querySelectorAll('.tool[data-tool]').forEach(b => {
     const id = b.dataset.tool;
-    b.classList.toggle('active', id !== 'delete' && id === cmd.tool);
+    b.classList.toggle('active', id !== 'delete' && id !== 'autodim' && id !== 'array' && id === cmd.tool);
     if (id === 'delete') b.disabled = S.sel.size === 0;
   });
+  const sm = $('shMeasure'); if (sm) sm.classList.toggle('on', cmd.tool === 'measure');
   updateHistoryButtons();
   if (window.innerWidth <= 820 && !mode3d) {
     const el = document.querySelector('#toolbarMobile .tool.active');
@@ -1017,6 +1118,13 @@ function setTool(id) {
   if (id === 'undo') { undo(); return; }
   if (id === 'redo') { redo(); return; }
   if (id === 'delete') { deleteSelection(); return; }
+  if (id === 'autodim') { autoDimension(); return; }
+  if (id === 'array') { openArrayModal(); return; }
+  if (S.compare) exitCompare(true);
+  if (id === 'hatch') {
+    if (mode3d) toggle3D(false);
+    if (applyHatchToSelection()) return;
+  }
   if (mode3d) toggle3D(false);
   if (CREATE_TOOLS.includes(id)) {
     const L = curLayer();
@@ -1028,7 +1136,7 @@ function setTool(id) {
     return;
   }
   const prevCursor = cmd.cursor, prevPt = cmd.pt;
-  cmd = { tool: id, pts: [], result: null, cursor: prevCursor, pt: prevPt, lastDir: null, dist: S.offsetDist, targetId: null, mirrorMove: false };
+  cmd = { tool: id, pts: [], result: null, cursor: prevCursor, pt: prevPt, lastDir: null, dist: S.offsetDist, targetId: null, mirrorMove: false, hatchPattern: S.hatchPattern, hatchSpacing: S.hatchSpacing };
   if (CREATE_TOOLS.includes(id)) { S.sel.clear(); inspOpen = false; renderInspector(); }
   hideMeasureHud();
   lastTap = null;
@@ -1067,6 +1175,7 @@ function promptFor() {
     case 'trim': return { txt: '트림 — 교차 구간 사이에서 잘라낼 구간을 탭하세요', ph: 'x,y' };
     case 'extend': return { txt: '연장 — 늘릴 끝 쪽을 탭하세요 (가장 가까운 경계선까지)', ph: 'x,y' };
     case 'mirror': return cmd.pts.length === 1 ? { txt: `${cmd.mirrorMove ? '대칭 이동' : '대칭 복사'} — 대칭축 두 번째 점을 탭하세요`, ph: 'x,y' } : { txt: `미러 — 대칭축 첫 번째 점을 탭하세요 · 선택 ${S.sel.size}개`, ph: 'x,y' };
+    case 'hatch': return { txt: '해칭 — 닫힌 사각형·폴리라인 내부를 탭하세요 · 숫자=간격(mm) · 패턴 버튼으로 변경', ph: '간격 mm' };
     case 'block': { const d = BLOCK_MAP[cmd.block]; return { txt: d ? `[${d.name}] 배치 — 도면을 탭하세요 · R=90° 회전 · Esc=취소` : '블록을 선택하세요', ph: 'x,y' }; }
     case 'calib': return cmd.pts.length === 0 ? { txt: '밑그림 스케일 보정 — 기준점 ①을 탭하세요', ph: 'x,y' } : cmd.pts.length === 1 ? { txt: '밑그림 스케일 보정 — 기준점 ②를 탭하세요', ph: 'x,y' } : { txt: `실제 길이(mm)를 입력하고 Enter — 현재 ${fmtNum(Math.hypot(cmd.pts[1].x - cmd.pts[0].x, cmd.pts[1].y - cmd.pts[0].y), 0)} mm`, ph: '실제 길이 mm' };
     case 'umove': return { txt: '밑그림 이동 — 도면을 드래그하세요 · Esc=끝', ph: 'x,y' };
@@ -1092,8 +1201,12 @@ function updatePrompt() {
   }
   const opt = $('optBtn');
   if (opt) {
-    opt.hidden = !(cmd.tool === 'mirror' && cmd.pts.length >= 1);
-    opt.textContent = cmd.mirrorMove ? '모드: 대칭 이동' : '모드: 대칭 복사';
+    const hatchOpt = cmd.tool === 'hatch';
+    opt.hidden = !((cmd.tool === 'mirror' && cmd.pts.length >= 1) || hatchOpt);
+    if (hatchOpt) {
+      const pdef = HATCH_PATTERNS.find(p => p.id === (cmd.hatchPattern || S.hatchPattern)) || HATCH_PATTERNS[0];
+      opt.textContent = `패턴: ${pdef.name}`;
+    } else opt.textContent = cmd.mirrorMove ? '모드: 대칭 이동' : '모드: 대칭 복사';
   }
 }
 function showMeasureHud(html) { const el = $('measureHud'); el.innerHTML = html; el.hidden = false; }
@@ -1280,6 +1393,11 @@ function handlePoint(p) {
       toast('실제 길이(mm)를 입력하고 Enter를 누르세요');
       setTimeout(() => { const inp = $('numInput'); if (inp) { inp.focus(); } }, 40);
     }
+  } else if (t === 'hatch') {
+    const cp = cmd.cursor && Number.isFinite(cmd.cursor.x) ? cmd.cursor : p;
+    const target = closedShapeAt(cp.x, cp.y);
+    if (!target) { toast('해칭할 닫힌 사각형·폴리라인 안쪽을 탭하세요'); return; }
+    applyHatchToShapes([target], cmd.hatchPattern || S.hatchPattern, cmd.hatchSpacing || S.hatchSpacing);
   }
   updatePrompt(); invalidate(); updateHistoryButtons();
 }
@@ -1357,6 +1475,11 @@ function applyNumInput(raw) {
   }
   if (t === 'block') {
     S.blockRot = norm360(numv); toast(`블록 회전 ${Math.round(S.blockRot)}°`); updatePrompt(); invalidate(); return true;
+  }
+  if (t === 'hatch') {
+    if (!(numv >= 20)) { toast('해칭 간격은 20mm 이상으로 입력하세요'); return false; }
+    S.hatchSpacing = numv; cmd.hatchSpacing = numv;
+    toast(`해칭 간격 ${fmtNum(numv, 0)} mm — 적용할 닫힌 도형을 탭하세요`); return true;
   }
   if (t === 'calib') {
     if (cmd.pts.length < 2) { toast('먼저 밑그림 위 두 점을 탭하세요'); return false; }
@@ -1458,6 +1581,7 @@ function doBoxSelect(b, shift) {
 }
 
 function handleCanvasClick(sx, sy, shift) {
+  if (S.compare) { toast('비교 모드 — [비교 종료] 후 편집할 수 있습니다'); return; }
   const now = performance.now();
   const isDbl = lastTap && (now - lastTap.t) < 340 && Math.hypot(sx - lastTap.x, sy - lastTap.y) < 24;
   lastTap = { x: sx, y: sy, t: now };
@@ -1492,6 +1616,7 @@ cvs.addEventListener('pointerdown', (e) => {
   if (ptrs.size === 1) {
     const panBtn = e.pointerType === 'mouse' && (e.button === 1 || (e.button === 0 && spaceDown));
     if (panBtn) { gesture = { type: 'pan', sx: pos.x, sy: pos.y, tx: S.view.tx, ty: S.view.ty, moved: false }; cvs.classList.add('panning'); return; }
+    if (SHARE_VIEW && cmd.tool === 'select' && e.button === 0) { gesture = { type: 'pan', sx: pos.x, sy: pos.y, tx: S.view.tx, ty: S.view.ty, moved: false }; cvs.classList.add('panning'); return; }
     if (e.pointerType === 'mouse' && e.button === 2) { gesture = null; return; }
     if (cmd.tool === 'umove' && S.underlay && !S.underlay.locked) {
       pushUndo();
@@ -1572,7 +1697,7 @@ cvs.addEventListener('wheel', (e) => {
 }, { passive: false });
 
 /* ───────────────────── 키보드 ───────────────────── */
-const KEY_TOOL = { v: 'select', l: 'line', p: 'poly', r: 'rect', c: 'circle', a: 'arc', t: 'text', d: 'dim', m: 'move', k: 'copy', q: 'rotate', e: 'measure', g: 'area', o: 'offset', x: 'trim', j: 'extend', i: 'mirror' };
+const KEY_TOOL = { v: 'select', l: 'line', p: 'poly', r: 'rect', c: 'circle', a: 'arc', t: 'text', d: 'dim', m: 'move', k: 'copy', q: 'rotate', e: 'measure', g: 'area', o: 'offset', x: 'trim', j: 'extend', i: 'mirror', u: 'autodim', h: 'hatch', y: 'array' };
 document.addEventListener('keydown', (ev) => {
   const tag = (ev.target && ev.target.tagName) || '';
   const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
@@ -1583,6 +1708,9 @@ document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape') {
     if (!$('textModal').hidden) { closeTextModal(); return; }
     if (!$('sheetModal').hidden) { closeSheet(); return; }
+    if (!$('shareModal').hidden) { closeShareModal(); return; }
+    if (!$('compareModal').hidden) { closeCompareModal(); return; }
+    if (!$('arrayModal').hidden) { closeArrayModal(); return; }
     if (!$('fileMenu').hidden) { closeFileMenu(); return; }
     if (!$('layerDrawer').hidden) { closeLayers(); return; }
     if (!$('blockDrawer').hidden) { closeBlockDrawer(); return; }
@@ -1596,6 +1724,11 @@ document.addEventListener('keydown', (ev) => {
   }
   if (inField) return;
   if (mode3d) return;
+  if (SHARE_VIEW) {
+    if (ev.key === 'f' || ev.key === 'F') fitView();
+    else if (ev.key === 'Escape' && cmd.tool !== 'select') setTool('select');
+    return;
+  }
   if (ev.key === 'Enter') { ev.preventDefault(); genericFinish(); return; }
   if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); deleteSelection(); return; }
   if (ev.key === ' ') { spaceDown = true; ev.preventDefault(); cvs.classList.add('spacepan'); return; }
@@ -1670,6 +1803,9 @@ function renderInspector() {
       const def = BLOCK_MAP[single.name];
       h += `<div class="readout">${esc(def ? def.name : single.name)} · ${esc(single.layer)}<br>회전 ${Math.round(single.rot || 0)}° · 코드 ${esc(single.name)}</div>`;
       h += `<div class="fgrid three"><label>X<input type="number" step="1" data-f="x" value="${round2(single.x)}"></label><label>Y<input type="number" step="1" data-f="y" value="${round2(single.y)}"></label><label>회전 °<input type="number" step="15" data-f="rot" value="${round2(single.rot || 0)}"></label></div>`;
+    } else if (single.type === 'hatch') {
+      const pdef = HATCH_PATTERNS.find(p => p.id === single.pattern) || HATCH_PATTERNS[0];
+      h += `<div class="readout">해칭 · ${esc(pdef.name)}<br>간격 ${fmtNum(single.spacing || HATCH_DEFAULT_SPACING, 0)} mm · 꼭짓점 ${(single.pts || []).length}개</div>`;
     } else if (single.type === 'dim') {
       const dg = dimGeom(single);
       h += `<div class="readout">측정값 ${fmtNum(dg.len, 1)} mm · ${(dg.len / 1000).toFixed(2)} m</div>`;
@@ -1777,7 +1913,7 @@ function exportDxfFile() {
   toast(`DXF 내보내기 완료 · 엔티티 ${vis.length}개`);
 }
 function saveJSON() {
-  const data = { format: 'daoncad', version: 2, name: S.name, savedAt: new Date().toISOString(), units: 'mm', layers: S.layers, currentLayer: S.currentLayer, dimTextH: S.dimTextH, textH: S.textH, wallHeight: S.wallHeight, view: S.view, sheet: S.sheet, entities: S.entities };
+  const data = { format: 'daoncad', version: 3, name: S.name, savedAt: new Date().toISOString(), units: 'mm', layers: S.layers, currentLayer: S.currentLayer, dimTextH: S.dimTextH, textH: S.textH, wallHeight: S.wallHeight, view: S.view, sheet: S.sheet, estimate: S.estimate, entities: S.entities };
   downloadBlob(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }), safeName() + '.json');
   toast('프로젝트(.json) 저장 완료');
 }
@@ -1785,6 +1921,7 @@ function loadProject(d) {
   S.nextId = 1;
   const nd = normalizeDoc(d);
   Object.assign(S, nd);
+  if (nd.nextId) S.nextId = nd.nextId;
   S.sel.clear(); inspOpen = false; S.undoStack.length = 0; S.redoStack.length = 0;
   S.underlay = null;
   cmd = { tool: 'select', pts: [], result: null };
@@ -1906,6 +2043,10 @@ function exportSVG() {
       const sx = e.cx + e.r * Math.cos(rad(e.a0)), sy = e.cy + e.r * Math.sin(rad(e.a0));
       const ex = e.cx + e.r * Math.cos(rad(e.a1)), ey = e.cy + e.r * Math.sin(rad(e.a1));
       out.push(`<path d="M${X(sx)} ${Y(sy)} A${fmtS(e.r)} ${fmtS(e.r)} 0 ${sw2 > 180 ? 1 : 0} 0 ${X(ex)} ${Y(ey)}" fill="none" ${common}/>`);
+    } else if (e.type === 'hatch') {
+      out.push(`<g stroke="${col}" stroke-width="${fmtS(Math.max(0.5, effLw(e) * 0.7) * unit)}" stroke-linecap="round">`);
+      for (const s of explodeHatch(e)) out.push(`<line x1="${X(s.x1)}" y1="${Y(s.y1)}" x2="${X(s.x2)}" y2="${Y(s.y2)}"/>`);
+      out.push('</g>');
     } else if (e.type === 'text') {
       const fs = e.h || 150;
       const tf = e.rot ? ` transform="rotate(${fmtS(-e.rot)} ${X(e.x)} ${Y(e.y)})"` : '';
@@ -2267,7 +2408,7 @@ function downloadSheetPdf() {
 
 /* ───────────────────── 3D 보기 ───────────────────── */
 function update3dHud(c) {
-  $('v3dHud').textContent = `벽 ${c.walls} · 유리 ${c.glass} · 설비 ${c.equip}${c.furn ? ' · 가구 ' + c.furn : ''} · 바닥선 ${c.ground} — 드래그 회전 · 핀치/휠 줌`;
+  $('v3dHud').textContent = `벽 ${c.walls} · 유리 ${c.glass} · 설비 ${c.equip}${c.furn ? ' · 가구 ' + c.furn : ''}${c.pipe ? ' · 배관 ' + c.pipe + '동' : ''}${c.duct ? ' · 덕트 ' + c.duct + '동' : ''} · 바닥선 ${c.ground} — 드래그 회전 · 핀치/휠 줌`;
 }
 function rebuild3D(keepView) {
   if (!v3d) return;
@@ -2281,6 +2422,7 @@ function toggle3D(on) {
   document.body.classList.toggle('mode3d', mode3d);
   $('btn3D').classList.toggle('on', mode3d);
   $('btn3D').setAttribute('aria-pressed', mode3d ? 'true' : 'false');
+  if ($('sh3D')) { $('sh3D').classList.toggle('on', mode3d); $('sh3D').textContent = mode3d ? '2D 보기' : '3D'; }
   $('gl3d').hidden = !mode3d;
   $('view3dUI').hidden = !mode3d;
   closeFileMenu(); closeLayers(); $('inspector').hidden = true; $('selBar').hidden = true; hideMeasureHud();
@@ -2310,6 +2452,412 @@ function handleFileAct(act) {
   else if (act === 'svg') exportSVG();
   else if (act === 'png') exportPNG();
   else if (act === 'json') saveJSON();
+}
+
+/* ═════════════════════ v3.0 신규 5대 킬러 기능 ═════════════════════ */
+let lastEst = null;
+
+/* ───────── ① ⚡ 자동 배관·덕트 루팅 + 관경·풍량 계산 ───────── */
+function ensureMepLayer(name, color) {
+  const L = ensureLayer(name);
+  if (!L.color || L.color.toUpperCase() === '#5FE0B0') L.color = color;
+  L.visible = true; L.locked = false;
+  return L;
+}
+function runAutoMep() {
+  if (mode3d) toggle3D(false);
+  if (S.compare) exitCompare(true);
+  if (!hasMepBlocks(S.entities)) {
+    toast('먼저 [블록]에서 실외기·실내기(또는 전열교환기·디퓨저)를 배치하세요');
+    return false;
+  }
+  pushUndo();
+  // 기존 자동 생성 배관·덕트는 지우고 다시 루팅 (실행취소 1회로 원복)
+  S.entities = S.entities.filter(e => !(e.kind === 'refpipe' || e.kind === 'duct'));
+  ensureMepLayer(REF_LAYER, REF_COLOR);
+  ensureMepLayer(DUCT_LAYER, DUCT_COLOR);
+  const { pipes, ducts } = routeMep(S.entities);
+  for (const e of pipes) addEntity(e);
+  for (const e of ducts) addEntity(e);
+  afterDocChange(); updateHistoryButtons();
+  const a = analyzeMep(S.entities.filter(isVisible));
+  renderMepPanel();
+  $('mepPanel').hidden = false;
+  toast(`자동 배관·덕트 ${pipes.length + ducts.length}개 생성 · 냉매배관 ${a.pipeTotalM.toFixed(1)} m · 덕트 ${a.ductTotalM.toFixed(1)} m — 실행취소 1회로 되돌림`);
+  return true;
+}
+function renderMepPanel() {
+  const body = $('mepBody'); if (!body) return;
+  const a = analyzeMep(S.entities.filter(isVisible));
+  const pipeSizes = Object.entries(a.pipeBySizeM).filter(([, v]) => v > 0.05).map(([k, v]) => `${k} ${v.toFixed(1)} m`).join(' · ') || '—';
+  const indoorTxt = Object.entries(a.indoorCounts).map(([k, v]) => `${MEP_INDOOR_SPEC[k].ko} ${v}대`).join(' · ') || '—';
+  body.innerHTML =
+    `<div class="mep-row"><span>실내기 · 실외기</span><b>${a.indoorTotal}대 · ${a.outdoor}대</b></div>` +
+    `<div class="mep-row"><span>실내기 구성</span><b>${esc(indoorTxt)}</b></div>` +
+    `<div class="mep-row"><span>냉매배관 총 길이</span><b class="mep-big">${a.pipeTotalM.toFixed(1)} m</b></div>` +
+    `<div class="mep-row"><span>관경별 (액관)</span><b>${esc(pipeSizes)}</b></div>` +
+    `<div class="mep-row"><span>추가 냉매 추정</span><b>≈ ${a.refrigerantKg.toFixed(2)} kg</b></div>` +
+    `<div class="mep-row"><span>ERV · 디퓨저</span><b>${a.erv}대 · ${a.diffuser}개</b></div>` +
+    `<div class="mep-row"><span>SA / RA 덕트</span><b>${a.ductByTypeM.SA.toFixed(1)} / ${a.ductByTypeM.RA.toFixed(1)} m <em>(총 ${a.ductTotalM.toFixed(1)} m)</em></b></div>` +
+    `<div class="mep-row"><span>ERV 풍량 추정</span><b>${a.airflowCmh ? '≈ ' + fmtNum(a.airflowCmh, 0) + ' CMH' : '— (ERV·디퓨저 배치 시)'}</b></div>` +
+    `<div class="mep-row"><span>권장 덕트 규격</span><b>${esc(a.ductSize || '—')}</b></div>`;
+  const disc = $('mepDisc'); if (disc) disc.textContent = '※ 일반 기준 추정치 — ' + DISCLAIMER;
+}
+
+/* ───────── ② 💰 실시간 견적서 + 내부 실행내역서 ───────── */
+function estMeta() { return { docName: S.name || '제목 없음', date: todayStr(), designer: (S.sheet && S.sheet.designer) || '다온소프트' }; }
+function openEstimateDrawer() {
+  if (mode3d) toggle3D(false);
+  if (S.compare) exitCompare(true);
+  closeBlockDrawer(); closeUnderlayDrawer(); closeLayers(); closeFileMenu();
+  $('mepPanel').hidden = true;
+  $('estimateDrawer').hidden = false;
+  renderEstimate();
+}
+function closeEstimateDrawer() { $('estimateDrawer').hidden = true; }
+function renderEstimate() {
+  const drawer = $('estimateDrawer'); if (!drawer) return;
+  const est = computeEstimate(S.entities.filter(isVisible), S.estimate);
+  lastEst = est;
+  $('estDocName').textContent = S.name || '';
+  $('estTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.etab === estTab));
+  const body = $('estBody'), foot = $('estTotals');
+  const won = (v) => fmtNum(Math.round(v), 0);
+  if (!est.hasAny) {
+    body.innerHTML = `<div class="est-empty">도면에 설비·배관 물량이 없습니다.<br><b>[블록]</b>으로 실외기·실내기·ERV·디퓨저를 배치하고 <b>[배관]</b>을 누르면 물량이 자동 반영됩니다.</div>`;
+  } else if (estTab === 'customer') {
+    let h = `<table class="est-table"><thead><tr><th>항목</th><th class="num">수량</th><th class="num">단가(원)</th><th class="num">금액(원)</th></tr></thead><tbody>`;
+    for (const l of est.lines) {
+      h += `<tr><td><span class="est-cat">${esc(l.cat)}</span>${esc(l.name)}</td><td class="num">${l.qty} ${esc(l.unit)}</td>` +
+        `<td class="num"><input class="est-price" type="number" min="0" step="1000" data-ekey="${l.key}" data-ef="price" value="${l.unitPrice}" aria-label="${esc(l.name)} 단가"></td>` +
+        `<td class="num est-amt">${won(l.amount)}</td></tr>`;
+    }
+    h += '</tbody></table><div class="est-tip">단가를 직접 고쳐 쓸 수 있습니다 (자동으로 합계·부가세 재계산).</div>';
+    body.innerHTML = h;
+  } else if (estTab === 'internal') {
+    let h = `<table class="est-table est-internal"><thead><tr><th>항목</th><th class="num">수량</th><th class="num">공급가</th><th class="num">원가율%</th><th class="num">원가</th><th class="num">이익</th><th class="num">마진%</th></tr></thead><tbody>`;
+    for (const l of est.lines) {
+      h += `<tr><td>${esc(l.name)}</td><td class="num">${l.qty}${esc(l.unit)}</td><td class="num">${won(l.amount)}</td>` +
+        `<td class="num"><input class="est-price est-rate" type="number" min="0" max="100" step="1" data-ekey="${l.key}" data-ef="rate" value="${Math.round(l.costRate * 1000) / 10}" aria-label="${esc(l.name)} 원가율"></td>` +
+        `<td class="num">${won(l.cost)}</td><td class="num est-profit">${won(l.profit)}</td><td class="num">${l.marginPct.toFixed(1)}</td></tr>`;
+    }
+    h += '</tbody></table><div class="est-tip">원가율(%)을 직접 고치면 원가·이익·마진율이 다시 계산됩니다. 내부용 자료입니다.</div>';
+    body.innerHTML = h;
+  } else {
+    let h = `<table class="est-table"><thead><tr><th>구분</th><th>항목</th><th class="num">수량</th><th>비고</th></tr></thead><tbody>`;
+    for (const r of est.qtyRows) h += `<tr><td><span class="est-cat">${esc(r.cat)}</span></td><td>${esc(r.name)}</td><td class="num">${r.qty} ${esc(r.unit)}</td><td class="est-note">${esc(r.note || '')}</td></tr>`;
+    h += '</tbody></table>';
+    body.innerHTML = h;
+  }
+  if (estTab === 'internal') {
+    foot.innerHTML = `<div class="est-total-row"><span>총 원가</span><b>${won(est.totals.cost)}원</b></div>` +
+      `<div class="est-total-row"><span>예상 순이익</span><b class="c-add">${won(est.totals.profit)}원</b></div>` +
+      `<div class="est-total-row"><span>평균 마진율</span><b>${est.totals.marginPct.toFixed(1)}%</b></div>` +
+      `<div class="est-total-row small"><span>공급가액 · 부가세 · 합계</span><b>${won(est.totals.supply)} · ${won(est.totals.vat)} · ${won(est.totals.total)}원</b></div>`;
+  } else if (estTab === 'customer') {
+    foot.innerHTML = `<div class="est-total-row"><span>공급가액</span><b>${won(est.totals.supply)}원</b></div>` +
+      `<div class="est-total-row"><span>부가세 (10%)</span><b>${won(est.totals.vat)}원</b></div>` +
+      `<div class="est-total-row grand"><span>합계 (VAT 포함)</span><b>${won(est.totals.total)}원</b></div>`;
+  } else {
+    foot.innerHTML = `<div class="est-total-row small"><span>물량 항목 ${est.qtyRows.length}개 · 냉매배관 ${est.mep.pipeTotalM.toFixed(1)} m · 덕트 ${est.mep.ductTotalM.toFixed(1)} m · 벽체 ${est.wallM.toFixed(1)} m</span><b>${est.mep.airflowCmh ? est.mep.airflowCmh + ' CMH' : ''}</b></div>`;
+  }
+  const disc = $('estDisc'); if (disc) disc.textContent = '※ 단가·원가는 일반 시장 참고 기준의 추정치 — ' + DISCLAIMER;
+}
+async function copyEstimateCsv() {
+  const est = computeEstimate(S.entities.filter(isVisible), S.estimate);
+  const text = estimateCsv(est, estMeta());
+  try { await navigator.clipboard.writeText(text); toast('고객용 견적서 CSV를 클립보드에 복사했습니다'); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    ta.remove();
+    toast(ok ? '고객용 견적서 CSV를 클립보드에 복사했습니다' : '복사에 실패했습니다 — 엑셀 다운로드를 이용하세요');
+  }
+}
+function downloadEstimateXlsx() {
+  const est = computeEstimate(S.entities.filter(isVisible), S.estimate);
+  const bytes = buildXlsx(est, estMeta());
+  downloadBlob(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), safeName() + '_견적서.xlsx');
+  toast(`엑셀 저장 완료 · 고객견적서 / 실행내역서 / 물량산출표 (${bytes.length.toLocaleString()} bytes)`);
+}
+
+/* ───────── ④ 📏 자동 치수 · 해칭 · 배열 ───────── */
+function autoDimension() {
+  if (mode3d) toggle3D(false);
+  if (S.compare) exitCompare(true);
+  const res = autoDimDrafts(S.entities, S.sel, S.dimTextH);
+  if (!res.drafts.length) { toast(S.sel.size ? '선택 객체에 새로 넣을 외곽 치수가 없습니다 (이미 있거나 도형이 없음)' : '치수를 넣을 객체가 없습니다'); return 0; }
+  pushUndo();
+  const lay = ensureLayer('치수'); lay.visible = true; lay.locked = false;
+  for (const d of res.drafts) addEntity(d);
+  afterDocChange(); updateHistoryButtons();
+  toast(`자동 치수 ${res.drafts.length}개 생성 · ${S.sel.size ? '선택 객체' : '도면 전체'} 기준 (mm)`);
+  return res.drafts.length;
+}
+function closedShapeAt(x, y) {
+  for (let i = S.entities.length - 1; i >= 0; i--) {
+    const e = S.entities[i];
+    if (!isVisible(e) || isLocked(e)) continue;
+    if (e.type === 'poly' && e.closed && e.pts.length >= 3 && pointInPoly(x, y, e.pts)) return e;
+  }
+  return null;
+}
+function applyHatchToShapes(shapes, pattern, spacing) {
+  const list = (shapes || []).filter(e => e && e.type === 'poly' && e.closed && (e.pts || []).length >= 3 && !isLocked(e));
+  if (!list.length) { toast('닫힌 사각형·폴리라인만 해칭할 수 있습니다'); return 0; }
+  const pat = pattern || S.hatchPattern || 'diag';
+  const sp = spacing || S.hatchSpacing || HATCH_DEFAULT_SPACING;
+  pushUndo();
+  for (const sh of list) {
+    addEntity({ type: 'hatch', layer: sh.layer, color: null, lw: null, pattern: pat, spacing: sp, angle: 0, pts: sh.pts.map(p => ({ x: p.x, y: p.y })) });
+  }
+  afterDocChange(); updateHistoryButtons();
+  const pdef = HATCH_PATTERNS.find(p => p.id === pat) || HATCH_PATTERNS[0];
+  toast(`해칭 ${list.length}개 적용 · ${pdef.name} · 간격 ${fmtNum(sp, 0)} mm`);
+  return list.length;
+}
+function applyHatchToSelection() {
+  const shapes = selectedEntities().filter(e => e.type === 'poly' && e.closed && !isLocked(e));
+  if (!shapes.length) return false;
+  applyHatchToShapes(shapes, S.hatchPattern, S.hatchSpacing);
+  return true;
+}
+function selBounds(sel) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const e of sel) { const b = entBB(e); if (!b) continue; x0 = Math.min(x0, b.x0); y0 = Math.min(y0, b.y0); x1 = Math.max(x1, b.x1); y1 = Math.max(y1, b.y1); }
+  return Number.isFinite(x0) ? { x0, y0, x1, y1 } : null;
+}
+function openArrayModal() {
+  if (mode3d) toggle3D(false);
+  if (S.compare) exitCompare(true);
+  const sel = selectedEntities().filter(e => !isLocked(e));
+  if (!sel.length) { toast('먼저 [선택] 도구로 배열 복제할 객체를 선택하세요'); return; }
+  arraySel = sel.map(e => e.id);
+  const bb = selBounds(sel);
+  const bw = bb ? bb.x1 - bb.x0 : 1000, bh = bb ? bb.y1 - bb.y0 : 1000;
+  arrayMode = 'grid';
+  $('arrayTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.atab === 'grid'));
+  $('arrayGridPane').hidden = false; $('arrayPolarPane').hidden = true;
+  $('arrRows').value = 2; $('arrCols').value = 3;
+  $('arrDx').value = Math.max(100, Math.round((bw + 500) / 50) * 50);
+  $('arrDy').value = Math.max(100, Math.round((bh + 500) / 50) * 50);
+  $('arrCount').value = 6; $('arrAngle').value = 360;
+  $('arrCx').value = bb ? Math.round((bb.x0 + bb.x1) / 2) : 0;
+  $('arrCy').value = bb ? Math.round((bb.y0 + bb.y1) / 2) : 0;
+  $('arrayTitle').textContent = `▦ 배열 (Array) — 선택 ${sel.length}개`;
+  $('arrayNote').textContent = '원본은 그대로 두고 복제본을 추가합니다 · 직사각형: (행×열 − 1)개 · 원형: (개수 − 1)개';
+  $('arrayModal').hidden = false;
+}
+function closeArrayModal() { $('arrayModal').hidden = true; }
+function applyArray() {
+  const sel = S.entities.filter(e => arraySel.includes(e.id) && !isLocked(e));
+  if (!sel.length) { toast('선택 객체를 찾을 수 없습니다 — 다시 선택하세요'); closeArrayModal(); return 0; }
+  let copies = [];
+  if (arrayMode === 'grid') {
+    const rows = clamp(parseInt($('arrRows').value, 10) || 1, 1, 50);
+    const cols = clamp(parseInt($('arrCols').value, 10) || 1, 1, 50);
+    const dx = parseFloat($('arrDx').value) || 0, dy = parseFloat($('arrDy').value) || 0;
+    if (rows * cols <= 1) { toast('행 또는 열을 2 이상으로 입력하세요'); return 0; }
+    if ((rows * cols - 1) * sel.length > 400) { toast('한 번에 최대 400개까지 배열할 수 있습니다'); return 0; }
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      if (r === 0 && c === 0) continue;
+      for (const e of sel) { const cp = JSON.parse(JSON.stringify(e)); cp.id = S.nextId++; translateEntity(cp, c * dx, r * dy); copies.push(cp); }
+    }
+  } else {
+    const n = clamp(parseInt($('arrCount').value, 10) || 2, 2, 180);
+    const totalDeg = clamp(parseFloat($('arrAngle').value) || 360, 1, 360);
+    const cx = parseFloat($('arrCx').value) || 0, cy = parseFloat($('arrCy').value) || 0;
+    if ((n - 1) * sel.length > 400) { toast('한 번에 최대 400개까지 배열할 수 있습니다'); return 0; }
+    const stepDeg = totalDeg >= 360 ? 360 / n : totalDeg / Math.max(1, n - 1);
+    for (let i = 1; i < n; i++) {
+      for (const e of sel) { const cp = JSON.parse(JSON.stringify(e)); cp.id = S.nextId++; rotateEntity(cp, stepDeg * i, cx, cy); copies.push(cp); }
+    }
+  }
+  pushUndo();
+  S.entities.push(...copies);
+  S.sel = new Set(copies.map(c => c.id));
+  closeArrayModal();
+  afterDocChange(); updateHistoryButtons(); selectionChanged();
+  toast(`배열 복제 완료 · ${copies.length}개 생성 ${arrayMode === 'grid' ? '(직사각형)' : '(원형)'}`);
+  return copies.length;
+}
+
+/* ───────── ③ 🔍 도면 신·구 비교 (Rev1 vs Rev2) ───────── */
+function openCompareModal() {
+  if (mode3d) toggle3D(false);
+  closeBlockDrawer(); closeUnderlayDrawer(); closeLayers(); closeFileMenu(); closeEstimateDrawer();
+  $('mepPanel').hidden = true;
+  $('compareModal').hidden = false;
+}
+function closeCompareModal() { $('compareModal').hidden = true; }
+function mergedLayers(ilayers) {
+  const layers = DEFAULT_LAYERS();
+  for (const il of ilayers || []) {
+    const ex = layers.find(l => l.name === il.name);
+    if (ex) { ex.color = il.color; ex.visible = il.visible !== false; ex.locked = !!il.locked; }
+    else layers.push({ name: il.name, color: il.color, visible: il.visible !== false, locked: !!il.locked, lw: 1.6 });
+  }
+  return layers;
+}
+async function parseDocFile(file) {
+  const name = file.name || '도면';
+  const ext = (name.split('.').pop() || '').toLowerCase();
+  if (ext === 'json') {
+    const d = JSON.parse(await file.text());
+    if (!d || d.format !== 'daoncad') throw new Error('다온CAD 프로젝트(.json)가 아닙니다');
+    const nd = normalizeDoc(d);
+    return { name: nd.name, entities: nd.entities, layers: nd.layers };
+  }
+  let text;
+  if (ext === 'dxf') text = decodeDxfBuffer(await file.arrayBuffer());
+  else if (ext === 'dwg') {
+    let lib;
+    try { lib = await ensureEngine(); } catch (e) { throw new Error('DWG 변환 엔진을 불러오지 못했습니다 — DXF로 저장해 열어 주세요'); }
+    const buf = new Uint8Array(await file.arrayBuffer());
+    let dxf = null;
+    try { dxf = lib.dwg_write_dxf(buf); } catch (e) { dxf = null; }
+    if (!dxf || !dxf.length) throw new Error('DWG 변환에 실패했습니다 — DXF로 저장해 열어 주세요');
+    text = decodeDxfBuffer(dxf instanceof Uint8Array ? dxf : new Uint8Array(dxf));
+  } else throw new Error('.dxf · .dwg · .json 파일만 비교할 수 있습니다');
+  const parsed = parseDxfText(text);
+  if (!parsed.entities.length) throw new Error('Rev2 도면 엔티티를 찾지 못했습니다 (.dxf ASCII 형식인지 확인)');
+  const dimH = parsed.header.dimtxt || 180;
+  parsed.entities.forEach(e => { if (e.type === 'dim' && !e.h) e.h = dimH; });
+  return { name: name.replace(/\.(dxf|dwg)$/i, ''), entities: parsed.entities, layers: mergedLayers(parsed.layers) };
+}
+async function onCompareFile(file) {
+  if (!file) return;
+  try {
+    toast('Rev2 파일 읽는 중… (기기 안에서 처리)');
+    const rev2 = await parseDocFile(file);
+    startCompare(rev2.entities, rev2.name);
+  } catch (err) { console.error(err); toast('Rev2 불러오기 실패: ' + (err && err.message ? err.message : err)); }
+  $('compareFile').value = '';
+}
+function startCompareDemo() {
+  const demo = makeDemoRev2(S.entities);
+  startCompare(demo.entities, '데모 Rev2');
+  toast(`데모 비교 실행 (이동 ${demo.summary.changedN} · 삭제 ${demo.summary.removedN} · 추가 ${demo.summary.addedN})`);
+}
+function startCompare(rev2Entities, rev2Name) {
+  if (mode3d) toggle3D(false);
+  if (!S.entities.length) { toast('기준 도면(Rev1)이 비어 있습니다'); return; }
+  if (cmd.tool !== 'select') setTool('select');
+  const res = diffEntities(S.entities, rev2Entities);
+  S.compare = { ...res, rev2Name: rev2Name || 'Rev2', rev2Entities };
+  S.sel.clear(); inspOpen = false; hideMeasureHud();
+  renderInspector(); updateToolButtons();
+  closeCompareModal();
+  $('compareBar').hidden = false;
+  renderCompareBar();
+  fitView();
+  invalidate();
+  toast(`비교 완료 · 추가 ${res.counts.added} · 삭제 ${res.counts.removed} · 변경 ${res.counts.changed} · 동일 ${res.counts.same}`);
+}
+function renderCompareBar() {
+  const c = S.compare; if (!c) return;
+  $('cmpAdd').textContent = c.counts.added; $('cmpDel').textContent = c.counts.removed;
+  $('cmpChg').textContent = c.counts.changed; $('cmpSame').textContent = c.counts.same;
+  $('cmpRevName').textContent = c.rev2Name || 'Rev2';
+}
+function exitCompare(silent) {
+  if (!S.compare) return;
+  S.compare = null;
+  $('compareBar').hidden = true;
+  fitView(); invalidate();
+  if (!silent) toast('비교 모드 종료 — 원본 도면(Rev1)으로 복원했습니다');
+}
+
+/* ───────── ⑤ 🔗 현장 공유 링크 · QR + 읽기 전용 현장 뷰어 ───────── */
+let shareSeq = 0;
+async function openShareModal() {
+  if (mode3d) toggle3D(false);
+  if (S.compare) exitCompare(true);
+  closeBlockDrawer(); closeUnderlayDrawer(); closeLayers(); closeFileMenu(); closeCompareModal(); closeEstimateDrawer();
+  $('mepPanel').hidden = true;
+  const seq = ++shareSeq;
+  $('shareModal').hidden = false;
+  $('shareLink').value = '도면을 압축해 링크를 만드는 중…';
+  $('shareMeta').textContent = '';
+  $('shareQrNote').textContent = 'QR 생성 중…';
+  $('shareQr').hidden = true;
+  $('shareQrSave').disabled = true;
+  try {
+    const enc = await encodeShare({ name: S.name, layers: S.layers, entities: S.entities, dimTextH: S.dimTextH, textH: S.textH, wallHeight: S.wallHeight });
+    if (seq !== shareSeq) return;
+    const prefix = location.origin + location.pathname + '#d=';
+    const link = prefix + enc.payload;
+    lastShareLink = link;
+    $('shareLink').value = link;
+    $('shareMeta').textContent = `링크 ${link.length.toLocaleString()}자 · 도면 데이터 ${enc.jsonBytes.toLocaleString()}자 → ${enc.mode}${enc.bytes ? ' (' + enc.bytes.toLocaleString() + ' bytes)' : ''}`;
+    const q = renderQR($('shareQr'), prefix, enc.payload, { size: 480 });
+    if (q.fits) {
+      $('shareQr').hidden = false;
+      $('shareQrNote').textContent = `QR v${Math.round((q.modules - 17) / 4)} · ${q.modules}×${q.modules} 모듈 — 스캔하면 바로 열립니다`;
+      $('shareQrSave').disabled = false;
+    } else {
+      $('shareQr').hidden = true;
+      $('shareQrNote').textContent = '도면 데이터가 커서 QR 용량을 넘었습니다 — [링크 복사]로 공유하세요';
+    }
+  } catch (err) {
+    console.error(err);
+    if (seq !== shareSeq) return;
+    $('shareLink').value = '';
+    $('shareQrNote').textContent = '공유 링크를 만들지 못했습니다: ' + (err && err.message ? err.message : err);
+  }
+}
+function closeShareModal() { $('shareModal').hidden = true; shareSeq++; }
+async function copyShareLink() {
+  if (!lastShareLink) { toast('공유 링크가 아직 준비되지 않았습니다'); return; }
+  try { await navigator.clipboard.writeText(lastShareLink); toast('현장 공유 링크를 복사했습니다'); }
+  catch (e) {
+    const ta = $('shareLink'); ta.focus(); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    toast(ok ? '현장 공유 링크를 복사했습니다' : '복사에 실패했습니다 — 링크를 길게 눌러 직접 복사하세요');
+  }
+}
+function saveShareQr() {
+  const cv = $('shareQr');
+  if (cv.hidden) { toast('저장할 QR이 없습니다'); return; }
+  cv.toBlob((blob) => {
+    if (!blob) { toast('QR 이미지 생성 실패'); return; }
+    downloadBlob(blob, safeName() + '_QR.png');
+    toast('QR 이미지 저장 완료 (.png)');
+  }, 'image/png');
+}
+function wireShareBar() {
+  $('shFit').addEventListener('click', () => { fitView(); toast('전체 보기'); });
+  $('shMeasure').addEventListener('click', () => {
+    if (cmd.tool === 'measure') { setTool('select'); return; }
+    setTool('measure');
+    toast('두 점을 탭하면 두 점 실측 거리가 표시됩니다');
+  });
+  $('sh3D').addEventListener('click', () => toggle3D());
+}
+async function initShareFromHash() {
+  const h = location.hash || '';
+  if (!h.startsWith('#d=')) return false;
+  try {
+    const doc = await decodeShare(h.slice(3).replace(/%20/gi, ' '));
+    SHARE_VIEW = true;
+    document.body.classList.add('share-view');
+    setDoc(doc);
+    S.snap = false; updateTogglesUI(); // 현장 실측은 그리드 스냅 없이 자유 측정
+    $('shareBar').hidden = false;
+    $('shareDisclaimer').hidden = false;
+    $('shareDocName').textContent = (S.name || '공유 도면') + ' · ' + S.entities.length + '개 객체';
+    $('shareDisclaimer').textContent = '읽기 전용 현장 뷰어 — ' + DISCLAIMER;
+    fitView();
+    setTimeout(() => { resizeCanvas(); fitView(); }, 60);
+    document.title = (S.name || '공유 도면') + ' — 다온CAD 현장 공유(읽기 전용)';
+    toast(`현장 공유 도면 열림 · 읽기 전용 · 객체 ${S.entities.length}개`);
+    return true;
+  } catch (err) {
+    console.error(err);
+    toast('공유 링크를 열 수 없습니다: ' + (err && err.message ? err.message : err));
+    return false;
+  }
 }
 
 /* ───────────────────── UI 구성·연결 ───────────────────── */
@@ -2353,6 +2901,10 @@ function wireUI() {
   $('btnRedo').addEventListener('click', redo);
   $('btnFit').addEventListener('click', () => { fitView(); toast('전체 보기'); });
   $('btn3D').addEventListener('click', () => toggle3D());
+  $('btnMep').addEventListener('click', runAutoMep);
+  $('btnEstimate').addEventListener('click', () => { $('estimateDrawer').hidden ? openEstimateDrawer() : closeEstimateDrawer(); });
+  $('btnCompare').addEventListener('click', openCompareModal);
+  $('btnShare').addEventListener('click', openShareModal);
 
   // 블록·물량
   $('btnBlocks').addEventListener('click', () => { $('blockDrawer').hidden ? openBlockDrawer() : closeBlockDrawer(); });
@@ -2406,7 +2958,15 @@ function wireUI() {
   $('shPrint').addEventListener('click', printSheet);
   $('shPdf').addEventListener('click', downloadSheetPdf);
   $('sheetModal').addEventListener('pointerdown', (e) => { if (e.target === $('sheetModal')) closeSheet(); });
-  $('optBtn').addEventListener('click', () => { if (cmd.tool === 'mirror') { cmd.mirrorMove = !cmd.mirrorMove; updatePrompt(); invalidate(); } });
+  $('optBtn').addEventListener('click', () => {
+    if (cmd.tool === 'mirror') { cmd.mirrorMove = !cmd.mirrorMove; updatePrompt(); invalidate(); }
+    else if (cmd.tool === 'hatch') {
+      const i = HATCH_PATTERNS.findIndex(p => p.id === (cmd.hatchPattern || S.hatchPattern));
+      const next = HATCH_PATTERNS[(i + 1) % HATCH_PATTERNS.length];
+      S.hatchPattern = next.id; cmd.hatchPattern = next.id;
+      updatePrompt(); toast(`해칭 패턴: ${next.name}`);
+    }
+  });
 
   // 상태 바 토글
   $('tgSnap').addEventListener('click', () => setToggle('snap', !S.snap));
@@ -2498,6 +3058,51 @@ function wireUI() {
     toast('3D OBJ 파일 저장 완료');
   });
 
+  // ── v3.0: MEP 패널 · 견적 · 비교 · 배열 · 공유 ──
+  $('mepUndo').addEventListener('click', () => { undo(); });
+  $('mepToEst').addEventListener('click', openEstimateDrawer);
+  $('mepClose').addEventListener('click', () => { $('mepPanel').hidden = true; });
+  $('mepHeadClose').addEventListener('click', () => { $('mepPanel').hidden = true; });
+  $('estClose').addEventListener('click', closeEstimateDrawer);
+  $('estTabs').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-etab]'); if (!b) return;
+    estTab = b.dataset.etab; renderEstimate();
+  });
+  $('estBody').addEventListener('change', (ev) => {
+    const inp = ev.target.closest('input[data-ekey]'); if (!inp) return;
+    const key = inp.dataset.ekey; const it = ITEM_MAP[key]; if (!it) return;
+    const v = parseFloat(inp.value);
+    if (!Number.isFinite(v) || v < 0) { toast('0 이상의 숫자를 입력하세요'); renderEstimate(); return; }
+    if (inp.dataset.ef === 'price') { S.estimate.prices[key] = Math.round(v); toast(`단가 ${fmtNum(Math.round(v), 0)}원 적용`); }
+    else if (inp.dataset.ef === 'rate') { const pct = Math.min(100, v); S.estimate.rates[key] = Math.round(pct * 10) / 1000; toast(`원가율 ${pct}% 적용`); }
+    renderEstimate();
+  });
+  $('estXlsx').addEventListener('click', downloadEstimateXlsx);
+  $('estCsv').addEventListener('click', copyEstimateCsv);
+  $('cmpPickRev2').addEventListener('click', () => $('compareFile').click());
+  $('cmpDemo').addEventListener('click', startCompareDemo);
+  $('cmpCancel').addEventListener('click', closeCompareModal);
+  $('cmpExit').addEventListener('click', () => exitCompare(false));
+  $('compareFile').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) onCompareFile(f); });
+  $('compareModal').addEventListener('pointerdown', (e) => { if (e.target === $('compareModal')) closeCompareModal(); });
+  $('arrayTabs').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-atab]'); if (!b) return;
+    arrayMode = b.dataset.atab;
+    $('arrayTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    $('arrayGridPane').hidden = arrayMode !== 'grid';
+    $('arrayPolarPane').hidden = arrayMode !== 'polar';
+  });
+  $('arrayCancel').addEventListener('click', closeArrayModal);
+  $('arrayOk').addEventListener('click', applyArray);
+  $('arrayModal').addEventListener('pointerdown', (e) => { if (e.target === $('arrayModal')) closeArrayModal(); });
+  $('shareClose').addEventListener('click', closeShareModal);
+  $('shareCopy').addEventListener('click', copyShareLink);
+  $('shareQrSave').addEventListener('click', saveShareQr);
+  $('shareOpen').addEventListener('click', () => { if (lastShareLink) window.open(lastShareLink, '_blank', 'noopener'); });
+  $('shareModal').addEventListener('pointerdown', (e) => { if (e.target === $('shareModal')) closeShareModal(); });
+  $('shareLink').addEventListener('click', () => { try { $('shareLink').select(); } catch (e) { /* noop */ } });
+  wireShareBar();
+
   // 리사이즈
   window.addEventListener('resize', () => { resizeCanvas(); if (mode3d && v3d) { v3d.resize(); v3d.dirty = true; } });
   if (window.ResizeObserver) new ResizeObserver(() => resizeCanvas()).observe($('stage'));
@@ -2511,6 +3116,7 @@ function init() {
   v3d = new View3D($('gl3d'), { onHud: update3dHud });
   updateTogglesUI();
   setDoc(sampleApartment());
+  if (location.hash && location.hash.startsWith('#d=')) initShareFromHash();
   requestAnimationFrame(() => { resizeCanvas(); fitView(); });
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => { /* offline file 등 */ }); });
@@ -2525,9 +3131,18 @@ window.__daoncad = {
   get v3d() { return v3d; },
   get qty() { return computeQty(); },
   get sheetInfo() { return lastSheetInfo; },
+  get compare() { return S.compare; },
+  get est() { return lastEst; },
+  get share() { return { view: SHARE_VIEW, link: lastShareLink }; },
   setTool, fitView, toggle3D, exportDxfFile, exportSVG, exportPNG, saveJSON,
   zoomAt, loadProject, onFilePicked,
   startBlockPlace, openBlockDrawer, closeBlockDrawer, rotateBlockPreview,
   openUnderlayDrawer, onUnderlayFile, setUnderlayImage, openSheet, closeSheet, renderSheetPreview, printSheet, downloadSheetPdf,
-  computeQty, printColor
+  computeQty, printColor,
+  // v3.0
+  runAutoMep, analyzeMep, renderMepPanel, openEstimateDrawer, closeEstimateDrawer, renderEstimate, downloadEstimateXlsx, copyEstimateCsv,
+  autoDimension, applyHatchToShapes, applyHatchToSelection, openArrayModal, closeArrayModal, applyArray,
+  openCompareModal, closeCompareModal, startCompare, startCompareDemo, exitCompare, diffEntities,
+  openShareModal, closeShareModal, encodeShare, decodeShare, initShareFromHash, copyShareLink, saveShareQr,
+  computeEstimate, buildXlsx, DISCLAIMER
 };

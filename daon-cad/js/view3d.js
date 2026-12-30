@@ -21,6 +21,8 @@ export function layerKind(name) {
   const n = String(name || '');
   if (/벽|wall/i.test(n)) return 'wall';
   if (/문|창|door|window|opening/i.test(n)) return 'opening';
+  if (/냉매|refpipe/i.test(n)) return 'refpipe';
+  if (/덕트|duct/i.test(n)) return 'duct';
   if (/설비|장비|기계|equip|mep|배관|pipe/i.test(n)) return 'equip';
   if (/가구|furniture|비품/i.test(n)) return 'furniture';
   if (/치수|dim/i.test(n)) return 'dim';
@@ -156,7 +158,7 @@ export function buildScene(entities, layers, opts = {}) {
   const layerMap = {};
   for (const l of layers) layerMap[l.name] = l;
   const b = makeBuilder();
-  const counts = { walls: 0, glass: 0, equip: 0, furn: 0, ground: 0 };
+  const counts = { walls: 0, glass: 0, equip: 0, furn: 0, ground: 0, pipe: 0, duct: 0 };
   const ext = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
 
   const grow = (x, y) => { ext.x0 = Math.min(ext.x0, x); ext.y0 = Math.min(ext.y0, y); ext.x1 = Math.max(ext.x1, x); ext.y1 = Math.max(ext.y1, y); };
@@ -206,8 +208,15 @@ export function buildScene(entities, layers, opts = {}) {
       b.addGroundLine(d1x, d1y, d2x, d2y, rgb);
       grow(e.x1, e.y1); grow(e.x2, e.y2); grow(d1x, d1y); grow(d2x, d2y);
       counts.ground++;
-    } else if (e.type === 'text') {
+    }
+    else if (e.type === 'text') {
       grow(e.x, e.y);
+    } else if (e.type === 'hatch') {
+      const pts = e.pts || [];
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i], q = pts[(i + 1) % pts.length];
+        b.addGroundLine(p.x, p.y, q.x, q.y, rgb); grow(p.x, p.y); grow(q.x, q.y);
+      }
     }
   };
 
@@ -218,6 +227,9 @@ export function buildScene(entities, layers, opts = {}) {
     if (lay.visible === false) continue;
     const kind = layerKind(e.layer);
     const lrgb = hexToRgb(lay.color);
+
+    // 해칭(Hatch)은 3D에서 외곽 기준선으로만 표시 (돌출하지 않음)
+    if (e.type === 'hatch') { groundEntity(e, lrgb); continue; }
 
     // ── 블록 배치: 블록 정의를 3D 입체로 자동 반영 ──
     if (e.type === 'block') {
@@ -290,6 +302,26 @@ export function buildScene(entities, layers, opts = {}) {
         grow(e.cx - e.r, e.cy - e.r); grow(e.cx + e.r, e.cy + e.r);
       }
       if (!made) groundEntity(e, lrgb);
+      continue;
+    }
+
+    if (kind === 'refpipe' || kind === 'duct') {
+      // ── 냉매배관 · 덕트: 천장 하부 높이로 입체 표시 ──
+      const isDuct = kind === 'duct';
+      const z1 = Math.max(300, H - (isDuct ? 60 : 150));
+      const z0 = Math.max(0, z1 - (isDuct ? 300 : 90));
+      const thick = isDuct ? 280 : 80;
+      const rgb2 = e.color ? hexToRgb(e.color) : (isDuct ? [110, 196, 245] : [226, 148, 84]);
+      const grp = isDuct ? 'duct' : 'pipe';
+      let made = false;
+      if (e.type === 'poly') {
+        for (const [p, q] of polySegs(e.pts, !!e.closed)) {
+          b.addLineBox(p.x, p.y, q.x, q.y, thick, z0, z1, rgb2, 1, grp); counts[grp]++; grow(p.x, p.y); grow(q.x, q.y); made = true;
+        }
+      } else if (e.type === 'line') {
+        b.addLineBox(e.x1, e.y1, e.x2, e.y2, thick, z0, z1, rgb2, 1, grp); counts[grp]++; grow(e.x1, e.y1); grow(e.x2, e.y2); made = true;
+      }
+      if (!made) groundEntity(e, rgb2);
       continue;
     }
 
