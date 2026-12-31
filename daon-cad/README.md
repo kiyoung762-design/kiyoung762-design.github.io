@@ -14,7 +14,7 @@ Install 없이 폰·태블릿·PC 브라우저에서 바로 그리는 **다크 �
 - `assets/video/daonspace_cover_loop.mp4` — 720×1280 · H.264 Main L3.1 · 30fps · yuv420p · 무음 · 10.0초 · 3.23MB · faststart / `assets/video/daonspace_cover_poster.webp` 포스터.
 - 딥 네이비/로열 골드 비네트 + **도면ON** 타이틀 + 카피 「2D 설계 · 3D 아이소 · 물량·견적 한 번에」 + 골드 CTA 「설계 시작하기 ›」.
 - `sessionStorage['daonspace_cover_v1']` 세션 1회 재생, `?cover=1` 재시청, `prefers-reduced-motion: reduce`면 포스터 정지. CTA·Esc로 닫기.
-- `sw.js` `domyeonon-v41` — 영상·포스터는 프리캐시 제외, `/assets/video/` 요청은 fetch 바이패스(Range 206 보존).
+- `sw.js` `domyeonon-v4-1` — 영상·포스터는 프리캐시 제외, `/assets/video/` 요청은 fetch 바이패스(Range 206 보존).
 
 ## 🆕 v4.1 — 4대 설비 자동설계 + 공용 표준 장비일람표 (올인원)
 
@@ -52,7 +52,7 @@ Install 없이 폰·태블릿·PC 브라우저에서 바로 그리는 **다크 �
 | `js/commands.js` | 명령어 61종 → **65종** (`AUTOAC` `AUTOEL` `AUTOPL` `EQUIP`) · 치트시트 v4.1 그룹 |
 | `js/estimate.js` | `zipStore` · `sheetXml` 헬퍼 export (장비일람표 XLSX 재사용) |
 | `js/app.js` · `index.html` · `css/app.css` | 자동설계 패널 · 위치 콕 모드 · 데모 배치 · 장비일람표 탭 · 지시선/표/명령·파일 연동 |
-| `sw.js` | 캐시 `domyeonon-v41` · `js/autodesign.js` 프리캐시 추가 |
+| `sw.js` | 캐시 `domyeonon-v4-1` · `js/autodesign.js` 프리캐시 추가 |
 
 - v4.0 기능(61종 명령어·30k 고속모드·3D 아이소·롱프레스 이동·PWA `.dwg/.dxf` 열기·`PLOT`·영상 표지·`/assets/video/` SW 바이패스) **100% 보존**
 
@@ -269,7 +269,7 @@ daon-cad/
 ├── vendor/qrcode/          QR 코드 생성기 (MIT · Kazuhiko Arase)
 ├── assets/icon.svg|192|512 앱 아이콘
 ├── assets/video/           첫 진입 10초 영상 표지(daonspace_cover_loop.mp4 · daonspace_cover_poster.webp)
-├── manifest.json · sw.js   PWA (domyeonon-v41, network-first · file_handlers로 .dwg/.dxf 열기)
+├── manifest.json · sw.js   PWA (domyeonon-v4-1, network-first · file_handlers로 .dwg/.dxf 열기)
 ├── privacy.html            개인정보처리방침 (외부 전송 0)
 └── THIRD_PARTY_LICENSES.md
 ```
