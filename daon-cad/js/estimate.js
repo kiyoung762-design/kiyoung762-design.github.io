@@ -157,7 +157,7 @@ function crc32(u8) {
   for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
   return (c ^ 0xFFFFFFFF) >>> 0;
 }
-function zipStore(files) {
+export function zipStore(files) {
   const enc = new TextEncoder();
   const now = new Date();
   const dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() >> 1) & 31);
@@ -207,7 +207,7 @@ function xesc(s) {
     .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
 }
 function colRef(i) { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
-function sheetXml(rows, widths) {
+export function sheetXml(rows, widths) {
   let x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   x += '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
   if (widths && widths.length) {

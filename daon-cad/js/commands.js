@@ -78,6 +78,12 @@ export const COMMANDS = [
   { id: 'mtext',      group: 'v4', ko: '멀티텍스트', desc: '여러 줄 문자 — 위치 클릭 후 줄바꿈 입력',                 aliases: ['MT', 'MTEXT', '멀티텍스트'] },
   { id: 'table',      group: 'v4', ko: '표',        desc: '도면 내 표 삽입 — 실별 면적표·물량표·사용자 표',            aliases: ['TABLE', 'TB', '표'] },
   { id: 'sheet',      group: 'v4', ko: '도곽 출',   desc: '도곽(타이틀 블록) 축척 PDF 출',                      aliases: ['SHEET', '도곽'] },
+
+  /* ── v4.1 자동설계 · 장비일람표 ── */
+  { id: 'autoac',    group: 'v41', ko: '에어컨 자동설계', desc: '실내기·실외기 위치 → 냉매·드레인·통신 배관 자동 설계', aliases: ['AUTOAC', '에어컨자동'] },
+  { id: 'autoelec',  group: 'v41', ko: '전기 자동설계',   desc: '분전함 위치 → 전등·전열·냉난방·환기 회로 자동 설계',  aliases: ['AUTOEL', '전기자동'] },
+  { id: 'autopl',    group: 'v41', ko: '위생·배관 자동설계', desc: '급수·배수 인입점 → 급수·온수·오수/배수 배관 자동 설계', aliases: ['AUTOPL', '위생자동'] },
+  { id: 'equip',     group: 'v41', ko: '장비일람표',      desc: '공용 표준 장비일람표 — 도면 표 삽입 · 엑셀 · 모델표 매핑', aliases: ['EQUIP', '장비일람표', '일람표'] },
 ];
 
 const BY_TOKEN = new Map();
@@ -144,6 +150,7 @@ export function cheatSheetHTML() {
     ['edit', '수정', '#7cc0ff'],
     ['info', '측정 · 정보', '#f0c46c'],
     ['v4', 'v4.0 고급 (속성 · 치수 · 편집 · 블록 · 표)', '#c9b8ff'],
+    ['v41', 'v4.1 자동설계 (에어컨 · 전기 · 위생배관 · 장비일람표)', '#8ff0c9'],
     ['view', '화면 · 파일 · 관리', '#ff9d5c'],
   ];
   const optRows = [

@@ -1,4 +1,4 @@
-# 📐 도면ON (DOMYEON ON) — 상용급 웹 2D 도면 설계 (v4.0)
+# 📐 도면ON (DOMYEON ON) — 상용급 웹 2D 도면 설계 (v4.1)
 
 Install 없이 폰·태블릿·PC 브라우저에서 바로 그리는 **다크 테마 전문가급 2D 도면 설계 앱**.
 모든 도면·사진·PDF 처리는 **100% 기기 안에서만** 이뤄지며 외부 서버로 아무것도 전송하지 않습니다.
@@ -14,7 +14,47 @@ Install 없이 폰·태블릿·PC 브라우저에서 바로 그리는 **다크 �
 - `assets/video/daonspace_cover_loop.mp4` — 720×1280 · H.264 Main L3.1 · 30fps · yuv420p · 무음 · 10.0초 · 3.23MB · faststart / `assets/video/daonspace_cover_poster.webp` 포스터.
 - 딥 네이비/로열 골드 비네트 + **도면ON** 타이틀 + 카피 「2D 설계 · 3D 아이소 · 물량·견적 한 번에」 + 골드 CTA 「설계 시작하기 ›」.
 - `sessionStorage['daonspace_cover_v1']` 세션 1회 재생, `?cover=1` 재시청, `prefers-reduced-motion: reduce`면 포스터 정지. CTA·Esc로 닫기.
-- `sw.js` `domyeonon-v4-0` — 영상·포스터는 프리캐시 제외, `/assets/video/` 요청은 fetch 바이패스(Range 206 보존).
+- `sw.js` `domyeonon-v41` — 영상·포스터는 프리캐시 제외, `/assets/video/` 요청은 fetch 바이패스(Range 206 보존).
+
+## 🆕 v4.1 — 4대 설비 자동설계 + 공용 표준 장비일람표 (올인원)
+
+> 상단 **☀ 자동설계** 버튼(또는 명령 `AUTOAC` `AUTOEL` `AUTOPL` `EQUIP`) → 4탭 패널. **✨ 원클릭 데모 설비 배치 + 자동설계**로 빈 도면에서도 1초 만에 체험.
+
+### 1. ❄️ 시스템에어컨 자동설계 (`AUTOAC`)
+- 실내기 타입/용량 선택(4WAY 7.1kW · 2WAY 5.2kW · 1WAY 3.2kW · 원형 360 8.0kW · 벽걸이 2.3kW 공용 표준) → **실내기 위치 콕콕**(연속 배치) → **실외기 위치 콕**
+- 기존 도면의 실내기·실외기 블록 자동 감지 · 도면 퍼짐에 따라 가로/세로 **직교 트렁크** 자동 선택(최단 맨해튼 L자)
+- **자동 작도**: 냉매 메인·분기 배관(`AC-PIPE`) + **Y 분지관 기호** + 드레인 배관(`AC-DRAIN` · 점선) + 통신·제어선(`AC-COMM` · 중심선) — 각각 별도 레이어
+- **자동 산출**: 냉매배관 총 길이(m)·관경별(액관)·드레인·통신 길이·추가 냉매 추정(kg)·실내기 용량 합계(kW)·**권장 실외기 HP** · Undo 1단계 원복 · 3D 보기 반영
+
+### 2. ⚡ 전기 분전함 자동설계 (`AUTOEL`)
+- **분전함(DB) 위치 콕** → 도면 내 부하 블록(조명·콘센트·스위치·실내기·실외기·ERV) 자동 스캔
+- **회로 자동 분리**: 전등(`L1`) / 전열(`P1…` 콘센트 4개 단위) / 냉난방(`H1…` 실내기 1대=1회로) / 실외기 전용(`H0` 3상 380V) / 환기(`V1`)
+- **자동 작도**: 회로별 색상 직교 전원 배선 + 회로 번호 라벨 — 전등은 `EL-LIGHT`, 그 외는 `EL-POWER`
+- **자동 산출 표**: 회로별 예상 부하(kW) · 예상 전류(A) · 권장 차단기(ELB/MCCB A) · 전선 굵기(2.5/4.0/6.0/10sq)
+
+### 3. 🚿 위생·배관 자동설계 (`AUTOPL`)
+- **급수·배수 인입(입상관·PD) 위치 콕** → **양변기·소변기·세면대·샤워·욕조·주방 싱크대** 블록 + 키워드(`변기` `wc` `toilet` `세면` `basin` `욕조` `샤워` `싱크` `sink`) 자동 스캔
+- **자동 작도**: 급수(청색 `PL-CW` Ø15~Ø20) · 온수(적색 `PL-HW` Ø15) · 오수/배수(갈색·녹색 `PL-DR` Ø50~Ø100) 직교 배관 + 관경 라벨
+- **자동 산출**: 급수·온수·오수/배수 길이 및 관경별 물량
+
+### 4. 📋 공용 표준 장비일람표 (`EQUIP`)
+- 도면 설비 자동 집계 → **장비명 / 형식 / 모델명 / 수량 / 용량(kW·HP) / 전원 / 배관규격 / 비고** (공용 표준 규격, 특정 제조사·상표 미사용)
+- **▦ 도면에 표 삽입** — v4.0 `TABLE` 엔티티로 8열 일람표를 도면에 직접 배치(도면 폭에 맞춰 문자 높이 자동 조정)
+- **📥 엑셀(.xlsx) 내보내기** — `장비일람표` + `자동설계 물량(배관·배선·전기 회로표)` 멀티시트 (+ 사용자 모델표 시트) · CSV 복사
+- **📂 사용자 모델표 불러오기(.csv/.xlsx)** — `category,model,capacity_kw,hp,power,pipe_spec` 양식(한글 구분 `4WAY`·`변기`·`분전함`도 인식)을 올리면 모델명·용량·전원·배관규격이 즉시 매핑(행별 `매핑` 배지 · localStorage 보관 · 초기화 버튼) · **📄 샘플 CSV 양식** 다운로드
+- 면책 문구: `참고용 자동 산출 · 실제 시공·인허가·전기/설비 안전 기준은 전문가 검토 필수` (패널·도면표·엑셀 시트 하단)
+
+### 5. 🧩 v4.1 변경 파일
+| 파일 | 내용 |
+|---|---|
+| `js/autodesign.js` | **신규** — 직교 트렁크 라우터 · `designAC` / `designEL` / `designPL` · `analyzeAuto` · `buildEquipList` · 장비일람표 XLSX · CSV/XLSX 모델표 파서 |
+| `js/blocks.js` | 블록 13종 → **23종** (벽걸이·분전함·조명·콘센트·스위치·주방 싱크대·소변기·샤워기·욕조·인입 PD) · 카테고리 `전기` · `위생·배관` 추가 |
+| `js/commands.js` | 명령어 61종 → **65종** (`AUTOAC` `AUTOEL` `AUTOPL` `EQUIP`) · 치트시트 v4.1 그룹 |
+| `js/estimate.js` | `zipStore` · `sheetXml` 헬퍼 export (장비일람표 XLSX 재사용) |
+| `js/app.js` · `index.html` · `css/app.css` | 자동설계 패널 · 위치 콕 모드 · 데모 배치 · 장비일람표 탭 · 지시선/표/명령·파일 연동 |
+| `sw.js` | 캐시 `domyeonon-v41` · `js/autodesign.js` 프리캐시 추가 |
+
+- v4.0 기능(61종 명령어·30k 고속모드·3D 아이소·롱프레스 이동·PWA `.dwg/.dxf` 열기·`PLOT`·영상 표지·`/assets/video/` SW 바이패스) **100% 보존**
 
 ## 🆕 v4.0 — 상용급 2D 설계 프로 완전체 (도면ON 브랜드 확정)
 
@@ -219,16 +259,17 @@ daon-cad/
 ├── js/dimx.js              v4.0 고급 치수(반지름·지름·각도·지시선) 프리미티브
 ├── js/editx.js             v4.0 신축·끊기·표(TABLE) 기하
 ├── js/plot.js              v4.0 플롯(A4~A1·축척·흑백/컬러·영역) 렌더러
+├── js/autodesign.js        v4.1 4대 설비 자동설계(에어컨·전기·위생)·장비일람표·모델표 파서
 ├── js/share.js             v3 공유 링크 압축 인코딩( Base45 + deflate-raw )
 ├── js/qr.js                v3 QR 코드 캔버스 렌더 (로컬 vendor/qrcode)
 ├── js/spatial.js           v3.1 공간 인덱스(AABB 캐시·균일 그리드·비동기 빌드)
-├── js/commands.js          명령어 61종 정의·자동완성·치트시트·커맨드라인 UI
+├── js/commands.js          명령어 65종 정의·자동완성·치트시트·커맨드라인 UI
 ├── vendor/libredwg/        DWG → DXF 로컬 WASM (GPL-3.0)
 ├── vendor/pdfjs/           PDF 1페이지 로컬 렌더 렌더러 (Apache-2.0)
 ├── vendor/qrcode/          QR 코드 생성기 (MIT · Kazuhiko Arase)
 ├── assets/icon.svg|192|512 앱 아이콘
 ├── assets/video/           첫 진입 10초 영상 표지(daonspace_cover_loop.mp4 · daonspace_cover_poster.webp)
-├── manifest.json · sw.js   PWA (domyeonon-v4-0, network-first · file_handlers로 .dwg/.dxf 열기)
+├── manifest.json · sw.js   PWA (domyeonon-v41, network-first · file_handlers로 .dwg/.dxf 열기)
 ├── privacy.html            개인정보처리방침 (외부 전송 0)
 └── THIRD_PARTY_LICENSES.md
 ```

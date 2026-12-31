@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>도면ON v4.0 — 상용급 2D 도면 설계 · 명령어 61종 · 플롯 PDF · DWG/DXF 열기</title>
-<meta name="description" content="도면ON v4.0 — 설치 없이 브라우저에서 바로 그리는 상용급 2D 도면 설계. 윈도우/크로싱 선택·속성 패널, 레이어 선종류·선가중치, 고급 치수 6종, 신축·끊기·정렬·배열, 사용자 블록·멀티텍스트·표, 극좌표·스냅 추적, 플롯 PDF, 명령어 61종 커맨드라인, 대용량 고속모드, 자동 배관·덕트, 견적·실행내역서(엑셀), 도면 비교, QR 공유, DWG/DXF 열기·저장, 3D 보기까지 100% 로컬 처리. 홈 화면에 설치하면 .dwg/.dxf 파일을 도면ON으로 바로 열 수 있습니다.">
+<title>도면ON v4.1 — 상용급 2D 도면 설계 · 4대 설비 자동설계 · 장비일람표 · 명령어 65종</title>
+<meta name="description" content="도면ON v4.1 — 설치 없이 브라우저에서 바로 그리는 상용급 2D 도면 설계. 시스템에어컨·전기 분전함·위생 배관 자동설계와 공용 표준 장비일람표(도면 표 삽입 · 엑셀 · 사용자 모델표 매핑), 명령어 65종, 플롯 PDF, DWG/DXF 열기·저장, 3D 보기까지 100% 로컬 처리. 홈 화면에 설치하면 .dwg/.dxf 파일을 도면ON으로 바로 열 수 있습니다.">
 <meta name="theme-color" content="#10141c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -167,6 +167,10 @@ html.cover-lock,html.cover-lock body{overflow:hidden;overscroll-behavior:none}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V4h12v5"/><rect x="4" y="9" width="16" height="8" rx="1.6"/><path d="M7 15h10v5H7z"/></svg>
         <span>출력</span>
       </button>
+      <button class="tb pro v41" id="btnAuto" title="자동 설계 — 에어컨·전기·위생 배관 + 장비일람표">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.2 5.2l2.8 2.8M16 16l2.8 2.8M18.8 5.2L16 8M8 16l-2.8 2.8"/></svg>
+        <span>자동설계</span>
+      </button>
       <button class="tb pro v3" id="btnMep" title="자동 배관·덕트 루팅 + 관경·풍량 계산">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h5v-7h5V5h6"/><circle cx="4" cy="19" r="1.6"/><circle cx="16" cy="12" r="1.6"/><circle cx="20" cy="5" r="1.6"/></svg>
         <span>배관</span>
@@ -262,6 +266,25 @@ html.cover-lock,html.cover-lock body{overflow:hidden;overscroll-behavior:none}
       </div>
 
       <div id="toast" hidden></div>
+
+      <!-- v4.1 4대 설비 자동설계 · 장비일람표 패널 -->
+      <aside id="autoPanel" hidden aria-label="자동 설계 — 4대 설비 자동설계 + 장비일람표">
+        <div class="mep-head"><b>🧭 자동 설계 · 장비일람표</b><button class="x" id="autoHeadClose" type="button" aria-label="닫기">✕</button></div>
+        <div class="ad-tabs" id="autoTabs" role="tablist">
+          <button type="button" data-atab="ac" class="on">❄️ 에어컨</button>
+          <button type="button" data-atab="el">⚡ 전기</button>
+          <button type="button" data-atab="pl">🚿 위생</button>
+          <button type="button" data-atab="eq">📋 일람표</button>
+        </div>
+        <div class="ad-scroll"><div id="autoBody"></div></div>
+        <div class="ad-foot"><button type="button" id="autoDemo" class="ad-demo">✨ 원클릭 데모 설비 배치 + 자동설계</button></div>
+        <div class="mep-disc" id="autoDisc">참고용 자동 산출 · 실제 시공·인허가·전기/설비 안전 기준은 전문가 검토 필수</div>
+      </aside>
+      <div id="autoPickBar" hidden>
+        <span id="autoPickText">위치를 탭하세요</span>
+        <button type="button" id="autoPickDone">완료</button>
+      </div>
+      <input type="file" id="autoModelInput" accept=".csv,.xlsx,.CSV,.XLSX" hidden>
 
       <!-- v3.0 자동 배관·덕트 계산 요약 -->
       <aside id="mepPanel" hidden aria-label="자동 배관·덕트 계산 결과">
@@ -528,7 +551,7 @@ html.cover-lock,html.cover-lock body{overflow:hidden;overscroll-behavior:none}
 <div id="helpModal" class="modal" hidden>
   <div class="modal-card help-card">
     <div class="help-head">
-      <div class="modal-title">⌨ 명령어 치트시트 — 도면 명령 61종</div>
+      <div class="modal-title">⌨ 명령어 치트시트 — 도면 명령 65종</div>
       <button class="x" id="helpClose" type="button" aria-label="닫기">✕</button>
     </div>
     <div id="helpBody" class="help-body"></div>
@@ -605,7 +628,7 @@ html.cover-lock,html.cover-lock body{overflow:hidden;overscroll-behavior:none}
       <label>축척 Y<input id="insSy" type="number" step="0.1" value="1" min="0.01"></label>
       <label>회전 °<input id="insRot" type="number" step="15" value="0"></label>
     </div>
-    <div class="v4-note">사용자 블록(B로 정의)과 라이브러리 13종을 원하는 축척·회전각으로 삽입합니다 · 분해는 X.</div>
+    <div class="v4-note">사용자 블록(B로 정의)과 라이브러리 23종을 원하는 축척·회전각으로 삽입합니다 · 분해는 X.</div>
     <div class="modal-actions"><button id="insCancel" type="button">취소</button><button id="insOk" type="button" class="primary">삽입 → 도면 클릭</button></div>
   </div>
 </div>

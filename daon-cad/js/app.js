@@ -24,6 +24,8 @@ import { nearestOnEntity, quadPoints, perpPoints, tangentPoints, polarSnap } fro
 import { advDimPrims, advDimValue, expandAdvDim, primsBBox, fmtDimVal, DIM_TYPES } from './dimx.js';
 import { stretchEntity, breakEntity, buildTableEntities } from './editx.js';
 import { PLOT_PAPER, PLOT_SCALES, renderPlot, plotLayout, setPlotBBoxFn } from './plot.js';
+/* ── v4.1 4대 설비 자동설계 · 장비일람표 ── */
+import { AUTO_LAYERS, AUTO_DISCLAIMER, AC_INDOOR_SPEC, designAC, designEL, designPL, analyzeAuto, buildEquipList, equipTableRows, equipCsv, equipSampleCsv, buildEquipXlsx, parseModelCsv, parseModelXlsx, buildModelMap, recommendOutdoorHp, outdoorSpec } from './autodesign.js';
 
 /* ───────────────────── 공통 유틸 ───────────────────── */
 const $ = (id) => document.getElementById(id);
@@ -293,7 +295,7 @@ const entBB = (e) => (e && e.type === 'block') ? blockBBox(e) : ebbox(e);
 spatial.setBBoxFn(entBB);
 setPlotBBoxFn(entBB); // v4.0 플롯 렌더러 바운딩박스 공급
 const selectedEntities = () => S.entities.filter(e => S.sel.has(e.id));
-const DEFAULT_LAYER_COLORS = { '설비': '#5fe0b0', '문/창': '#5cc8ff', '가구': '#ffb38a', '냉매배관': '#ff9248', '덕트': '#63c7ff' };
+const DEFAULT_LAYER_COLORS = { '설비': '#5fe0b0', '문/창': '#5cc8ff', '가구': '#ffb38a', '냉매배관': '#ff9248', '덕트': '#63c7ff', '전기': '#ffd166', '위생': '#7dd3fc' };
 function ensureLayer(name) {
   let L = S.layers.find(l => l.name === name);
   if (!L) {
@@ -344,7 +346,7 @@ function arcFrom3(a, b, c) {
 function snapshot() {
   let u = null;
   if (S.underlay) { const { img, ...meta } = S.underlay; u = meta; }
-  return JSON.stringify({ name: S.name, entities: S.entities, layers: S.layers, currentLayer: S.currentLayer, dimTextH: S.dimTextH, textH: S.textH, wallHeight: S.wallHeight, dimStyle: S.dimStyle, blocks: getUserBlocks(), underlay: u, estimate: S.estimate });
+  return JSON.stringify({ name: S.name, entities: S.entities, layers: S.layers, currentLayer: S.currentLayer, dimTextH: S.dimTextH, textH: S.textH, wallHeight: S.wallHeight, dimStyle: S.dimStyle, blocks: getUserBlocks(), underlay: u, estimate: S.estimate, autoModels: autoModels });
 }
 const UNDO_LIMIT = 100;
 function pushUndo() {
@@ -361,6 +363,7 @@ function applySnapshot(str) {
   if (d.dimStyle) S.dimStyle = { arrow: 130, textH: 180, dec: 1, ...d.dimStyle };
   setUserBlocks(d.blocks || null);
   if (d.estimate && typeof d.estimate === 'object') S.estimate = { prices: { ...(d.estimate.prices || {}) }, rates: { ...(d.estimate.rates || {}) } };
+  if (d.autoModels && typeof d.autoModels === 'object') autoModels = d.autoModels;
   if (d.underlay) {
     const img = prevU && prevU.img ? prevU.img : null;
     S.underlay = { ...d.underlay, img };
@@ -2007,6 +2010,7 @@ function handlePoint(p) {
       cmd.tableEnts = null;
       cmd = { tool: 'select', pts: [], result: null, cursor: cmd.cursor, pt: cmd.pt, lastDir: null, trackPts: [] };
       afterDocChange(); updateToolButtons(); updatePrompt(); updateHistoryButtons();
+      if (autoTablePending) { autoTablePending = false; $('autoPanel').hidden = false; renderAutoPanel(); }
       return;
     }
   } else if (t === 'insert') {
@@ -2818,6 +2822,10 @@ function runCommand(def) {
     case 'mtext': startToolCommand('mtext'); break;
     case 'table': openTableModal(); break;
     case 'mep': runAutoMep(); break;
+    case 'autoac': openAutoPanel('ac'); break;
+    case 'autoelec': openAutoPanel('el'); break;
+    case 'autopl': openAutoPanel('pl'); break;
+    case 'equip': openAutoPanel('eq'); break;
     case 'est': openEstimateDrawer(); break;
     case 'diff': openCompareModal(); break;
     case 'share': openShareModal(); break;
@@ -2963,6 +2971,13 @@ function doBoxSelect(b, shift) {
 
 function handleCanvasClick(sx, sy, shift) {
   if (S.compare) { toast('비교 모드 — [비교 종료] 후 편집할 수 있습니다'); return; }
+  if (autoPickState.active) {
+    const wp = s2w(sx, sy);
+    placeAutoBlock(autoPickState.kind, wp);
+    if (autoPickState.kind === 'indoor') { updateCursorFromScreen(sx, sy); return; } // 콕콕 계속 배치
+    endAutoPick(true);
+    return;
+  }
   const now = performance.now();
   const isDbl = lastTap && (now - lastTap.t) < 340 && Math.hypot(sx - lastTap.x, sy - lastTap.y) < 24;
   lastTap = { x: sx, y: sy, t: now };
@@ -4511,6 +4526,359 @@ function downloadEstimateXlsx() {
   toast(`엑셀 저장 완료 · 고객견적서 / 실행내역서 / 물량산출표 (${bytes.length.toLocaleString()} bytes)`);
 }
 
+/* ═════════════════════ v4.1 4대 설비 자동설계 · 장비일람표 ═════════════════════ */
+let autoTab = 'ac';
+let autoIndoorType = 'ac4way';
+const autoPickState = { active: false, kind: null };
+let autoElCircuits = null;
+let autoEquipCache = null;
+let autoTablePending = false;
+const AUTO_MODELS_KEY = 'domyeonon_auto_models_v41';
+function loadAutoModels() {
+  try { const raw = localStorage.getItem(AUTO_MODELS_KEY); if (!raw) return {}; const d = JSON.parse(raw); return d && typeof d === 'object' ? d : {}; }
+  catch (e) { return {}; }
+}
+let autoModels = loadAutoModels();
+function saveAutoModels() { try { localStorage.setItem(AUTO_MODELS_KEY, JSON.stringify(autoModels)); } catch (e) { /* noop */ } }
+
+function ensureAutoLayer(name) {
+  const def = AUTO_LAYERS.find(l => l.name === name);
+  const L = ensureLayer(name);
+  if (def) { L.color = def.color; L.lt = def.lt || 'solid'; L.lw = def.lw != null ? def.lw : 0.35; }
+  L.visible = true; L.locked = false; L.frozen = false;
+  return L;
+}
+function autoCounts() {
+  const c = { indoor: {}, indoorTotal: 0, outdoor: 0, db: 0, plsource: 0, light: 0, outlet: 0, switch: 0, erv: 0, diffuser: 0, fixtures: 0 };
+  for (const e of S.entities) {
+    if (!e || e.type !== 'block' || !isVisible(e)) continue;
+    if (AC_INDOOR_SPEC[e.name]) { c.indoor[e.name] = (c.indoor[e.name] || 0) + 1; c.indoorTotal++; }
+    else if (e.name === 'outdoor') c.outdoor++;
+    else if (e.name === 'db') c.db++;
+    else if (e.name === 'light') c.light++;
+    else if (e.name === 'outlet') c.outlet++;
+    else if (e.name === 'switch') c.switch++;
+    else if (e.name === 'erv') c.erv++;
+    else if (e.name === 'diffuser') c.diffuser++;
+    else if (e.name === 'plsource') c.plsource++;
+    else if (e.name === 'toilet' || e.name === 'urinal' || e.name === 'basin' || e.name === 'sink' || e.name === 'shower' || e.name === 'bath') c.fixtures++;
+  }
+  return c;
+}
+function closeAutoPanel() { endAutoPick(false); $('autoPanel').hidden = true; }
+function openAutoPanel(tab) {
+  if (mode3d) toggle3D(false);
+  if (S.compare) exitCompare(true);
+  closeBlockDrawer(); closeUnderlayDrawer(); closeLayers(); closeFileMenu(); closeEstimateDrawer(); closeCompareModal(); closeShareModal(); closePlot(); closeSheet();
+  $('mepPanel').hidden = true;
+  if (tab) autoTab = tab;
+  $('autoPanel').hidden = false;
+  renderAutoPanel();
+}
+function setAutoTab(tab) { autoTab = tab; renderAutoPanel(); }
+
+function renderAutoPanel() {
+  const tabs = $('autoTabs'); if (!tabs) return;
+  tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.atab === autoTab));
+  const body = $('autoBody'); if (!body) return;
+  const c = autoCounts();
+  const a = analyzeAuto(S.entities.filter(isVisible));
+  if (autoTab === 'ac') {
+    let h = '';
+    h += `<div class="ad-sel"><span>실내기 타입</span><select id="autoIndoorSel">${Object.keys(AC_INDOOR_SPEC).map(k => `<option value="${k}"${k === autoIndoorType ? ' selected' : ''}>${esc(AC_INDOOR_SPEC[k].short)}</option>`).join('')}</select></div>`;
+    const indTxt = Object.entries(c.indoor).map(([k, n]) => AC_INDOOR_SPEC[k].short + ' ' + n + '대').join(' · ') || '없음';
+    h += `<div class="ad-row"><span>감지 실내기</span><b>${esc(indTxt)}</b></div>`;
+    h += `<div class="ad-row"><span>감지 실외기</span><b>${c.outdoor}대</b></div>`;
+    h += `<div class="ad-btns">` +
+      `<button type="button" data-acpick="indoor">❄️ 실내기 위치 콕콕</button>` +
+      `<button type="button" data-acpick="outdoor">🧊 실외기 위치 콕</button>` +
+      `<button type="button" class="primary" data-acrun="ac">❄️ 자동 설계 실행</button></div>`;
+    h += `<div class="ad-sect">자동 산출 (현재 도면)</div>`;
+    h += `<div class="ad-row"><span>실내기 용량 합계</span><b>${a.ac.indoorCount ? a.ac.indoorKw.toFixed(1) + ' kW' : '—'}</b></div>`;
+    h += `<div class="ad-row"><span>권장 실외기 용량</span><b class="big">${a.ac.recommendedHp ? a.ac.recommendedHp + ' HP (' + (a.ac.recommendedHp * 2.5).toFixed(1) + ' kW)' : '—'}</b></div>`;
+    h += `<div class="ad-row"><span>냉매배관 총 길이</span><b class="big">${a.ac.pipeM.toFixed(1)} m</b></div>`;
+    const dia = Object.entries(a.ac.pipeByDiaM).filter(([, v]) => v > 0.05).map(([k, v]) => k + ' ' + v.toFixed(1) + 'm').join(' · ') || '—';
+    h += `<div class="ad-row"><span>관경별 (액관)</span><b>${esc(dia)}</b></div>`;
+    h += `<div class="ad-row"><span>드레인 배관</span><b>${a.ac.drainM.toFixed(1)} m</b></div>`;
+    h += `<div class="ad-row"><span>통신 · 제어선</span><b>${a.ac.commM.toFixed(1)} m</b></div>`;
+    h += `<div class="ad-row"><span>Y 분지관</span><b>${a.ac.yCount}개</b></div>`;
+    h += `<div class="ad-row"><span>추가 냉매 추정</span><b>≈ ${a.ac.refrigerantKg.toFixed(2)} kg</b></div>`;
+    h += `<div class="ad-hint">실내기 위치를 콕콕 찍고 실외기 위치를 콕 찍은 뒤 <b>자동 설계 실행</b>을 누르면 냉매 메인·분기(Y)·드레인·통신 배관이 직교로 자동 생성됩니다 (실행취소 1회로 원복).</div>`;
+    body.innerHTML = h;
+  } else if (autoTab === 'el') {
+    let h = '';
+    h += `<div class="ad-row"><span>감지 분전함(DB)</span><b>${c.db}대</b></div>`;
+    h += `<div class="ad-row"><span>부하 객체</span><b>조명 ${c.light} · 콘센트 ${c.outlet} · 스위치 ${c.switch} · 실내기 ${c.indoorTotal} · 실외기 ${c.outdoor} · ERV ${c.erv}</b></div>`;
+    h += `<div class="ad-btns">` +
+      `<button type="button" data-acpick="db">⚡ 분전함 위치 콕</button>` +
+      `<button type="button" class="primary" data-acrun="el">⚡ 자동 설계 실행</button></div>`;
+    if (autoElCircuits && autoElCircuits.length) {
+      h += `<div class="ad-sect">회로별 부하 · 차단기 · 전선 (참고)</div>`;
+      h += `<table class="ad-eq-table"><thead><tr><th>회로</th><th>구분</th><th class="num">kW</th><th class="num">A</th><th class="num">차단기</th><th>전선</th></tr></thead><tbody>`;
+      for (const q of autoElCircuits) h += `<tr><td><b style="color:${q.color}">${esc(q.id)}</b></td><td>${esc(q.name)}</td><td class="num">${q.kw}</td><td class="num">${q.current}</td><td class="num">${q.breaker}A</td><td>${esc(q.wire)}</td></tr>`;
+      h += `</tbody></table>`;
+      h += `<div class="ad-row"><span>총 부하 · 회로 수</span><b>${autoElCircuits.reduce((s2, q) => s2 + q.kw, 0).toFixed(1)} kW · ${autoElCircuits.length}회로</b></div>`;
+    } else {
+      h += `<div class="ad-hint">분전함 위치를 찍고 <b>자동 설계 실행</b>을 누르면 전등/전열/냉난방/환기 회로를 자동 분리해 색상별 직교 전원 배선과 회로 번호를 그립니다.</div>`;
+    }
+    h += `<div class="ad-row"><span>EL-LIGHT 배선</span><b>${a.el.lightM.toFixed(1)} m</b></div>`;
+    h += `<div class="ad-row"><span>EL-POWER 배선</span><b>${a.el.powerM.toFixed(1)} m</b></div>`;
+    body.innerHTML = h;
+  } else if (autoTab === 'pl') {
+    let h = '';
+    h += `<div class="ad-row"><span>감지 인입점(PD)</span><b>${c.plsource}개</b></div>`;
+    h += `<div class="ad-row"><span>감지 위생기구</span><b>${c.fixtures}개</b></div>`;
+    h += `<div class="ad-btns">` +
+      `<button type="button" data-acpick="plsrc">🚿 인입 위치 콕</button>` +
+      `<button type="button" class="primary" data-acrun="pl">🚿 자동 설계 실행</button></div>`;
+    h += `<div class="ad-sect">자동 산출 (현재 도면)</div>`;
+    const cwD = Object.entries(a.pl.cwByDiaM).filter(([, v]) => v > 0.05).map(([k, v]) => k + ' ' + v.toFixed(1) + 'm').join(' · ') || '—';
+    const hwD = Object.entries(a.pl.hwByDiaM).filter(([, v]) => v > 0.05).map(([k, v]) => k + ' ' + v.toFixed(1) + 'm').join(' · ') || '—';
+    const drD = Object.entries(a.pl.drByDiaM).filter(([, v]) => v > 0.05).map(([k, v]) => k + ' ' + v.toFixed(1) + 'm').join(' · ') || '—';
+    h += `<div class="ad-row"><span>급수 PL-CW</span><b class="big">${a.pl.cwM.toFixed(1)} m</b></div><div class="ad-row"><span>관경별</span><b>${esc(cwD)}</b></div>`;
+    h += `<div class="ad-row"><span>온수 PL-HW</span><b class="big">${a.pl.hwM.toFixed(1)} m</b></div><div class="ad-row"><span>관경별</span><b>${esc(hwD)}</b></div>`;
+    h += `<div class="ad-row"><span>오수·배수 PL-DR</span><b class="big">${a.pl.drM.toFixed(1)} m</b></div><div class="ad-row"><span>관경별</span><b>${esc(drD)}</b></div>`;
+    h += `<div class="ad-hint">인입점(입상관·PD)을 찍고 실행하면 양변기·소변기·세면대·샤워·욕조·싱크대를 자동 스캔해 급수(청색)·온수(적색)·오수/배수(갈색·녹색) 배관을 관경 라벨과 함께 그립니다.</div>`;
+    body.innerHTML = h;
+  } else {
+    const eq = buildEquipList(S.entities.filter(isVisible), autoModels);
+    autoEquipCache = eq;
+    const mappedN = Object.keys(autoModels).length;
+    let h = '';
+    h += `<div class="ad-row"><span>집계 설비</span><b>${eq.types}종 · ${eq.totalQty}개</b></div>`;
+    h += `<div class="ad-row"><span>모델표</span><b>${mappedN ? '사용자 모델표 ' + mappedN + '종 적용' : '공용 표준 규격'}</b></div>`;
+    if (eq.rows.length) {
+      h += `<div class="ad-eq-scroll"><table class="ad-eq-table"><thead><tr><th>장비명</th><th>모델명</th><th class="num">수량</th><th>용량</th><th>전원</th></tr></thead><tbody>`;
+      for (const r of eq.rows) h += `<tr><td>${esc(r.name)}</td><td>${esc(r.model)}${r.mapped ? '<span class="ad-map">매핑</span>' : ''}</td><td class="num">${r.qty}${esc(r.unit)}</td><td>${esc(r.capText)}</td><td>${esc(r.power || '—')}</td></tr>`;
+      h += `</tbody></table></div>`;
+    } else {
+      h += `<div class="ad-empty">도면에 설비 블록이 없습니다.<br>다른 탭에서 설비를 배치하거나 <b>✨ 원클릭 데모</b>를 눌러 보세요.</div>`;
+    }
+    h += `<div class="ad-btns">` +
+      `<button type="button" class="primary" data-aceq="table">▦ 도면에 표 삽입</button>` +
+      `<button type="button" data-aceq="xlsx">📥 엑셀(.xlsx) 내보내기</button>` +
+      `<button type="button" class="ghost" data-aceq="pick">📂 사용자 모델표 불러오기 (.csv/.xlsx)</button>` +
+      `<button type="button" data-aceq="sample">📄 샘플 CSV 양식</button>` +
+      `<button type="button" data-aceq="csv">CSV 복사</button>` +
+      (mappedN ? `<button type="button" data-aceq="reset">↺ 모델표 초기화</button>` : '') +
+      `</div>`;
+    h += `<div class="ad-hint">모델표 CSV 열: category, model, capacity_kw, hp, power, pipe_spec — 구분은 <b>ac4way·ac2way…</b> 또는 한글(<b>4WAY·변기·분전함</b>) 모두 인식합니다.</div>`;
+    body.innerHTML = h;
+  }
+}
+
+function startAutoPick(kind) {
+  if (mode3d) toggle3D(false);
+  if (S.compare) exitCompare(true);
+  autoPickState.active = true; autoPickState.kind = kind;
+  $('autoPanel').hidden = true;
+  $('autoPickBar').hidden = false;
+  const txt = kind === 'indoor' ? `❄️ ${AC_INDOOR_SPEC[autoIndoorType].short} 실내기 위치를 콕콕 탭하세요 (여러 개 · 완료/Esc)`
+    : kind === 'outdoor' ? '🧊 실외기 위치를 탭하세요'
+    : kind === 'db' ? '⚡ 분전함(DB) 위치를 탭하세요'
+    : '🚿 급수·배수 인입(PD) 위치를 탭하세요';
+  $('autoPickText').textContent = txt;
+  if (cmd.tool !== 'select') setTool('select');
+  S.sel.clear(); selectionChanged();
+  toast(txt);
+  cmdLog('▸ 자동설계 배치 — ' + txt);
+}
+function endAutoPick(reopen) {
+  const was = autoPickState.active;
+  autoPickState.active = false; autoPickState.kind = null;
+  $('autoPickBar').hidden = true;
+  if (reopen !== false) { $('autoPanel').hidden = false; renderAutoPanel(); }
+  if (was) { updatePrompt(); invalidate(); }
+}
+function placeAutoBlock(kind, p) {
+  const bid = kind === 'indoor' ? autoIndoorType : kind === 'outdoor' ? 'outdoor' : kind === 'db' ? 'db' : kind === 'plsrc' ? 'plsource' : null;
+  const def = bid && blockDef(bid);
+  if (!def) { toast('블록을 찾을 수 없습니다'); return false; }
+  const lay = ensureLayer(def.layer); lay.visible = true; lay.locked = false; lay.frozen = false;
+  pushUndo();
+  addEntity({ type: 'block', name: def.id, layer: lay.name, color: null, lw: null, x: p.x, y: p.y, rot: 0, sx: 1, sy: 1 });
+  afterDocChange(); updateHistoryButtons();
+  toast(kind === 'indoor' ? `❄️ ${def.name} 배치 — 계속 콕콕 찍거나 [완료]/Esc` : `📍 ${def.name} 배치 완료`);
+  return true;
+}
+
+function runAuto(kind) {
+  if (mode3d) toggle3D(false);
+  if (S.compare) exitCompare(true);
+  const vis = S.entities.filter(isVisible);
+  if (kind === 'ac') {
+    const res = designAC(vis);
+    if (!res.ok) { toast(res.msg); return false; }
+    pushUndo();
+    S.entities = S.entities.filter(e => e.auto !== 'ac');
+    ensureAutoLayer('AC-PIPE'); ensureAutoLayer('AC-DRAIN'); ensureAutoLayer('AC-COMM');
+    for (const e of res.entities) addEntity(e);
+    afterDocChange(); updateHistoryButtons();
+    const a = analyzeAuto(S.entities);
+    toast(`❄️ 에어컨 자동설계 — 냉매 ${a.ac.pipeM.toFixed(1)}m · 드레인 ${a.ac.drainM.toFixed(1)}m · 통신 ${a.ac.commM.toFixed(1)}m · Y분지 ${a.ac.yCount} · 권장 ${a.ac.recommendedHp}HP (실행취소 1회로 원복)`);
+    cmdLog(`AUTOAC — 실내기 ${res.stats.indoorCount}대 · ${res.stats.indoorKw.toFixed(1)}kW → ${res.stats.recommendedHp}HP 권장`);
+    if (!$('autoPanel').hidden) renderAutoPanel();
+    return true;
+  }
+  if (kind === 'el') {
+    const res = designEL(vis);
+    if (!res.ok) { toast(res.msg); return false; }
+    pushUndo();
+    S.entities = S.entities.filter(e => e.auto !== 'el');
+    ensureAutoLayer('EL-POWER'); ensureAutoLayer('EL-LIGHT');
+    for (const e of res.entities) addEntity(e);
+    autoElCircuits = res.circuits;
+    afterDocChange(); updateHistoryButtons();
+    const a = analyzeAuto(S.entities);
+    toast(`⚡ 전기 자동설계 — ${res.circuits.length}회로 · 총 ${res.stats.totalKw}kW · EL-LIGHT ${a.el.lightM.toFixed(1)}m · EL-POWER ${a.el.powerM.toFixed(1)}m`);
+    cmdLog(`AUTOEL — ${res.circuits.map(q => q.id).join(', ')} (${res.circuits.length}회로)`);
+    if (!$('autoPanel').hidden) renderAutoPanel();
+    return true;
+  }
+  if (kind === 'pl') {
+    const res = designPL(vis);
+    if (!res.ok) { toast(res.msg); return false; }
+    pushUndo();
+    S.entities = S.entities.filter(e => e.auto !== 'pl');
+    ensureAutoLayer('PL-CW'); ensureAutoLayer('PL-HW'); ensureAutoLayer('PL-DR');
+    for (const e of res.entities) addEntity(e);
+    afterDocChange(); updateHistoryButtons();
+    const a = analyzeAuto(S.entities);
+    toast(`🚿 위생·배관 자동설계 — 급수 ${a.pl.cwM.toFixed(1)}m · 온수 ${a.pl.hwM.toFixed(1)}m · 배수 ${a.pl.drM.toFixed(1)}m (기구 ${res.stats.fixtureCount}개)`);
+    cmdLog(`AUTOPL — 위생기구 ${res.stats.fixtureCount}개 자동 스캔`);
+    if (!$('autoPanel').hidden) renderAutoPanel();
+    return true;
+  }
+  return false;
+}
+
+const AUTO_DEMO_TPL = [
+  ['ac4way', 0.20, 0.86, 0], ['ac4way', 0.36, 0.44, 0], ['ac1way', 0.74, 0.84, 0], ['acwall', 0.66, 0.30, 0],
+  ['outdoor', 1.07, 0.50, 0],
+  ['erv', 0.62, 0.12, 0], ['diffuser', 0.28, 0.28, 0], ['diffuser', 0.55, 0.22, 0],
+  ['db', 0.575, 0.05, 0],
+  ['light', 0.12, 0.25, 0], ['light', 0.30, 0.12, 0], ['light', 0.30, 0.55, 0], ['light', 0.12, 0.66, 0], ['light', 0.77, 0.66, 0], ['light', 0.85, 0.42, 0], ['light', 0.465, 0.67, 0],
+  ['outlet', 0.10, 0.45, 0], ['outlet', 0.60, 0.10, 0], ['outlet', 0.25, 0.58, 0], ['outlet', 0.90, 0.30, 0], ['outlet', 0.85, 0.57, 0],
+  ['switch', 0.325, 0.59, 0], ['switch', 0.84, 0.59, 0], ['switch', 0.56, 0.07, 0],
+  ['toilet', 0.45, 0.79, 0], ['basin', 0.54, 0.655, 0], ['urinal', 0.44, 0.71, 0], ['sink', 0.93, 0.45, 90],
+  ['plsource', 0.88, 0.09, 0]
+];
+function autoDemoBox() {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const e of S.entities) {
+    if (!isVisible(e) || layerKind(e.layer) !== 'wall') continue;
+    const b = entBB(e); if (!b) continue;
+    x0 = Math.min(x0, b.x0); y0 = Math.min(y0, b.y0); x1 = Math.max(x1, b.x1); y1 = Math.max(y1, b.y1);
+  }
+  if (!Number.isFinite(x0) || (x1 - x0) < 3000 || (y1 - y0) < 2500) return { x0: 0, y0: 0, x1: 11400, y1: 8600 };
+  return { x0: x0, y0: y0, x1: x1, y1: y1 };
+}
+function runAutoDemo() {
+  if (mode3d) toggle3D(false);
+  if (S.compare) exitCompare(true);
+  endAutoPick(false);
+  pushUndo();
+  if (S.entities.filter(e => isVisible(e) && layerKind(e.layer) === 'wall').length < 2) {
+    const lay = ensureLayer('벽체'); lay.visible = true; lay.locked = false;
+    addEntity({ type: 'poly', layer: '벽체', color: null, lw: null, closed: true, pts: [{ x: 0, y: 0, bulge: 0 }, { x: 11400, y: 0, bulge: 0 }, { x: 11400, y: 8600, bulge: 0 }, { x: 0, y: 8600, bulge: 0 }] });
+  }
+  const bb = autoDemoBox();
+  const W = Math.max(1, bb.x1 - bb.x0), H = Math.max(1, bb.y1 - bb.y0);
+  for (const t of AUTO_DEMO_TPL) {
+    const def = blockDef(t[0]); if (!def) continue;
+    const lay = ensureLayer(def.layer); lay.visible = true; lay.locked = false; lay.frozen = false;
+    addEntity({ type: 'block', name: def.id, layer: lay.name, color: null, lw: null, x: Math.round(bb.x0 + W * t[1]), y: Math.round(bb.y0 + H * t[2]), rot: t[3] || 0, sx: 1, sy: 1 });
+  }
+  afterDocChange(); updateHistoryButtons();
+  fitView();
+  const r1 = runAuto('ac'); const r2 = runAuto('el'); const r3 = runAuto('pl');
+  $('autoPanel').hidden = false;
+  renderAutoPanel();
+  toast(`✨ 데모 설비 ${AUTO_DEMO_TPL.length}개 배치 — 에어컨 ${r1 ? '✓' : '–'} · 전기 ${r2 ? '✓' : '–'} · 위생 ${r3 ? '✓' : '–'} 자동설계 완료`);
+  cmdLog('데모 설비 배치 + 4대 자동설계 실행');
+  return true;
+}
+
+function autoEquipNow() { const eq = buildEquipList(S.entities.filter(isVisible), autoModels); autoEquipCache = eq; return eq; }
+function autoEquipInsertTable() {
+  const eq = autoEquipNow();
+  if (!eq.rows.length) { toast('도면에 설비가 없습니다 — 먼저 설비 블록을 배치하세요'); return false; }
+  const rows = equipTableRows(eq.rows);
+  ensureLayer('문자');
+  const bb = autoDemoBox();
+  const maxW = Math.max(1, bb.x1 - bb.x0);
+  const base = buildTableEntities({ x: 0, y: 0, rows: rows, rowH: 400, textH: 170, layer: '문자' });
+  let t = base;
+  if (base.width > maxW * 1.45) {
+    const k = (maxW * 1.45) / base.width;
+    t = buildTableEntities({ x: 0, y: 0, rows: rows, rowH: Math.max(240, Math.round(400 * k)), textH: Math.max(110, Math.round(170 * k)), layer: '문자' });
+  }
+  endAutoPick(false);
+  $('autoPanel').hidden = true;
+  if (mode3d) toggle3D(false);
+  cmd = { tool: 'tableplace', pts: [], result: null, cursor: cmd.cursor, pt: cmd.pt, lastDir: null, trackPts: [], tableEnts: t.entities };
+  autoTablePending = true;
+  S.sel.clear(); renderInspector();
+  updateToolButtons(); updatePrompt(); invalidate();
+  toast(`장비일람표 — ${rows.length - 1}행 × 8열 · 도면에서 좌상단 위치를 탭하세요`);
+  cmdLog(`EQUIP — 장비일람표 ${rows.length - 1}행 도면 표 삽입 대기`);
+  return true;
+}
+function autoEquipXlsx() {
+  const eq = autoEquipNow();
+  if (!eq.rows.length) { toast('도면에 설비가 없습니다'); return null; }
+  const vis = S.entities.filter(isVisible);
+  const a = analyzeAuto(vis);
+  const mappedN = Object.keys(autoModels).length;
+  const meta = { docName: S.name || '제목 없음', date: todayStr(), designer: (S.sheet && S.sheet.designer) || '다온소프트', modelNote: mappedN ? '사용자 모델표 ' + mappedN + '종 매핑' : '공용 표준 규격' };
+  const bytes = buildEquipXlsx(eq.rows, meta, { auto: a, circuits: autoElCircuits, models: mappedN ? autoModels : null, entities: vis });
+  downloadBlob(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), safeName() + '_장비일람표.xlsx');
+  toast(`엑셀 저장 완료 · 장비일람표 ${eq.rows.length}종 + 자동설계 물량 (${bytes.length.toLocaleString()} bytes)`);
+  cmdLog(`EQUIP — 엑셀 저장 (${bytes.length.toLocaleString()} bytes)`);
+  return bytes.length;
+}
+async function autoEquipCsvCopy() {
+  const eq = autoEquipNow();
+  if (!eq.rows.length) { toast('도면에 설비가 없습니다'); return false; }
+  const text = equipCsv(eq.rows);
+  try { await navigator.clipboard.writeText(text); toast('장비일람표 CSV를 클립보드에 복사했습니다'); return true; }
+  catch (e) { toast('복사에 실패했습니다 — 엑셀 다운로드를 이용하세요'); return false; }
+}
+function autoEquipSampleCsv() {
+  downloadBlob(new Blob([equipSampleCsv()], { type: 'text/csv;charset=utf-8' }), '도면ON_모델표_샘플.csv');
+  toast('샘플 모델표 CSV 양식 저장 완료 — category, model, capacity_kw, hp, power, pipe_spec');
+}
+async function onAutoModelFile(file) {
+  if (!file) return;
+  try {
+    const name = file.name || '';
+    let rows = [];
+    if (/\.xlsx$/i.test(name)) rows = await parseModelXlsx(new Uint8Array(await file.arrayBuffer()));
+    else rows = parseModelCsv(await file.text());
+    if (!rows.length) { toast('모델표에서 읽을 행이 없습니다 — 샘플 CSV 양식을 확인하세요'); return; }
+    const bm = buildModelMap(rows);
+    autoModels = bm.map;
+    saveAutoModels();
+    autoTab = 'eq';
+    $('autoPanel').hidden = false;
+    renderAutoPanel();
+    toast(`사용자 모델표 ${rows.length}행 불러오기 — ${bm.matched}종 장비에 매핑 적용`);
+    cmdLog(`EQUIP — 사용자 모델표 ${rows.length}행 (${bm.matched}종 매핑)`);
+  } catch (err) {
+    console.error(err);
+    toast('모델표 불러오기 실패: ' + (err && err.message ? err.message : err));
+  }
+  $('autoModelInput').value = '';
+}
+function onAutoEquipAction(act) {
+  if (act === 'table') autoEquipInsertTable();
+  else if (act === 'xlsx') autoEquipXlsx();
+  else if (act === 'pick') $('autoModelInput').click();
+  else if (act === 'sample') autoEquipSampleCsv();
+  else if (act === 'csv') autoEquipCsvCopy();
+  else if (act === 'reset') { autoModels = {}; saveAutoModels(); renderAutoPanel(); toast('사용자 모델표 초기화 — 공용 표준 규격으로 되돌림'); }
+}
+
 /* ───────── ④ 📏 자동 치수 · 해칭 · 배열 ───────── */
 function autoDimension() {
   if (mode3d) toggle3D(false);
@@ -4831,6 +5199,24 @@ function wireUI() {
   $('btnFit').addEventListener('click', () => { fitView(); toast('전체 보기'); });
   $('btn3D').addEventListener('click', () => toggle3D());
   $('btnMep').addEventListener('click', runAutoMep);
+  /* v4.1 자동설계 · 장비일람표 */
+  $('btnAuto').addEventListener('click', () => { if ($('autoPanel').hidden) openAutoPanel(); else closeAutoPanel(); });
+  $('autoHeadClose').addEventListener('click', closeAutoPanel);
+  $('autoTabs').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-atab]'); if (b) setAutoTab(b.dataset.atab); });
+  $('autoBody').addEventListener('change', (ev) => { if (ev.target && ev.target.id === 'autoIndoorSel') { autoIndoorType = ev.target.value; renderAutoPanel(); } });
+  $('autoBody').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.acpick) { startAutoPick(b.dataset.acpick); return; }
+    if (b.dataset.acrun) { runAuto(b.dataset.acrun); return; }
+    if (b.dataset.aceq) { onAutoEquipAction(b.dataset.aceq); return; }
+  });
+  $('autoDemo').addEventListener('click', runAutoDemo);
+  $('autoPickDone').addEventListener('click', () => endAutoPick(true));
+  $('autoModelInput').addEventListener('change', (ev) => { const f = ev.target.files && ev.target.files[0]; if (f) onAutoModelFile(f); });
+  document.addEventListener('pointerdown', (e) => {
+    if (!autoPickState.active) return;
+    if (e.target && e.target.closest && e.target.closest('#topbar, #toolbarDesktop, #toolbarMobile, #cmdbar, #statusbar, #autoPickBar')) endAutoPick(true);
+  }, true);
   $('btnEstimate').addEventListener('click', () => { $('estimateDrawer').hidden ? openEstimateDrawer() : closeEstimateDrawer(); });
   $('btnCompare').addEventListener('click', openCompareModal);
   $('btnShare').addEventListener('click', openShareModal);
@@ -5101,6 +5487,7 @@ function init() {
   $('infoModal').addEventListener('pointerdown', (e) => { if (e.target === $('infoModal')) closeInfo(); });
   document.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape') {
+      if (autoPickState.active) { endAutoPick(true); return; }
       if (!$('helpModal').hidden) { closeHelp(); return; }
       if (!$('infoModal').hidden) { closeInfo(); return; }
     }
@@ -5170,4 +5557,15 @@ window.__daoncad = {
     };
   },
   get plotInfo() { return lastPlotInfo; },
+  // v4.1 자동설계 · 장비일람표
+  openAutoPanel, closeAutoPanel, setAutoTab, renderAutoPanel, startAutoPick, endAutoPick, runAuto, runAutoDemo,
+  autoEquipInsertTable, autoEquipXlsx, autoEquipCsvCopy, autoEquipSampleCsv, onAutoModelFile, onAutoEquipAction,
+  get auto() {
+    return {
+      tab: autoTab, indoorType: autoIndoorType, pick: autoPickState.active ? autoPickState.kind : null,
+      models: autoModels, circuits: autoElCircuits, equip: autoEquipCache, elCircuits: autoElCircuits,
+      stats: analyzeAuto(S.entities.filter(isVisible)), counts: autoCounts()
+    };
+  },
+  analyzeAuto, buildEquipList, designAC, designEL, designPL, AC_INDOOR_SPEC, AUTO_DISCLAIMER,
 };
