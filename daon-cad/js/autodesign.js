@@ -790,7 +790,7 @@ export function buildEquipXlsx(rows, meta, extra) {
 
   /* ② 자동설계 물량 + 전기 회로표 */
   const s2 = [];
-  s2.push([{ v: '자동설계 물량 산출 (배관 · 배선)', bold: true }]);
+  s2.push([{ v: '자동설계 물량 산출 (배관 · 배선 · 덕트)', bold: true }]);
   s2.push(['도면명', m.docName || '', '', '작성일', m.date || '']);
   s2.push([]);
   s2.push([{ v: '구분', bold: true }, { v: '항목', bold: true }, { v: '규격', bold: true }, { v: '수량', bold: true }, { v: '단위', bold: true }, { v: '비고', bold: true }]);
@@ -804,6 +804,13 @@ export function buildEquipXlsx(rows, meta, extra) {
   for (const d in auto.pl.cwByDiaM) if (auto.pl.cwByDiaM[d] > 0) s2.push(['위생 급수', '급수관', d, auto.pl.cwByDiaM[d], 'm', 'PL-CW 청색']);
   for (const d in auto.pl.hwByDiaM) if (auto.pl.hwByDiaM[d] > 0) s2.push(['위생 온수', '온수관', d, auto.pl.hwByDiaM[d], 'm', 'PL-HW 적색']);
   for (const d in auto.pl.drByDiaM) if (auto.pl.drByDiaM[d] > 0) s2.push(['위생 배수', d === 'Ø100' ? '오수관' : '오수·잡배수관', d, auto.pl.drByDiaM[d], 'm', 'PL-DR']);
+  const mep = ex.mep;
+  if (mep) {
+    if (mep.pipeTotalM > 0.05) s2.push(['배관 루팅(v4.0)', '냉매배관 (자동 루팅)', '—', Math.round(mep.pipeTotalM * 10) / 10, 'm', '냉매배관 레이어']);
+    if (mep.ductByTypeM && mep.ductByTypeM.SA > 0.05) s2.push(['덕트', 'SA 급기 덕트', mep.ductSize || '—', Math.round(mep.ductByTypeM.SA * 10) / 10, 'm', 'ERV → 디퓨저']);
+    if (mep.ductByTypeM && mep.ductByTypeM.RA > 0.05) s2.push(['덕트', 'RA 배기 덕트', mep.ductSize || '—', Math.round(mep.ductByTypeM.RA * 10) / 10, 'm', '디퓨저 → ERV']);
+    if (mep.ductByTypeM && mep.ductByTypeM['기타'] > 0.05) s2.push(['덕트', '덕트 (구분 없음)', mep.ductSize || '—', Math.round(mep.ductByTypeM['기타'] * 10) / 10, 'm', '덕트 레이어']);
+  }
   s2.push([]);
   if (ex.circuits && ex.circuits.length) {
     s2.push([{ v: '전기 회로표 (참고)', bold: true }]);

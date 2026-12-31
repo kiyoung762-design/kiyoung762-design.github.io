@@ -4831,7 +4831,7 @@ function autoEquipXlsx() {
   const a = analyzeAuto(vis);
   const mappedN = Object.keys(autoModels).length;
   const meta = { docName: S.name || '제목 없음', date: todayStr(), designer: (S.sheet && S.sheet.designer) || '다온소프트', modelNote: mappedN ? '사용자 모델표 ' + mappedN + '종 매핑' : '공용 표준 규격' };
-  const bytes = buildEquipXlsx(eq.rows, meta, { auto: a, circuits: autoElCircuits, models: mappedN ? autoModels : null, entities: vis });
+  const bytes = buildEquipXlsx(eq.rows, meta, { auto: a, circuits: autoElCircuits, models: mappedN ? autoModels : null, entities: vis, mep: analyzeMep(vis) });
   downloadBlob(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), safeName() + '_장비일람표.xlsx');
   toast(`엑셀 저장 완료 · 장비일람표 ${eq.rows.length}종 + 자동설계 물량 (${bytes.length.toLocaleString()} bytes)`);
   cmdLog(`EQUIP — 엑셀 저장 (${bytes.length.toLocaleString()} bytes)`);
