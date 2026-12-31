@@ -1,5 +1,5 @@
-/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v17: 배경 회전 효과 제거 — 표지·히어로 회전 아우라 삭제, 홈·시트 정지 워터마크 · 12-31 아침 특가 데이터 3,206건) */
-const VER = 'tteonayo-v17';
+/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v18: 12-31 저녁 특가 데이터 갱신 3,216건 · v17 배경 회전 효과 제거 유지) */
+const VER = 'tteonayo-v18';
 const SHELL = [
   './', './index.html', './css/style.css', './js/app.js', './js/aura.js', './js/map-art.js', './manifest.json',
   './logo.svg', './hero-900.webp', './hero.webp',
