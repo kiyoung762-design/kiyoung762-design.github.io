@@ -1,5 +1,5 @@
-/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v15: 12-30 저녁 특가 데이터 갱신 · v14 금박 나침반·지구본 회전 아우라 + 퍼스트클래스 다크/럭셔리 여행지 톤) */
-const VER = 'tteonayo-v15';
+/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v16: 12-31 아침 특가 데이터 갱신 · v14 금박 나침반·지구본 회전 아우라 + 퍼스트클래스 다크/럭셔리 여행지 톤) */
+const VER = 'tteonayo-v16';
 const SHELL = [
   './', './index.html', './css/style.css', './js/app.js', './js/aura.js', './js/map-art.js', './manifest.json',
   './logo.svg', './hero-900.webp', './hero.webp',
