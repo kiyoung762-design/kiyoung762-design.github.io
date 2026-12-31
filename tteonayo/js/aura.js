@@ -1,8 +1,10 @@
-/* 떠나YO v14 — 금박 나침반 · 지구본 경위선 회전 아우라 (순수 SVG · 외부 이미지 0 · filter 0)
-   · 바깥 링 (22s 순회전): 동심원 + 360° 방위 눈금 + N·E·S·W + BON VOYAGE · EXPLORE · DISCOVER 각인 + 비행기 실루엣 궤적 호
-   · 안쪽 링 (30s 역회전): 경위선 지구본 메쉬 + 미세 별자리 점 + 중앙 나침반 장미(로즈)·✈ 워터마크
-   · [data-aura] 컨테이너에 1회 주입. 배치·가림 방지는 CSS(.hero-aura/.home-aura/.splash-aura/.sheet-aura · pointer-events:none · z-index 뒤)가 담당.
-   · prefers-reduced-motion: reduce → CSS가 회전·호흡 애니메이션을 끄고 정적 아우라로 둔다. */
+/* 떠나YO v17 — 금박 나침반 · 지구본 경위선 정지 워터마크 (순수 SVG · 외부 이미지 0 · filter 0)
+   · v14의 회전 아우라(바깥 22s 순회전 · 안쪽 30s 역회전)에서 회전·호흡 애니메이션을
+     v17에서 전면 제거. 표지(#splash)·히어로 배경 아우라는 삭제했고,
+     이 스크립트는 홈 배경·상세/지도 시트 뒤의 은은한 정지 워터마크(opacity .06~.07)만 만든다.
+   · 바깥 링: 동심원 + 360° 방위 눈금 + N·E·S·W + BON VOYAGE · EXPLORE · DISCOVER 각인 + 비행기 실루엣
+   · 안쪽 링: 경위선 지구본 메쉬 + 미세 별자리 점 + 중앙 나침반 장미(로즈)·✈ 워터마크
+   · [data-aura] 컨테이너에 1회 주입. pointer-events:none. 애니메이션 없음(정지). */
 (function () {
   'use strict';
   if (window.TTEONAYO_AURA) return;
@@ -127,7 +129,7 @@
       el.setAttribute('data-aura-done', '1');
       n++;
     }
-    window.TTEONAYO_AURA = { version: '14', built: n, total: els.length };
+    window.TTEONAYO_AURA = { version: '17', built: n, total: els.length };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
   else build();

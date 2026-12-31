@@ -1,4 +1,5 @@
-/* 떠나YO v14 — 다온소프트 · 퍼스트클래스 라운지 (미드나잇 네이비 · 금박 나침반/지구본 아우라 · 상아빛 본문) */
+/* 떠나YO v17 — 다온소프트 · 퍼스트클래스 라운지 (미드나잇 네이비 · 상아빛 본문)
+   v17: 배경 아우라 회전 효과 전면 제거 — 표지·히어로 회전 아우라 삭제, 홈·시트는 은은한 정지 워터마크만 */
 :root{
   --ink:#f5ebd8; --ink2:#e4d8c0; --muted:#bdb09a; --line:rgba(217,182,106,.26); --line2:rgba(217,182,106,.42);
   --bg:#0f1520; --bg2:#121a27; --bg3:#162030; --card:#172131;
@@ -34,24 +35,26 @@ a{color:inherit;text-decoration:none}
 .muted{color:var(--muted);font-weight:500}
 [hidden]{display:none !important}
 
-/* ───────── 금박 나침반 · 지구본 경위선 회전 아우라 (배경 전용 · 가림 0) ───────── */
+/* ───────── 금박 나침반 · 지구본 경위선 아우라 (배경 전용 · 가림 0) ─────────
+   v17 — 회전 효과 전면 제거: 바깥 링(22s)·안쪽 링(30s) 회전과 호흡 글로우를
+   모두 정지(animation 0 · @keyframes ttSpin/ttSpinRev/ttAuraBreath 삭제).
+   표지(#splash)·히어로(hero) 배경 아우라는 삭제, 홈 배경·시트 뒤에만
+   은은한 정지 워터마크(opacity .07/.06)로 남긴다. */
 .aura{pointer-events:none;contain:layout style;user-select:none;-webkit-user-select:none}
-.aura-glow{position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(circle,rgba(243,217,143,.17) 0%,rgba(217,182,106,.06) 46%,rgba(217,182,106,0) 70%);animation:ttAuraBreath 7.5s ease-in-out infinite alternate}
-@keyframes ttAuraBreath{0%{opacity:.5}100%{opacity:1}}
-.aura-rot{position:absolute;inset:0;will-change:transform}
-.aura-rot-out{animation:ttSpin 22s linear infinite}
-.aura-rot-in{inset:15%;animation:ttSpinRev 30s linear infinite}
+.aura-glow{position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(circle,rgba(243,217,143,.17) 0%,rgba(217,182,106,.06) 46%,rgba(217,182,106,0) 70%)}
+.aura-rot{position:absolute;inset:0}
+.aura-rot-out{transform:rotate(-6deg)}
+.aura-rot-in{inset:15%;transform:rotate(5deg)}
 .aura svg{display:block;width:100%;height:100%;overflow:visible}
-@keyframes ttSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-@keyframes ttSpinRev{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
-/* 표지(히어로) 배경 — 사진·비네팅 위, 타이틀·검색·버튼 뒤 */
-.hero-aura{position:absolute;left:50%;top:44%;width:min(94vw,560px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:1;pointer-events:none;opacity:.9}
-/* 홈 배경 — 페이지 본문(z1) 뒤 고정 레이어 */
-.home-aura{position:fixed;left:50%;top:40vh;width:min(150vw,780px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:0;pointer-events:none;opacity:.4}
+/* 표지(히어로) 배경 — v17 회전 아우라 삭제 */
+.hero-aura{display:none !important}
+/* 홈 배경 — 페이지 본문(z1) 뒤 고정 정지 워터마크 */
+.home-aura{position:fixed;left:50%;top:40vh;width:min(150vw,780px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:0;pointer-events:none;opacity:.07}
 main{position:relative;z-index:1}
 .footer{position:relative;z-index:1}
-/* 상세·지도 시트 뒤 */
-.sheet-aura{position:absolute;left:50%;top:34px;width:min(86vw,430px);aspect-ratio:1;transform:translateX(-50%);z-index:-1;opacity:.52;pointer-events:none}
+/* 상세·지도 시트 뒤 — 정지 워터마크 */
+.sheet-aura{position:absolute;left:50%;top:34px;width:min(86vw,430px);aspect-ratio:1;transform:translateX(-50%);z-index:-1;opacity:.06;pointer-events:none}
+.aura-rot-out,.aura-rot-in,.aura-glow{animation:none !important}
 
 /* ───────── 상단 바 ───────── */
 .topbar{position:sticky;top:0;z-index:40;background:rgba(13,19,29,.88);backdrop-filter:saturate(1.2) blur(14px);-webkit-backdrop-filter:saturate(1.2) blur(14px);border-bottom:1px solid rgba(217,182,106,.24)}
@@ -367,7 +370,7 @@ main{display:block}
   .fly-glow,.fly-path{stroke-dasharray:none;stroke-dashoffset:0;opacity:.5}
   .hb.gold::after,.tlow::after{display:none}
   .spark{display:none}
-  .aura-rot-out,.aura-rot-in,.aura-glow{animation:none !important;transform:none !important}
+  .aura-rot-out,.aura-rot-in{transform:none !important}
 }
 
 /* ───────── 프라이버시 페이지 ───────── */
@@ -402,8 +405,8 @@ html.splash-skip #splash{display:none}
 }
 .splash.is-playing .splash-video{opacity:1}
 .splash.is-fallback .splash-video, .splash.is-reduced .splash-video{display:none}
-/* 오프닝 나침반 아우라 — 영상(z1) 위 · 비네팅(z3)·타이틀(z4) 뒤 */
-.splash-aura{position:absolute;left:50%;top:36%;width:min(86vw,470px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:2;pointer-events:none;opacity:.88}
+/* 오프닝 나침반 아우라 — v17 삭제(회전 효과 제거) */
+.splash-aura{display:none !important}
 .splash-vshade{
   position:absolute; inset:0; z-index:3; pointer-events:none; opacity:0;
   transition:opacity .9s ease;
