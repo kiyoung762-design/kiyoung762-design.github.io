@@ -18,7 +18,7 @@
      ads.json 을 못 읽으면(오프라인) 아래 house.apps 기본값으로 같은 슬롯을 그립니다.
    ===================================================================== */
 window.COURTON_AD_CONFIG = {
-  version: '20261231v12',
+  version: '20261231v13',
   admob: {
     enabled: false,                           // ← Play 승인 후 true
     publisherId: 'pub-7932532790006409',
