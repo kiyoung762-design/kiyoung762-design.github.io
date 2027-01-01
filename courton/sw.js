@@ -1,6 +1,7 @@
 /* 전국유소년농구대회 service worker — network-first (HTML·CSS·JS·data) / cache-first (이미지 등 정적 자산) + offline fallback
+   courton-v14: 2027-01-01 구글 플레이 5호 앱 출시 준비 — privacy.html 최신 양식(AdMob 하단 배너 고지 5항 · 쿠팡 파트너스 AF1925764 · 비공식 안내 · 이메일 최소 표기 · 시행일 2027-01-01)으로 갱신 · 데이터·기능 변화 없음(courton-v13과 동일)
    courton-v13: 2026-12-31 접수 알림 점검 반영 — 제천 2027 12/30 KBA 공지 수정(신청 방법·참가자격) · 창원 동계 접수중 · 은평구협회장배 오늘 마감 · KYSDF 20팀 확정 · v12 네이티브 준비물 스트립·추천 슬롯·v11 전력분석 잠금·영상 165편 유지 · ?v=20261231v13 버전 쿼리 · network-first 유지 · 오프닝 /assets/opening/ 캐시 제외 유지 */
-const VER = 'courton-v13';
+const VER = 'courton-v14';
 const ASSET_VER = '20261231v13';
 const SHELL = [
   './', './index.html',
