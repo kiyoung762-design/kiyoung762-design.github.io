@@ -1,0 +1,11 @@
+{
+  "app": "reiseyo",
+  "packageName": "com.daonsoft.reiseyo",
+  "latestVersion": "1.0.0",
+  "minRecommendedVersion": "1.0.0",
+  "storeUrl": "https://play.google.com/store/apps/details?id=com.daonsoft.reiseyo",
+  "updatedAt": "2027-01-02",
+  "releaseNotes": {
+    "de": "ReiseYO ist jetzt bei Google Play – echte Reiseangebote weltweit vergleichen, 0 € Provision."
+  }
+}

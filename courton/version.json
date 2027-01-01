@@ -1,0 +1,11 @@
+{
+  "app": "courton",
+  "packageName": "com.daonsoft.courton",
+  "latestVersion": "1.0.0",
+  "minRecommendedVersion": "1.0.0",
+  "storeUrl": "https://play.google.com/store/apps/details?id=com.daonsoft.courton",
+  "updatedAt": "2027-01-02",
+  "releaseNotes": {
+    "ko": "전국 유소년 농구대회 일정·접수 알림·전력분석을 담은 「전국유소년농구대회」가 정식 출시됐어요. 최신 버전으로 편하게 이용해 주세요."
+  }
+}

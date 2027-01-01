@@ -1,7 +1,7 @@
-/* goyo-uk service worker — app shell cache + network-first data (v4: 2027-01-01 Play release prep — AdMob bottom banner notice · hero badge wording · section header wrap fix for CJK/long titles) */
-const VER = 'goyo-uk-v4';
+/* goyo-uk service worker — app shell cache + network-first data (v5: 2027-01-02 app update notice standard — js/daon-update.js?v=20270102a + version.json(latestVersion 1.0.0) · version.json always read from network, never cached · v4: 2027-01-01 Play release prep — AdMob bottom banner notice · hero badge wording · section header wrap fix for CJK/long titles) */
+const VER = 'goyo-uk-v5';
 const SHELL = [
-  './', './index.html', './css/style.css', './js/app.js', './js/map-art.js', './manifest.json',
+  './', './index.html', './css/style.css', './js/app.js', './js/map-art.js', './js/daon-update.js?v=20270102a', './manifest.json',
   './logo.svg', './hero-900.webp', './hero.webp',
   './assets/video/opening-jet.mp4', './assets/video/opening-poster.jpg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
@@ -29,6 +29,8 @@ self.addEventListener('fetch', (ev) => {
   // Video & Range (partial) requests bypass the service worker cache — iOS Safari media (206 Partial Content)
   if (req.headers.has('range') || req.destination === 'video' || req.destination === 'audio' ||
       /\.(mp4|webm|m4a|mp3)(\?|$)/i.test(url.pathname)) return;
+
+  if (/\/version\.json$/i.test(url.pathname)) return; // app update notice source: never cache
 
   const isData = url.pathname.indexOf('/data/') >= 0;
   if (isData) {

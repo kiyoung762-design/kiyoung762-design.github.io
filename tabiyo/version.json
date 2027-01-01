@@ -1,0 +1,11 @@
+{
+  "app": "tabiyo",
+  "packageName": "com.daonsoft.tabiyo",
+  "latestVersion": "1.0.0",
+  "minRecommendedVersion": "1.0.0",
+  "storeUrl": "https://play.google.com/store/apps/details?id=com.daonsoft.tabiyo",
+  "updatedAt": "2027-01-02",
+  "releaseNotes": {
+    "ja": "世界中の最安値ツアーを比較できる「たびYO」がGoogle Playに登場しました。"
+  }
+}

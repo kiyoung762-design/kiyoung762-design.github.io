@@ -1,0 +1,11 @@
+{
+  "app": "roamyo",
+  "packageName": "com.daonsoft.roamyo",
+  "latestVersion": "1.0.0",
+  "minRecommendedVersion": "1.0.0",
+  "storeUrl": "https://play.google.com/store/apps/details?id=com.daonsoft.roamyo",
+  "updatedAt": "2027-01-02",
+  "releaseNotes": {
+    "en": "RoamYO is now on Google Play — compare real travel deals worldwide with $0 agency commission."
+  }
+}

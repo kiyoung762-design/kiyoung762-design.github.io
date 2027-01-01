@@ -1,7 +1,7 @@
-/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v21: 2027-01-01 Android 앱 출시 준비 — privacy.html AdMob 배너 고지 추가 · 표지 문구 '광고 없이'→'실측 확인' 정정 · 특가 3,237건 유지) */
-const VER = 'tteonayo-v21';
+/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v22: 2027-01-02 앱 업데이트 안내 표준 — js/daon-update.js?v=20270102a + version.json(latestVersion 1.0.0 · com.daonsoft.tteonayo) · version.json은 캐시하지 않고 네트워크에서 새로 읽는다 · v21: 2027-01-01 Android 앱 출시 준비 — privacy.html AdMob 배너 고지 추가 · 표지 문구 '광고 없이'→'실측 확인' 정정 · 특가 3,237건 유지) */
+const VER = 'tteonayo-v22';
 const SHELL = [
-  './', './index.html', './css/style.css', './js/app.js', './js/aura.js', './js/map-art.js', './manifest.json',
+  './', './index.html', './css/style.css', './js/app.js', './js/aura.js', './js/map-art.js', './js/daon-update.js?v=20270102a', './manifest.json',
   './logo.svg', './hero-900.webp', './hero.webp',
   './assets/maps/osaka.webp', './assets/maps/tokyo.webp', './assets/maps/fukuoka.webp', './assets/maps/danang.webp',
   './assets/maps/bangkok.webp', './assets/maps/taipei.webp', './assets/maps/paris.webp', './assets/maps/jeju.webp',
@@ -37,6 +37,9 @@ self.addEventListener('fetch', (ev) => {
   // 영상·Range(부분 요청)는 서비스워커 캐시를 우회 — iOS Safari 미디어 재생(206 Partial Content) 호환
   if (req.headers.has('range') || req.destination === 'video' || req.destination === 'audio' ||
       /\.(mp4|webm|m4a|mp3)(\?|$)/i.test(url.pathname)) return;
+
+  // version.json(업데이트 안내 기준)은 캐시하지 않고 항상 네트워크에서 새로 읽는다
+  if (/\/version\.json$/i.test(url.pathname)) return;
 
   const isData = url.pathname.indexOf('/data/') >= 0;
   if (isData) {

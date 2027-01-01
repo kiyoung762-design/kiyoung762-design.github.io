@@ -1,11 +1,12 @@
 /* 전국유소년농구대회 service worker — network-first (HTML·CSS·JS·data) / cache-first (이미지 등 정적 자산) + offline fallback
+   courton-v15: 2027-01-02 앱 업데이트 안내 표준 — js/daon-update.js?v=20270102a + version.json(latestVersion 1.0.0 · com.daonsoft.courton) · version.json은 캐시하지 않고 네트워크에서 새로 읽는다
    courton-v14: 2027-01-01 구글 플레이 5호 앱 출시 준비 — privacy.html 최신 양식(AdMob 하단 배너 고지 5항 · 쿠팡 파트너스 AF1925764 · 비공식 안내 · 이메일 최소 표기 · 시행일 2027-01-01)으로 갱신 · 데이터·기능 변화 없음(courton-v13과 동일)
    courton-v13: 2026-12-31 접수 알림 점검 반영 — 제천 2027 12/30 KBA 공지 수정(신청 방법·참가자격) · 창원 동계 접수중 · 은평구협회장배 오늘 마감 · KYSDF 20팀 확정 · v12 네이티브 준비물 스트립·추천 슬롯·v11 전력분석 잠금·영상 165편 유지 · ?v=20261231v13 버전 쿼리 · network-first 유지 · 오프닝 /assets/opening/ 캐시 제외 유지 */
-const VER = 'courton-v14';
+const VER = 'courton-v15';
 const ASSET_VER = '20261231v13';
 const SHELL = [
   './', './index.html',
-  './css/style.css?v=' + ASSET_VER, './js/ads-config.js?v=' + ASSET_VER, './js/app.js?v=' + ASSET_VER,
+  './css/style.css?v=' + ASSET_VER, './js/ads-config.js?v=' + ASSET_VER, './js/app.js?v=' + ASSET_VER, './js/daon-update.js?v=20270102a',
   './manifest.json', './logo.svg', './privacy.html',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
   './data/tournaments.json', './data/power.json', './data/hubs.json', './data/shop.json', './data/checklist.json', './data/meta.json', './data/finals-videos.json', './data/gear.json'
@@ -38,6 +39,7 @@ self.addEventListener('fetch', (ev) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // external official sites / maps / coupang: never touched
   if (url.pathname.indexOf('/assets/opening/') >= 0) return; // 오프닝 영상·사운드(대용량·Range 요청): 캐시하지 않고 브라우저가 직접 스트리밍
+  if (/\/version\.json$/i.test(url.pathname)) return; // 앱 업데이트 안내 기준: 캐시하지 않고 항상 네트워크에서 새로 읽는다
 
   const isData = url.pathname.indexOf('/data/') >= 0;
   const isNav = req.mode === 'navigate';
