@@ -93,8 +93,11 @@ a{color:inherit;text-decoration:none}
 
 /* ───────── セクション共通 ───────── */
 main{display:block}
-.sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1180px;margin:0 auto;padding:0 14px}
-.sec-head h2{margin:0;font-size:19px;font-weight:900;letter-spacing:-.03em;display:flex;align-items:center;gap:6px}
+.sec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;max-width:1180px;margin:0 auto;padding:0 14px}
+.sec-head h2{margin:0;font-size:19px;font-weight:900;letter-spacing:-.03em;display:flex;align-items:center;gap:6px;flex:0 0 auto;max-width:100%}
+/* Packing checklist strip (2027-01-01 Play release prep: added missing styles for the checkstrip block) */
+.checkstrip{margin-top:20px;padding:14px 0 6px;background:linear-gradient(180deg,#fff8f1,#fff 70%);border-top:1px solid #fde7d3;border-bottom:1px solid #fde7d3}
+.checkstrip .cp-note-line{margin:0 auto 2px;max-width:1180px;padding:0 14px;font-size:11.5px;font-weight:800;color:#b4531f;line-height:1.5}
 .sec-head.sm h2{font-size:15px}
 .h2-ico{font-size:18px}
 .sec-sub{max-width:1180px;margin:4px auto 10px;padding:0 14px;font-size:12.5px;color:var(--muted)}

@@ -1,5 +1,5 @@
-/* goyo-uk service worker — app shell cache + network-first data (v3: 2027-01-01 Android app release prep — Google AdMob bottom banner notice in privacy.html · hero badge one-line fix) */
-const VER = 'goyo-uk-v3';
+/* goyo-uk service worker — app shell cache + network-first data (v4: 2027-01-01 Play release prep — AdMob bottom banner notice · hero badge wording · section header wrap fix for CJK/long titles) */
+const VER = 'goyo-uk-v4';
 const SHELL = [
   './', './index.html', './css/style.css', './js/app.js', './js/map-art.js', './manifest.json',
   './logo.svg', './hero-900.webp', './hero.webp',
