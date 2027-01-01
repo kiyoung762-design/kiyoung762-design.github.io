@@ -1,5 +1,5 @@
-/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v20: 2027-01-01 저녁 특가 데이터 갱신 3,237건 · 한진관광 중국 +10 · 땡처리 709건 · v17 배경 회전 효과 제거 유지) */
-const VER = 'tteonayo-v20';
+/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v21: 2027-01-01 Android 앱 출시 준비 — privacy.html AdMob 배너 고지 추가 · 표지 문구 '광고 없이'→'실측 확인' 정정 · 특가 3,237건 유지) */
+const VER = 'tteonayo-v21';
 const SHELL = [
   './', './index.html', './css/style.css', './js/app.js', './js/aura.js', './js/map-art.js', './manifest.json',
   './logo.svg', './hero-900.webp', './hero.webp',
