@@ -1,5 +1,5 @@
-/* RoamYO service worker — app shell cache + network-first data (v1) */
-const VER = 'roamyo-v1';
+/* roamyo service worker — app shell cache + network-first data (v2: 2027-01-01 Android app release prep — Google AdMob bottom banner notice in privacy.html · hero badge wording fix) */
+const VER = 'roamyo-v2';
 const SHELL = [
   './', './index.html', './css/style.css', './js/app.js', './js/map-art.js', './manifest.json',
   './logo.svg', './hero-900.webp', './hero.webp',
