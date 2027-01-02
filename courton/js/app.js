@@ -2,8 +2,9 @@
 (function () {
   'use strict';
 
-  /* 📢 광고·추천 설정 — js/ads-config.js 의 COURTON_AD_CONFIG 를 그대로 읽는다(파일이 없으면 안전 폴백: 웹 광고 0).
-     admob.enabled=false → 빈 박스·가짜 광고 없이 자사 앱(농구쌤·다온TV·오늘도 심장 ON·다온소프트) 하우스 추천만 표시. */
+  /* 📢 광고 설정 — js/ads-config.js 의 COURTON_AD_CONFIG 를 그대로 읽는다(파일이 없으면 안전 폴백: 웹 광고 0).
+     v16: 자사 앱(농구쌤·다온TV·오늘도 심장 ON·다온소프트) 추천 카드 전면 제거.
+     admob.enabled=false → 추천 슬롯을 아예 그리지 않는다(빈 박스·가짜 광고 0). 승인 후 실제 광고 단위만 표시. */
   function readAdConfig() {
     var c = (typeof window !== 'undefined' && window.COURTON_AD_CONFIG) ? window.COURTON_AD_CONFIG : null;
     if (c && c.admob && c.house && c.house.apps) return c;
@@ -17,7 +18,6 @@
   var CP_AFF = 'AF1925764';
   var CP_DISCLOSURE = '쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.';
   var adsScriptLoaded = false;
-  var PROMO_URL = 'https://kiyoung762-design.github.io/basketball-ssem/';
   var STORE = { fav: 'courton.favs.v1', checklist: 'courton.checklist.v1', board: 'courton.board.v1' };
   var REGION_LABELS = {
     seoul: '서울', gyeonggi: '경기', incheon: '인천', 'gwangju-jeonnam': '광주·전남', jeonbuk: '전북',
@@ -189,16 +189,7 @@
     $('#favCount').textContent = state.favs.size;
   }
 
-  // ───────────── render: promo (농구쌤)
-  function promoHTML() {
-    return '<section class="promo" aria-label="농구쌤 영상 추천">' +
-      '<span class="promo-kicker">자매 앱 · 무료 레슨</span>' +
-      '<h3>🎬 농구쌤</h3>' +
-      '<p>드리블·슈팅·전술 무료 레슨 영상 모음. 대회 전 스킬을 영상으로 점검해 보세요. 「전국유소년농구대회」가 추천하는 농구 영상 앱입니다.</p>' +
-      '<div class="p-actions"><a class="p-btn" href="' + PROMO_URL + '" target="_blank" rel="noopener noreferrer">농구쌤 영상 보러가기 ↗</a>' +
-      '<span class="p-sub">basketball-ssem 라이브 확인</span></div></section>';
-  }
-
+  // ───────────── v16: 네이티브 준비물 스트립(쿠팡 파트너스) & AdMob 추천 슬롯(자사 앱 카드 없음)
   // ───────────── v12: 네이티브 준비물 스트립(쿠팡 파트너스) & 자사 앱/AdMob 추천 슬롯
   function cpLink(q) {
     return 'https://link.coupang.com/re/AFFSRP?pageKey=' + encodeURIComponent(String(q || '')) + '&lptag=' + CP_AFF;
@@ -250,7 +241,7 @@
     var id = String(a.nativeUnitId || (a.nativeOnly === false ? a.bannerUnitId : '') || '').trim();
     return /^\d{6,}$/.test(id) ? id : '';
   }
-  /* 추천 슬롯 — AdMob 단위 ID가 준비되면 실제 광고 유닛, 아니면 자사 앱 추천 카드(빈 박스 0). */
+  /* 추천 슬롯 — AdMob 단위 ID가 준비되면 실제 광고 유닛, 아니면 아무것도 그리지 않는다(빈 박스 0 · 자사 앱 카드 없음). */
   function nativeSlotHTML(slot, title) {
     var unit = admobUnitId();
     var label = title || '농구 볼 때 함께 쓰면 좋은 앱';
@@ -261,19 +252,8 @@
         '<div class="ns-adbox"><ins class="adsbygoogle" style="display:block" data-ad-client="' + esc(a.client || 'ca-pub-7932532790006409') + '" data-ad-slot="' + esc(unit) + '" data-ad-format="fluid" data-ad-layout-key="' + esc(a.layoutKey || '-fb+5w+4e-db+86') + '"></ins></div>' +
       '</section>';
     }
-    var apps = activeHouseAds();
-    if (!apps.length) return '';
-    var cards = apps.map(function (ad) {
-      var ac = hexAccent(ad.accent);
-      return '<a class="ns-card" href="' + esc(ad.url) + '" target="_blank" rel="noopener" style="--ac:' + ac + '">' +
-        '<span class="ns-ico" aria-hidden="true">' + (ad.icon || '🏀') + '</span>' +
-        '<span class="ns-tx"><b class="ns-nm">' + esc(ad.name) + '</b><i class="ns-ds">' + esc(ad.tagline || '') + '</i></span>' +
-        '<span class="ns-go" aria-hidden="true">›</span></a>';
-    }).join('');
-    return '<section class="native-slot" data-native-slot="' + esc(slot) + '" aria-label="' + esc(label) + '">' +
-      '<div class="ns-head"><span class="ns-flag">추천</span><span class="ns-title">' + esc(label) + '</span></div>' +
-      '<div class="ns-grid">' + cards + '</div>' +
-    '</section>';
+    /* v16: 자사 앱 하우스 추천 카드는 제거 — 실제 AdMob 단위 ID가 없으면 슬롯을 그리지 않는다(빈 자리 0). */
+    return '';
   }
   function pushAdSlots() {
     try {
@@ -294,9 +274,10 @@
     if (pw) pw.innerHTML = gearStripHTML('court') + nativeSlotHTML('power', '농구 볼 때 함께 쓰면 좋은 앱');
     pushAdSlots();
   }
-  /* ads.json 중앙 스위치(house_ads·apps.playLive) 동기화 — 실패해도 기본 4종 추천은 그대로 */
+  /* ads.json 중앙 스위치(house_ads·apps.playLive) 동기화 — v16부터 house.apps 가 비어 있으면 요청하지 않는다 */
   function loadHouseAds() {
     var cfg = AD_CONFIG.house || {};
+    if (!activeHouseAds().length) return;
     if (!cfg.srcUrl || typeof fetch !== 'function') return;
     var done = false;
     var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
@@ -406,16 +387,17 @@
     list.forEach(function (t, i) {
       html.push(cardHTML(t));
       if (i === 1) { html.push('<div class="inline-slot" data-inline="gear-court">' + gearStripHTML('court') + '</div>'); hasGear = true; }
-      if (i === 2) html.push('<div class="promo-slot" id="promoInline">' + promoHTML() + '</div>');
-      if (i === 6) { html.push('<div class="inline-slot" data-inline="house-feed">' + nativeSlotHTML('feed') + '</div>'); hasHouse = true; }
+      var slot = '';
+      if (i === 6 || (i > 11 && (i - 11) % 18 === 0)) {
+        slot = nativeSlotHTML('feed');
+        if (slot) { html.push('<div class="inline-slot" data-inline="house-feed">' + slot + '</div>'); hasHouse = true; }
+      }
       if (i === 11) html.push('<div class="inline-slot" data-inline="gear-shoot">' + gearStripHTML('shoot') + '</div>');
-      if (i > 11 && (i - 11) % 18 === 0) html.push('<div class="inline-slot" data-inline="house-feed">' + nativeSlotHTML('feed') + '</div>');
     });
     if (list.length) {
       if (!hasGear) html.push('<div class="inline-slot" data-inline="gear-court">' + gearStripHTML('court') + '</div>');
-      if (!hasHouse) html.push('<div class="inline-slot" data-inline="house-feed">' + nativeSlotHTML('feed') + '</div>');
+      if (!hasHouse) { var slotEnd = nativeSlotHTML('feed'); if (slotEnd) html.push('<div class="inline-slot" data-inline="house-feed">' + slotEnd + '</div>'); }
     }
-    if (list.length <= 2) html.push('<div class="promo-slot">' + promoHTML() + '</div>');
     if (!list.length) {
       html.push('<div class="panel" style="text-align:center"><p style="font-size:14px;font-weight:800">조건에 맞는 대회가 없습니다.</p><p class="p-note">검색어나 필터를 바꿔 보세요. <button type="button" class="chip on" id="resetFilters" style="margin-top:8px">필터 초기화</button></p></div>');
     }
@@ -528,7 +510,6 @@
             '<span class="tx"><span class="nm">' + esc(h.name) + '</span><span class="ds">' + esc(h.desc) + '</span></span><span class="ar" aria-hidden="true">↗</span></a>';
         }).join('') + '</div></section>';
     }).join('');
-    $('#promoHub').innerHTML = promoHTML();
   }
 
   // ───────────── power view
@@ -713,16 +694,20 @@
     list.forEach(function (v, i) {
       parts.push(finalsCardHTML(v));
       if (i === 1) { parts.push('<div class="inline-slot" data-inline="gear-shoot">' + gearStripHTML('shoot') + '</div>'); hasGear = true; }
-      if (i === 3) { parts.push('<div class="inline-slot" data-inline="house-finals">' + nativeSlotHTML('finals', '경기 볼 때 함께 쓰면 좋은 앱') + '</div>'); hasHouse = true; }
-      if (i > 3 && (i - 3) % 10 === 0) {
+      var slot = '';
+      if (i === 3 || (i > 3 && (i - 3) % 10 === 0)) {
         var n = (i - 3) / 10;
-        if (n % 2 === 0) parts.push('<div class="inline-slot" data-inline="house-finals">' + nativeSlotHTML('finals', '경기 볼 때 함께 쓰면 좋은 앱') + '</div>');
-        else parts.push('<div class="inline-slot" data-inline="gear-' + (n % 4 === 1 ? 'court' : 'shoot') + '">' + gearStripHTML(n % 4 === 1 ? 'court' : 'shoot') + '</div>');
+        if (i === 3 || n % 2 === 0) {
+          slot = nativeSlotHTML('finals', '경기 볼 때 함께 쓰면 좋은 앱');
+          if (slot) { parts.push('<div class="inline-slot" data-inline="house-finals">' + slot + '</div>'); hasHouse = true; }
+        } else {
+          parts.push('<div class="inline-slot" data-inline="gear-' + (n % 4 === 1 ? 'court' : 'shoot') + '">' + gearStripHTML(n % 4 === 1 ? 'court' : 'shoot') + '</div>');
+        }
       }
     });
     if (list.length) {
       if (!hasGear) parts.push('<div class="inline-slot" data-inline="gear-shoot">' + gearStripHTML('shoot') + '</div>');
-      if (!hasHouse) parts.push('<div class="inline-slot" data-inline="house-finals">' + nativeSlotHTML('finals', '경기 볼 때 함께 쓰면 좋은 앱') + '</div>');
+      if (!hasHouse) { var slotEnd = nativeSlotHTML('finals', '경기 볼 때 함께 쓰면 좋은 앱'); if (slotEnd) parts.push('<div class="inline-slot" data-inline="house-finals">' + slotEnd + '</div>'); }
     }
     box.innerHTML = parts.join('') || '<div class="panel" style="text-align:center"><p style="font-size:14px;font-weight:800">조건에 맞는 경기 영상이 없습니다.</p><p class="p-note">필터를 바꿔 보세요.</p></div>';
     pushAdSlots();

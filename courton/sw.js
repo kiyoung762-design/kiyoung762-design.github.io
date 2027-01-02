@@ -1,9 +1,10 @@
 /* 전국유소년농구대회 service worker — network-first (HTML·CSS·JS·data) / cache-first (이미지 등 정적 자산) + offline fallback
+   courton-v16: 2027-01-02 자사 앱 추천 카드 전면 제거 — 농구쌤·다온TV·오늘도 심장 ON·다온소프트 추천 박스(대회 피드·우승경기 영상 피드·전력분석·협회허브·농구쌤 자매앱 카드) 삭제 · house.apps=[] · admob.enabled=false 면 슬롯 미표시(빈 자리 0) · AdMob 전환 시 같은 자리에 광고 유닛 · ?v=20270102v16 · 쿠팡 준비물 스트립·4탭·하단 AdMob 배너 유지
    courton-v15: 2027-01-02 앱 업데이트 안내 표준 — js/daon-update.js?v=20270102a + version.json(latestVersion 1.0.0 · com.daonsoft.courton) · version.json은 캐시하지 않고 네트워크에서 새로 읽는다
    courton-v14: 2027-01-01 구글 플레이 5호 앱 출시 준비 — privacy.html 최신 양식(AdMob 하단 배너 고지 5항 · 쿠팡 파트너스 AF1925764 · 비공식 안내 · 이메일 최소 표기 · 시행일 2027-01-01)으로 갱신 · 데이터·기능 변화 없음(courton-v13과 동일)
    courton-v13: 2026-12-31 접수 알림 점검 반영 — 제천 2027 12/30 KBA 공지 수정(신청 방법·참가자격) · 창원 동계 접수중 · 은평구협회장배 오늘 마감 · KYSDF 20팀 확정 · v12 네이티브 준비물 스트립·추천 슬롯·v11 전력분석 잠금·영상 165편 유지 · ?v=20261231v13 버전 쿼리 · network-first 유지 · 오프닝 /assets/opening/ 캐시 제외 유지 */
-const VER = 'courton-v15';
-const ASSET_VER = '20261231v13';
+const VER = 'courton-v16';
+const ASSET_VER = '20270102v16';
 const SHELL = [
   './', './index.html',
   './css/style.css?v=' + ASSET_VER, './js/ads-config.js?v=' + ASSET_VER, './js/app.js?v=' + ASSET_VER, './js/daon-update.js?v=20270102a',
