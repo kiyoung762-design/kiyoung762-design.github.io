@@ -14,7 +14,7 @@
         단위 ID가 비어 있으면 슬롯을 아예 그리지 않습니다(빈 자리 0).
    ===================================================================== */
 window.COURTON_AD_CONFIG = {
-  version: '20270102v16',
+  version: '20270102v17',
   admob: {
     enabled: false,                           // ← Play 승인 후 true
     publisherId: 'pub-7932532790006409',

@@ -1,5 +1,5 @@
-/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v22: 2027-01-02 앱 업데이트 안내 표준 — js/daon-update.js?v=20270102a + version.json(latestVersion 1.0.0 · com.daonsoft.tteonayo) · version.json은 캐시하지 않고 네트워크에서 새로 읽는다 · v21: 2027-01-01 Android 앱 출시 준비 — privacy.html AdMob 배너 고지 추가 · 표지 문구 '광고 없이'→'실측 확인' 정정 · 특가 3,237건 유지) */
-const VER = 'tteonayo-v22';
+/* 떠나YO 서비스워커 — 앱 셸 캐시 + 데이터는 네트워크 우선 (v23: 2027-01-02 하단 푸터에 작은 「DAONSOFT 다른 앱」 링크 버튼 추가(apps.html · 새 탭 · noopener) · css/style.css?v=22 · v22: 2027-01-02 앱 업데이트 안내 표준 — js/daon-update.js?v=20270102a + version.json(latestVersion 1.0.0 · com.daonsoft.tteonayo) · version.json은 캐시하지 않고 네트워크에서 새로 읽는다 · v21: 2027-01-01 Android 앱 출시 준비 — privacy.html AdMob 배너 고지 추가 · 표지 문구 '광고 없이'→'실측 확인' 정정 · 특가 3,237건 유지) */
+const VER = 'tteonayo-v23';
 const SHELL = [
   './', './index.html', './css/style.css', './js/app.js', './js/aura.js', './js/map-art.js', './js/daon-update.js?v=20270102a', './manifest.json',
   './logo.svg', './hero-900.webp', './hero.webp',
